@@ -40,6 +40,8 @@ Each adapter sub-package walks its harness's documented config schema. The 20-ha
 | zed | `<project>/.rules` | Markdown rules file (`.rules`); Zed rules schema | `src/apothem/harnesses/zed/` |
 | glm | `<project>/.apothem/providers/glm.toml` | TOML provider config; GLM (Z.ai) Anthropic/OpenAI-compatible backend schema | `src/apothem/harnesses/glm/` |
 
+Most project-scope adapters also write a private copy of the user's standing instructions in the user's home; `src/apothem/lib/harness_instruction_files.py` names each file.
+
 Discovery walks read the harness's vendor-pinned schema (per the STANDARD CONVENTION PIN at §6), the per-harness adapter paths, and the per-harness convention surfaces (rules-directory shape, hook-event taxonomy, output-style placement). Every discovered value is recorded with provenance per `rules/host-discovery.md` §4.
 
 ### 2. Sibling-Convention Convergence vs. Divergence

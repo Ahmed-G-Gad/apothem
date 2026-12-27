@@ -39,6 +39,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   reported with what was tried instead of being given a fix.
 - **Safer unattended steps.** No single step combines private data, outside content and a
   way to send data out. Code nobody has read runs apart from your credentials.
+- **Your standing instructions, in every tool.** Save the text you keep in a chat app once,
+  with `apothem profile instructions --from FILE`, and each install and update carries it
+  into the tool's own instruction file, fitted to that tool and marked with its version. A
+  tool installed in a project gets a private copy in your home folder, never the text in
+  the project. The command names the update each tool needs, and in a tool with Apothem's
+  session-start hook a new session is told when its copy is old
+  (see [Personal instructions](https://apothem.ahmedgad.com/docs/reference/personal-instructions)).
+- **Project instructions, goals and preferences stay current.** When something you say, or
+  a change in the project, makes one of these texts wrong, the assistant shows you the exact
+  edit and makes it only if you say yes.
 - **The Claude Code page says how to have Apothem in a cloud session,** which does not read
   what `apothem install` wrote to your computer.
 

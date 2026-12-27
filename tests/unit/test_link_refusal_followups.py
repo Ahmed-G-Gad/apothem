@@ -257,7 +257,7 @@ def test_the_spare_copy_is_written_when_the_backup_lacks_the_profile(
         dry_run=False, backup_dir=backup, dispositions=()
     )
 
-    copy = _phase._profile_copy(tmp_path / "x" / "profile.yaml", _PROFILE, result)
+    copy = _phase._saved_copy(tmp_path / "x" / "profile.yaml", _PROFILE, result)
 
     assert copy == backup / "profile.yaml.not-restored"
     assert copy.read_bytes() == _PROFILE

@@ -15,6 +15,7 @@ install driver share:
   blocking-with-timeout context manager. Both release automatically on fd close
   or process death, so a killed holder leaves no orphan lock — NOT a bare
   ``O_EXCL`` marker file (which would deadlock on a crashed holder).
+- :func:`has_crlf` — whether a write must keep a file's Windows line ends.
 """
 
 from __future__ import annotations
@@ -87,6 +88,20 @@ def write_bytes_atomically(path: Path, data: bytes) -> None:
     finally:
         with contextlib.suppress(FileNotFoundError):
             tmp_path.unlink()
+
+
+def has_crlf(path: Path) -> bool:
+    """Return True when every line of the file at *path* ends in CRLF.
+
+    Such a file was saved on Windows, and a write keeps its line ends. False for
+    one that mixes them, has none, is absent or cannot be read.
+    """
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False
+    ends = data.count(b"\n")
+    return ends > 0 and data.count(b"\r\n") == ends
 
 
 def _replace_with_retry(source: Path, target: Path) -> None:
@@ -374,5 +389,6 @@ __all__ = [
     "DEFAULT_LOCK_TIMEOUT",
     "advisory_lock",
     "append_line_durably",
+    "has_crlf",
     "write_bytes_atomically",
 ]

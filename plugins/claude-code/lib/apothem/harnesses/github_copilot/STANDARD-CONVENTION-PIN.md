@@ -25,8 +25,10 @@
   set), `.claude/CLAUDE.md` (changelog 1.0.115), and the folders listed in
   `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`, and looks for `AGENTS.md`, `CLAUDE.md` and
   `GEMINI.md` at the repository root, the working directory and the folders
-  between. The adapter writes only
-  `.github/copilot-instructions.md`. Zed also reads that file when no
+  between. In the project the adapter writes only
+  `.github/copilot-instructions.md`; the user's standing instructions go to
+  `$HOME/.copilot/copilot-instructions.md` (`lib/harness_instruction_files.py`).
+  Zed also reads that file when no
   higher-priority instruction file exists, so the block is tool-neutral and the
   registry records Copilot as the file's owner.
 - Code review (read 2026-11-28): Copilot reads repository instructions, agent
@@ -318,8 +320,7 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
   from the IDE extension) ships a `web_fetch` tool that retrieves URL content.
   URL permissions apply to it: `--allow-url` pre-approves a domain and
   `--deny-url` denies one. This row reflects the Copilot CLI tool surface; the
-  adapter itself materializes only `.github/copilot-instructions.md` and
-  authors no tool config.
+  adapter itself writes instruction files and authors no tool config.
 - Evidence: vendor-doc-url
   <https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli>;
   snapshot-id living docs; retrieved 2026-11-28 (previous 2026-10-19); the page
@@ -391,7 +392,8 @@ Copilot plugin bundle** — the adapter writes a merged file at
 `<project>/.github/agents/`, the hook file at
 `<project>/.github/hooks/apothem.json` with its scripts under
 `<project>/.apothem/support/github-copilot/hooks/`, the skills at
-`~/.agents/skills/`, and the rules and templates corpus at `~/.config/apothem/`,
+`~/.agents/skills/`, the rules and templates corpus at `~/.config/apothem/`,
+and the user's standing instructions in `~/.copilot/copilot-instructions.md`,
 and authors no other cohort. There is no Apothem-distributable standalone bundle; every
 artifact requires the full
 `apothem install --harness github-copilot --project <path>` engine run.

@@ -50,6 +50,10 @@ from apothem.cli._helpers import (
     _write_profile_text_safely,
     kept_listing,
 )
+from apothem.cli._instructions_report import (
+    repeated_text_advisories,
+    text_advisories,
+)
 from apothem.cli._json_formatter import emit_json
 from apothem.cli._ledger_state import require_ledger
 from apothem.cli._presence_gate import NO_TOOL_REASON, GateOutcome, resolve_policy
@@ -67,9 +71,11 @@ from apothem.harnesses._shared.install_driver import (
 from apothem.harnesses._shared.install_driver_blocks import LEFT_AS_IS
 from apothem.harnesses._shared.install_driver_materialize import raise_on_error
 from apothem.harnesses._shared.install_driver_types import ADVISORY, NOTICE
+from apothem.harnesses._shared.user_instructions_copy import planned_copy
 from apothem.lib import home_write_guard
 from apothem.lib.clean_slate import CleanSlateResult
 from apothem.lib.error_text import error_text
+from apothem.lib.harness_registry import package_key_for_public_id
 from apothem.lib.install_advisories import (
     adoption_advisories,
     hook_review_advisories,
@@ -78,8 +84,14 @@ from apothem.lib.install_advisories import (
     shared_root_advisories,
 )
 from apothem.lib.next_command import inline_command
-from apothem.lib.profile import ProfileValidationError, validate_profile
+from apothem.lib.profile import (
+    ProfileValidationError,
+    coerce_profile,
+    resolve_profile_path,
+    validate_profile,
+)
 from apothem.lib.propagation import user_home
+from apothem.lib.user_instructions import DEFAULT_FILE
 
 
 @dataclass(frozen=True)
@@ -242,7 +254,19 @@ def _materialize(
 
     clean_result: CleanSlateResult | None = None
     if clean:
-        proceed, clean_result = _clean_slate_phase(run, assume_yes=assume_yes)
+        named = inputs.shared_profile.get("instructions", {}).get("path")
+        # The default files are kept too when this profile turns them off or
+        # names another: they hold the user's own words.
+        own_texts = {
+            path.with_name(DEFAULT_FILE)
+            for path in (run.profile_path, resolve_profile_path(None))
+        }
+        own_texts |= {Path(named)} if named else set()
+        proceed, clean_result = _clean_slate_phase(
+            run,
+            assume_yes=assume_yes,
+            instructions=tuple(sorted(own_texts)),
+        )
         if not proceed:
             return
 
@@ -349,6 +373,17 @@ def _gated_selection(
     )
 
 
+def _private_copies(inputs: _RunInputs) -> list[tuple[str, Path]]:
+    """Return the personal files that get a copy of the standing instructions."""
+    found: list[tuple[str, Path]] = []
+    for harness_id, _ in inputs.adapters:
+        key = package_key_for_public_id(harness_id)
+        path = planned_copy(key, inputs.shared_profile, inputs.project_root)
+        if path is not None:
+            found.append((harness_id, path))
+    return found
+
+
 def _disclose_blast_radius(
     run: _RunContext, inputs: _RunInputs, *, assume_yes: bool
 ) -> None:
@@ -359,8 +394,9 @@ def _disclose_blast_radius(
     home directory, a surprise worth disclosing before any byte is written.
     The grouped preview prints in plain mode. Besides the project files and the
     home-rooted adapters it lists the shared user-home folders the project-scope
-    adapters write (skills and the rules and templates they cite), because those
-    land outside the project root too. When the selection writes outside the
+    adapters write (skills and the rules and templates they cite) and the
+    personal files that get a copy of the user's standing instructions, because
+    those land outside the project root too. When the selection writes outside the
     supplied project root, an interactive confirmation guards the home-rooted
     writes. --yes, a non-interactive context, --dry-run, and
     --format json each bypass the prompt (dry-run and json still print/return
@@ -370,6 +406,7 @@ def _disclose_blast_radius(
     if not (run.is_batch and run.verb_present == "install" and run.fmt != "json"):
         return
     within, outside = _partition_blast_radius(inputs.adapters, inputs.project_root)
+    outside += _private_copies(inputs)
     shared = shared_folders(inputs.adapters)
     _render_blast_radius(run.con, within, outside, inputs.project_root, shared)
     if (
@@ -423,7 +460,10 @@ def _record_run_advisories(
     # a remote host, or a literal credential in headers/env would be copied into
     # every harness config that takes MCP servers. Advisory only, printed once.
     # An install also names the dry run that brings unfinished work in.
+    # The same goes for the user's standing instructions: a token in the text, or a
+    # section title that names nothing.
     notes = mcp_profile_advisories(inputs.shared_profile, run.profile_path)
+    notes.extend(text_advisories(coerce_profile(inputs.shared_profile).instructions))
     if run.verb_present == "install":
         notes.extend(adoption_advisories(inputs.project_root))
     for advisory in notes:
@@ -555,6 +595,15 @@ def _materialize_harness(
     shared_advisories.extend(
         instruction_override_advisories(harness_id, home=user_home())
     )
+    # The user's own older copy of their instructions in the same file.
+    if materialization is not None:
+        shared_advisories.extend(
+            repeated_text_advisories(
+                harness_id,
+                coerce_profile(inputs.shared_profile).instructions,
+                materialization,
+            )
+        )
     totals.warnings.extend(shared_advisories)
     if run.fmt != "json":
         _print_harness_outcome(

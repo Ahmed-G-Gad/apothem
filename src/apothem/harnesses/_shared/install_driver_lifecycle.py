@@ -67,7 +67,6 @@ from .install_driver_types import (
     skills_sharing_command_target,
 )
 from .install_driver_verify import FidelityResult as FidelityResult
-from .install_driver_verify import _profile_anchor_targets as _profile_anchor_targets
 from .install_driver_verify import check_fidelity as check_fidelity
 from .install_driver_verify import detect_install as detect_install
 from .install_driver_verify import fidelity_is_faithful as fidelity_is_faithful

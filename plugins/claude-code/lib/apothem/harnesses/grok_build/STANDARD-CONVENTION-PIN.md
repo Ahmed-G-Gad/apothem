@@ -42,8 +42,10 @@ neither folder alone reaches both apps in every setup.
   and subfolders. User Rules are set in the app's Customize page, with no
   documented file. The terminal app reads `.grok/rules/*.md`, `.md` files in
   `.cursor/rules/` and `.claude/rules/`, and `.mdc` files in `.cursor/rules/`,
-  without descending into subfolders. The adapter writes only
-  `apothem-rules.mdc`, directly in `.cursor/rules/`, so both apps read it.
+  without descending into subfolders. In the project the adapter writes only
+  `apothem-rules.mdc`, directly in `.cursor/rules/`, so both apps read it. The
+  user's standing instructions go to `~/.grok/AGENTS.md`
+  (`lib/harness_instruction_files.py`), which the terminal app reads.
 - Terminal project rules (read 2026-12-21,
   <https://docs.grok.com/build/features/project-rules>): the terminal app reads
   `AGENTS.md`, `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md` and

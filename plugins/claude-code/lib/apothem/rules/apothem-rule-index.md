@@ -32,7 +32,7 @@ A step that cites a rule as its procedure (`per rules/<name>.md`) MUST have that
 - **Editing CLAUDE.md, AGENTS.md or another instruction file.** `agents-md-convention`, `host-discovery`, `clean-room-generation`, `definitiveness`, `pre-emission-gate`, `plain-language`.
 - **Editing docs, README, AGENTS.md, site, or other public surfaces.** `living-docs`, `agents-md-convention`, `freshness-facade`, `plain-language`, `dynamism`, `sota-elevation`, `i18n-discipline`.
 - **Citing a claim, reaching a source, reporting statistics, claiming novelty, choosing a venue.** `authoritative-referencing`.
-- **Writing or consolidating memory, editing the rule corpus, or seeing a step recur.** `auto-memory`, `persistent-conventions-vigilance`, `bidirectional-binding`, `token-budget-discipline`.
+- **Writing memory or a lasting preference, editing rules, or seeing a step recur.** `auto-memory`, `persistent-conventions-vigilance`, `bidirectional-binding`, `token-budget-discipline`.
 
 ## Bindings
 
