@@ -336,3 +336,23 @@ def test_migrate_workspace_escapes_bracketed_base_path(
     # (``weirdproj``), which no amount of unwrapping restores.
     rendered = "".join(result.output.split())
     assert "weird[bold]proj" in rendered, result.output
+
+
+def test_diff_prints_the_warnings_its_json_lists(
+    runner: CliRunner, tmp_path: Path
+) -> None:
+    """A preview gives each warning in either mode, not in the JSON alone."""
+    anchor = tmp_path / "AGENTS.md"
+    anchor.write_text("Mine\n\n```sh\nmake test\n", encoding="utf-8")
+    where = ["--harness", "kimi-code", "--project", str(tmp_path)]
+    done = runner.invoke(main, ["install", *where, "--yes", "--include-absent"])
+    assert done.exit_code == 0, done.output
+    command = ["diff", *where]
+
+    listed = json.loads(runner.invoke(main, [*command, "--json"]).output)["warnings"]
+    messages = [one["message"] for one in listed if one["path"] == str(anchor)]
+    assert len(messages) == 1
+
+    for flags in ([], ["--verbose"]):
+        shown = " ".join(runner.invoke(main, [*command, *flags]).output.split())
+        assert shown.count("opens a code block that no line closes") == len(messages)

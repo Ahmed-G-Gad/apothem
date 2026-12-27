@@ -102,7 +102,7 @@ const sections = {
   tutorials: ['Tutorials', ['index', 'getting-started']],
   'how-to': ['How-to guides', [
     'index', 'updating-to-2', 'editing-the-profile', 'adding-a-harness',
-    'installer-environment-variables', 'evals', 'cloud-copy',
+    'installer-environment-variables', 'evals',
   ]],
   harnesses: ['Harnesses', [
     'index', 'claude-code', 'grok-build', 'gemini-cli', 'github-copilot', 'codex',
@@ -131,7 +131,7 @@ const sections = {
     'markdown-conventions', 'prose-conventions', 'commit-conventions',
     'artifact-schema', 'artifact-registries', 'directory-tree', 'claude-md',
     'ai-conventions', 'licensing', 'dependency-pinning-manifest',
-    'plans-discipline', 'model-routing', 'tracing',
+    'plans-discipline', 'model-routing', 'personal-instructions', 'tracing',
   ]],
   'cli-reference': ['CLI reference', [
     'index', 'quickstart', 'install', 'uninstall', 'update', 'rollback',

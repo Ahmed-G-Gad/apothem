@@ -25,6 +25,7 @@ from apothem.cli._helpers import (
     _profile_error,
     _profile_option,
     _project_option,
+    _refused_by_system,
     _resolve_profile_path,
     _resolve_project_root,
     _result_dicts,
@@ -33,12 +34,15 @@ from apothem.cli._helpers import (
     _with_commands,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import require_ledger
+from apothem.cli._materialize import print_adapter_warnings
 from apothem.harnesses._shared.install_driver import (
     MaterializationError,
     MaterializationRun,
     operation_label,
     preview_status,
 )
+from apothem.lib import home_write_guard
 from apothem.lib.profile import ProfileValidationError
 
 
@@ -99,6 +103,7 @@ def diff(
         return
 
     try:
+        require_ledger(harness_id, writing=False)
         run = _with_commands(
             _dry_run_plan(entry, adapter, project_root, shared_profile),
             harness_id,
@@ -125,6 +130,18 @@ def diff(
             error=exc.to_dict(),
         )
         return
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:
+        _emit_expected_error(
+            command="diff",
+            fmt=fmt,
+            harness=harness,
+            profile_path=profile_path,
+            project_root=project_root,
+            error=_refused_by_system(exc, writing=False),
+        )
+        return
 
     if fmt == "json":
         payload = _lifecycle_envelope(
@@ -148,7 +165,7 @@ def diff(
 def _render_plain_preview(
     con: Console, harness_id: str, run: MaterializationRun, *, verbose: bool
 ) -> None:
-    """Print the plain-mode preview: one line per pending change, plus diffs."""
+    """Print the plain-mode preview: one line per change, diffs, warnings."""
     con.print(f"[bold]Pending changes for[/] [cyan]{harness_id}[/]:")
     if verbose:
         con.print(
@@ -163,9 +180,9 @@ def _render_plain_preview(
         )
     rendered = 0
     for result in run.results:
-        # Warnings are surfaced elsewhere; a no-op target (e.g. nothing stale
-        # to prune) is not a pending change. Both are omitted from the default
-        # preview and restored under --verbose for the full plan.
+        # The text of each warning follows the changes; a no-op target (e.g.
+        # nothing stale to prune) is not a pending change. The lines of both are
+        # left out of the default preview; --verbose shows the full plan.
         if result.outcome in {"warning", "unchanged"} and not verbose:
             continue
         rendered += 1
@@ -183,6 +200,7 @@ def _render_plain_preview(
             )
         else:
             con.print("  [dim]No planned targets.[/]")
+    print_adapter_warnings(con, harness_id, run, verbose=verbose)
 
 
 def _print_diff_lines(con: Console, diff_text: str) -> None:

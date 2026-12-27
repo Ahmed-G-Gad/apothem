@@ -21,13 +21,15 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
-from apothem.lib.harness_materializer import remove_managed_block, whole_blocks
+from apothem.lib.error_text import error_text
+from apothem.lib.harness_materializer import whole_blocks
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
 from .install_driver_backup import (
     _backup_relative_path,
     write_bytes_safely,
 )
+from .install_driver_blockfiles import without_block
 from .install_driver_digests import file_digest, folder_digests
 from .install_driver_pathsafety import (
     _is_link,
@@ -190,14 +192,18 @@ def restore_removed(
 
     A path with nothing at it gets its backup whole. A folder the pass left
     there, because it held files of the user's, gets only the files it lacks;
-    one made there since stays as it is, with a warning. A file that is there is replaced only while
-    it still has the content the pass left (the user's text around a managed
-    block it took out); one changed since stays, with a warning that names the
-    backup. A path that cannot be restored is an error, and the rest still go
-    back.
+    one made there since stays as it is, with a warning. A file that is there
+    is replaced only while it still has the content the pass left (the user's
+    text around a managed block it took out); one changed since stays, with a
+    warning that names the backup. A path that cannot be restored is an error,
+    and the rest still go back.
 
     Returns:
         The results, in the order the paths were handled.
+
+    Raises:
+        apothem.lib.home_write_guard.RealHomeWriteError: A write to the real home
+            folder is refused under test.
     """
     results: list[MaterializationResult] = []
     for recorded in reversed(tuple(removed)):
@@ -220,7 +226,7 @@ def restore_removed(
                         "error",
                         RESTORE_REMOVED,
                         Path(recorded.path),
-                        f"could not restore it from {recorded.backup_ref} ({exc}); "
+                        f"could not restore it from {recorded.backup_ref} ({error_text(exc)}); "
                         "copy it from the backup by hand",
                         backup_path=Path(str(recorded.backup_ref)),
                     )
@@ -364,7 +370,7 @@ def _as_left(target: LedgerTarget, backup: Path) -> LedgerTarget:
     elif path.is_file() and target.mode == _BLOCK_MODE:
         with contextlib.suppress(OSError, UnicodeDecodeError):
             before = backup.read_text(encoding="utf-8")
-            if path.read_text(encoding="utf-8") == remove_managed_block(before):
+            if path.read_text(encoding="utf-8") == without_block(path, before):
                 digest = file_digest(path)
     return LedgerTarget(
         path=target.path,
@@ -413,7 +419,12 @@ def still_missing(
 
 
 def install_before(record: LedgerRecord) -> LedgerRecord | None:
-    """Return the install in place before *record* at its root, if any."""
+    """Return the install in place before *record* at its root, if any.
+
+    Returns:
+        That install, or ``None`` when *record* is the first or no longer in
+        place, or when the ledger cannot be read.
+    """
     try:
         active = install_ledger.active_install_records(record.harness, root=record.root)
     except (OSError, install_ledger.LedgerError):
@@ -502,7 +513,8 @@ def _holds(backup: Path, target: LedgerTarget) -> bool:
     except (OSError, UnicodeDecodeError):
         return False
     return bool(whole_blocks(text)) and (
-        Path(target.path).is_file() or not remove_managed_block(text).strip()
+        Path(target.path).is_file()
+        or not without_block(Path(target.path), text).strip()
     )
 
 

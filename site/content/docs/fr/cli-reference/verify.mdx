@@ -2,7 +2,7 @@
 title: "verify"
 description: "Référence CLI de la commande apothem verify."
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 Vérifiez que ce qu'Apothem a installé pour un harnais est présent et valide. La
@@ -158,7 +158,7 @@ apothem verify --harness all --project . --json
 | Code | Signification |
 |---|---|
 | 0 | Tous les harnais sélectionnés ont réussi. |
-| 1 | Un harnais a échoué, ou une erreur attendue a arrêté la vérification. |
+| 1 | Un harnais a échoué, y compris pour [un relevé d'installation qu'Apothem ne peut pas lire](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), ou une erreur attendue a arrêté la vérification. |
 | 64 | Erreur d'utilisation : option ou commande inconnue, ou valeur d'option manquante ou non valide. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 
 ## Voir aussi

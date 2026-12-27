@@ -15,7 +15,10 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import install_ledger
-from apothem.lib.harness_materializer import complete_managed_block
+from apothem.lib.harness_materializer import (
+    complete_managed_block,
+    remove_managed_block,
+)
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import resolve_target
 
@@ -48,6 +51,21 @@ REQUIRED_ANCHORS: Final[dict[str, str]] = {
 #: manifest, relative to the install root: claude-code's ``CLAUDE.md`` and the
 #: single-file-config adapters' profile document.
 BOLT_ON_ANCHORS: Final[tuple[str, ...]] = ("CLAUDE.md", _PROFILE_DOCUMENT)
+
+
+#: The name, without its ending, of each rules file Apothem writes whole. Only
+#: such a file gets frontmatter from Apothem.
+_RULES_FILE_STEM: Final[str] = "apothem-rules"
+
+
+def without_block(path: Path, text: str) -> str:
+    """Return *text*, the content of *path*, without Apothem's managed block.
+
+    Frontmatter right above the block goes with it only in a rules file of
+    Apothem's own; in a file shared with the operator, such as ``CLAUDE.md``, it is
+    theirs (see :func:`apothem.lib.harness_materializer.remove_managed_block`).
+    """
+    return remove_managed_block(text, own_head=path.stem == _RULES_FILE_STEM)
 
 
 def text_at(path: Path) -> str:

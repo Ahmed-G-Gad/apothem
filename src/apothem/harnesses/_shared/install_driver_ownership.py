@@ -23,14 +23,14 @@ from __future__ import annotations
 
 import copy
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final
 
 import yaml
 
 from apothem.lib import lenient_json
-from apothem.lib.harness_materializer import merge_managed_block
+from apothem.lib.harness_materializer import merge_managed_block, split_bom
 from apothem.lib.install_ledger import OwnedEntry
 
 from .install_driver_jsonmerge import (
@@ -498,34 +498,32 @@ def _merge_native_content(
 
     *before* is the operator's current file text (``None`` when the target does
     not exist). JSON and YAML targets key-merge with it, preserving operator
-    keys and keeping the operator's bytes when no value changes; other
+    keys and keeping the operator's bytes when no value changes, and a byte
+    order mark the file starts with; other
     suffixes, absent targets and empty files render *content* verbatim.
 
     Raises:
         _LossyRewriteError: When the existing file cannot be rewritten losslessly.
     """
-    if before is None or not before.strip():
+    bom, existing_text = split_bom(before or "")
+    if not existing_text.strip():
         return MergeOutcome(content, _fresh_ownership(target, content))
     suffix = target.suffix.lower()
     if suffix == ".json":
-        return _operator_json_merge(
-            target,
-            before,
-            content,
-            harness_root=harness_root,
-            prior=prior,
-            project_scope=project_scope,
-        )
-    if suffix in {".yaml", ".yml"}:
-        return _operator_yaml_merge(
-            target,
-            before,
-            content,
-            harness_root=harness_root,
-            prior=prior,
-            project_scope=project_scope,
-        )
-    return MergeOutcome(content, None)
+        merge = _operator_json_merge
+    elif suffix in {".yaml", ".yml"}:
+        merge = _operator_yaml_merge
+    else:
+        return MergeOutcome(content, None)
+    outcome = merge(
+        target,
+        existing_text,
+        content,
+        harness_root=harness_root,
+        prior=prior,
+        project_scope=project_scope,
+    )
+    return replace(outcome, text=bom + outcome.text)
 
 
 def _strip_hook_handlers(

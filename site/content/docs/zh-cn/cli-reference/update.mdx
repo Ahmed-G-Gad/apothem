@@ -2,7 +2,7 @@
 title: "update"
 description: "apothem update 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "89bfe068fabf7ca4"
+sourceHash: "44dcc166ae826184"
 ---
 
 用当前的配置档案重新写入某个工具的配置。在修改配置档案或升级 Apothem
@@ -46,7 +46,7 @@ apothem update --harness NAME|all [--profile PATH] [--dry-run]
 只有 BEGIN 标记而没有 END 标记时，更新不会停止。它把 Apothem
 区块写在与该标记分开的位置，并给出警告（参见[故障排查](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)）。
 
-如果文件是链接，或不是 UTF-8 文本，更新则会停止：见 [Apothem 不能写入的文件](/docs/cli-reference/install#a-file-apothem-may-not-write)。
+如果文件是链接，或不是 UTF-8 文本，更新则会停止：见 [Apothem 不能写入的文件](/docs/cli-reference/install#a-file-apothem-may-not-write)。[它读不了的安装记录](/docs/cli-reference/install#an-install-record-it-cannot-read)也会使更新停止。
 
 ## 工具检测
 

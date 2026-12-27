@@ -39,6 +39,7 @@ from apothem.cli._json_formatter import emit_json
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver import BACKUP_KEEP, RetentionReport
 from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 
 
 @main.group(cls=AliasedGroup, context_settings=_CONTEXT)
@@ -133,7 +134,7 @@ def backups_prune(
                     harness_id,
                     "error",
                     install_ledger.ledger_path(package_key),
-                    f"nothing pruned: {exc}",
+                    f"nothing pruned: {error_text(exc)}",
                 )
             )
             if fmt != "json":
@@ -145,7 +146,7 @@ def backups_prune(
                 )
                 get_error_console(no_color=no_color).print(
                     f"[red]✗[/] [cyan]{harness_id}[/] nothing pruned: "
-                    f"{escape(str(exc))}; {step}"
+                    f"{escape(error_text(exc))}; {step}"
                 )
             continue
         _record_report(tally, harness_id, report)

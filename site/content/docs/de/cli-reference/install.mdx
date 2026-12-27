@@ -2,7 +2,7 @@
 title: "install"
 description: "CLI-Referenz für den Befehl apothem install."
 machineTranslated: true
-sourceHash: "58afdd1fbcd338c6"
+sourceHash: "dba59d66d1c97437"
 ---
 
 Schreibt aus Ihrem Profil Apothems Konfiguration für ein Werkzeug oder für jedes auf Ihrem
@@ -234,7 +234,8 @@ nie geschlossenen Codeblock von Ihnen landen würde.
 Eine
 [BEGIN-Markierung ohne END-Markierung](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
 stoppt die Installation nicht. Sie schreibt ihren Block getrennt von dieser Markierung und
-warnt.
+warnt. Sie warnt auch, wenn
+[ein Anzeigeprogramm ihren Block als Code zeigt](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### Eine Installation, die mittendrin fehlschlägt
 
@@ -250,10 +251,13 @@ hat, noch da ist:
   geöffnet hält, oder ein neuer Skill-Ordner, den eine andere Installation verwendet. Der
   Fehler nennt sie nach `Files written:`;
 - alles, was der Lauf geschrieben hat, wenn sich nur das Claude-Code-Plugin nicht schreiben
-  oder aktivieren ließ.
+  oder aktivieren ließ oder wenn die Installation nicht verzeichnet werden konnte, etwa bei
+  voller Festplatte. Der nächste Lauf verzeichnet die Dateien.
 
 In JSON führen `files_written` und die Zeilen mit `created` und `updated` nur auf, was noch
-da ist. Beheben Sie, was der Fehler nennt, und führen Sie dann den Befehl erneut aus.
+da ist. Beheben Sie, was der Fehler nennt, und führen Sie dann den Befehl erneut aus. `--dry-run`
+und [`apothem diff`](/docs/cli-reference/diff) melden eine Datei, die dort steht, wo ein
+Ordner nötig ist, schon vorher.
 
 ### Eine Datei, in die Apothem nicht schreiben darf
 
@@ -265,6 +269,14 @@ rückgängig gemacht, und der Fehler nennt die Datei und die Abhilfe: Ersetzen S
 durch eine Kopie der Datei, auf die er zeigt, oder speichern Sie die Datei als UTF-8. Ein
 OpenClaw-Workspace hinter einem Link wird stattdessen
 [mit einer Warnung übersprungen](/docs/harnesses/open-claw).
+
+### Ein Installationsprotokoll, das sie nicht lesen kann
+
+`install` und `update`, auch ein Probelauf, brechen ab, bevor sie eine Datei ändern, wenn
+das Installationsprotokoll eines ausgewählten Harness beschädigt ist oder sich nicht öffnen
+lässt. Der Fehlercode ist `ledger.unreadable`, und der Fehler nennt die Datei und die
+Abhilfe (siehe
+[Fehlerbehebung](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
 
 ### Weitere Hinweise
 
@@ -304,7 +316,8 @@ diesen Harness, schreibt nichts und beendet sich mit 1 und `config.unparseable`,
   Form, die der Fehler nennt, oder entfernen Sie ihn. Ein leerer Schlüssel wird gefüllt.
 
 Wenn kein Wert geändert werden muss, bleibt die Datei Byte für Byte, wie sie ist,
-einschließlich der Kommentare.
+einschließlich der Kommentare. Eine Datei, deren Zeilen alle mit CRLF enden, behält diese
+Zeilenenden, wenn sich ein Wert ändert.
 
 ## Optionen
 

@@ -40,6 +40,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   reported with what was tried instead of being given a fix.
 - **Safer unattended steps.** No single step combines private data, outside content and a
   way to send data out. Code nobody has read runs apart from your credentials.
+- **Your standing instructions, in every tool.** Save the text you keep in a chat app once,
+  with `apothem profile instructions --from FILE`, and each install and update carries it
+  into the tool's own instruction file, fitted to that tool and marked with its version. A
+  tool installed in a project gets a private copy in your home folder, never the text in
+  the project. The command names the update each tool needs, and in a tool with Apothem's
+  session-start hook a new session is told when its copy is old
+  (see [Personal instructions](https://apothem.ahmedgad.com/docs/reference/personal-instructions)).
+- **Project instructions, goals and preferences stay current.** When something you say, or
+  a change in the project, makes one of these texts wrong, the assistant shows you the exact
+  edit and makes it only if you say yes.
 - **The Claude Code page says how to have Apothem in a cloud session,** which does not read
   what `apothem install` wrote to your computer.
 
@@ -48,6 +58,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **The convention monitor runs before each release instead of every week.** It checks
   the vendor pages and release channels Apothem follows; section 1 of the release-cycle
   runbook now starts it. CI still checks the pin dates on every pull request.
+- **Model routing says which model each helper runs on.** A model or tier you name comes
+  first, then your tool's automatic choice. With no tier set, a helper's work goes to a
+  cheaper model family that fits it, where your tool offers one and lets the assistant pick
+  it; before, no model was passed. A model that costs more than the one you use runs only
+  when you name it. Effort is now a step relative to the model's own default. The new
+  optional `peak` tier takes independent reviews and problems the `deep` tier failed on;
+  with it unset, `deep` takes them. The instruction block Apothem writes names the tool's
+  own effort, planning and model settings, as far as its vendor documents them
+  (see [Model routing](https://apothem.ahmedgad.com/docs/reference/model-routing)).
 
 ### Fixed
 
@@ -56,6 +75,44 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   reported success. It now restores them from the backup the update took, also for an update
   made by 2.0.0. That release kept no backup of Claude Code's old `~/.claude/statuslines/`
   files, so a rollback names each of those in a warning instead.
+- **`apothem rollback` restores the files two tools share.** After an update of two tools that
+  use one folder, such as `~/.agents/skills`, rolling both back left the updated skills there
+  and gave no warning. Now the earlier versions come back once no install uses the updated
+  ones, and a warning names what stays until then. A skill you had edited before the updates
+  comes back with your edits.
+- **An install record Apothem cannot read or write to stops the command with the fix.** With a
+  damaged or read-only record, `install` and `update` wrote files no later command could remove,
+  and with a damaged one `verify` passed. With one another program held open, `install`, `update`,
+  `diff` and `rollback` ended in a traceback. They and `uninstall` now stop before they change a
+  file, `verify` fails, and the error names the file and what to do. When the damaged record is
+  another tool's, the message names that one.
+- **An install no longer writes a second block beside one that sits in a code block of yours.** It
+  now reads every install record of the file, also one made under another path to the same folder,
+  and keeps the record of each file that still holds Apothem's block.
+- **An uninstall keeps the frontmatter of a file you own.** It took out frontmatter right above
+  Apothem's block, also in a file such as `AGENTS.md` where Apothem writes none.
+- **A file saved with CRLF line endings keeps them.** An install, update or uninstall that changed
+  such a file rewrote every line of it with LF.
+- **An install warns when a viewer would show its block as code.** That happens below a code block
+  you left open. It also names an older block of Apothem's in a code block that the new one
+  repeats, and a numbered fix says when to delete the closing line it had you add.
+- **`apothem diff` prints the warnings of the install it previews.** Only its JSON listed them.
+- **A file where an install needs a folder is named.** With a file at `~/.apothem`, at a tool's
+  own folder or at its agents folder, `install` ended in a traceback. It now says which file to
+  move, and so do `--dry-run` and `diff`.
+- **A folder the system will not open is named.** Without access to `~/.agents`, `install`, `diff`
+  and `rollback` ended in a traceback. They now stop with the path and what to do.
+- **A settings file that starts with a byte order mark keeps it.** `install` refused such a JSON
+  file as one with comments, and it dropped the mark from the `config.yaml` of Hermes.
+- **A failed install takes the tool's configuration file back out.** For Hermes, OpenClaw,
+  OpenCode and Qwen Code, an install that stopped at its first check left that file behind and
+  said it wrote nothing.
+- **The message after `apothem rollback` says which install it undid.** It read as if the files
+  were now those of that install.
+- **On Windows, an error prints a path with single backslashes.** A message that showed an error
+  from the system, such as a missing permission, doubled each one.
+- **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
+  so the note an install prints about a shared skills folder now names Kiro too.
 
 ## [2.0.0] - 2026-12-26
 

@@ -1448,7 +1448,7 @@ def test_managed_block_anchor_noop_keeps_crlf_line_endings(tmp_path: Path) -> No
 def test_managed_block_anchor_updates_crlf_anchor_when_block_changes(
     tmp_path: Path,
 ) -> None:
-    """A CRLF anchor whose block content changed is rewritten with one block."""
+    """A CRLF anchor whose block content changed keeps CRLF and holds one block."""
     anchor = tmp_path / "CLAUDE.md"
     _write_crlf_anchor(anchor, "Old profile body")
 
@@ -1460,8 +1460,7 @@ def test_managed_block_anchor_updates_crlf_anchor_when_block_changes(
     text = data.decode("utf-8")
     assert result.outcome == "updated"
     assert result.backup_path is not None
-    # A changed block is rewritten with LF line endings throughout.
-    assert b"\r\n" not in data
+    assert data.count(b"\n") == data.count(b"\r\n")
     assert "New profile body" in text
     assert "Old profile body" not in text
     assert "Operator prose." in text
@@ -1540,7 +1539,7 @@ def test_merged_bytes_keeps_the_file_bytes_only_while_they_match_the_read(
     target.write_bytes(b"one\r\ntwo\r\n")
     assert _merged_bytes(target, "one\ntwo\n", "one\ntwo\n") == b"one\r\ntwo\r\n"
 
-    target.write_bytes(b"edited after the read\r\n")
+    target.write_bytes(b"edited after the read\n")
     assert _merged_bytes(target, "one\ntwo\n", "one\ntwo\n") == b"one\ntwo\n"
 
     target.unlink()

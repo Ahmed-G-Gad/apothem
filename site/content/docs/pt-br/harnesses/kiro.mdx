@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "O que o Apothem configura para o Kiro: um arquivo de steering, arquivos de agentes personalizados, dois hooks e skills, por que o Kiro precisa de um workspace confiável e o que pode dar errado."
 machineTranslated: true
-sourceHash: "c7ba603aca942ceb"
+sourceHash: "1e795e07e59ff585"
 ---
 
 O Kiro, da AWS, recebe um arquivo de steering, os auxiliares do Apothem como arquivos de
@@ -75,7 +75,7 @@ categorias:
   reescrever código por padrão de busca. Ela pergunta antes de renomear ou formatar um
   arquivo
   ([inteligência de código](https://kiro.dev/docs/tools/code-intelligence/), lido em
-  2026-11-28). `read` também inclui `introspect`, que responde a perguntas sobre o Kiro.
+  2026-12-26). `read` também inclui `introspect`, que responde a perguntas sobre o Kiro.
 - **Modelo.** Nenhuma chave `model` é gravada, então um auxiliar roda no modelo que o
   Kiro selecionar. Também não são gravadas `permissions`, `excludedTools`, `resources`,
   `mcpServers` nem `hooks`.
@@ -108,10 +108,11 @@ bloqueia uma chamada de ferramenta, uma compactação ou uma sessão.
 - **Um arquivo de hook que não é JSON puro é substituído,** depois que uma cópia vai para
   `~/.apothem/backups/`. Os hooks que você adicionar ao `apothem.json` continuam enquanto
   ele for um JSON válido.
-- **Sem guardas de gravação, edição ou shell.** O Kiro só entrega ao modelo a saída de um
-  hook em `SessionStart`, `UserPromptSubmit` e `PostCompact`, então uma guarda em uma
-  chamada de ferramenta não diria nada. A saída de `PreCompact` chega quando o modelo já
-  não pode agir sobre ela.
+- **Sem guardas de gravação, edição ou shell.** O Kiro entrega ao modelo a saída de um hook
+  em `SessionStart`, `UserPromptSubmit` e `PostCompact`, e só em versões mais novas a de um
+  hook que roda depois de uma ferramenta, então uma guarda antes de uma chamada de
+  ferramenta não diria nada. A saída de `PreCompact` chega quando o modelo já não pode agir
+  sobre ela.
 - **No Windows,** o Kiro não documenta nenhum shell para os comandos de hook. Os do
   Apothem são escritos para `sh` e `cmd.exe`. Se o seu os executa no PowerShell, coloque
   `&` antes de cada comando, e de novo depois de cada atualização, que regrava os
@@ -128,9 +129,10 @@ Os comandos, com os seus dois caminhos:
 
 ## Skills no Kiro
 
-- **Pasta.** O Kiro documenta `~/.kiro/skills/`, e não o `~/.agents/skills/`
-  compartilhado. Uma skill do workspace com o mesmo nome prevalece sobre a da sua pasta
-  do usuário.
+- **Pasta.** A instalação grava `~/.kiro/skills/`, que o IDE e a CLI leem. As versões da CLI
+  a partir do fim de novembro de 2026 leem também o `~/.agents/skills/` compartilhado.
+  Quando as duas têm uma skill com o mesmo nome, prevalece a de `~/.kiro/skills/`. Uma skill
+  do workspace prevalece sobre as duas.
 - **Outro editor também lê essa pasta,** enquanto a configuração `read_config_from.kiro`
   dele está ativada, que é o padrão
   ([registro](/docs/reference/harness-registry#skills-listed-twice)).

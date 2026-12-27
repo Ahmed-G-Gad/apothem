@@ -35,7 +35,15 @@ from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import ValidationError
 
 from apothem.lib.claude_agent_mcp import normalize_grants
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, current_harness_id
+from apothem.lib.user_instructions import (
+    DEFAULT_FILE,
+    InstructionsConfig,
+    InstructionsFileError,
+    locate,
+    read_text,
+)
 from apothem.schemas import profile_schema_path
 
 DEFAULT_PROFILE_PATH = Path("~/.config/apothem/profile.yaml")
@@ -222,13 +230,14 @@ ROUTING_STRATEGIES: Final[tuple[str, ...]] = ("task-class", "execution", "compos
 #: Escalation orders: raise effort before a tier, or a tier before effort.
 ROUTING_ESCALATIONS: Final[tuple[str, ...]] = ("effort-first", "tier-first")
 #: The generic model tiers, cheapest first. No vendor model name lives here.
-ROUTING_TIERS: Final[tuple[str, ...]] = ("fast", "balanced", "deep")
+ROUTING_TIERS: Final[tuple[str, ...]] = ("fast", "balanced", "deep", "peak")
 #: Default relative cost per tier, used only to compare a run against a
 #: single-tier baseline (``apothem routing evaluate``).
 DEFAULT_RELATIVE_COST: Final[Mapping[str, float]] = {
     "fast": 1,
     "balanced": 5,
     "deep": 25,
+    "peak": 50,
 }
 DEFAULT_ROUTING_STRATEGY: Final[str] = "composite"
 DEFAULT_ROUTING_ESCALATION: Final[str] = "effort-first"
@@ -281,12 +290,12 @@ SETTING_BLOCKS: Final[tuple[str, ...]] = (
 class RoutingConfig:
     """How work is matched to a model tier and an effort level.
 
-    ``tiers`` maps each generic tier to the harness's own model id, or ``None``
-    to leave the harness's choice alone. ``relative_cost`` is the cost of one
-    token on each tier relative to the others; it is read only when a run is
-    compared against a single-tier baseline. ``failure_streak`` is how many
-    failures of one tool in a row bring up the escalation advice; ``None``
-    turns the advice off.
+    ``tiers`` maps each generic tier to the harness's own model name, or ``None``
+    to name none (the ``model-routing`` rule says what runs then).
+    ``relative_cost`` is the cost of one token on each tier relative to the
+    others; it is read only when a run is compared against a single-tier
+    baseline. ``failure_streak`` is how many failures of one tool in a row bring
+    up the escalation advice; ``None`` turns the advice off.
     """
 
     strategy: str = DEFAULT_ROUTING_STRATEGY
@@ -611,6 +620,8 @@ class CanonicalProfile:
         install: Whether install writes a harness whose tool was not found.
         workspace: Workspace and plans configuration.
         orchestration: Delegation, model routing and limit settings.
+        instructions: The user's standing instructions and which harness gets
+            which section (:mod:`apothem.lib.user_instructions`).
         settings: The work-setting blocks (:data:`SETTING_BLOCKS`), each key
             at its value or schema default; serialized as top-level keys.
     """
@@ -627,6 +638,9 @@ class CanonicalProfile:
     exclude_harnesses: tuple[str, ...] = ()
     install: InstallPolicy = InstallPolicy()
     workspace: WorkspaceConfig = WorkspaceConfig()
+    instructions: InstructionsConfig = dataclasses.field(
+        default_factory=InstructionsConfig
+    )
     settings: Mapping[str, Mapping[str, Any]] = dataclasses.field(
         default_factory=setting_defaults
     )
@@ -661,6 +675,7 @@ class CanonicalProfile:
             "exclude_harnesses": list(self.exclude_harnesses),
             "install": self.install.to_dict(),
             "workspace": self.workspace.to_dict(),
+            "instructions": self.instructions.to_dict(),
         }
         for block in SETTING_BLOCKS:
             payload[block] = copy.deepcopy(dict(self.settings.get(block) or {}))
@@ -830,11 +845,15 @@ def resolve_profile_path(profile: str | Path | None) -> Path:
     return Path(os.path.abspath(selected.expanduser()))  # noqa: PTH100
 
 
-def load_profile_file(profile_path: Path) -> CanonicalProfile:
+def load_profile_file(
+    profile_path: Path, *, instructions: bool = True
+) -> CanonicalProfile:
     """Read, validate, and normalize a profile YAML file.
 
     Args:
         profile_path: The YAML file to read; ``~`` is expanded.
+        instructions: Read the file with the user's standing instructions too. A
+            caller that is about to write that file passes ``False``.
 
     Returns:
         The validated profile with every default filled in.
@@ -877,7 +896,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
                 message="The profile cannot be read.",
                 profile_path=str(resolved),
                 field="profile",
-                reason=str(exc),
+                reason=error_text(exc),
                 fix="Check the profile path and file permissions.",
             )
         ) from exc
@@ -940,7 +959,59 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
             )
         )
 
-    return validate_profile(raw_profile, profile_path=resolved)
+    profile = validate_profile(raw_profile, profile_path=resolved)
+    if not instructions:
+        return profile
+    return dataclasses.replace(
+        profile, instructions=_read_instructions(profile.instructions, resolved)
+    )
+
+
+def _read_instructions(
+    config: InstructionsConfig, profile_path: Path
+) -> InstructionsConfig:
+    """Return *config* with the text of the file it names.
+
+    No file at the default place means the user has no standing instructions.
+    A file the profile names must be there.
+    """
+    file = config.file
+    if file is None:
+        return config
+    default = os.path.realpath(resolve_profile_path(None))
+    config = dataclasses.replace(
+        config, another_profile=os.path.realpath(profile_path) != default
+    )
+    path = Path(file)
+    try:
+        path = locate(file, profile_path)
+        if file == DEFAULT_FILE and not os.path.lexists(path):
+            return dataclasses.replace(config, path=str(path))
+        text = read_text(path)
+    except InstructionsFileError as exc:
+        raise ProfileValidationError(
+            ProfileDiagnostic(
+                code="profile.instructions_unreadable",
+                message="The user's standing instructions cannot be read.",
+                profile_path=str(path),
+                field="instructions.file",
+                reason=exc.reason,
+                fix=f"{exc.fix} To go without it, run: "
+                "apothem profile set instructions.file null",
+            )
+        ) from exc
+    problems = _managed_block_marker_problems({"instructions": text}, path)
+    if problems:
+        raise ProfileValidationError(
+            dataclasses.replace(
+                problems[0],
+                message="The user's standing instructions cannot be used.",
+                field="instructions.file",
+                fix=f"Take that marker line out of {path}: keep your own text there,"
+                " not a file Apothem wrote.",
+            )
+        )
+    return dataclasses.replace(config, text=text, path=str(path))
 
 
 def current_schema_version() -> int:
@@ -1555,6 +1626,7 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
     workspace = _mapping(profile.get("workspace"))
     harnesses = _mapping(profile.get("harnesses"))
     install = _mapping(profile.get("install"))
+    instructions = _mapping(profile.get("instructions"))
 
     normalized_harnesses: dict[str, Mapping[str, Any]] = {}
     for harness_id in sorted(harnesses, key=_harness_sort_key):
@@ -1623,6 +1695,16 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
             or DEFAULT_WORKSPACE_DIRECTORY_NAME,
             scope=_normalize_scalar(workspace.get("scope")) or DEFAULT_WORKSPACE_SCOPE,
         ),
+        instructions=InstructionsConfig(
+            file=_optional_scalar(instructions.get("file", DEFAULT_FILE)),
+            only_for={
+                str(title): tuple(normalize_harness_id(item) for item in _sequence(ids))
+                for title, ids in _mapping(instructions.get("only_for")).items()
+            },
+            text=str(instructions.get("text") or ""),
+            path=str(instructions.get("path") or ""),
+            another_profile=instructions.get("another_profile") is True,
+        ),
         settings=coerce_settings(profile),
     )
 
@@ -1635,6 +1717,11 @@ def normalize_harness_id(value: object) -> str:
 def normalize_language(value: object) -> str | None:
     """Return the language preference in lower case, or None when it is empty."""
     return _normalize_scalar(value).lower() or DEFAULT_LANGUAGE
+
+
+def token_shaped(text: str) -> bool:
+    """Return True when *text* holds a string shaped like an access token."""
+    return any(pattern.search(text) for pattern in _TOKEN_PATTERNS)
 
 
 def redact_value(value: object, *, field_path: tuple[object, ...] = ()) -> object:

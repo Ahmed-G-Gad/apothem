@@ -40,6 +40,7 @@ from apothem.cli._helpers import (
     _profile_error,
     _profile_scaffold_text,
     _refuse_profile_outside_home,
+    _refused_by_system,
     _render_blast_radius,
     _resolve_profile_path,
     _resolve_project_root,
@@ -49,7 +50,12 @@ from apothem.cli._helpers import (
     _write_profile_text_safely,
     kept_listing,
 )
+from apothem.cli._instructions_report import (
+    repeated_text_advisories,
+    text_advisories,
+)
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import require_ledger
 from apothem.cli._presence_gate import NO_TOOL_REASON, GateOutcome, resolve_policy
 from apothem.cli._user_level_report import (
     is_project_scope,
@@ -65,8 +71,11 @@ from apothem.harnesses._shared.install_driver import (
 from apothem.harnesses._shared.install_driver_blocks import LEFT_AS_IS
 from apothem.harnesses._shared.install_driver_materialize import raise_on_error
 from apothem.harnesses._shared.install_driver_types import ADVISORY, NOTICE
+from apothem.harnesses._shared.user_instructions_copy import planned_copy
 from apothem.lib import home_write_guard
 from apothem.lib.clean_slate import CleanSlateResult
+from apothem.lib.error_text import error_text
+from apothem.lib.harness_registry import package_key_for_public_id
 from apothem.lib.install_advisories import (
     adoption_advisories,
     hook_review_advisories,
@@ -75,8 +84,14 @@ from apothem.lib.install_advisories import (
     shared_root_advisories,
 )
 from apothem.lib.next_command import inline_command
-from apothem.lib.profile import ProfileValidationError, validate_profile
+from apothem.lib.profile import (
+    ProfileValidationError,
+    coerce_profile,
+    resolve_profile_path,
+    validate_profile,
+)
 from apothem.lib.propagation import user_home
+from apothem.lib.user_instructions import DEFAULT_FILE
 
 
 @dataclass(frozen=True)
@@ -239,7 +254,19 @@ def _materialize(
 
     clean_result: CleanSlateResult | None = None
     if clean:
-        proceed, clean_result = _clean_slate_phase(run, assume_yes=assume_yes)
+        named = inputs.shared_profile.get("instructions", {}).get("path")
+        # The default files are kept too when this profile turns them off or
+        # names another: they hold the user's own words.
+        own_texts = {
+            path.with_name(DEFAULT_FILE)
+            for path in (run.profile_path, resolve_profile_path(None))
+        }
+        own_texts |= {Path(named)} if named else set()
+        proceed, clean_result = _clean_slate_phase(
+            run,
+            assume_yes=assume_yes,
+            instructions=tuple(sorted(own_texts)),
+        )
         if not proceed:
             return
 
@@ -286,8 +313,10 @@ def _load_run_inputs(
     The selection passes through the tool-presence gate before the project
     check and the adapter load. On a first run the gate runs before the
     starter profile is written (with the profile's defaults), so a refusal
-    writes nothing. Returns ``None`` after emitting the expected error when
-    any step fails.
+    writes nothing. Every selected harness must have an install ledger that
+    can be read and added to, before the clean-slate removal and the first
+    write to that harness's files. Returns ``None`` after emitting the expected
+    error when any step fails.
     """
     first_run_entry: dict[str, object] | None = None
     try:
@@ -308,6 +337,8 @@ def _load_run_inputs(
             )
             for harness_id in gate.kept
         ]
+        for harness_id in gate.kept:
+            require_ledger(harness_id, writing=True)
     except ProfileValidationError as exc:
         run.fail(_profile_error(exc))
         return None
@@ -342,6 +373,17 @@ def _gated_selection(
     )
 
 
+def _private_copies(inputs: _RunInputs) -> list[tuple[str, Path]]:
+    """Return the personal files that get a copy of the standing instructions."""
+    found: list[tuple[str, Path]] = []
+    for harness_id, _ in inputs.adapters:
+        key = package_key_for_public_id(harness_id)
+        path = planned_copy(key, inputs.shared_profile, inputs.project_root)
+        if path is not None:
+            found.append((harness_id, path))
+    return found
+
+
 def _disclose_blast_radius(
     run: _RunContext, inputs: _RunInputs, *, assume_yes: bool
 ) -> None:
@@ -352,8 +394,9 @@ def _disclose_blast_radius(
     home directory, a surprise worth disclosing before any byte is written.
     The grouped preview prints in plain mode. Besides the project files and the
     home-rooted adapters it lists the shared user-home folders the project-scope
-    adapters write (skills and the rules and templates they cite), because those
-    land outside the project root too. When the selection writes outside the
+    adapters write (skills and the rules and templates they cite) and the
+    personal files that get a copy of the user's standing instructions, because
+    those land outside the project root too. When the selection writes outside the
     supplied project root, an interactive confirmation guards the home-rooted
     writes. --yes, a non-interactive context, --dry-run, and
     --format json each bypass the prompt (dry-run and json still print/return
@@ -363,6 +406,7 @@ def _disclose_blast_radius(
     if not (run.is_batch and run.verb_present == "install" and run.fmt != "json"):
         return
     within, outside = _partition_blast_radius(inputs.adapters, inputs.project_root)
+    outside += _private_copies(inputs)
     shared = shared_folders(inputs.adapters)
     _render_blast_radius(run.con, within, outside, inputs.project_root, shared)
     if (
@@ -416,7 +460,10 @@ def _record_run_advisories(
     # a remote host, or a literal credential in headers/env would be copied into
     # every harness config that takes MCP servers. Advisory only, printed once.
     # An install also names the dry run that brings unfinished work in.
+    # The same goes for the user's standing instructions: a token in the text, or a
+    # section title that names nothing.
     notes = mcp_profile_advisories(inputs.shared_profile, run.profile_path)
+    notes.extend(text_advisories(coerce_profile(inputs.shared_profile).instructions))
     if run.verb_present == "install":
         notes.extend(adoption_advisories(inputs.project_root))
     for advisory in notes:
@@ -503,6 +550,13 @@ def _materialize_harness(
     except _CliUserError as exc:
         _fail_with_totals(run, totals, exc.to_dict(), project_root)
         return False
+    except home_write_guard.RealHomeWriteError:
+        raise
+    except OSError as exc:
+        # A folder, lock or ledger the system refused; the pass wrote nothing or
+        # undid its writes.
+        _fail_with_totals(run, totals, _refused_by_system(exc), project_root)
+        return False
 
     if materialization is not None:
         materialization = _with_commands(
@@ -541,6 +595,15 @@ def _materialize_harness(
     shared_advisories.extend(
         instruction_override_advisories(harness_id, home=user_home())
     )
+    # The user's own older copy of their instructions in the same file.
+    if materialization is not None:
+        shared_advisories.extend(
+            repeated_text_advisories(
+                harness_id,
+                coerce_profile(inputs.shared_profile).instructions,
+                materialization,
+            )
+        )
     totals.warnings.extend(shared_advisories)
     if run.fmt != "json":
         _print_harness_outcome(
@@ -615,7 +678,9 @@ def _print_harness_outcome(
     # trusted markup: a bracketed path segment would otherwise crash
     # or restyle the Rich rendering.
     if materialization is not None and materialization.warnings:
-        _print_adapter_warnings(run, harness_id, materialization)
+        print_adapter_warnings(
+            run.con, harness_id, materialization, verbose=run.verbose
+        )
     if materialization is not None:
         # A line the operator needs on a normal run, carried by a result with
         # a normal outcome so it stays out of the JSON warnings array.
@@ -650,8 +715,8 @@ def _print_harness_outcome(
         )
 
 
-def _print_adapter_warnings(
-    run: _RunContext, harness_id: str, materialization: MaterializationRun
+def print_adapter_warnings(
+    con: Console, harness_id: str, run: MaterializationRun, *, verbose: bool
 ) -> None:
     """Print an adapter's warnings: each one under --verbose, else grouped.
 
@@ -663,17 +728,17 @@ def _print_adapter_warnings(
     install advisories do.
     """
     capability_count = 0
-    for warning in materialization.warnings:
+    for warning in run.warnings:
         if warning.detail.get(ADVISORY):
-            run.con.print(f"[yellow]Note:[/] {harness_id} - {escape(warning.message)}")
+            con.print(f"[yellow]Note:[/] {harness_id} - {escape(warning.message)}")
             continue
-        if not run.verbose and warning.operation == "capability_projection":
+        if not verbose and warning.operation == "capability_projection":
             capability_count += 1
             continue
-        run.con.print(f"[yellow]Warning:[/] {harness_id} - {escape(warning.message)}")
+        con.print(f"[yellow]Warning:[/] {harness_id} - {escape(warning.message)}")
     if capability_count:
         noun = "capability" if capability_count == 1 else "capabilities"
-        run.con.print(
+        con.print(
             f"[dim]Note:[/] {harness_id} - {capability_count} {noun} "
             "not installed; pass --verbose for detail"
         )
@@ -802,7 +867,7 @@ def _first_run_profile(
             code="profile.write_failed",
             message="Apothem could not create the starter profile.",
             field="profile",
-            reason=str(exc),
+            reason=error_text(exc),
             fix="Check the profile path and directory permissions, or pass "
             "an existing profile with --profile PATH.",
         ) from exc
@@ -864,7 +929,7 @@ def _dry_run_materialization(
                 code="materialization.plan_failed",
                 message="Apothem could not plan the dry run.",
                 field="harness",
-                reason=str(exc),
+                reason=error_text(exc),
                 fix="Check the harness name and the --project folder, then run the "
                 "command again.",
             ) from exc

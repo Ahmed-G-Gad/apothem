@@ -19,6 +19,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 
 from .install_driver_blocks import ANOTHER_BLOCK, UNCLEAR_BLOCK, stray_begin_warnings
@@ -301,7 +302,7 @@ def end_other_spellings(
             ledger = install_ledger.ledger_path(harness_name)
             message = (
                 f"{ledger}: the uninstall removed what the install under {other} "
-                f"wrote, but could not record that install's end ({exc}). Status "
+                f"wrote, but could not record that install's end ({error_text(exc)}). Status "
                 "and verify still count it, and it keeps the shared folders, "
                 f"until an uninstall runs for {other}"
             )

@@ -123,6 +123,10 @@
       "$ref": "#/$defs/install",
       "default": {}
     },
+    "instructions": {
+      "$ref": "#/$defs/instructions",
+      "default": {}
+    },
     "workspace": {
       "$ref": "#/$defs/workspace",
       "default": {}
@@ -337,6 +341,33 @@
         }
       }
     },
+    "instructions": {
+      "type": "object",
+      "description": "The user's own standing instructions: the text every assistant should follow, kept once in a Markdown file. Install and update carry it into each harness's instruction file. A harness installed in a project gets a private copy in the home where its vendor documents one; the project's files only say where the user's file is.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "file": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "default": "user-instructions.md",
+          "description": "The Markdown file with the instructions. A relative path starts at the profile's folder. Without the default file there are no instructions; a file named here must exist. null carries none."
+        },
+        "only_for": {
+          "type": "object",
+          "description": "Section title -> the harnesses that get that section; every other section goes to all. A title is the text of a heading, or the name of a <tag> that is alone on its line, in any letter case.",
+          "default": {},
+          "propertyNames": {"minLength": 1},
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/harnessId"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
     "workspace": {
       "type": "object",
       "description": "Where apothem install creates the shared data stores (memory, contexts, learning); git ignores them, except the Markdown files in memory. One directory shared across every harness; never per-harness. Plans, goals and coverage notes always stay in <project-root>/.apothem/.",
@@ -452,7 +483,7 @@
     "tierModel": {
       "type": ["string", "null"],
       "minLength": 1,
-      "description": "The harness's own model id for this tier, or null to leave the harness's choice alone."
+      "description": "The harness's own model name for this tier, or null to name none."
     },
     "tierCost": {
       "type": "number",
@@ -468,7 +499,7 @@
         "orchestrator": {
           "type": "boolean",
           "default": true,
-          "description": "Keep the main thread lean: hand searches, reviews and parallel work to subagents."
+          "description": "Keep the main thread lean: hand broad searches, independent reviews and separable work to subagents, and do small work directly."
         },
         "blender": {
           "type": "boolean",
@@ -528,13 +559,14 @@
             },
             "tiers": {
               "type": "object",
-              "description": "Generic tier to the harness's own model id. null leaves the harness's choice alone.",
+              "description": "Generic tier to the harness's own model name, cheapest first. null names no model: a null peak takes the deep entry; any other work runs on a family the harness offers for it when that costs less than the model in use, else on the harness's default.",
               "additionalProperties": false,
               "default": {},
               "properties": {
                 "fast": {"$ref": "#/$defs/tierModel", "default": null},
                 "balanced": {"$ref": "#/$defs/tierModel", "default": null},
-                "deep": {"$ref": "#/$defs/tierModel", "default": null}
+                "deep": {"$ref": "#/$defs/tierModel", "default": null},
+                "peak": {"$ref": "#/$defs/tierModel", "default": null}
               }
             },
             "relative_cost": {
@@ -545,7 +577,8 @@
               "properties": {
                 "fast": {"$ref": "#/$defs/tierCost", "default": 1},
                 "balanced": {"$ref": "#/$defs/tierCost", "default": 5},
-                "deep": {"$ref": "#/$defs/tierCost", "default": 25}
+                "deep": {"$ref": "#/$defs/tierCost", "default": 25},
+                "peak": {"$ref": "#/$defs/tierCost", "default": 50}
               }
             }
           }

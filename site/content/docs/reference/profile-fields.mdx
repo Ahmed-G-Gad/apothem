@@ -133,11 +133,13 @@ The table is generated from `src/apothem/schemas/profile.schema.json`.
 | `harnesses.<name>.orchestration.routing.relative_cost.balanced` | number, above 0 | — | Overrides `orchestration.routing.relative_cost.balanced`. |
 | `harnesses.<name>.orchestration.routing.relative_cost.deep` | number, above 0 | — | Overrides `orchestration.routing.relative_cost.deep`. |
 | `harnesses.<name>.orchestration.routing.relative_cost.fast` | number, above 0 | — | Overrides `orchestration.routing.relative_cost.fast`. |
+| `harnesses.<name>.orchestration.routing.relative_cost.peak` | number, above 0 | — | Overrides `orchestration.routing.relative_cost.peak`. |
 | `harnesses.<name>.orchestration.routing.strategy` | `task-class`, `execution`, `composite` | — | Overrides `orchestration.routing.strategy`. |
 | `harnesses.<name>.orchestration.routing.tiers` | object | — | Overrides `orchestration.routing.tiers`. |
 | `harnesses.<name>.orchestration.routing.tiers.balanced` | string or null | — | Overrides `orchestration.routing.tiers.balanced`. |
 | `harnesses.<name>.orchestration.routing.tiers.deep` | string or null | — | Overrides `orchestration.routing.tiers.deep`. |
 | `harnesses.<name>.orchestration.routing.tiers.fast` | string or null | — | Overrides `orchestration.routing.tiers.fast`. |
+| `harnesses.<name>.orchestration.routing.tiers.peak` | string or null | — | Overrides `orchestration.routing.tiers.peak`. |
 | `harnesses.<name>.orchestration.team_failure_threshold` | integer, at least 1 | — | Overrides `orchestration.team_failure_threshold`. |
 | `harnesses.<name>.orchestration.trace_exporter` | `none`, `otlp` | — | Overrides `orchestration.trace_exporter`. |
 | `harnesses.<name>.preferences` | object | — | Overrides `preferences`. |
@@ -158,6 +160,9 @@ The table is generated from `src/apothem/schemas/profile.schema.json`.
 | `install` | object | — | How apothem install treats a harness whose tool is not found on this machine. By default install, quickstart and an update that would create a new install skip (with --harness all) or refuse (with a named harness) a harness whose tool was not found. Like exclude_harnesses, this block selects which harnesses a run writes and is never projected into a harness's configuration. |
 | `install.assume_present` | array | `[]` | Harness ids counted as found in every case, for a tool installed where Apothem does not look. |
 | `install.include_absent` | boolean | `false` | Install every selected harness whether or not its tool was found, as --include-absent and APOTHEM_INCLUDE_ABSENT=1 do. The flag and the environment variable take precedence over this key. |
+| `instructions` | object | — | The user's own standing instructions: the text every assistant should follow, kept once in a Markdown file. Install and update carry it into each harness's instruction file. A harness installed in a project gets a private copy in the home where its vendor documents one; the project's files only say where the user's file is. |
+| `instructions.file` | string or null | `user-instructions.md` | The Markdown file with the instructions. A relative path starts at the profile's folder. Without the default file there are no instructions; a file named here must exist. null carries none. |
+| `instructions.only_for` | object | `{}` | Section title -&gt; the harnesses that get that section; every other section goes to all. A title is the text of a heading, or the name of a &lt;tag&gt; that is alone on its line, in any letter case. |
 | `issue` | object | — | Settings for the issue-lifecycle skill. |
 | `issue.reply_max_lines` | integer, at least 1 | `12` | Most lines in the draft reply that asks a reporter for missing details. |
 | `mcp_servers` | object | `{}` | MCP server inventory keyed by server name: the canonical cross-harness portability surface for Model Context Protocol servers. |
@@ -196,7 +201,7 @@ The table is generated from `src/apothem/schemas/profile.schema.json`.
 | `orchestration.max_agent_depth` | integer or null, at least 1 | `null` | How many levels deep agents may start further agents: 1 means only the main thread starts agents. null means the harness's own limit. |
 | `orchestration.max_parallel_agents` | integer or null, at least 1 | `null` | Most subagents running at once. null means as many as the task needs. |
 | `orchestration.notify_setup` | boolean | `true` | Show the active setup once at session start so the user can change it. |
-| `orchestration.orchestrator` | boolean | `true` | Keep the main thread lean: hand searches, reviews and parallel work to subagents. |
+| `orchestration.orchestrator` | boolean | `true` | Keep the main thread lean: hand broad searches, independent reviews and separable work to subagents, and do small work directly. |
 | `orchestration.parallel_threshold` | integer, at least 2 | `3` | Fewest independent units of work that are run as a parallel team of agents rather than one after another. |
 | `orchestration.refine_prompts` | boolean | `true` | Restate each request for its inferred intent before acting on it. |
 | `orchestration.retry_cap` | integer, at least 0 | `1` | Retries for a failed or malformed agent result, or a failed tool call, before the work moves on or escalates. |
@@ -207,11 +212,13 @@ The table is generated from `src/apothem/schemas/profile.schema.json`.
 | `orchestration.routing.relative_cost.balanced` | number, above 0 | `5` | Relative cost of one token on this tier; any positive number. |
 | `orchestration.routing.relative_cost.deep` | number, above 0 | `25` | Relative cost of one token on this tier; any positive number. |
 | `orchestration.routing.relative_cost.fast` | number, above 0 | `1` | Relative cost of one token on this tier; any positive number. |
+| `orchestration.routing.relative_cost.peak` | number, above 0 | `50` | Relative cost of one token on this tier; any positive number. |
 | `orchestration.routing.strategy` | `task-class`, `execution`, `composite` | `composite` | task-class picks a tier from the kind of task; execution adjusts from recent tool results; composite does the first, then the second. |
-| `orchestration.routing.tiers` | object | — | Generic tier to the harness's own model id. null leaves the harness's choice alone. |
-| `orchestration.routing.tiers.balanced` | string or null | `null` | The harness's own model id for this tier, or null to leave the harness's choice alone. |
-| `orchestration.routing.tiers.deep` | string or null | `null` | The harness's own model id for this tier, or null to leave the harness's choice alone. |
-| `orchestration.routing.tiers.fast` | string or null | `null` | The harness's own model id for this tier, or null to leave the harness's choice alone. |
+| `orchestration.routing.tiers` | object | — | Generic tier to the harness's own model name, cheapest first. null names no model: a null peak takes the deep entry; any other work runs on a family the harness offers for it when that costs less than the model in use, else on the harness's default. |
+| `orchestration.routing.tiers.balanced` | string or null | `null` | The harness's own model name for this tier, or null to name none. |
+| `orchestration.routing.tiers.deep` | string or null | `null` | The harness's own model name for this tier, or null to name none. |
+| `orchestration.routing.tiers.fast` | string or null | `null` | The harness's own model name for this tier, or null to name none. |
+| `orchestration.routing.tiers.peak` | string or null | `null` | The harness's own model name for this tier, or null to name none. |
 | `orchestration.team_failure_threshold` | integer, at least 1 | `2` | Failed agents in one team, after retries, at which the team result is reported as degraded. |
 | `orchestration.trace_exporter` | `none`, `otlp` | `none` | Where run traces go. none keeps traces local, as JSON Lines in the workspace only; otlp also exports them over OpenTelemetry (OTLP). |
 | `plan` | object | — | Size limits for one phase of a plan, past any of which it is split, how often progress is written, how long a hand-off is, and the size at which a plan suite counts as medium or large. |

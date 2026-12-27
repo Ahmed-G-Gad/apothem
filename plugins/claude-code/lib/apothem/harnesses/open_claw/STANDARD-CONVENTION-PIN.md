@@ -373,6 +373,7 @@ Retrieved 2026-11-03.
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic at 85% of the window, after a silent turn that saves notes to memory (on by default), and `/compact`. Evidence: <https://docs.openclaw.ai/concepts/compaction.md>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.openclaw.ai/tools/thinking>, <https://docs.openclaw.ai/tools/subagents>, <https://docs.openclaw.ai/tools/subagents/tool-reference> and <https://docs.openclaw.ai/concepts/models>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

@@ -2,7 +2,7 @@
 title: "doctor"
 description: "apothem doctor 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "b63831950fa1fb98"
+sourceHash: "e4e1e7deb71dc197"
 ---
 
 检查 Apothem 在本机安装的一切：共享配置档案、每个已安装的工具，以及其钩子能否启动。[`apothem verify`](/docs/cli-reference/verify) 只检查你选定的工具。
@@ -44,7 +44,7 @@ Apothem 标记损坏的文件会以 `harness.stray_begin` 失败，修复方法�
 ### 读不了的安装台账
 
 台账记录每次安装写入了什么。当 doctor 读不了它时，检查项 `ledger.unreadable`
-失败。把损坏的台账移到一旁（改名保留），然后运行 `update`；如果是另一个程序占用着该文件，或你没有读取权限，就让它变得可读。在此之前，标记行不清晰的文件按已安装计。
+失败。把损坏的台账移到一旁（改名保留），然后运行 `update`；如果是另一个程序占用着该文件，或你没有读取权限，就让它变得可读（见[故障排查](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)）。在此之前，标记行不清晰的文件按已安装计。
 
 ### 钩子命令
 

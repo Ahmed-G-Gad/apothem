@@ -1151,12 +1151,11 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # Grok Build rules file names no single tool as its reader, like the other shared
 # instruction files test_shared_roots.py checks.
 # These gaps are open, so the tools they name are not readers yet:
-# TODO(clarify): ~/.agents/skills/ - the 2026-10-24 vendor check found no default
-# load for Kiro and CodeBuddy (their skills pages do not mention
-# .agents/skills), Trae (the project .agents/skills folder is an opt-in setting
-# and ~/.agents/skills is not documented) or Hermes (its docs name
-# ~/.agents/skills only as a skills.external_dirs example). Antigravity is a
-# reader since CLI 1.5.16 and App 2.36.0 (see the ~/.agents/skills/ entry).
+# TODO(clarify): ~/.agents/skills/ - the vendor docs show no default load for
+# CodeBuddy (its skills page does not mention .agents/skills), Trae (the project
+# .agents/skills folder is an opt-in setting and ~/.agents/skills is not
+# documented) or Hermes (its docs name ~/.agents/skills only as a
+# skills.external_dirs example); read 2026-10-24.
 # The adapters that write the user-level rules and templates corpus besides Codex.
 SUPPORT_CO_INSTALLERS: tuple[str, ...] = (
     "cline",
@@ -1187,6 +1186,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             "antigravity",
             "gemini-cli",
             "kimi-code",
+            "kiro",
             "open-claw",
             "opencode",
             "qwen-code",
@@ -1200,6 +1200,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
             "https://docs.grok.com/build/agents-window/skills",
             "https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html",
+            "https://kiro.dev/docs/skills/",
             "https://docs.openclaw.ai/tools/skills",
             "https://opencode.ai/docs/skills/",
             "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/",
@@ -1214,10 +1215,13 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         # folder and warns when the variable moves the root.
         # Open-Claw indexes ~/.agents/skills only under its default state
         # directory; with OPENCLAW_STATE_DIR pointing elsewhere it skips home
-        # scoped roots such as this one. Antigravity discovers the folder from
-        # CLI 1.5.16 (2026-11-24) and App 2.36.0 (2026-11-27), per its changelog
-        # (read 2026-11-29); its customization discovery page does not list the
-        # folder yet. The Antigravity install writes its skills into its own
+        # scoped roots such as this one. Kiro CLI loads the folder from 3.7.1
+        # (2026-11-27), and a skill of the same name in ~/.kiro/skills/, which the
+        # Kiro install writes, wins, so Kiro lists each Apothem skill once; the
+        # skills page names only the CLI (read 2026-12-26). Antigravity discovers
+        # the folder from CLI 1.5.16 (2026-11-24) and App 2.36.0 (2026-11-27), per
+        # its changelog, and its customization discovery page lists it (read
+        # 2026-12-26). The Antigravity install writes its skills into its own
         # plugin, where that page names them apothem:<skill> "so they don't
         # conflict with your other skills"; its plugins pages give the
         # unprefixed /<skill-name> instead. Under the prefixed form, on a machine
@@ -1228,6 +1232,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         # harness registry page and the Antigravity pin describe both readings.
         reader_conditions={
             "antigravity": "only in CLI 1.5.16, App 2.36.0 or later",
+            "kiro": "only in Kiro CLI 3.7.1 or later",
             "open-claw": "only under its default state directory",
         },
     ),

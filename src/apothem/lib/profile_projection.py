@@ -5,7 +5,7 @@ two surfaces a harness adapter materializes:
 
 - a Markdown *managed-block body* (identity / preferences / rules / seriousness
   / opted-in behaviors / orchestration / work settings changed from their
-  defaults) folded into an instruction anchor via the sentinel merge
+  defaults / the user's standing instructions) folded into an instruction anchor via the sentinel merge
   primitives, and
 - a *native-config fragment* (MCP server inventory + preferences) for the
   adapters that render their own config file and own a file MCP surface.
@@ -18,16 +18,26 @@ profile was validated and then discarded.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Final
 
+from apothem.lib.harness_instruction_files import INSTRUCTION_FILES
 from apothem.lib.harness_materializer import (
     MarkdownProfileFields,
     extract_markdown_fields,
 )
+from apothem.lib.harness_model_controls import control_lines
 from apothem.lib.harness_registry import get_harness_entry
-from apothem.lib.profile import setting_changes
+from apothem.lib.profile import ROUTING_TIERS, setting_changes
+from apothem.lib.user_instructions import (
+    InstructionsConfig,
+    for_harness,
+    instruction_lines,
+    pointer_lines,
+    version_line,
+)
 
 # Human-readable label per enforcement flag, mirroring the schema descriptions.
 # Default-off flags emit no prose, so a clean install renders no behaviors block.
@@ -62,33 +72,77 @@ class ProjectedSurfaces:
 
     ``managed_block_body`` is the Markdown folded into an instruction anchor
     (identity / preferences / rules / opted-in behaviors / an MCP-server
-    reference list). The MCP inventory is *materialized* into native config only
-    by the adapters that render their own config file (opencode, qwen_code,
-    hermes), via the ``mcp_servers_for`` / ``render_mcp_*`` helpers; for every
+    reference list / the user's standing instructions). The MCP inventory is
+    *materialized* into native config only by the adapters that render their own
+    config file (opencode, qwen_code, hermes), via the ``mcp_servers_for`` / ``render_mcp_*`` helpers; for every
     other adapter it appears as instruction-context reference in this block.
+    ``standing_instructions`` is the end of that body: the section with the user's
+    own text, or empty.
     """
 
     managed_block_body: str
+    standing_instructions: str = ""
 
 
-def project(profile_for_harness: dict[str, Any], harness_id: str) -> ProjectedSurfaces:
+def project(
+    profile_for_harness: dict[str, Any], harness_id: str, root: Path | None = None
+) -> ProjectedSurfaces:
     """Project a per-harness-resolved profile into the managed-block surface.
 
     *profile_for_harness* is the output of ``CanonicalProfile.for_harness(...)``:
     a merged dict carrying identity / preferences / rules / seriousness /
     enforcement / mcp_servers. *harness_id* is the public adapter id: on a
     harness where Apothem registers no session-start hook, the body asks the
-    assistant to state the setup itself (:func:`has_session_start_hook`).
+    assistant to state the setup itself (:func:`has_session_start_hook`). *root* is
+    the folder an install in the home writes in; by default, the one in use.
 
     Returns:
         The surfaces, holding the body of the managed block without its markers.
     """
     fields = extract_markdown_fields(profile_for_harness)
     mcp_names = sorted((profile_for_harness.get("mcp_servers") or {}).keys())
+    body = _render_managed_block_body(
+        fields,
+        mcp_names,
+        session_hook=has_session_start_hook(harness_id),
+        controls=control_lines(harness_id),
+    )
+    standing = _standing_instructions(fields.instructions, harness_id, body, root)
     return ProjectedSurfaces(
-        managed_block_body=_render_managed_block_body(
-            fields, mcp_names, session_hook=has_session_start_hook(harness_id)
-        ),
+        "\n".join([body, "", *standing]) if standing else body,
+        "\n".join(standing),
+    )
+
+
+def _standing_instructions(
+    config: InstructionsConfig, harness_id: str, body: str, root: Path | None
+) -> list[str]:
+    """Return the section with the user's own instructions, after *body*.
+
+    It comes last, so a long text hides none of the short settings before it.
+    A file inside a project gets the line that says where the user's file is, or
+    nothing when no section is for the harness. A home file that no section is for
+    gets only the version, so its copy counts as current.
+    """
+    entry = INSTRUCTION_FILES.get(harness_id)
+    if entry is None or not config.text:
+        return []
+    wanted = for_harness(config, harness_id)
+    if entry.carrier != "anchor":
+        return pointer_lines(config) if wanted else []
+    if not wanted:
+        return [version_line(config)]
+    if entry.misplaced(root) is not None:
+        return pointer_lines(config)
+    limit, measure = entry.room(root), entry.measure(root)
+    if limit is not None:
+        limit = max(limit - measure(body), 0)
+    return instruction_lines(
+        config,
+        harness_id,
+        get_harness_entry(harness_id).display_name,
+        limit=limit,
+        measure=measure,
     )
 
 
@@ -116,7 +170,11 @@ def has_session_start_hook(harness_id: str) -> bool:
 
 
 def _render_managed_block_body(
-    fields: MarkdownProfileFields, mcp_names: list[str], *, session_hook: bool
+    fields: MarkdownProfileFields,
+    mcp_names: list[str],
+    *,
+    session_hook: bool,
+    controls: Sequence[str],
 ) -> str:
     """Render the managed-block Markdown, omitting fields with no value."""
     lines: list[str] = [
@@ -157,7 +215,9 @@ def _render_managed_block_body(
         lines += [f"- {label}" for label in opted_in]
     if fields.orchestration:
         lines += ["", "## Orchestration", ""]
-        lines += orchestration_lines(fields.orchestration, session_hook=session_hook)
+        lines += orchestration_lines(
+            fields.orchestration, session_hook=session_hook, controls=controls
+        )
     changed = setting_lines(fields.settings, fields.orchestration)
     if changed:
         lines += ["", "## Settings", ""]
@@ -183,8 +243,31 @@ def _percent(value: object, what: str) -> str:
     return f"{what} off" if off else f"{what} at {value}%"
 
 
+def _routing_text(orchestration: Mapping[str, Any]) -> str:
+    """Say how the ``model-routing`` rule is set, and which model each tier names.
+
+    With the blender off the rule does not apply, so an unset tier says nothing.
+    """
+    routing = orchestration.get("routing") or {}
+    tiers = routing.get("tiers") or {}
+    models = {tier: tiers.get(tier) for tier in ROUTING_TIERS}
+    models["peak"] = models["peak"] or models["deep"]
+    named = ", ".join(f"{tier} = {model}" for tier, model in models.items() if model)
+    unset = ", ".join(tier for tier, model in models.items() if not model)
+    parts = [f"{routing.get('strategy')}, {routing.get('escalation')}", named]
+    if unset and orchestration.get("blender"):
+        parts.append(
+            f"no model set for {unset} (pass a family this tool offers for such work"
+            " when it costs less than the model in use, else pass none)"
+        )
+    return "; ".join(part for part in parts if part)
+
+
 def orchestration_lines(
-    orchestration: Mapping[str, Any], *, session_hook: bool = True
+    orchestration: Mapping[str, Any],
+    *,
+    session_hook: bool = True,
+    controls: Sequence[str] = (),
 ) -> list[str]:
     """Render the orchestration settings as the managed block's bullet lines.
 
@@ -192,19 +275,16 @@ def orchestration_lines(
     values the rules read (``model-routing``, ``agent-orchestration``,
     ``context-management-protocol``), so the agent never has to guess them.
     Without a *session_hook* no hook can show the setup, so while
-    ``notify_setup`` is on one line asks the assistant to state it.
+    ``notify_setup`` is on one line asks the assistant to state it. *controls* are
+    the harness's lines from
+    :func:`~apothem.lib.harness_model_controls.control_lines`, shown while the
+    blender is on.
 
     Returns:
         Markdown bullet lines, without newlines.
     """
-    routing = orchestration.get("routing") or {}
     limits = orchestration.get("limits") or {}
-    tiers = routing.get("tiers") or {}
     cap = orchestration.get("max_parallel_agents")
-    tier_text = ", ".join(
-        f"{tier} = {tiers.get(tier) or 'harness default'}"
-        for tier in ("fast", "balanced", "deep")
-    )
     depth = orchestration.get("max_agent_depth")
     nesting = (
         [f"- **Agent depth:** at most {depth} (1 = only the main thread starts agents)"]
@@ -236,14 +316,15 @@ def orchestration_lines(
     )
     return [
         f"- **Orchestrator:** {_on_off(orchestration.get('orchestrator'))}"
-        " (hand searches, reviews and parallel work to subagents)",
+        " (hand broad searches, independent reviews and separable work to subagents;"
+        " do small work directly)",
         f"- **Blender:** {_on_off(orchestration.get('blender'))}"
         " (pick a model tier and effort per task)",
         "- **Parallel agents:** "
         + (f"at most {cap}" if isinstance(cap, int) else "as many as the task needs"),
         *nesting,
-        f"- **Routing:** {routing.get('strategy')}, {routing.get('escalation')};"
-        f" {tier_text}",
+        f"- **Routing:** {_routing_text(orchestration)}",
+        *(controls if orchestration.get("blender") else ()),
         f"- **Interactive planning:** {_on_off(orchestration.get('interactive_planning'))};"
         f" **prompt refinement:** {_on_off(orchestration.get('refine_prompts'))};"
         f" **skill building:** {_on_off(orchestration.get('auto_skill_building'))}",

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from apothem.lib import home_write_guard
 from apothem.lib import install_ledger as install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import (
     HarnessRules,
@@ -66,7 +67,6 @@ from .install_driver_types import (
     skills_sharing_command_target,
 )
 from .install_driver_verify import FidelityResult as FidelityResult
-from .install_driver_verify import _profile_anchor_targets as _profile_anchor_targets
 from .install_driver_verify import check_fidelity as check_fidelity
 from .install_driver_verify import detect_install as detect_install
 from .install_driver_verify import fidelity_is_faithful as fidelity_is_faithful
@@ -235,7 +235,9 @@ def run_uninstall(
         kept_now = left_before_a_stop(results, prior=prior_results)
         done = (*prior_results, *results, *kept_now)
         run = MaterializationRun(harness_name, False, done)
-        raise MaterializationError(f"uninstall stopped: {exc}", run) from exc
+        raise MaterializationError(
+            f"uninstall stopped: {error_text(exc)}", run
+        ) from exc
     return [*results, *kept]
 
 

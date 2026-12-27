@@ -201,6 +201,7 @@ Retrieved 2026-12-21.
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic when the context fills, and `/compact`. Evidence: <https://dev.meta.ai/docs/muse-code/interactive>, read 2026-12-25.
 - Vendor memory: three scopes, each with a `MEMORY.md` index: personal project memory on the machine (the default), project memory in `<repo>/.agents/memory/`, and personal memory across projects. Evidence: <https://dev.meta.ai/docs/muse-code/configuration.md>, read 2026-12-25.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://dev.meta.ai/docs/muse-code/configuration.md> and <https://dev.meta.ai/docs/muse-code/agents.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

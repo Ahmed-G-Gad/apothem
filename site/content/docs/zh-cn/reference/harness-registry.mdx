@@ -2,7 +2,7 @@
 title: "工具注册表"
 description: "内置 Apothem 工具适配器的技术注册表参考。"
 machineTranslated: true
-sourceHash: "dad991f106e4c181"
+sourceHash: "f4def97f95bc5e1f"
 ---
 
 Apothem 可安装到的二十个工具：各自从哪里获取文件、每类内容如何处理、哪些文件夹被多个工具读取，以及命令名称有何不同。每个工具还有[自己的页面](/docs/harnesses)。
@@ -101,7 +101,7 @@ Apothem 可安装到的二十个工具：各自从哪里获取文件、每类内
 
 | 路径 | 归属方 | 共同安装方 | 读取方 |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`、`~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | 无：已安装的技能和指令文件引用这些文件 |
 | `~/.kiro/skills/` | Kiro | 无 | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | 无 | Muse Code, OpenCode, Windsurf |
@@ -123,6 +123,7 @@ Apothem 可安装到的二十个工具：各自从哪里获取文件、每类内
 | 路径 | 读取方 | 条件 |
 | --- | --- | --- |
 | `~/.agents/skills/` | Antigravity | 自 2026 年 11 月下旬起的 CLI 和 App 版本 |
+| | Kiro | 自 2026 年 11 月下旬起的 CLI 版本。其文档没有指明 IDE 的版本 |
 | | Open-Claw | 当 `OPENCLAW_STATE_DIR` 指向另一个状态目录时不加载 |
 | | DeepSeek Harness | 当 `DSH_AGENTS_HOME` 指向另一个文件夹时不加载 |
 | `~/.kiro/skills/` | Windsurf | 当 `read_config_from.kiro` 开启时（默认开启） |
@@ -146,10 +147,11 @@ Zed 按顺序加载以下文件中第一个存在的：`.rules`、`.cursorrules`
 
 - **Windsurf 与 Kiro**：Devin 把每个技能列为 `/agents:<name>` 和 `/kiro:<name>`。[Windsurf 页面](/docs/harnesses/windsurf)说明如何关闭 Kiro 导入。
 - **Antigravity 与写入 `~/.agents/skills/` 的安装并存**：Antigravity 自己的副本在其插件中。它的文档对插件技能的名称给出两种形式：`apothem:<skill>`（每个技能列出两次），以及 `/<skill>`（两个副本同名，且未说明运行哪一个）。两者的文本相同。
+- **Kiro 与写入 `~/.agents/skills/` 的安装并存**：Kiro 把每个技能列出一次，以它自己在 `~/.kiro/skills/` 中的副本为准。
 
 ### 不共享的文件夹
 
-- `~/.codebuddy/skills/`、`~/.trae/skills/` 和 `~/.codex/agents/`：只有拥有它们的工具加载。CodeBuddy、Kiro 和 Trae 有各自的技能文件夹，因为它们的文档没有说明默认加载 `~/.agents/skills/`。Trae 只在你开启某个设置后才加载项目的 `.agents/skills/`。
+- `~/.codebuddy/skills/`、`~/.trae/skills/` 和 `~/.codex/agents/`：只有拥有它们的工具加载。CodeBuddy 和 Trae 有各自的技能文件夹，因为它们的文档没有说明默认加载 `~/.agents/skills/`；Kiro 也有自己的，因为它的文档只说明其 CLI 会加载。Trae 只在你开启某个设置后才加载项目的 `.agents/skills/`。
 - `~/.config/apothem/agents/`：只有 Cline 安装写入的参考文件。
 - `~/.claude/skills/` 和 `~/.claude/agents/`：OpenCode 读取前者，Grok Build 两者都读取，但 Claude Code 安装两者都不写入。
 

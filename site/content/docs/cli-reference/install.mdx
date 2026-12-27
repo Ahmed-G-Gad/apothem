@@ -79,8 +79,10 @@ says so. Edit it, then run [`update`](/docs/cli-reference/update).
 
 `--harness all` first lists the folders it will write: in your project, in your home
 directory, and the [shared folders](#folders-in-your-home-directory) in your home
-directory that project harnesses use. In a terminal it then asks before it writes
-outside the project. It does not ask with `--yes`, `--dry-run` or JSON output, or when
+directory that project harnesses use. Under your home directory it also names each file
+that gets a private copy of your
+[standing instructions](/docs/reference/personal-instructions). In a terminal it then asks
+before it writes outside the project. It does not ask with `--yes`, `--dry-run` or JSON output, or when
 there is no terminal; JSON output leaves out the preview too, and all but `--dry-run`
 then write.
 
@@ -103,16 +105,17 @@ tools lose their files there too:
 - A folder that `CLAUDE_CONFIG_DIR` or `CODEX_HOME` names instead of the default stays.
 - A target that is a link loses only the link, and links inside a target are not
   entered.
-- Your default profile is written back afterwards. A `--profile PATH` elsewhere is not
-  touched.
+- Your default profile and your [standing instructions](/docs/reference/personal-instructions)
+  are written back afterwards. A `--profile PATH` elsewhere is not touched.
 
 When it cannot finish, it exits 1:
 
 | Error code | Meaning |
 |---|---|
 | `clean_slate.refused` | Nothing was removed. `~/.config` leads out of your home directory, your home directory is a drive root or cannot be resolved, the backup could not be written, or there was no terminal and no `--yes`. |
-| `clean_slate.removal_failed` | It stopped partway, for example on a file another program holds open. Your profile is back, and the error names the backup. Close the program and run it again. |
+| `clean_slate.removal_failed` | It stopped partway, for example on a file another program holds open. Your profile and standing instructions are back, and the error names the backup. Close the program and run it again. |
 | `clean_slate.profile_restore_refused`, `clean_slate.profile_restore_failed` | The profile could not be written back, because of a link or a failed write. The error names the saved copy and what to do. |
+| `clean_slate.instructions_restore_failed` | Your standing instructions could not be written back. The error names the saved copy and the command that saves it again. |
 
 ## The folder a tool reads
 
@@ -208,7 +211,8 @@ file as it is" and exits `0`. It cannot show a block that would end up inside a 
 block of yours that is never closed.
 
 A [BEGIN marker with no END marker](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)
-does not stop the install. It writes its block apart from that marker and warns.
+does not stop the install. It writes its block apart from that marker and warns. It also
+warns when [a viewer shows its block as code](/docs/install/troubleshooting#a-viewer-shows-apothems-block-as-code).
 
 ### An install that fails partway
 
@@ -222,10 +226,13 @@ file goes, a changed one gets its earlier content back. The error then says
 - a file the undo could not put back, for example one another program holds open, or a
   new skill folder another install uses. The error names it after `Files written:`;
 - everything the run wrote, when only the Claude Code plugin could not be written or
-  turned on.
+  turned on, or when the install could not be recorded, for example on a full disk. The
+  next run records the files.
 
 In JSON, `files_written` and the `created` and `updated` rows list only what is still
-there. Fix what the error names, then run the command again.
+there. Fix what the error names, then run the command again. `--dry-run` and
+[`apothem diff`](/docs/cli-reference/diff) already report a file that stands where a
+folder is needed.
 
 ### A file Apothem may not write
 
@@ -237,12 +244,19 @@ and the fix: replace the link with a copy of the file it leads to, or save the f
 UTF-8. An OpenClaw workspace behind a link is
 [skipped with a warning](/docs/harnesses/open-claw) instead.
 
+### An install record it cannot read
+
+`install` and `update`, a dry run included, stop before they change a file when a selected harness's
+install record is damaged or cannot be opened. The error code is `ledger.unreadable`, and the error names
+the file and the fix (see [Troubleshooting](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)).
+
 ### Other notes
 
 | `operation` | What it tells you |
 | --- | --- |
 | `capability_projection` | What the tool has no place for. Plain output prints one count, such as `9 capabilities not projected`; `--verbose` lists each one. |
-| `user_level_write` | The folders a project install writes outside `--project`, in `paths`. |
+| `user_level_write` | The shared folders a project install writes outside `--project`, in `paths`. |
+| `user_instructions` | Which private file holds a project tool's copy of your [standing instructions](/docs/reference/personal-instructions), or why it got none. |
 | `shared_root` | Which other tools load a folder this install writes, or which install already put Apothem's files there. `role` is `owner`, `holder` or `reader`, `holders` lists the installs that use the folder, and `owner_of_record` names its owner. |
 | `hook_review` | What to do before the tool runs the hooks, such as a restart or trusting the workspace, or the risk of committing a hook file that names this machine's Python. |
 | `hook_import` | The tool also runs the hooks in Claude Code's settings files. The note names the switch that stops it, and what else the switch stops. |
@@ -272,7 +286,8 @@ commas and JSON5 syntax. So it stops for that harness, writes nothing and exits 
   something else in your file. Change it to the shape the error names, or remove it. An
   empty key is filled.
 
-When no value has to change, the file stays byte for byte as it is, comments included.
+When no value has to change, the file stays byte for byte as it is, comments included. A
+file whose lines all end in CRLF keeps those line endings when a value changes.
 
 ## Options
 

@@ -2,7 +2,7 @@
 title: "Dépannage"
 description: "Solutions aux échecs d'installation et aux problèmes d'exécution courants d'Apothem, avec le plugin, npx et le programme d'installation."
 machineTranslated: true
-sourceHash: "a4868d787327c175"
+sourceHash: "01f0d986ce63675f"
 ---
 
 Cherchez dans cette page les mots du message que vous voyez. Les chemins supposent la valeur par
@@ -524,6 +524,26 @@ sert à rien quand le message nomme des lignes de marqueur :
 | « holds 2 whole blocks between Apothem's markers » | [Un fichier contient deux blocs entre les marqueurs d'Apothem](#un-fichier-contient-deux-blocs-entre-les-marqueurs-dapothem) |
 | « Apothem cannot tell whether the marker lines in this file mark its block or text of yours » | [Apothem ne peut pas distinguer son bloc de votre texte](#apothem-ne-peut-pas-distinguer-son-bloc-de-votre-texte) |
 
+### Apothem ne peut pas lire le relevé d'installation
+
+Chaque harnais a un relevé d'installation, `~/.apothem/state/<harness>/ledger.jsonl`, avec des
+tirets bas dans le nom du dossier (`qwen_code`). Il note ce que chaque installation a
+écrit, pour qu'une désinstallation ou une annulation puisse le retirer. Quand Apothem ne peut
+pas le lire ou y écrire, `install`, `update`, `rollback` et `uninstall` s'arrêtent avant de
+changer un fichier. `diff`, `verify` et `doctor` ne font que le lire, et échouent quand ils
+ne le peuvent pas. L'erreur nomme le fichier.
+
+- **Le fichier est abîmé.** Déplacez-le dans un autre dossier, puis exécutez
+  `apothem update --harness <name>`, avec `--project <path>` pour un harnais de projet. La
+  mise à jour commence un nouveau relevé. Il n'est plus possible de revenir à une
+  installation de l'ancien.
+- **Le système n'ouvre pas le fichier.** Fermez le programme qui le garde ouvert, ou
+  donnez-y accès à votre compte, puis relancez la commande.
+- **Le message nomme le relevé d'un autre outil.** Cet outil peut utiliser les mêmes dossiers
+  partagés. Apothem laisse donc un skill tel quel, ou arrête une désinstallation, quand il ne
+  peut pas savoir à qui sont les fichiers. Réparez ce relevé, ou déplacez-le et lancez
+  `apothem update` pour cet outil, puis relancez votre commande.
+
 ### Ce qu'Apothem lit comme ses marqueurs
 
 Dans un fichier qu'il partage avec vous, Apothem garde son texte dans un seul bloc, d'une ligne
@@ -702,8 +722,10 @@ fichier vers le haut : les numéros de ligne restent donc justes au fur et à me
   bloc qui n'a pas de correction à lui.
 - Un marqueur END sans marqueur BEGIN au-dessus ne marque rien : aucune étape n'en change
   donc un.
-- Tout ancien texte d'Apothem sous une ligne que vous avez changée, jusqu'à sa ligne de marqueur END, est
-  à supprimer par vous, à la main.
+- Tout ancien texte d'Apothem sous une ligne que vous avez changée, jusqu'à sa ligne de
+  marqueur END, est à supprimer par vous, à la main. Si le bloc de code que ferme une ligne
+  de fermeture ajoutée commence dans ce texte, supprimez aussi la ligne ajoutée, car seule,
+  elle ouvrirait un bloc de code.
 - L'étape `Below line N` ferme un bloc de code à vous qui court jusqu'à la fin du
   fichier, pour que le bloc qu'Apothem y écrit ne soit pas lu comme du code.
 
@@ -712,6 +734,20 @@ bloc de code, quand le fermer à la fin du fichier pourrait ne pas fonctionner d
 visionneuses Markdown. Modifiez le fichier pour que la ligne n'ouvre aucun bloc de code, ou fermez
 le bloc de code là où votre visionneuse montre qu'il se termine. L'avertissement suivant donne alors des
 étapes numérotées.
+
+### Un afficheur montre le bloc d'Apothem comme du code
+
+L'installation a écrit son bloc, et un avertissement dit ce que le texte autour lui fait.
+L'installation elle-même est complète.
+
+- "Line 3 opens a code block that no line closes before Apothem's block" : Apothem lit
+  au-delà de cette ligne, mais un afficheur Markdown montre comme du code tout ce qui suit,
+  règles d'Apothem comprises. Ajoutez la ligne de fermeture que donne l'avertissement,
+  au-dessus de la ligne qu'il nomme.
+- "Lines 6 to 38 hold another block of Apothem's in a code block" : une installation sans
+  relevé de ce bloc n'a pas pu le distinguer d'un exemple à vous, elle en a donc écrit un
+  second. Supprimez les lignes que nomme l'avertissement. Gardez-les si vous citez ce bloc
+  exprès.
 
 ### Les hooks ne se déclenchent pas dans Claude Code
 

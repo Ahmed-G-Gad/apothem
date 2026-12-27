@@ -26,7 +26,7 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # tools (the Subagents tool list and the hook reference's Network tools).
 # Evidence: vendor-doc-url https://docs.trae.ai/ide/subagents (and
 # https://docs.trae.ai/ide/hook-configuration-reference); snapshot-id living
-# docs; snapshot-date 2026-11-28 (canonical home: STANDARD-CONVENTION-PIN.md
+# docs; snapshot-date 2026-12-26 (canonical home: STANDARD-CONVENTION-PIN.md
 # "Web-Fetch / Browser-Retrieval Surface").
 web_fetch: "yes"
 tool_surface_restrictions:

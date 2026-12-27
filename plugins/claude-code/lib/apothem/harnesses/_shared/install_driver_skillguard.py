@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from apothem.lib import install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_materializer import extract_managed_block
 from apothem.lib.harness_registry import SUPPORTED_PACKAGE_KEYS
 from apothem.lib.next_command import ANY_UPDATE
@@ -235,9 +236,12 @@ class SkillGuard:
     it holds exactly what one of those earlier records lists.
     """
 
-    def __init__(self, evidence: HolderIndex | None) -> None:
-        """Bind the ledger *evidence*; ``None`` means it could not be read."""
+    def __init__(
+        self, evidence: HolderIndex | None, fault: Exception | None = None
+    ) -> None:
+        """Bind the ledger *evidence*; ``None`` means reading it raised *fault*."""
         self._evidence = evidence
+        self._fault = fault
         self.conflicts: list[MaterializationResult] = []
         self._records: dict[Holder, install_ledger.LedgerRecord | None] = {}
         self._lives: dict[Holder, bool] = {}
@@ -264,8 +268,8 @@ class SkillGuard:
         """
         try:
             return cls(holder_index())
-        except (install_ledger.LedgerError, OSError, ValueError):
-            return cls(None)
+        except (install_ledger.LedgerError, OSError, ValueError) as exc:
+            return cls(None, exc)
 
     def check(self, directory: Path, matches: bool) -> MaterializationResult | None:
         """Return a ``warning`` result when *directory* must be left alone, else ``None``.
@@ -280,7 +284,13 @@ class SkillGuard:
         verdict = self.verdict(directory)
         if verdict is None:
             return None
-        if verdict == UNPROVEN:
+        if self._fault is not None:
+            message = (
+                f"skipped {directory}: an install ledger could not be read "
+                f"({error_text(self._fault)}), so Apothem cannot tell whether it wrote this "
+                f"folder; {install_ledger.way_out(self._fault)}, then run {ANY_UPDATE}"
+            )
+        elif verdict == UNPROVEN:
             message = f"skipped {directory}, which Apothem cannot prove it wrote: "
             message += unproven_advice(home_text(directory.parent), ANY_UPDATE)
         else:

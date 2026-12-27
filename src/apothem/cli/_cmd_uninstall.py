@@ -40,6 +40,7 @@ from apothem.cli._helpers import (
     kept_paths,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import ledger_problem_row
 from apothem.cli._user_level_report import (
     existing_user_level_dirs,
     is_project_scope,
@@ -59,7 +60,13 @@ from apothem.harnesses._shared.install_driver_blocks import (
 )
 from apothem.harnesses._shared.install_driver_types import KEPT_REASON
 from apothem.harnesses._shared.install_driver_written import UNPROVEN_REASONS
+from apothem.harnesses._shared.user_file import still_installed
+from apothem.harnesses._shared.user_instructions_copy import (
+    leftover_copy,
+    remove_user_instructions,
+)
 from apothem.lib import home_write_guard
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import package_key_for_public_id
 from apothem.lib.install_ledger import recorded_root
 from apothem.lib.next_command import inline_command
@@ -120,6 +127,55 @@ def _refuse_or_confirm(
     if not yes:
         paths = " and ".join(map(str, _paths_to_clean(adapter, output_path)))
         click.confirm(f"Remove {harness_id} configuration at {paths}?", abort=True)
+
+
+def _remove_leftover_copy(
+    harness_id: str,
+    project: Path | None,
+    warnings: list[dict[str, object]],
+    *,
+    yes: bool,
+    fmt: str,
+    con: Console,
+) -> dict[str, object] | None:
+    """Take out the private copy that an install which is gone left in the home.
+
+    A project deleted before its uninstall leaves one, and so does an uninstall
+    that could not write the file.
+
+    Returns:
+        The result row; ``None`` when there is no such copy, or another project
+        still uses it.
+
+    Raises:
+        click.Abort: When the operator declines the confirmation.
+    """
+    key = package_key_for_public_id(harness_id)
+    path = leftover_copy(key)
+    if path is None or still_installed(key, gone=project):
+        return None
+    if not yes:
+        question = f"Remove the copy of your standing instructions in {path}?"
+        click.confirm(question, abort=True)
+    results = remove_user_instructions(key, gone=project)
+    problems = [item.message for item in results if item.outcome == "warning"]
+    message = (
+        " ".join(problems)
+        or f"removed the copy of your standing instructions in {path}"
+    )
+    row: dict[str, object] = {
+        "harness": harness_id,
+        "outcome": "skipped" if problems else "updated",
+        "operation": "uninstall",
+        "path": str(path),
+        "message": message,
+    }
+    if problems:
+        warnings.append({**row, "outcome": "advisory"})
+    if fmt != "json":
+        sign = "[yellow]Note:[/]" if problems else "[green]✓[/]"
+        con.print(f"{sign} {harness_id} - {escape(message)}")
+    return row
 
 
 def _paths_to_clean(adapter: object, output_path: Path) -> list[Path]:
@@ -801,7 +857,7 @@ def _failed_adapter(
             _print_warnings(harness_id, run, con, no_color=no_color, loud=True)
         # A file changed (Apothem's entries taken out) counts as removed.
         verb = "stopped after removing files" if removed else "failed"
-        err.print(f"[red]✗[/] {harness_id} uninstall {verb}: {escape(str(exc))}")
+        err.print(f"[red]✗[/] {harness_id} uninstall {verb}: {escape(error_text(exc))}")
         # Each failed step names the files Apothem wrote that it could not
         # remove, as in an uninstall that finished its steps (see _problems).
         for line, paths in problems.items():
@@ -1032,6 +1088,13 @@ def _uninstall_impl(
                 _invoke_with_project(adapter.is_installed, project=project_root)
             )
             if not installed:
+                left = _remove_leftover_copy(
+                    harness_id, project_root, warnings, yes=yes, fmt=fmt, con=con
+                )
+                if left is not None:
+                    results.append(left)
+                    removed_any |= left["outcome"] == "updated"
+                    continue
                 results.append(
                     {
                         "harness": harness_id,
@@ -1045,6 +1108,18 @@ def _uninstall_impl(
                     con.print(
                         f"[dim]{harness_id} is not installed; nothing to remove.[/]"
                     )
+                continue
+            unreadable = ledger_problem_row(
+                harness_id,
+                "uninstall",
+                output_path,
+                writing=True,
+                fmt=fmt,
+                no_color=no_color,
+            )
+            if unreadable is not None:
+                errored = True
+                results.append(unreadable)
                 continue
             _refuse_or_confirm(harness_id, adapter, output_path, yes=yes)
             # What the uninstall keeps in the user home because another install

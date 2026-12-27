@@ -21,12 +21,6 @@ Plan-suite and ledger templates — the canonical starting shapes the planning p
 |----------|---------|
 | [`agents-md-template.md`](agents-md-template.md) | Starting shape for the agent section of a folder's `README.md`, as set out in `../rules/agents-md-convention.md`. In rare cases it becomes a standalone `<folder>/AGENTS.md`. It tells an agent the folder's purpose, artifacts, conventions, and safe-operation guidance. |
 
-## Automation a project can add
-
-| Template | Purpose |
-|----------|---------|
-| [`cloud-copy-workflow.yml`](cloud-copy-workflow.yml) | A GitHub Actions job that copies the repository's files to the user's own cloud storage after each push, through rclone. Copied to `.github/workflows/cloud-copy.yml` only when the user asks for it, and idle until they add the login and switch it on. Its header lists the set-up steps. When its rclone or action pins change, `.github/workflows/cloud-copy.yml` changes with it. |
-
 ## `/plan-spec` discipline ledgers
 
 Deliverables of the four operational disciplines (D1–D4) plus the Phase-6 Question-Resolution Sweep audit (D5, from the separate Phase-6 ten-discipline namespace) inside [`../commands/plan-spec.md`](../commands/plan-spec.md). Each is the audit surface proving its discipline executed in full; a skeletal or sham ledger fires a gate and blocks emission.

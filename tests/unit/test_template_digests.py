@@ -356,11 +356,12 @@ def _glm_current_text() -> str:
 def test_glm_records_the_digests_of_every_earlier_release() -> None:
     entry = _glm_entry()
     # v1.0.1 through v1.1.0, then v1.2.0 through v1.2.2, then v1.3.0 through
-    # v1.6.0 (the template gained the OpenAI Responses backend after v1.6.0).
+    # v1.6.0, then v2.0.0 (the first with the OpenAI Responses backend).
     assert entry.earlier_digests == (
         "6cb35635c4b74bf83c4f0abd1800a4676ffba5d4c8165e18e73c53dc4cad787d",
         _GLM_EARLIER_DIGEST,
         _GLM_V1_6_DIGEST,
+        "347e0bacbed33e837227cc93fc02d09d1fb8517c114cde3d73ede8b840b711f2",
     )
 
 

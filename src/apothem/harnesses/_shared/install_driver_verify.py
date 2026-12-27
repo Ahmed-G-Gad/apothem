@@ -17,12 +17,14 @@ from typing import Any, Literal
 
 from apothem.lib import install_ledger
 from apothem.lib.harness_materializer import (
+    APOTHEM_BLOCK_END,
     defuse_sentinels,
     extract_managed_block,
 )
 from apothem.lib.propagation import (
     resolve_target,
 )
+from apothem.lib.user_instructions import HEADING
 
 from .install_driver_blockfiles import (
     BOLT_ON_ANCHORS,
@@ -47,7 +49,7 @@ from .install_driver_hookfile import (
     HOOK_FILE_MODE,
     registration_present,
 )
-from .install_driver_layout import _load_rules
+from .install_driver_layout import ANNOUNCEMENT_HEADING, _load_rules
 from .install_driver_pathsafety import (
     _root_for,
     _stale_path_proves_install,
@@ -195,7 +197,7 @@ class FidelityResult:
     status: Literal["faithful", "drifted", "missing"]
 
 
-def _profile_anchor_targets(
+def profile_anchor_targets(
     harness_name: str,
     *,
     harness_root: Path | None,
@@ -214,6 +216,14 @@ def _profile_anchor_targets(
     ``CLAUDE.md`` only for claude_code: at a project root it is the project's
     own file, which no other tool's install writes. An adapter that projects
     no profile content (GLM) has no anchors.
+
+    Args:
+        harness_name: The harness's package key.
+        harness_root: The home-scope install's root, or ``None``.
+        project_root: The project-scope install's root, or ``None``.
+
+    Returns:
+        The files, each once; none for an adapter that projects no block.
     """
     root = _root_for(harness_root, project_root)
     targets = manifest_block_files(
@@ -234,6 +244,31 @@ def _profile_anchor_targets(
     return targets
 
 
+def block_carries(harness_name: str, block: str, expected: str) -> bool:
+    """Say whether an Apothem block holds *expected* with nothing added after it.
+
+    What may follow is what the install itself puts there: the section that names
+    the support files, or the template of a harness whose profile comes first.
+    Line endings do not count.
+
+    Args:
+        harness_name: The harness's package key.
+        block: The block, with its markers.
+        expected: The text the profile gives.
+
+    Returns:
+        False also for text a user added or a profile no longer has.
+    """
+    text = block.replace("\r\n", "\n").replace("\r", "\n")
+    _, found, rest = text.partition(expected)
+    rest = rest.strip().removesuffix(APOTHEM_BLOCK_END).strip()
+    if not rest or rest.startswith(ANNOUNCEMENT_HEADING):
+        return bool(found)
+    entries = _load_rules(harness_name).install
+    first = any(entry.profile_position == "first" for entry in entries)
+    return first and HEADING not in rest
+
+
 def check_fidelity(
     harness_name: str,
     *,
@@ -245,8 +280,8 @@ def check_fidelity(
 
     Re-projects *profile* through the same seam ``run_install`` uses and requires
     the freshly-projected managed-block body to appear verbatim inside the
-    on-disk anchor's managed block. An anchor whose projected content was edited
-    on disk (so the freshly-projected body is no longer a substring) reads as
+    on-disk anchor's managed block, with nothing added after it. An anchor whose
+    projected content was edited on disk (see :func:`block_carries`) reads as
     ``drifted``, and so does one that also holds a BEGIN marker that starts no
     whole block, or a second whole block (an update leaves that file as it
     is, so the tool would load a stale copy beside the block checked here);
@@ -256,7 +291,8 @@ def check_fidelity(
     LF endings, and an update that leaves the block as it is keeps those
     endings. This is what makes the CLI
     ``verify`` answer "is the profile faithfully installed?" rather than merely
-    "does a file exist".
+    "does a file exist". A private copy of the user's standing instructions in
+    the home comes last.
 
     Returns:
         One result per anchor, in manifest order.
@@ -264,10 +300,10 @@ def check_fidelity(
     # The anchor carries the body with any embedded sentinel neutralized (see
     # ``defuse_sentinels``), so compare against that same form.
     expected = defuse_sentinels(
-        (_projected_profile_body(harness_name, profile) or "").strip()
+        (_projected_profile_body(harness_name, profile, harness_root) or "").strip()
     )
     results: list[FidelityResult] = []
-    for target in _profile_anchor_targets(
+    for target in profile_anchor_targets(
         harness_name, harness_root=harness_root, project_root=project_root
     ):
         if not target.is_file():
@@ -283,14 +319,17 @@ def check_fidelity(
             results.append(FidelityResult(_path_text(target), "missing"))
         elif (
             expected
-            and expected in block.replace("\r\n", "\n").replace("\r", "\n")
+            and block_carries(harness_name, block, expected)
             and not stray_begin_at(target)
             and len(whole_blocks_at(target)) < 2
         ):
             results.append(FidelityResult(_path_text(target), "faithful"))
         else:
             results.append(FidelityResult(_path_text(target), "drifted"))
-    return results
+    # Imported here: that module writes through this package's own steps.
+    from .user_instructions_copy import check_user_instructions
+
+    return [*results, *check_user_instructions(harness_name, profile)]
 
 
 def fidelity_is_faithful(results: list[FidelityResult]) -> bool:
@@ -299,6 +338,6 @@ def fidelity_is_faithful(results: list[FidelityResult]) -> bool:
     No results means the adapter projects no profile content (GLM, a model
     backend): there is nothing to drift, so it is faithful. A projecting
     adapter whose anchor is gone yields a ``missing`` result, not an empty
-    list (see :func:`_profile_anchor_targets`).
+    list (see :func:`profile_anchor_targets`).
     """
     return all(result.status == "faithful" for result in results)

@@ -2,13 +2,13 @@
 title: "GLM (Z.ai)"
 description: "如何用 Apothem 写入的文件把兼容的编程工具指向 Z.ai 的 GLM 模型：它的三个端点、要设置的变量，以及留给你做的模型选择。"
 machineTranslated: true
-sourceHash: "9d4c6182cc88b67a"
+sourceHash: "3ad57e24c7e2ffea"
 ---
 
 GLM 是 Z.ai 的一个模型家族，而不是 Apothem 为其添加技能或规则的工具。安装时在你的项目中写入一个文件，内含兼容的编程工具使用 GLM 所需的地址和设置项。此适配器已正式可用（GA）。
 
 Z.ai 还有一款自家的编程工具 ZCode，其[文档](https://docs.z.ai/devpack/tool/zcode)称之为“Agentic Development
-Environment”。Apothem 不设置 ZCode，也没有核实它读取哪些文件。
+Environment”。Apothem 不设置 ZCode。
 
 ## 安装
 
@@ -37,7 +37,7 @@ Z.ai 在其[快速开始](https://docs.z.ai/devpack/quick-start)中列出了它�
 ## 选择模型
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL` 和
-`ANTHROPIC_DEFAULT_HAIKU_MODEL` 指定每个角色由哪个 GLM 模型担任。Z.ai 自己的说法互相矛盾（2026-11-28 查阅），因此 Apothem 不在其间做选择，文件中保留占位符：
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` 指定每个角色由哪个 GLM 模型担任。Z.ai 自己的说法互相矛盾（2026-12-26 查阅），因此 Apothem 不在其间做选择，文件中保留占位符：
 
 | 来源 | Opus 和 sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
 | --- | --- | --- | --- |

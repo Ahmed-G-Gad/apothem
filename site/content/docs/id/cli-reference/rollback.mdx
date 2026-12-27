@@ -2,7 +2,7 @@
 title: "rollback"
 description: "Referensi CLI untuk perintah apothem rollback."
 machineTranslated: true
-sourceHash: "e7d2291dd2429cc2"
+sourceHash: "675d929d83c1d736"
 ---
 
 Mengembalikan harness ke keadaan sebelum suatu instalasi: instalasi terbaru yang
@@ -47,6 +47,18 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   ketika tidak mengubah apa pun selain itu). Tidak ada yang dipulihkan di tempat path sekarang berupa
   tautan, di tempat sebuah berkas berada di posisi folder (atau sebaliknya), atau
   di tempat cadangannya sudah hilang: `Warning:` menyebut cadangan untuk disalin.
+- **Berkas yang dibuang sebuah pembaruan**, karena rilisnya tidak lagi memuatnya, kembali
+  dari cadangan yang dibuatnya, sebuah folder dengan semua berkas yang dimuatnya saat itu.
+  Berkas atau folder yang Anda taruh di jalur itu sejak saat itu tetap ada, dengan sebuah
+  `Warning:` yang menyebut cadangannya. Sebuah `Warning:` juga menyebut setiap berkas yang
+  tidak punya cadangan dalam pembaruan ini. Rilis 2.0 pertama tidak menyimpan satu pun
+  berkas `~/.claude/statuslines/` lama milik Claude Code. Bila dua alat berbagi folder
+  skill, alat yang terakhir diperbarui yang membuang skill itu, jadi rollback juga alat
+  tersebut.
+
+Rollback mengubah berkas, bukan rilis Apothem yang Anda jalankan. `apothem update`
+berikutnya membuang berkas-berkas itu lagi. Untuk tetap memakai rilis sebelumnya, ikuti
+[Pindah ke versi 2](/docs/how-to/updating-to-2#go-back-to-16).
 
 Semua yang dibuang atau digantikannya disalin ke `~/.apothem/backups/` lebih dulu, sehingga
 Anda dapat membatalkan rollback secara manual.
@@ -61,9 +73,18 @@ jika ia dapat menyebut namanya.
 
 ### Folder bersama di direktori home Anda
 
-Folder skill, atau `~/.config/apothem/`, tetap ada selama instalasi lain mencantumkannya,
-dan dipulihkan atau dibuang bersama instalasi terakhir yang memakainya. Folder yang Anda kembalikan
-sendiri adalah milik Anda dan tetap ada.
+Beberapa alat memakai folder skill yang sama dan `~/.config/apothem/`. Berkas atau folder di
+sana tetap seperti adanya selama instalasi lain memakai versi itu. Bila Anda memperbarui dua
+alat lalu me-rollback salah satunya, sebuah `Warning:` menyebut apa yang tetap ada dan
+instalasi yang memakainya. Rollback juga instalasi itu, dan versi sebelumnya kembali,
+pembaruan mana pun dari keduanya yang mencadangkannya. Skill yang Anda sunting sebelum
+pembaruan itu kembali dengan suntingan Anda. Instalasi terakhir yang memakai
+sebuah berkas atau folder yang membuangnya.
+
+Bila cadangan versi sebelumnya sudah tidak ada, atau Anda menyunting sebuah berkas sejak
+itu, berkas itu tetap seperti adanya, dengan sebuah `Warning:`. Folder yang Anda kembalikan
+sendiri adalah milik Anda dan tetap ada. Begitu pula folder yang sudah ada sebelum instalasi
+pertama, dan sebuah `Warning:` menyebut bahwa tidak ada instalasi yang memakainya sekarang.
 
 Alat yang dipasang dua kali, dengan folder home Anda dieja dalam dua cara (melalui tautan ke
 sana, misalnya), dihitung sebagai dua instalasi di sini. Melakukan rollback salah satunya bisa membuang berkas yang
@@ -78,8 +99,12 @@ masih diperlukan yang lain. Sesudahnya, dengan home Anda dieja dengan cara lain,
   dihitung sebagai tautan. Buat tautan itu mengarah ke folder di dalam direktori home Anda, atau
   ganti dengan foldernya sendiri, lalu jalankan lagi. Folder yang Anda eja sebagai
   path di luar direktori home Anda diikuti.
-- Catatan instalasi yang dapat memakai folder bersama tidak bisa dibaca. Perbaiki
-  catatan itu, lalu jalankan lagi.
+- Catatan instalasi yang dapat memakai folder bersama tidak bisa dibaca. Kesalahannya
+  menyebut catatan itu. Perbaiki
+  [catatannya](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), lalu
+  jalankan lagi.
+- Sistem tidak mau membuka folder bersama. Beri akun Anda akses ke folder itu, lalu
+  jalankan lagi.
 
 ## Opsi
 
@@ -135,7 +160,8 @@ Kode kesalahan untuk satu harness:
 | --- | --- |
 | `rollback.no_record` | Tidak ada instalasi yang cocok yang tercatat. |
 | `rollback.already_reversed` | `--install-id` itu sudah di-rollback atau dicopot. Tidak ada yang berubah. |
-| `rollback.ledger_corrupt` | Catatan instalasi harness tidak bisa dibaca. |
+| `rollback.ledger_corrupt` | Catatan instalasi harness rusak. |
+| `ledger.unreadable` | Sistem tidak mau membuka catatan instalasi harness, atau tidak mengizinkan Apothem menambahkan isinya. |
 | `rollback.conflicting_selectors` | Anda memberikan `--install-id` dan `--last` sekaligus. |
 | `rollback.confirmation_required` | Perintah tidak dapat bertanya, dan `--yes` tidak diberikan. |
 
@@ -152,7 +178,7 @@ apothem rollback --harness grok-build --project . --last --json
 | Kode | Arti |
 |---|---|
 | 0 | Sudah di-rollback, atau instalasi tidak mencatat perubahan. Juga ketika sebuah path dibiarkan di tempatnya dengan baris `Warning:`. |
-| 1 | Tidak ada yang di-rollback: tanpa catatan instalasi, pemilih yang bertentangan, harness tidak dikenal, folder proyek tidak diberikan, tautan yang ditolak, atau konfirmasi ditolak atau tidak tersedia. |
+| 1 | Tidak ada yang di-rollback: tanpa catatan instalasi, [catatan instalasi yang tidak dapat dibaca Apothem](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), pemilih yang bertentangan, harness tidak dikenal, folder proyek tidak diberikan, tautan yang ditolak, atau konfirmasi ditolak atau tidak tersedia. |
 | 2 | Selesai sebagian: ada yang di-rollback dan ada yang gagal, misalnya satu pemulihan atau, dengan `all`, harness tanpa catatan instalasi. |
 | 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 

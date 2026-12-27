@@ -2,7 +2,7 @@
 title: "update"
 description: "apothem update कमांड का CLI रेफ़रेंस।"
 machineTranslated: true
-sourceHash: "89bfe068fabf7ca4"
+sourceHash: "44dcc166ae826184"
 ---
 
 अपनी मौजूदा प्रोफ़ाइल से किसी हार्नेस का कॉन्फ़िगरेशन दोबारा लिखें। प्रोफ़ाइल बदलने या Apothem को अपग्रेड करने के बाद इसे चलाएँ। यह खुद Apothem को अपग्रेड नहीं करता; [अपडेट करना](/docs/install/updating) देखें।
@@ -35,7 +35,10 @@ apothem update --harness NAME|all [--profile PATH] [--dry-run]
 बिना END मार्कर वाला BEGIN मार्कर अपडेट को नहीं रोकता। अपडेट उस मार्कर से अलग Apothem का ब्लॉक लिखता है और चेतावनी देता है ([समस्या निवारण](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker) देखें)।
 
 लिंक वाली फ़ाइल, या ऐसी फ़ाइल जो UTF-8 टेक्स्ट नहीं है, अपडेट को रोक देती है:
-[ऐसी फ़ाइल जिसमें Apothem नहीं लिख सकता](/docs/cli-reference/install#a-file-apothem-may-not-write) देखें।
+[ऐसी फ़ाइल जिसमें Apothem नहीं लिख सकता](/docs/cli-reference/install#a-file-apothem-may-not-write)
+देखें।
+[ऐसा इंस्टॉल रिकॉर्ड जिसे वह पढ़ न सके](/docs/cli-reference/install#an-install-record-it-cannot-read)
+भी अपडेट को रोक देता है।
 
 ## टूल की पहचान
 

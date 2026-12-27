@@ -2,7 +2,7 @@
 title: "トラブルシューティング"
 description: "プラグイン、npx、インストーラーの各経路で起こる、Apothem のよくあるインストール失敗と実行時の問題の解決方法。"
 machineTranslated: true
-sourceHash: "a4868d787327c175"
+sourceHash: "01f0d986ce63675f"
 ---
 
 表示されたメッセージの語句で、このページを検索してください。パスは `APOTHEM_HOME`（Apothem のインストール先フォルダー）が既定の `~/.apothem` であることを前提にしています。別のフォルダーを設定した場合は、読み替えてください。
@@ -318,6 +318,14 @@ Git Bash が見つける Python は通常 Windows 版で、`PYTHONPATH` を `;` 
 | "holds 2 whole blocks between Apothem's markers" | [1 つのファイルに Apothem のマーカーで囲まれたブロックが 2 つある](#1-つのファイルに-apothem-のマーカーで囲まれたブロックが-2-つある) |
 | "Apothem cannot tell whether the marker lines in this file mark its block or text of yours" | [Apothem が自分のブロックとあなたの文章を区別できない](#apothem-が自分のブロックとあなたの文章を区別できない) |
 
+### Apothem がインストール記録を読めない
+
+ハーネスごとに、インストール記録 `~/.apothem/state/<harness>/ledger.jsonl` があります。フォルダー名はアンダースコア区切りです（`qwen_code`）。各インストールが書き込んだ内容を記録し、アンインストールやロールバックで取り除けるようにするものです。Apothem がこれを読めない、または書き込めない場合、`install`、`update`、`rollback`、`uninstall` はファイルを変更する前に停止します。`diff`、`verify`、`doctor` は読み取るだけで、読めないときに失敗します。エラーがファイルを示します。
+
+- **ファイルが壊れている場合。** 別のフォルダーに移動してから、`apothem update --harness <name>` を実行します。プロジェクト用のハーネスでは `--project <path>` を付けます。更新は新しい記録を始めます。古い記録にあるインストールへのロールバックは、もうできません。
+- **システムがファイルを開けない場合。** ファイルを開いたままにしているプログラムを閉じるか、自分のアカウントにアクセス権を与えてから、コマンドをもう一度実行します。
+- **メッセージが別のツールの記録を示す場合。** そのツールが同じ共有フォルダーを使っている可能性があるため、ファイルが誰のものか判断できないとき、Apothem はスキルをそのまま残すか、アンインストールを停止します。その記録を修復するか、別の場所へ移してそのツールの `apothem update` を実行してから、元のコマンドをもう一度実行します。
+
 ### Apothem がマーカーとして読むもの
 
 あなたと共有するファイルでは、Apothem は自分の文章を 1 つのブロックにまとめます。ブロックは `<!-- BEGIN APOTHEM MANAGED BLOCK -->` 行から、次の `<!-- END APOTHEM MANAGED BLOCK -->` 行までです。ブロックの外はすべてあなたのものです。
@@ -410,10 +418,17 @@ Git Bash が見つける Python は通常 Windows 版で、`PYTHONPATH` を `;` 
 - ブロックを保つ修正手順は、ファイル内の他のすべての BEGIN マーカー行を変更します。末尾は "The next update then replaces Apothem's block"、"Lines 1 to 32 are then the one block in the file"、"The uninstall run again then takes Apothem's block out" のいずれかです。
 - どのブロックも保たない修正手順（他の手順が先にある場合は "in any other case" というラベル）は、すべての BEGIN マーカー行を変更します。末尾は "Apothem then reads none of these lines as its markers, and the next update writes its block at the end of the file" か "Apothem then finds no block of its own in this file" です。専用の修正手順がないブロックに使ってください。
 - 上に BEGIN マーカーがない END マーカーは何も示さないため、どのステップもそれを変更しません。
-- 変更した行より下にある古い Apothem の文章は、END マーカー行までを手作業で削除してください。
+- 変更した行より下にある古い Apothem の文章は、END マーカー行までを手作業で削除してください。追加した閉じる行が閉じるコードブロックがその文章の中で始まっている場合は、追加した行も削除してください。その行だけが残ると、コードブロックが始まってしまいます。
 - `Below line N` のステップは、ファイルの末尾まで続くあなたのコードブロックを閉じます。これで、Apothem がそこに書くブロックはコードとして読まれません。
 
 "Apothem cannot give numbered steps for this fix" は、ファイルの末尾で閉じてもすべての Markdown ビューアーで効くとは限らない場合に、そのコードブロックを開く行を示します。その行がコードブロックを開かないようにファイルを編集するか、ビューアーが終わりとして表示する位置でコードブロックを閉じてください。次の警告では、番号付きのステップが示されます。
+
+### ビューアーが Apothem のブロックをコードとして表示する
+
+インストールはブロックを書き込んでおり、周囲の文章がそのブロックに与える影響を警告が示しています。インストール自体は完了しています。
+
+- "Line 3 opens a code block that no line closes before Apothem's block": Apothem はその行より先まで読みますが、Markdown ビューアーは、Apothem のルールも含めて、その下をすべてコードとして表示します。警告が示す閉じる行を、警告が挙げる行の上に追加してください。
+- "Lines 6 to 38 hold another block of Apothem's in a code block": そのブロックの記録がないインストールは、それを自分で書いた例と区別できなかったため、2 つ目のブロックを書き込みました。警告が挙げる行を削除してください。意図してそのブロックを引用している場合は、残してください。
 
 ### Claude Code でフックが実行されない
 

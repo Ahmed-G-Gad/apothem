@@ -59,8 +59,8 @@ DEFAULTS: Final[dict[str, Any]] = {
     "routing": {
         "strategy": "composite",
         "escalation": "effort-first",
-        "tiers": {"fast": None, "balanced": None, "deep": None},
-        "relative_cost": {"fast": 1, "balanced": 5, "deep": 25},
+        "tiers": {"fast": None, "balanced": None, "deep": None, "peak": None},
+        "relative_cost": {"fast": 1, "balanced": 5, "deep": 25, "peak": 50},
         "failure_streak": 3,
     },
     "limits": {

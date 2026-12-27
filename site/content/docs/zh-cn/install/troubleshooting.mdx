@@ -2,7 +2,7 @@
 title: "故障排查"
 description: "插件、npx 和安装脚本三种途径中常见的 Apothem 安装失败和运行时问题的解决办法。"
 machineTranslated: true
-sourceHash: "a4868d787327c175"
+sourceHash: "01f0d986ce63675f"
 ---
 
 在本页搜索你看到的消息中的文字。路径按默认的 `APOTHEM_HOME`（即 `~/.apothem`）书写；如果你设置了自己的值，换成你的文件夹。
@@ -362,6 +362,14 @@ Git Bash 找到的 Python 通常是 Windows 版，它把 `PYTHONPATH` 当作以 
 | “holds 2 whole blocks between Apothem's markers” | [一个文件在 Apothem 标记之间含有两个区块](#一个文件在-apothem-标记之间含有两个区块) |
 | “Apothem cannot tell whether the marker lines in this file mark its block or text of yours” | [Apothem 无法区分它的区块与你的文字](#apothem-无法区分它的区块与你的文字) |
 
+### Apothem 读不了安装记录
+
+每个工具都有一份安装记录 `~/.apothem/state/<harness>/ledger.jsonl`，文件夹名使用下划线（`qwen_code`）。它记下每次安装写入了什么，以便卸载或回滚能够撤除。当 Apothem 读不了它或无法向它写入时，`install`、`update`、`rollback` 和 `uninstall` 会在改动任何文件之前停止。`diff`、`verify` 和 `doctor` 只读取它，读不了时判为失败。错误信息会指出文件。
+
+- **文件已损坏。** 把它移到另一个文件夹，然后运行 `apothem update --harness <name>`，项目级工具还要加上 `--project <path>`。更新会开始一份新的记录。之后无法再回滚到旧记录中的安装。
+- **系统无法打开该文件。** 关闭占用它的程序，或让你的账户有权访问它，然后重新运行命令。
+- **信息中指出的是另一个工具的记录。** 那个工具可能使用同样的共享文件夹，因此当 Apothem 无法判断文件属于谁时，它会让技能保持原样，或停止卸载。修复那份记录，或把它移到别处并对那个工具运行 `apothem update`，然后重新运行你的命令。
+
 ### Apothem 把什么视为它的标记
 
 在与你共用的文件中，Apothem 把它的文字放在一个区块内，从 `<!-- BEGIN APOTHEM MANAGED BLOCK -->`
@@ -477,11 +485,18 @@ block:”，当无论哪些行属于 Apothem 都适用时则为“Fix A:”。�
   writes its block at the end of the file”或“Apothem then finds no block of its
   own in this file”。当某个区块没有专属的修复办法时，使用它。
 - 上方没有 BEGIN 标记的 END 标记不标示任何内容，因此没有步骤会改动它。
-- 你改动的行下方、直到其 END 标记行为止的旧 Apothem 文字，由你手动删除。
+- 你改动的行下方、直到其 END 标记行为止的旧 Apothem 文字，由你手动删除。如果添加的结束行所关闭的代码块从那段文字开始，也要删除添加的这一行，因为它单独存在时会打开一个代码块。
 - `Below line N` 步骤闭合你的一个一直延续到文件末尾的代码块，使 Apothem 写在那里的区块不被读作代码。
 
 当在文件末尾闭合代码块未必对所有 Markdown 查看器都有效时，“Apothem cannot give numbered steps
 for this fix”会指出开启该代码块的行。编辑文件使该行不再开启代码块，或在你的查看器显示代码块结束处闭合它。下一次警告就会给出带编号的步骤。
+
+### 查看器把 Apothem 的区块显示为代码
+
+安装已写入它的区块，警告说明周围的文字对它有什么影响。安装本身是完整的。
+
+- “Line 3 opens a code block that no line closes before Apothem's block”：Apothem 会越过那一行继续读取，但 Markdown 查看器会把它下面的所有内容显示为代码，包括 Apothem 的规则。把警告给出的结束行加在它所指出的行之上。
+- “Lines 6 to 38 hold another block of Apothem's in a code block”：没有该区块记录的安装无法把它与你自己的示例区分开，所以写入了第二个。删除警告指出的行。如果你是有意引用该区块，就保留它们。
 
 ### Claude Code 中钩子不触发
 

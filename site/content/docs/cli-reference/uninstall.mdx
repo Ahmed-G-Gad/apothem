@@ -33,6 +33,9 @@ An install records the SHA-256 of every file it writes in the install record,
   a settings file or a hooks file, which it backs up first;
 - the `memory/`, `contexts/` and `learning/` folders under `.apothem/`, when no
   other install uses them (see [Data folders](#data-folders));
+- the private copy of your
+  [standing instructions](/docs/reference/personal-instructions) in your home
+  directory, when no other project has that harness;
 - the folders the install created, and any folder inside a skill or another
   folder Apothem copied, once they are empty.
 
@@ -40,8 +43,8 @@ Everything else stays. A `Warning:` line lists each Apothem file you edited, eac
 file of yours under an Apothem name or inside a folder Apothem copied, and
 anything behind a link. A file you put directly in a folder such as
 `.apothem/support/hooks/` stays without a warning, and while it is there the
-harness still reads as installed. The `plans/` folder and your profile are never
-removed. To take out a BEGIN marker whose END marker is gone, which the
+harness still reads as installed. The `plans/` folder, your profile and the file with your
+standing instructions are never removed. To take out a BEGIN marker whose END marker is gone, which the
 uninstall also leaves, see
 [Troubleshooting](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker).
 
@@ -304,7 +307,7 @@ apothem uninstall --harness grok-build --project A --yes   # removes it: no inst
 | Code | Meaning |
 |---|---|
 | 0 | Uninstalled, or was not installed. |
-| 1 | Nothing was removed: the harness is unknown, the confirmation was declined or could not be asked, a link leads out of your home directory, or every uninstall failed before it changed anything. Also `Ctrl+C`, and an unexpected error in the first step of Open-Claw, Antigravity or Kimi Code, whatever had been removed by then. |
+| 1 | Nothing was removed: the harness is unknown, the confirmation was declined or could not be asked, a link leads out of your home directory, [an install record cannot be read](/docs/install/troubleshooting#apothem-cannot-read-the-install-record), or every uninstall failed before it changed anything. Also `Ctrl+C`, and an unexpected error in the first step of Open-Claw, Antigravity or Kimi Code, whatever had been removed by then. |
 | 2 | Partly done: an uninstall stopped after it had removed or changed files, one harness was removed and another failed, or something stayed that has to go (see [An uninstall that did not finish](#an-uninstall-that-did-not-finish)). A second run ends the same way until you fix it. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 

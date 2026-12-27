@@ -405,6 +405,24 @@ def _open_above(layout: _Layout, block: tuple[int, int], steps: Sequence[Step]) 
     return found is not None and found[0] < block[0]
 
 
+def open_code_above(text: str, begin: int) -> tuple[int, str] | None:
+    """Return the code block open right above line *begin* of *text*, if there is one.
+
+    The 1-based line that opens it, and the step that closes it in words, such as
+    ``a line of 3 backticks``. ``None`` also when a Markdown viewer may read
+    that opener otherwise (see :func:`_viewer_may_differ`): the closing line could
+    then open a code block.
+
+    Returns:
+        The opening line and the closing step, or ``None``.
+    """
+    layout = _Layout("\n".join(split_lines(text)[: begin - 1]))
+    found = layout.trailing(())
+    if found is None or _viewer_may_differ(layout, found[0]):
+        return None
+    return found[0], _closing_line(found[1])
+
+
 def _none(layout: _Layout, label: str | None) -> Fix:
     """Return the fix that changes every BEGIN marker line of *layout*: no block is left.
 

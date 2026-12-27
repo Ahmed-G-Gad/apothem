@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Apothem が Kiro に設定する内容: ステアリングファイル、カスタムエージェントファイル、2 つのフックとスキル、Kiro で信頼済みワークスペースが必要な理由、起こりうる問題。"
 machineTranslated: true
-sourceHash: "c7ba603aca942ceb"
+sourceHash: "1e795e07e59ff585"
 ---
 
 AWS の Kiro には、ステアリングファイル 1 つ、カスタムエージェントファイルにした Apothem のサブエージェント、2 つのフック、Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
@@ -50,7 +50,7 @@ Kiro のツールリストは 1 つだけなので、許可するツールと拒
 | `Agent`, `Task` | `subagent` |
 
 - **拒否されているツールを含むカテゴリーは、サブエージェントに与えません。** `write` を持つのは `mcp-builder` と `refactor-surgeon` だけです。`TodoWrite`、`Monitor`、MCP のエントリーなど、カテゴリーのないツールは除外します。何も残らないサブエージェントには `tools: []` が設定されます。すべてのツールではありません。
-- **CLI では `read` でもファイルを変更できます。** この[カテゴリー](https://kiro.dev/docs/tools/)には `code` ツールが含まれ、CLI ではパターンによるコードの書き換えができます。ファイルの名前変更や整形の前には確認を求めます（[コードインテリジェンス](https://kiro.dev/docs/tools/code-intelligence/)、2026-11-28 に確認）。`read` には、Kiro に関する質問に答える `introspect` も含まれます。
+- **CLI では `read` でもファイルを変更できます。** この[カテゴリー](https://kiro.dev/docs/tools/)には `code` ツールが含まれ、CLI ではパターンによるコードの書き換えができます。ファイルの名前変更や整形の前には確認を求めます（[コードインテリジェンス](https://kiro.dev/docs/tools/code-intelligence/)、2026-12-26 に確認）。`read` には、Kiro に関する質問に答える `introspect` も含まれます。
 - **モデル。** `model` キーは書き込まないため、サブエージェントは Kiro が選ぶモデルで動きます。`permissions`、`excludedTools`、`resources`、`mcpServers`、`hooks` も書き込みません。
 - **サブエージェントでのスキルとステアリング。** Kiro のページ同士で説明が食い違っています。スキルのページでは、カスタムエージェントに `skill://` リソースが必要とされ、ステアリングのページでは、ステアリングファイルは自動では読み込まれないとされています。設定リファレンスでは、両方を引き継ぐとされています。Apothem は `resources` を追加しないため、サブエージェントがこれらを参照できるのは、リファレンスの説明が正しい場合だけです。
 - **未確認:** `tools` がない場合の Kiro の動作と、`name` 以外にどのキーが必須かは確認していません。
@@ -67,7 +67,7 @@ Kiro は `.kiro/hooks/` のフックを実行します（[Kiro のフック](htt
 - **このファイルはコミットできますが、注意してください。** [このマシンでしか動作しません](/docs/harnesses#hooks-in-a-project)。チームメンバーのチェックアウトでは、Kiro はコマンドの失敗を知らせる警告を表示し、セッションは続行します。Kiro Web はコミットされたファイルの `SessionStart` を実行し、そこでは失敗します。Kiro Web は `PostCompact` を実行しません。
 - **フックを無効にするには、** そのフックに `"enabled": false` を設定してください。更新はこの設定を保ち、Apothem のフックに対するその他の編集はすべて置き換えます。
 - **プレーンな JSON ではないフックファイルは置き換えられます。** その前にコピーが `~/.apothem/backups/` に保存されます。`apothem.json` に追加したフックは、ファイルが有効な JSON である限り残ります。
-- **書き込み、編集、シェルのガードはありません。** Kiro がフックの出力をモデルに渡すのは、`SessionStart`、`UserPromptSubmit`、`PostCompact` だけです。そのため、ツール呼び出しのガードは何も伝えられません。`PreCompact` の出力は、モデルがもう対応できない時点で届きます。
+- **書き込み、編集、シェルのガードはありません。** Kiro は `SessionStart`、`UserPromptSubmit`、`PostCompact` のフックの出力をモデルに渡しますが、ツールの後に実行されるフックの出力を渡すのは、新しいリリースだけです。そのため、ツール呼び出しの前のガードは何も伝えられません。`PreCompact` の出力は、モデルがもう対応できない時点で届きます。
 - **Windows では、** フックのコマンドを実行するシェルが Kiro のドキュメントに示されていません。Apothem のコマンドは `sh` と `cmd.exe` 向けに書かれています。環境によって PowerShell で実行される場合は、各コマンドの前に `&` を付けてください。更新はコマンドを書き直すため、更新のたびに付け直してください。
 - **未確認:** IDE がこのファイルの `PostCompact` を実行するかどうか、古い Kiro がそのエントリーを飛ばして `SessionStart` を実行し続けるかどうかは、確認していません。
 
@@ -80,7 +80,7 @@ Kiro は `.kiro/hooks/` のフックを実行します（[Kiro のフック](htt
 
 ## Kiro のスキル
 
-- **フォルダー。** Kiro のドキュメントに記載されているのは `~/.kiro/skills/` で、共有の `~/.agents/skills/` ではありません。同じ名前のワークスペースのスキルは、ホームフォルダー内のスキルより優先されます。
+- **フォルダー。** インストールは `~/.kiro/skills/` に書き込み、IDE と CLI の両方がこれを読み込みます。2026 年 11 月下旬以降の CLI のリリースは、共有の `~/.agents/skills/` も読み込みます。両方に同じ名前のスキルがあると、`~/.kiro/skills/` のスキルが優先されます。ワークスペースのスキルは、そのどちらよりも優先されます。
 - **他のエディター 1 つも、このフォルダーを読みます。** そのエディターの `read_config_from.kiro` 設定がオン（既定）の場合です（[レジストリ](/docs/reference/harness-registry#skills-listed-twice)）。
 - **名前。** Kiro CLI には独自の `/plan`、`/goal`、`/workflow` があり、スキルが同じ名前を持つ場合にどちらが実行されるかを Kiro は示していません。インストールでは `plan` と `goal` を除外します（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
 - **未確認:** Kiro の一覧にない `SKILL.md` のヘッダーキーを Kiro がどう扱うかは、確認していません。

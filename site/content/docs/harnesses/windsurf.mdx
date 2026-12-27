@@ -24,12 +24,13 @@ apothem install --harness windsurf --project /path/to/project
 | `<project>/.devin/config.local.json` | [Two hooks](#hooks), merged into your file |
 | `<project>/.apothem/support/windsurf/hooks/` | The scripts the hooks run |
 | `~/.agents/skills/` | Apothem's skills and commands, [in your home](/docs/harnesses#skills-in-your-user-home), with the rules and templates they cite |
+| `~/.devin/rules/apothem-user-instructions.md` | Your [standing instructions](/docs/reference/personal-instructions), once you save some |
 
 - **`.devin/rules/` wins over the older `.windsurf/rules/`.** Apothem writes neither that
   folder nor a `.windsurfrules` file.
 - **These files are for Devin Local,** which Devin Desktop and the Devin CLI share. Devin
   Desktop [no longer starts or opens](https://docs.devin.ai/desktop/cascade.md) Cascade
-  conversations (read 2026-11-28).
+  conversations (read 2026-12-26).
 - **Workflows, memories, MCP servers and the shared `.devin/config.json` are yours.**
 - **Devin's credit in commits and pull requests is turned off.** The install adds
   `"attribution": false` to your

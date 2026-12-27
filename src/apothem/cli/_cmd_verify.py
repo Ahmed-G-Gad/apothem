@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,7 @@ from apothem.cli._helpers import (
     _drift_state,
     _emit_expected_error,
     _exclusions_unavailable_entry,
+    _fidelity,
     _harness_option,
     _invoke_with_project,
     _lifecycle_envelope,
@@ -41,6 +43,7 @@ from apothem.cli._helpers import (
     _run_step,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import ledger_problem_row
 from apothem.cli._missing_block_report import (
     missing_block_paths,
     missing_block_text,
@@ -52,6 +55,7 @@ from apothem.cli._stray_begin_report import (
     stray_begin_paths,
 )
 from apothem.cli._user_level_report import is_project_scope, verify_hint
+from apothem.lib.error_text import error_text
 from apothem.lib.install_advisories import instruction_override_advisories
 from apothem.lib.next_command import inline_command
 from apothem.lib.profile import ProfileValidationError
@@ -231,11 +235,15 @@ def _verify_row(
             _invoke_with_project(adapter.verify, project=project_root)
         )
         drift: str | None = None
+        drifted: list[str] = []
         if sweep.shared_profile is not None:
             entry = _pkg.get_harness_entry(harness_id)
             drift = _drift_state(
                 entry, adapter, installed, project_root, sweep.shared_profile
             )
+            if drift == "drift":
+                found = _fidelity(entry, adapter, project_root, sweep.shared_profile)
+                drifted = [item.target for item in found if item.status != "faithful"]
     except Exception as exc:
         failure = _adapter_failure_result(harness_id, "verify", output_path, exc)
         failure["installed"] = False
@@ -245,9 +253,21 @@ def _verify_row(
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
                 f"[red]✗[/] [cyan]{harness_id}[/] verify failed: "
-                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
+                f"{escape(error_text(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
             )
         return failure
+    if installed:
+        # The files may be whole, but no update, rollback or uninstall can run.
+        unreadable = ledger_problem_row(
+            harness_id,
+            "verify",
+            output_path,
+            writing=False,
+            fmt=sweep.fmt,
+            no_color=sweep.no_color,
+        )
+        if unreadable is not None:
+            return {**unreadable, "installed": True, "verified": False}
     # With --profile the verdict is structural presence AND profile
     # fidelity: a present-but-drifted install fails verify so a chosen
     # profile is confirmed faithfully installed, not merely present.
@@ -285,6 +305,7 @@ def _verify_row(
             output_path,
             verified_struct,
             drift,
+            drifted=drifted,
             names_files="stray_begin" in row or "missing_block" in row,
             repair=_repair_step(
                 harness_id,
@@ -541,11 +562,13 @@ def _print_verify_line(
     verified_struct: bool,
     drift: str | None,
     *,
+    drifted: Sequence[str] = (),
     names_files: bool = False,
     repair: str = "",
 ) -> None:
     """Print one harness's verify verdict (plain mode).
 
+    *drifted* names the files that hold something else than the profile gives.
     With *names_files* the failure is printed without the adapter's output path:
     the note under the line names the files to fix, which can be other files.
     *repair* ends any other failing line (see :func:`_repair_step`).
@@ -556,9 +579,10 @@ def _print_verify_line(
             f"{escape(str(output_path))}"
         )
     elif verified_struct:
+        where = " and ".join(drifted) or str(output_path)
         con.print(
             f"[red]✗[/] [cyan]{harness_id}[/] is installed but drifted "
-            f"from the profile at {escape(str(output_path) + repair)}"
+            f"from the profile at {escape(where + repair)}"
         )
     elif names_files:
         con.print(f"[red]✗[/] [cyan]{harness_id}[/] is NOT verified")

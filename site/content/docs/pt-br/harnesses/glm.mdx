@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Como apontar uma ferramenta de programação compatível para os modelos GLM da Z.ai com o arquivo que o Apothem grava: os três endpoints, as variáveis a definir e a escolha de modelo que fica com você."
 machineTranslated: true
-sourceHash: "9d4c6182cc88b67a"
+sourceHash: "3ad57e24c7e2ffea"
 ---
 
 GLM é uma família de modelos da Z.ai, não uma ferramenta à qual o Apothem adiciona skills ou
@@ -12,7 +12,7 @@ disponibilidade geral (GA).
 
 A Z.ai também tem uma ferramenta de programação própria, o ZCode, que a
 [documentação](https://docs.z.ai/devpack/tool/zcode) dela chama de "Agentic Development
-Environment". O Apothem não configura o ZCode e não conferiu quais arquivos ele lê.
+Environment". O Apothem não configura o ZCode.
 
 ## Instalação
 
@@ -45,7 +45,7 @@ com `default`, `fast` e `reasoning`.
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` e
 `ANTHROPIC_DEFAULT_HAIKU_MODEL` dizem qual modelo GLM preenche cada papel. As afirmações da
-própria Z.ai divergem entre si (lidas em 2026-11-28), por isso o Apothem não escolhe entre elas,
+própria Z.ai divergem entre si (lidas em 2026-12-26), por isso o Apothem não escolhe entre elas,
 e o arquivo contém espaços reservados:
 
 | Fonte | Opus e sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

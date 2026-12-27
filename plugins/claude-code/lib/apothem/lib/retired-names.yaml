@@ -81,6 +81,8 @@ sources:
     - projectify
     - source-synthesis
     - workflow
+  templates:
+    - cloud-copy-workflow.yml
 
 harnesses:
   grok_build:

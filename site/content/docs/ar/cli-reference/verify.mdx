@@ -2,7 +2,7 @@
 title: "verify"
 description: "مرجع سطر الأوامر للأمر apothem verify."
 machineTranslated: true
-sourceHash: "c34e2dd71b18f9c8"
+sourceHash: "a4aa1bfd9caf6711"
 ---
 
 يتحقّق من أن ما ثبّته Apothem لمساعد برمجي موجود وصالح. يخرج بالرمز 0
@@ -149,7 +149,7 @@ apothem verify --harness all --project . --json
 | الرمز | المعنى |
 |---|---|
 | 0 | نجح كل مساعد برمجي مختار. |
-| 1 | فشل مساعد برمجي، أو أوقف خطأ متوقَّع الفحص. |
+| 1 | فشل مساعد برمجي، بما في ذلك بسبب [سجل تثبيت لا يستطيع Apothem قراءته](/docs/install/troubleshooting#apothem-cannot-read-the-install-record)، أو أوقف خطأ متوقَّع الفحص. |
 | 64 | خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار مفقودة أو غير صالحة. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
 
 ## انظر أيضًا

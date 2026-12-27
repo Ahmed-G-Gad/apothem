@@ -49,6 +49,7 @@ flowchart TD
 | `log.py` | Shared logger factory for the hook scripts. |
 | `resolve_root.py` | Project-root resolution for the Apothem ecosystem. |
 | `message_text.py` | Strips the maintainer-only parts of a message file (whole-line HTML comments and the `## Bindings` section) before the text reaches the assistant, and extracts and fills a guard's short `## Advisory` template. |
+| `user_instructions_state.py` | Says when the running tool holds an old copy of the user's standing instructions, or none, so the session-start hook can send the session to the user's own file. |
 | `orchestration_settings.py` | Stdlib reader for the shared profile's `orchestration` block (no `yaml` on a plugin-alone install): defaults that mirror the profile schema, a minimal block and inline YAML reader, the SessionStart setup notice, and `enforcement_flag`, which reads one `enforcement` switch. Never raises; an unreadable block keeps the defaults. |
 | `state_dir.py` | Per-user `0700` state directory and safe per-session file keys for the stateful handlers. |
 | `__init__.py` | Package marker. |

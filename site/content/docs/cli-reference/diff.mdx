@@ -17,7 +17,9 @@ apothem diff --harness NAME [--profile PATH] [--project PATH]
 Each line gives an action (such as `Write file`, `Merge directory`, `Install
 skills` or `Prune stale files`), the path, and a status: `would create`, `would
 update` or `would remove`. For a file that holds your text beside Apothem's
-block, `diff` also prints the lines that would change. Paths that already match
+block, `diff` also prints the lines that would change. It never prints your
+[standing instructions](/docs/reference/personal-instructions): one line gives their
+length and a checksum instead. Paths that already match
 read `no change` and show only with `--verbose`.
 
 - The plan covers every path the install writes, the skill folders in your home
@@ -25,7 +27,8 @@ read `no change` and show only with `--verbose`.
   `apothem install --dry-run` shows.
 - Right after an install, `diff` reports nothing. Installing again then writes
   nothing and takes no backup.
-- A skill folder that Apothem did not write shows as a `skill_conflict` warning.
+- The warnings an install would print follow the list. A skill folder that Apothem
+  did not write, for example, gives a `skill_conflict` warning.
 - It does not list the files of an earlier release that
   [`update`](/docs/cli-reference/update#what-an-update-changes) removes.
 
@@ -88,7 +91,7 @@ apothem diff --harness grok-build --project . --json
 | Code | Meaning |
 |---|---|
 | 0 | Plan shown, with or without changes. |
-| 1 | An expected error in the profile, harness or project. |
+| 1 | An expected error in the profile, harness or project, or [an install record Apothem cannot read](/docs/install/troubleshooting#apothem-cannot-read-the-install-record). |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also

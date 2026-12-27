@@ -61,6 +61,7 @@ from apothem.lib.data_home import (
     resolve_shared_data_home,
     resolve_workspace_base,
 )
+from apothem.lib.error_text import error_text
 from apothem.lib.profile import (
     CanonicalProfile,
     ProfileValidationError,
@@ -892,7 +893,7 @@ def _record(argv: Sequence[str]) -> int:
             data_home=_project_data_home(profile, Path(args.project)).ensure(),
         )
     except (ProfileValidationError, LearningError, DataHomeError, OSError) as exc:
-        print(f"Nothing recorded: {exc}")
+        print(f"Nothing recorded: {error_text(exc)}")
         return 1
     print(f"Recorded {signal.id if signal else 'nothing'}.")
     return 0
@@ -944,7 +945,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             profile, Path(args.project), today=date.today().isoformat()
         )
     except (ProfileValidationError, LearningError, DataHomeError, OSError) as exc:
-        print(f"Learning cycle failed: {exc}")
+        print(f"Learning cycle failed: {error_text(exc)}")
         return 1
     print(
         f"Read {cycle.signals} signal(s); wrote {len(cycle.lessons_files)} "

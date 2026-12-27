@@ -11,16 +11,18 @@ import yaml
 
 from apothem.lib.harness_materializer import (
     extract_managed_block,
-    remove_managed_block,
+    split_bom,
 )
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget, OwnedEntry
 from apothem.lib.propagation import text_digest
 
 from .install_driver_backup import _guarded_unlink, backup_existing, write_bytes_safely
+from .install_driver_blockfiles import without_block
 from .install_driver_blocks import sentinel_refusal
 from .install_driver_jsonmerge import (
     _leading_comment_block,
     _LossyRewriteError,
+    in_own_newlines,
     is_apothem_hook,
     is_handler_map,
 )
@@ -361,7 +363,7 @@ def _surgical_remove_from_target(
     under the Apothem backup root first, then:
 
     - ``sentinel_merge`` anchors: strip the managed block via
-      :func:`remove_managed_block`; delete when the remainder is whitespace-only,
+      :func:`without_block`; delete when the remainder is whitespace-only,
       else atomic-rewrite the operator prose. A BEGIN marker with no END after
       it is a warning, and the file is left as it is. So is a file whose
       marker pairs no rule can place (see :func:`unclear_block_warning`) while
@@ -434,8 +436,10 @@ def _surgical_remove_from_target(
     suffix = target.suffix.lower()
     remainder: str | None
     structured = suffix in {".json", ".yaml", ".yml"}
+    # The parsers take no byte order mark; the rest of the file gets it back.
+    bom, existing = split_bom(existing) if structured else ("", existing)
     if mode == "sentinel_merge":
-        stripped = remove_managed_block(existing)
+        stripped = without_block(target, existing)
         remainder = None if not stripped.strip() else stripped
     elif structured and recorded is not None and recorded.owned is not None:
         try:
@@ -507,7 +511,7 @@ def _surgical_remove_from_target(
     else:
         result = write_bytes_safely(
             target,
-            remainder.encode("utf-8"),
+            in_own_newlines(target, bom + remainder),
             install_root=install_root,
             harness_name=harness_name,
             operation="surgical_uninstall",

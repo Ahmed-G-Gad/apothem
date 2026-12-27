@@ -2,7 +2,7 @@
 title: "diff"
 description: "Référence CLI de la commande apothem diff."
 machineTranslated: true
-sourceHash: "4ab9d72cd05f8cae"
+sourceHash: "e258fce12c0ddeac"
 ---
 
 Affichez ce que `apothem install` changerait maintenant pour un harnais. La commande n'écrit
@@ -27,7 +27,8 @@ update` ou `would remove`. Pour un fichier qui contient votre texte à côté du
   `apothem install --dry-run`.
 - Juste après une installation, `diff` ne signale rien. Installer de nouveau n'écrit alors rien et
   ne fait aucune sauvegarde.
-- Un dossier de skill qu'Apothem n'a pas écrit apparaît comme un avertissement `skill_conflict`.
+- Les avertissements qu'une installation afficherait suivent la liste. Un dossier de skill
+  qu'Apothem n'a pas écrit, par exemple, donne un avertissement `skill_conflict`.
 - La commande ne liste pas les fichiers d'une version antérieure que
   [`update`](/docs/cli-reference/update#what-an-update-changes) supprime.
 
@@ -90,7 +91,7 @@ apothem diff --harness grok-build --project . --json
 | Code | Signification |
 |---|---|
 | 0 | Plan affiché, avec ou sans changements. |
-| 1 | Erreur attendue dans le profil, le harnais ou le projet. |
+| 1 | Erreur attendue dans le profil, le harnais ou le projet, ou [un relevé d'installation qu'Apothem ne peut pas lire](/docs/install/troubleshooting#apothem-cannot-read-the-install-record). |
 | 64 | Erreur d'utilisation : option ou commande inconnue, ou valeur d'option manquante ou non valide. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 
 ## Voir aussi

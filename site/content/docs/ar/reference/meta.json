@@ -27,6 +27,7 @@
     "dependency-pinning-manifest",
     "plans-discipline",
     "model-routing",
+    "personal-instructions",
     "tracing",
     "..."
   ]
