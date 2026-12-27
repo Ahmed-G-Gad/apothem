@@ -122,7 +122,14 @@ def _eol(text: str, ending: str) -> str:
 
 @dataclass(frozen=True)
 class _Doc:
-    """A generated document and where its real block sits, if it has one."""
+    """A generated document and where its real block sits, if it has one.
+
+    Attributes:
+        text: The document.
+        real: The start and end of the real block in *text*, or None.
+        body: What the real block holds, or None.
+        plain: True when no marker stands in the text around the block.
+    """
 
     text: str
     real: tuple[int, int] | None

@@ -619,6 +619,9 @@ def render_fixes(fixes: Sequence[Fix], promises: Sequence[str]) -> str:
     Args:
         fixes: The fixes.
         promises: For each fix, what the next run then does.
+
+    Returns:
+        The text, its parts joined by a space.
     """
     parts = [INTRO] if any(fix.opener is None for fix in fixes) else []
     for index, (fix, promise) in enumerate(zip(fixes, promises, strict=True)):

@@ -259,7 +259,14 @@ def _write_fake_pwsh(
 
 
 class _Decoy(NamedTuple):
-    """One unusable candidate, listed ahead of the usable fake on PATH."""
+    """One unusable candidate, listed ahead of the usable fake on PATH.
+
+    Attributes:
+        directory: The name of the folder that holds it.
+        major: The major version it prints.
+        exit_code: The code it exits with.
+        padded: True when the file is at least as large as the locator asks.
+    """
 
     directory: str
     major: int

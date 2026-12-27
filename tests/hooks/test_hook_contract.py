@@ -123,7 +123,15 @@ def _message_name(token: str) -> str:
 
 @dataclass(frozen=True)
 class HookEntry:
-    """One registered hook command as a harness would run it."""
+    """One registered hook command as a harness would run it.
+
+    Attributes:
+        surface: Where it is registered: the plugin, or a harness's settings file.
+        event: The event it answers.
+        matcher: The event's matcher, or an empty string.
+        argv: The command as the harness starts it, a shell included when it uses one.
+        label: The command as the file writes it, for a message.
+    """
 
     surface: str
     event: str

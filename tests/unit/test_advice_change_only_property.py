@@ -259,7 +259,13 @@ _PROMISES: tuple[tuple[re.Pattern[str], str], ...] = (
 
 @dataclass
 class Step:
-    """One printed step: a changed line, or a closing fence line added."""
+    """One printed step: a changed line, or a closing fence line added.
+
+    Attributes:
+        kind: ``change`` for a changed line, ``close`` for an added one.
+        line: The 1-based line number the step names.
+        fence: For ``close``: the line to add.
+    """
 
     kind: str
     line: int
@@ -268,7 +274,15 @@ class Step:
 
 @dataclass
 class Fix:
-    """One printed fix: its label, case, steps and closing sentence."""
+    """One printed fix: its label, case, steps and closing sentence.
+
+    Attributes:
+        label: The letter of the fix.
+        case: When the fix applies, or an empty string for a fix without a case.
+        steps: Its steps, in the order to follow them.
+        promise: What the next run then does.
+        no_steps: For a fix that gives no steps, the line it says a code block opens at.
+    """
 
     label: str
     case: str
@@ -723,7 +737,13 @@ def _check_kept(
 
 @dataclass
 class Message:
-    """One printed message, the caller that printed it, and the file it numbers."""
+    """One printed message, the caller that printed it, and the file it numbers.
+
+    Attributes:
+        caller: The caller's name.
+        basis: The text of the file whose lines the message numbers.
+        text: The message.
+    """
 
     caller: str
     basis: str
@@ -1141,7 +1161,16 @@ _CHUNKS = 32
 
 @dataclass
 class Tally:
-    """What one run checked."""
+    """What one run checked.
+
+    Attributes:
+        files: How many files were generated.
+        messages: How many messages the callers printed for them.
+        fixes: How many fixes were followed.
+        callers: How many messages each caller printed.
+        info: How often each case worth a note, but not a failure, came up.
+        failures: Each message with a broken fix, and what broke.
+    """
 
     files: int = 0
     messages: int = 0

@@ -9415,7 +9415,7 @@ _MEMORY_VALUE_MAX_CHARS: Final[int] = 400
 # Cap on how many numbered items (critical files for the next phase)
 # the bootstrap surfaces. Larger than the bullet cap because the
 # critical-files list is the manifest a fresh session reads first to
-# pick up where the prior session left off; five items keeps that
+# pick up where the last session left off; five items keeps that
 # surface useful without bloating the SessionStart envelope.
 _NUMBERED_PREVIEW_LIMIT: Final[int] = 5
 # Insert both paths so ``from emit_hook_context import …`` works whether
@@ -9449,7 +9449,16 @@ _MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)]+\.md)\)")
 
 @dataclass(frozen=True)
 class SessionMeta:
-    """Metadata echoed from the hook's stdin payload."""
+    """What the hook's stdin payload says about the session.
+
+    Each field is ``""`` when the payload does not carry it.
+
+    Attributes:
+        source: How the session started, for example ``startup``, ``resume`` or
+            ``compact``.
+        model: The model's id.
+        agent_type: The agent the session runs as.
+    """
 
     source: str = ""
     model: str = ""
@@ -9458,6 +9467,9 @@ class SessionMeta:
     @classmethod
     def from_payload(cls, payload: dict[str, object] | None) -> SessionMeta:
         """Extract session-bootstrap fields from a stdin payload.
+
+        Args:
+            payload: The hook's stdin payload, or None when there is none.
 
         Returns:
             The fields, each ``""`` when the payload does not carry it as text.
@@ -9488,7 +9500,14 @@ class SessionMeta:
 
 @dataclass
 class MemorySummary:
-    """Structured view of a ``MEMORY.md`` index file."""
+    """What the session start shows of a ``MEMORY.md`` index.
+
+    Attributes:
+        overview: The first paragraph of its project overview.
+        latest: The value of its ``**Latest:**`` line.
+        topic_files: The topic files it links to.
+        key_conventions: The first bullets of its key conventions.
+    """
 
     overview: str = ""
     latest: str = ""
@@ -9517,7 +9536,19 @@ class MemorySummary:
 
 @dataclass
 class PlanSummary:
-    """Structured view of an active plan suite."""
+    """What the session start shows of the active plan suite.
+
+    Each text is ``""`` when the suite does not give it.
+
+    Attributes:
+        suite_name: The suite's folder name.
+        status: The suite's status.
+        phase_in_progress: The phase under way.
+        task_in_progress: The task under way.
+        next_action: What to do next.
+        blockers: What the work waits for.
+        critical_files: The files to read first, in the suite's order.
+    """
 
     suite_name: str = ""
     status: str = ""
@@ -9590,6 +9621,10 @@ def _section_lines(path: Path, heading: str) -> Iterator[str]:
 def first_paragraph(path: Path, heading: str) -> str:
     """Return the first paragraph under `heading`, its lines joined by a space.
 
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line, such as ``## Project Overview``.
+
     Returns:
         The text up to the next blank line or heading, or ``""``.
     """
@@ -9623,6 +9658,10 @@ def bold_field(path: Path, key: str) -> str:
 def heading_value(path: Path, prefix: str) -> str:
     """Return the tail of the first line starting with `prefix`.
 
+    Args:
+        path: The Markdown file.
+        prefix: The start of the line, for example a heading with its colon.
+
     Returns:
         The text after the prefix, or ``""``.
     """
@@ -9636,6 +9675,11 @@ def topic_file_names(
     path: Path, heading: str, limit: int = _BULLET_PREVIEW_LIMIT
 ) -> list[str]:
     """Return up to `limit` linked ``.md`` filenames found under `heading`.
+
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line.
+        limit: The most names to return.
 
     Returns:
         The link targets in file order; empty when the heading is absent.
@@ -9654,6 +9698,11 @@ def bullets_under(
 ) -> list[str]:
     """Return up to `limit` bullet items under `heading`.
 
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line.
+        limit: The most items to return.
+
     Returns:
         The items' text in file order; empty when the heading is absent.
     """
@@ -9671,6 +9720,11 @@ def numbered_under(
     path: Path, heading: str, limit: int = _NUMBERED_PREVIEW_LIMIT
 ) -> list[str]:
     """Return up to `limit` numbered-list items under `heading`.
+
+    Args:
+        path: The Markdown file.
+        heading: The whole heading line.
+        limit: The most items to return.
 
     Returns:
         The items' text in file order; empty when the heading is absent.
@@ -9745,6 +9799,10 @@ def find_memory_index(
     project's shared working directory,
     ``<project>/.apothem/memory/MEMORY.md``, which is read last.
 
+    Args:
+        project: The user's project folder.
+        harness_roots: Other folders whose ``projects/`` may hold the memory.
+
     Returns:
         The index file, or None when the project has none.
     """
@@ -9757,6 +9815,7 @@ def find_memory_index(
 
 
 def _memory_index_under(projects_root: Path, project: Path) -> Path | None:
+    """Return the project's ``MEMORY.md`` under *projects_root*, or None."""
     if not projects_root.is_dir():
         return None
     # Only the project's own folder counts. There is no partial-name fallback:
@@ -9769,12 +9828,15 @@ def _memory_index_under(projects_root: Path, project: Path) -> Path | None:
 
 
 def resolve_project_dir(payload: dict[str, object] | None) -> Path:
-    """Return the operator's project directory, as data for plans and memory.
+    """Return the user's project directory, as data for plans and memory.
 
     Order: ``CLAUDE_PROJECT_DIR`` (the project root where the session started),
     ``LLM_PROJECT_DIR`` (vendor-neutral alias), the payload ``cwd`` ascended to
     its git root, then the process working directory. The result is only ever
     read as data; no code is loaded from it.
+
+    Args:
+        payload: The hook's stdin payload, or None when there is none.
 
     Returns:
         The folder's absolute path.
@@ -10044,6 +10106,10 @@ def adoption_notice(
     never moves anything; it names the dry run that shows what would be copied.
     :func:`first_showing` keeps the line from repeating at every session start.
 
+    Args:
+        project_root: The user's project folder.
+        harness_roots: Other folders whose ``projects/`` may hold the project's memory.
+
     Returns:
         A list of one line, or an empty list.
     """
@@ -10085,6 +10151,10 @@ def first_showing(project_root: Path, lines: list[str]) -> list[str]:
     back only when its text changes (a new reason, or other loose files). When
     the state directory cannot be written the lines are returned, so a notice
     is never lost to a state error.
+
+    Args:
+        project_root: The user's project folder.
+        lines: The lines to show, or an empty list.
 
     Returns:
         *lines* itself, or an empty list.
@@ -10735,7 +10805,13 @@ _KB_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 @dataclass(frozen=True)
 class KbBaseline:
-    """The fingerprint recorded by the newest ``baseline`` line of a ``log.md``."""
+    """The fingerprint recorded by the newest ``baseline`` line of a ``log.md``.
+
+    Attributes:
+        date: The day it was recorded, as ``YYYY-MM-DD``.
+        pages: How many pages the knowledge base had.
+        last: The newest entry then, as ``<date>|<operation>|<id>``, or ``none``.
+    """
 
     date: str
     pages: int
@@ -10766,6 +10842,7 @@ def _log_tail(log: Path, window: int) -> tuple[list[str], bool]:
 
 
 def _parse_baseline(date: str, detail: str) -> KbBaseline | None:
+    """Return the baseline a log line records, or None when it is malformed."""
     match = _KB_BASELINE_DETAIL.fullmatch(detail)
     if match is None or _KB_DATE.fullmatch(date) is None:
         return None
@@ -10838,6 +10915,7 @@ def _count_kb_pages(base: Path) -> int | None:
 
 
 def _kb_drift_line(project: Path, location: str) -> str:
+    """Return the line about the knowledge base at *location*, or an empty string."""
     base = project / location
     log = base / "log.md"
     if not (log.is_file() and (base / "index.md").is_file()):
@@ -10871,6 +10949,9 @@ def read_knowledge_base_drift(project: Path) -> str:
     This reads the tail of that one file and lists four flat directories; it
     never walks the tree and writes nothing. The line carries only the fixed
     location, a validated date and two integers, never text taken from the base.
+
+    Args:
+        project: The user's project folder.
 
     Returns:
         The line, or an empty string for no base, no baseline, an unchanged
@@ -10951,13 +11032,17 @@ def build_context(
 ) -> str:
     """Assemble the full additionalContext string.
 
-    *root* is the installed tree that ships this hook (its message files are
-    read from there); *project* is the operator's project directory, read as
-    data for the plan and memory summaries. When *project* is omitted it is
-    resolved from the environment and payload. *setup* is the orchestration
-    setup notice the caller already read (:func:`read_setup_notice`); when
-    omitted it is read here. The result holds at most
-    :data:`SESSION_CONTEXT_MAX_CHARS` characters (:func:`_fit_blocks`).
+    The result holds at most :data:`SESSION_CONTEXT_MAX_CHARS` characters
+    (:func:`_fit_blocks`).
+
+    Args:
+        root: The installed tree that ships this hook. Its message files are read from
+            there.
+        payload: The hook's stdin payload, or None when there is none.
+        project: The user's project folder, read as data for the plan and memory
+            summaries. By default it is found from the environment and the payload.
+        setup: The orchestration setup notice, when the caller has read it already
+            (:func:`read_setup_notice`). By default it is read here.
 
     Returns:
         The text to inject.
@@ -11027,7 +11112,7 @@ def build_context(
         setup = read_setup_notice(payload)
     if setup:
         if not user_sees_system_message(payload):
-            # No channel shows the operator a system message here, so the
+            # No channel shows the user a system message here, so the
             # model is asked to pass the line on once.
             setup = f"{RELAY_PREFIX}{setup}"
         blocks.append([setup])
@@ -11050,20 +11135,20 @@ _CONTINUED_SOURCES: Final[frozenset[str]] = frozenset(
 
 #: Payload key the vendor-contract shim adds to name the contract it runs.
 CONTRACT_PAYLOAD_KEY: Final[str] = "apothem_contract"
-#: Contracts whose host shows the operator a hook's ``systemMessage``: Claude
+#: Contracts whose host shows the user a hook's ``systemMessage``: Claude
 #: Code (the default command line and the ``claude`` contract) and CodeBuddy,
-#: which documents the field as shown to the operator. The other contracts
+#: which documents the field as shown to the user. The other contracts
 #: either drop it (Copilot, Grok Build, Kiro) or do not document it (Devin).
 _SYSTEM_MESSAGE_CONTRACTS: Final[frozenset[str]] = frozenset(
     {"", "claude", "codebuddy"}
 )
 #: Prefix asking the model to relay the setup line where the host has no
-#: channel to the operator.
+#: channel to the user.
 RELAY_PREFIX: Final[str] = "Tell the user this once, in your first reply: "
 
 
 def user_sees_system_message(payload: dict[str, object] | None) -> bool:
-    """Return True when the host shows the operator a hook's system message.
+    """Return True when the host shows the user a hook's system message.
 
     Args:
         payload: The hook's stdin object, which carries the host's contract name, or
@@ -11091,6 +11176,9 @@ def read_setup_notice(payload: dict[str, object] | None = None) -> str:
     ``clear``, ``compact`` or ``fork`` gets ``""``. Silent when ``notify_setup`` is
     false or on any read error: the notice is a courtesy and never costs the
     session its start. With no profile yet it names the defaults in force.
+
+    Args:
+        payload: The hook's stdin payload, or None when there is none.
 
     Returns:
         The line, or ``""``.
@@ -11134,12 +11222,12 @@ def main(argv: list[str] | None = None) -> None:
         root = _HOOKS_DIR.parent
         payload = read_hook_stdin()
         # The profile is read once: the same notice goes into the context and,
-        # for the operator, into the system message.
+        # for the user, into the system message.
         setup = read_setup_notice(payload)
         context = build_context(root, payload, setup=setup)
         if setup and not args.quiet and user_sees_system_message(payload):
-            # The notice is for the operator too: the model gets it in the
-            # context, the operator sees it as the session's system message.
+            # The notice is for the user too: the model gets it in the
+            # context, the user sees it as the session's system message.
             envelope = build_envelope("SessionStart", context)
             envelope["systemMessage"] = normalize_ascii(setup)
             sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")

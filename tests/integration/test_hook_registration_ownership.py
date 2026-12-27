@@ -38,13 +38,22 @@ from apothem.lib.harness_registry import get_harness_entry, load_adapter_class
 
 @dataclass(frozen=True)
 class Harness:
-    """What differs between the five registrations."""
+    """What differs between the five registrations.
+
+    Attributes:
+        public_id: The adapter's public id.
+        package_key: Its key in the propagation manifest.
+        file: The hook file, relative to the project.
+        shape: The file's shape: ``claude`` (nested handlers), ``grok-build``, ``kiro``
+            (a list) or ``copilot``.
+        apothem_commands: How many command strings one install puts in the file.
+    """
 
     public_id: str
     package_key: str
     file: str
-    shape: str  # claude (nested handlers) | grok-build | kiro (list) | copilot
-    apothem_commands: int  # command strings one install puts in the file
+    shape: str
+    apothem_commands: int
 
     @property
     def is_native_hooks_mode(self) -> bool:

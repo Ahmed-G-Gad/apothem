@@ -134,10 +134,11 @@ In Python prose, write a parameter as `*name*`, code as ` ``name`` `, and anothe
 - **Some docstrings are program output.** The docstring of a click command, of a conformity
   validator, of an audit scanner and of most scripts under `scripts/` is what `--help` prints. An
   edit there changes what a user reads, so check the help afterwards.
-- **Examples run.** `tests/unit/test_docstrings.py` runs each `>>>` example in `src/apothem/` and
-  `scripts/`, and fails when an `Args:` section and the signature disagree.
-- **`docstring-sections-grep` lists public units with a missing part.** Run it with
-  `python -m apothem.conformity.gate --all .`.
+- **`tests/unit/test_docstrings.py` holds this for `src/apothem/` and `scripts/`.** It runs each
+  `>>>` example, and fails when a public unit lacks a section that applies to it or when an `Args:`
+  section and the signature disagree.
+- **`docstring-sections-grep` lists public units with a missing part.** Run it alone with
+  `python -m apothem.conformity.docstring_sections_grep .`.
 
 ## Where things live
 

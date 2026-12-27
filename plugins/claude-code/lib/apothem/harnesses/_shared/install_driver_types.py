@@ -343,25 +343,17 @@ class MaterializationRun:
 
 
 class MaterializationError(ValueError):
-    """Raised when validation or a failed write stops a pass."""
+    """Raised when validation or a failed write stops a pass.
+
+    Attributes:
+        run: What the pass did up to the point it stopped, so a caller can report
+            which planned writes were abandoned. When validation refused the plan, no
+            file was written. When a write failed, the install undid what it wrote,
+            and *run* lists as made only the writes still on disk.
+    """
 
     def __init__(self, message: str, run: MaterializationRun) -> None:
-        """Keep what the pass did next to the message.
-
-        Pre-conditions: ``run`` is the :class:`MaterializationRun` assembled up
-        to the point the pass stopped. When validation rejected it, no file has
-        been written. When a write failed, the install undoes what it wrote and
-        then leaves in ``run`` only the writes still on disk.
-        Post-conditions: ``message`` reaches ``ValueError`` for the traceback,
-        and ``run`` stays reachable so a caller can report exactly which
-        planned writes were abandoned instead of only that something failed.
-
-        Args:
-            message: The error's text.
-            run: The results up to the point the pass stopped. When validation refused
-                the plan, no file was written. When a write failed, the install undid
-                what it wrote, and *run* lists as made only the writes still on disk.
-        """
+        """Keep *run* beside *message*, the error's text."""
         super().__init__(message)
         self.run = run
 

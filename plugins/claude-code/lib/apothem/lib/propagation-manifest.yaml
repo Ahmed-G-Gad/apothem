@@ -1226,7 +1226,8 @@ harnesses:
       - ".kimi-code/.apothem/support/skills"
       - ".kimi-code/.apothem/support/agents"
     # Releases v1.0.1-v1.2.2 wrote skills, and v1.0.1-v1.4.0 agents, under the
-    # support tree; both now live in the native <project>/.kimi-code/{skills,agents}/.
+    # support tree. The install writes both to the native
+    # <project>/.kimi-code/{skills,agents}/.
 
     # A command sharing a source skill's name is left to the skill; see the
     # claude_code entry.
@@ -1609,11 +1610,11 @@ harnesses:
     # base URL (https://api.z.ai/api/coding/paas/v4), the OpenAI Responses base
     # URL (https://api.z.ai/api/v1), an auth-token placeholder, and
     # user-configurable model-mapping placeholders. No coding-agent cohort
-    # is materialized because a model backend exposes none — and, critically,
-    # GLM carries NO projected shared-profile managed block (no rules, no
-    # opted-in behaviors): a model backend is not rule-bearing, so there is no
-    # instruction content to fold in. The managed-block sentinel machinery is
-    # markdown-only (HTML-comment <!-- ... --> delimiters, a frozen contract in
+    # is materialized because a model backend exposes none, and GLM carries NO
+    # projected shared-profile managed block (no rules, no opted-in behaviors):
+    # a model backend is not rule-bearing, so there is no instruction content
+    # to fold in. The managed-block sentinel machinery is markdown-only
+    # (HTML-comment <!-- ... --> delimiters, a frozen contract in
     # apothem.lib.harness_materializer), so it cannot apply to a .toml surface
     # without producing invalid TOML. The file is therefore materialized via
     # write_text as an operator-owned valid-TOML backend config: an
@@ -1621,9 +1622,8 @@ harnesses:
     # only when absent (create-if-missing) and never overwritten afterwards;
     # uninstall removes it only when Apothem created it and it is still the
     # unedited template or an unedited copy of an earlier release's template
-    # (earlier_digests). The
-    # adapter at src/apothem/harnesses/glm/ opts into the project-scope contract
-    # (requires_project = True).
+    # (earlier_digests). The adapter at src/apothem/harnesses/glm/ opts into
+    # the project-scope contract (requires_project = True).
     install:
       - source: "harnesses/glm/templates/glm.toml"
         target: "${PROJECT_ROOT}/.apothem/providers/glm.toml"

@@ -91,7 +91,16 @@ _KINDS = frozenset(
 
 @dataclass
 class Case:
-    """One case directory and what it declares."""
+    """One case directory and what it declares.
+
+    Attributes:
+        path: The directory.
+        frontmatter: The fields at the top of the prompt file.
+        body: The prompt, or an empty string when the case has no prompt file.
+        case_yaml: The content of ``case.yaml``, or None when the case has none.
+        graders: Each grader's fields, by name.
+        grader_bodies: The text of each grader that has a file of its own, by name.
+    """
 
     path: Path
     frontmatter: dict[str, Any]

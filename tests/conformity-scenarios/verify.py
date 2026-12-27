@@ -81,7 +81,15 @@ class FixtureError(Exception):
 
 @dataclass(frozen=True, slots=True)
 class FixtureMeta:
-    """Static metadata extracted from a fixture's expected-behavior.md frontmatter."""
+    """Static metadata extracted from a fixture's expected-behavior.md frontmatter.
+
+    Attributes:
+        fixture_id: The fixture's id, such as ``F-1``.
+        title: What the fixture is about.
+        spec_source: The section of the spec that the fixture realizes.
+        mandates: The mandates it is judged against, such as ``M1``.
+        fixture_root: The fixture's folder.
+    """
 
     fixture_id: str
     title: str
@@ -92,7 +100,14 @@ class FixtureMeta:
 
 @dataclass(slots=True)
 class FixtureVerdict:
-    """Per-mandate verdict for a single fixture, loaded from sibling verdict.yml."""
+    """Per-mandate verdict for a single fixture, loaded from sibling verdict.yml.
+
+    Attributes:
+        fixture_id: The fixture's id.
+        per_mandate: Each mandate's verdict.
+        surfaced_gaps: The gaps that the verdict file lists.
+        notes: The verdict file's free text.
+    """
 
     fixture_id: str
     per_mandate: dict[str, str] = field(default_factory=dict)

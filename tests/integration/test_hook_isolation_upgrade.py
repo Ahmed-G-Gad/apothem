@@ -35,12 +35,20 @@ from apothem.lib.harness_registry import get_harness_entry, load_adapter_class
 
 @dataclass(frozen=True)
 class Surface:
-    """Where one adapter registers its hooks, and in which shape."""
+    """Where one adapter registers its hooks, and in which shape.
+
+    Attributes:
+        public_id: The adapter's public id.
+        file: The hook file, relative to the user home, or to the project for a project
+            scope.
+        project_scope: True when the adapter installs into a project.
+        shape: The file's shape: ``claude``, ``grok-build``, ``copilot`` or ``kiro``.
+    """
 
     public_id: str
-    file: str  # relative to the user home, or to the project for a project scope
+    file: str
     project_scope: bool
-    shape: str  # claude | grok-build | copilot | kiro
+    shape: str
 
 
 SURFACES = pytest.mark.parametrize(

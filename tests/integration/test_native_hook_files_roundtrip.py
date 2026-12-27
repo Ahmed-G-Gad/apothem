@@ -33,7 +33,18 @@ _SRC = Path(install_driver.APOTHEM_SRC)
 
 @dataclass(frozen=True)
 class Spec:
-    """What differs between the two vendors' hook files."""
+    """What differs between the two vendors' hook files.
+
+    Attributes:
+        public_id: The adapter's public id.
+        package_key: Its key in the propagation manifest.
+        contract: The dispatcher's ``--contract`` value.
+        hook_file: Apothem's hook file, relative to the project.
+        support: The folder of the dispatcher, relative to the project.
+        template: The template the hook file is rendered from.
+        events: The events it registers, in order.
+        sibling: A hook file of the user's beside it, relative to the project.
+    """
 
     public_id: str
     package_key: str

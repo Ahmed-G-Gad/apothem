@@ -298,13 +298,21 @@ def _digest(kind: str, content: str) -> str:
 
 @dataclass(frozen=True)
 class _Unit:
-    """One Workflow step: an H3 section or a numbered bold item."""
+    """One Workflow step: an H3 section or a numbered bold item.
 
-    text: str  # the step, without trailing blank lines
-    gap: str  # what follows it up to the next unit; always stays inline
-    title: str  # the H3 title, or the numbered lead
+    Attributes:
+        text: The step, without trailing blank lines.
+        gap: What follows it up to the next unit; it always stays inline.
+        title: The H3 title, or the numbered lead.
+        numbered: True for a numbered item, False for an H3 section.
+        ordinal: The step's 1-based position among all units of the Workflow.
+    """
+
+    text: str
+    gap: str
+    title: str
     numbered: bool
-    ordinal: int  # 1-based position among all units of the Workflow
+    ordinal: int
 
     @property
     def size(self) -> int:
@@ -329,7 +337,7 @@ class _Section:
     kind: str
     content: str
     trailer: str
-    head: str = ""  # Workflow only: heading plus the text before the first unit
+    head: str = ""
     units: tuple[_Unit, ...] = ()
 
 

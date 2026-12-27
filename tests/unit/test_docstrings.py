@@ -1,9 +1,10 @@
 """The docstrings under ``src/apothem/`` and ``scripts/`` say what the code does.
 
-Two promises of ``src/apothem/rules/code-craft-comments.md`` can be checked by a
-machine, and these tests check them: an example runs as shown, and an ``Args:``
-section names the parameters the signature has, all of them and no other. What a
-docstring says about a parameter still needs a reader.
+Three promises of ``src/apothem/rules/code-craft-comments.md`` can be checked by a
+machine, and these tests check them: an example runs as shown, a public function
+has the sections that apply to it, and an ``Args:`` section names the parameters
+the signature has, all of them and no other. What a docstring says about a
+parameter still needs a reader.
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+
+from apothem.conformity import docstring_sections_grep
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PACKAGE_ROOT = REPO_ROOT / "src" / "apothem"
@@ -113,6 +116,24 @@ def _mismatches(path: Path) -> Iterator[str]:
             )
 
 
+def _with_bare_prose(path: Path) -> str:
+    """Return *path*'s source with each docstring that has no ``Args:`` section cut.
+
+    ``docstring-sections-grep`` accepts a docstring that names a parameter in its
+    prose, so that it suits any project. This repository asks for the section, and
+    a docstring without its prose makes the validator ask for it too. The validator
+    stays the one place that says which functions are exempt.
+    """
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        docstring = ast.get_docstring(node)
+        if docstring and _documented_parameters(docstring) is None:
+            node.body[0] = ast.Expr(ast.Constant("Summary."))
+    return ast.unparse(tree)
+
+
 @pytest.mark.parametrize(
     "path",
     [path for path in _sources() if ">>> " in path.read_text(encoding="utf-8")],
@@ -125,6 +146,41 @@ def test_examples_run_as_shown(path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     result = doctest.testmod(_load(path))
     assert result.attempted > 0, "the file shows >>> outside a docstring"
     assert result.failed == 0, "an example's output differs; see the captured output"
+
+
+def test_public_units_have_the_sections_that_apply() -> None:
+    result = docstring_sections_grep.check(REPO_ROOT)
+    assert result.units_inspected > 0
+    found = [f"{f.path}:{f.line}: {f.unit}: {f.kind}" for f in result.findings]
+    assert not found, "\n".join(["a docstring lacks a section:", *found])
+
+
+def test_public_functions_describe_their_parameters_in_a_section() -> None:
+    found = [
+        f"{_name(path)}: {finding.unit}"
+        for path in _sources()
+        for finding in docstring_sections_grep.check_source(
+            _with_bare_prose(path), _name(path)
+        )[1]
+        if finding.kind == "missing-args"
+    ]
+    assert not found, "\n".join(["no Args: section:", *found])
+
+
+def test_the_section_check_sees_a_parameter_named_only_in_prose(tmp_path: Path) -> None:
+    source = tmp_path / "module.py"
+    source.write_text(
+        '"""A module."""\n\n\n'
+        "def double(number):\n"
+        '    """Double *number*."""\n'
+        "    total = number\n"
+        "    return total + number\n",
+        encoding="utf-8",
+    )
+    text = source.read_text(encoding="utf-8")
+    assert docstring_sections_grep.check_source(text, "module.py")[1] == []
+    found = docstring_sections_grep.check_source(_with_bare_prose(source), "module.py")
+    assert [finding.kind for finding in found[1]] == ["missing-args"]
 
 
 def test_parameter_sections_match_the_signature() -> None:

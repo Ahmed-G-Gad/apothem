@@ -202,7 +202,16 @@ def test_engine_runs_keep_the_current_folder_off_sys_path(
 
 @dataclass(frozen=True)
 class Installed:
-    """An install.sh run of this checkout, with its folders."""
+    """An install.sh run of this checkout, with its folders.
+
+    Attributes:
+        root: The folder that holds all the others.
+        cwd: The working folder of each run, which holds the decoy modules.
+        marks: Where a decoy that Python imports leaves its mark.
+        userlib: The user's own library, named in ``PYTHONPATH``.
+        shim: The ``apothem`` command the install wrote.
+        install: The finished install run.
+    """
 
     root: Path
     cwd: Path

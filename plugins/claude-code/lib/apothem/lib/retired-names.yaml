@@ -23,13 +23,13 @@
 #
 # The list is every member of an install source folder in a release tag
 # (git tag -l 'v*') that the same folder no longer holds. A member may still
-# ship from another folder: `projectify` was a command and a skill and is now a
-# command. Where the harness has a commands folder, its old skill folder is
-# removed; where a command becomes a skill folder, the install still writes
-# that path, so an update leaves it to the install.
+# ship from another folder: `projectify` is a command, and an earlier release
+# shipped it as a skill too. Where the harness has a commands folder, its old
+# skill folder is removed; where a command becomes a skill folder, the install
+# still writes that path, so an update leaves it to the install.
 # tests/unit/test_retired_name_cleanup.py checks the list against those tags
-# when the checkout has them, and checks that no listed member ships again
-# from the folder it is listed under.
+# when the checkout has them, and checks that no listed member ships again from
+# the folder it is listed under.
 #
 # harnesses:
 #   <harness>:       A manifest harness key (src/apothem/lib/
