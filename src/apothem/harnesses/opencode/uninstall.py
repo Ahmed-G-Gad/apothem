@@ -18,6 +18,7 @@ from apothem.harnesses.opencode.materializer import (
     retired_entries,
 )
 from apothem.lib import atomic_io, home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 
 _HARNESS_NAME: str = "opencode"
@@ -114,7 +115,7 @@ def uninstall(output_path: Path) -> install_driver.MaterializationRun:
         # with the error, as a stop in that pass does.
         run = install_driver.MaterializationRun(_HARNESS_NAME, False, tuple(results))
         raise install_driver.MaterializationError(
-            f"uninstall stopped: {exc}", run
+            f"uninstall stopped: {error_text(exc)}", run
         ) from exc
     return install_driver.MaterializationRun(
         harness=_HARNESS_NAME, dry_run=False, results=tuple(results)
@@ -220,7 +221,7 @@ def _remove_skeleton(
             outcome="error",
             operation="surgical_uninstall",
             path=str(config),
-            message=f"could not back up {config}: {exc}",
+            message=f"could not back up {config}: {error_text(exc)}",
         )
     removal = install_driver._guarded_unlink(
         config, allowed_root=allowed, operation="surgical_uninstall"

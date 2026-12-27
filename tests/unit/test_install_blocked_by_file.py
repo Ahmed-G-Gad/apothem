@@ -16,6 +16,7 @@ from apothem.cli import main
 from apothem.cli._helpers import _refused_by_system
 from apothem.harnesses._shared import install_driver_materialize
 from apothem.lib import install_ledger
+from apothem.lib.hermes_home import hermes_home
 
 
 def _left(folder: Path) -> list[str]:
@@ -27,12 +28,13 @@ def _left(folder: Path) -> list[str]:
     )
 
 
-#: The harness, and the path a file is at: below the home or the project.
+#: The harness, and the path a file is at: below the home or the project. The
+#: Hermes folder is elsewhere on Windows, so its own lookup gives it.
 _BLOCKED = [
     pytest.param("codex", "home/.codex", id="tool-folder"),
     pytest.param("codex", "home/.codex/agents", id="agents-folder"),
     pytest.param("codex", "home/.agents", id="shared-folder"),
-    pytest.param("hermes", "home/.hermes", id="native-config-folder"),
+    pytest.param("hermes", "hermes/", id="native-config-folder"),
     pytest.param("qwen-code", "home/.qwen/agents", id="after-the-native-config"),
     pytest.param("qwen-code", "home/.qwen/skills", id="skills-folder"),
     pytest.param("windsurf", "project/.devin", id="project-tool-folder"),
@@ -60,7 +62,12 @@ def test_a_file_in_the_way_is_named_and_nothing_stays(
     project = tmp_path / "project"
     project.mkdir()
     place, _, rest = blocker.partition("/")
-    in_the_way = (Path.home() if place == "home" else project) / rest
+    folders = {
+        "home": Path.home(),
+        "project": project,
+        "hermes": hermes_home(Path.home()),
+    }
+    in_the_way = folders[place] / rest
     in_the_way.parent.mkdir(parents=True, exist_ok=True)
     in_the_way.write_text("mine\n", encoding="utf-8")
     monkeypatch.setenv("APOTHEM_INCLUDE_ABSENT", "1")

@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 from apothem.lib import atomic_io, home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import user_home
 
@@ -354,7 +355,7 @@ def write_bytes_safely(
                 "error",
                 operation,
                 target,
-                f"could not back up existing target: {exc}",
+                f"could not back up existing target: {error_text(exc)}",
                 source=source,
             )
     try:
@@ -366,7 +367,7 @@ def write_bytes_safely(
             "error",
             operation,
             target,
-            f"could not write target atomically: {exc}",
+            f"could not write target atomically: {error_text(exc)}",
             source=source,
             backup_path=backup,
         )
@@ -537,7 +538,7 @@ def finalize_install(
             "error",
             "record_install",
             install_ledger.ledger_path(run.harness),
-            f"the files were written, but the install could not be recorded ({exc})",
+            f"the files were written, but the install could not be recorded ({error_text(exc)})",
             detail={
                 "fix": "Fix what stopped the record (a full disk or a missing "
                 "permission, say), then run the command again. Until then an "
@@ -545,7 +546,7 @@ def finalize_install(
             },
         )
         raise MaterializationError(
-            f"install not recorded: {exc}", run.extend([unrecorded])
+            f"install not recorded: {error_text(exc)}", run.extend([unrecorded])
         ) from exc
     return run
 
@@ -635,7 +636,7 @@ def restore_backup(
                     "error",
                     "restore_backup",
                     dest,
-                    f"could not read backup file: {exc}",
+                    f"could not read backup file: {error_text(exc)}",
                     source=backup_file,
                 )
             )

@@ -29,6 +29,7 @@ from apothem.lib.clean_slate import (
     check_home,
     run_clean_slate,
 )
+from apothem.lib.error_text import error_text
 from apothem.lib.links import is_link
 from apothem.lib.propagation import user_home
 
@@ -246,7 +247,7 @@ def _restore_profile(
             clean_result,
             profile_bytes,
             code="clean_slate.profile_restore_failed",
-            reason=str(exc),
+            reason=error_text(exc),
         )
         return False
     return True

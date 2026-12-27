@@ -292,7 +292,8 @@ def test_another_tools_ledger_is_named_where_it_leaves_a_skill_unknown(
         if "optimize" in str(item)
     ]
     assert skill.read_text(encoding="utf-8") == "another version\n"
-    for said in (warning, removed.stdout):
+    refusal = json.loads(removed.stdout)["results"][0]["message"]
+    for said in (warning, refusal):
         assert str(ledger) in said
         assert "not one Apothem wrote" not in said
     assert removed.exit_code != 0

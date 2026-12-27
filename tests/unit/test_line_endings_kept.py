@@ -17,6 +17,7 @@ from click.testing import CliRunner
 
 from apothem.cli import main
 from apothem.harnesses._shared.install_driver_jsonmerge import in_own_newlines
+from apothem.lib.hermes_home import hermes_home
 
 _PROSE = "# Mine\n\nFirst line.\nSecond line.\n"
 _SETTINGS = json.dumps({"mine": {"kept": True}}, indent=2) + "\n"
@@ -25,7 +26,8 @@ _HOOKS = (
     + "\n"
 )
 
-#: One file per harness and kind, "~" for the home and "." for the project.
+#: One file per harness and kind: "~" is the home, "." the project, and "$" the
+#: Hermes folder, which is elsewhere on Windows.
 _FILES = [
     ("claude-code", "~/.claude/CLAUDE.md", _PROSE),
     ("claude-code", "~/.claude/settings.json", _SETTINGS),
@@ -34,7 +36,7 @@ _FILES = [
     ("codebuddy", "~/.codebuddy/settings.json", _SETTINGS),
     ("gemini-cli", "./GEMINI.md", _PROSE),
     ("grok-build", "./.cursor/hooks.json", _HOOKS),
-    ("hermes", "~/.hermes/config.yaml", "mine:\n  kept: 'yes'\n"),
+    ("hermes", "$/config.yaml", "mine:\n  kept: 'yes'\n"),
     ("kimi-code", "./AGENTS.md", _PROSE),
     ("muse-code", "./.agents/AGENTS.md", _PROSE),
     ("open-claw", "~/.openclaw/openclaw.json", _SETTINGS),
@@ -52,6 +54,14 @@ def _run(verb: str, harness: str, project: Path, *flags: str) -> None:
     assert done.exit_code == 0, done.output
 
 
+def _target(name: str, project: Path) -> Path:
+    """Return the path *name* stands for (see :data:`_FILES`), its folder made."""
+    roots = {"~": Path.home(), ".": project, "$": hermes_home(Path.home())}
+    target = roots[name[0]] / name[2:]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    return target
+
+
 def _crlf(text: str) -> bytes:
     return text.replace("\n", "\r\n").encode("utf-8")
 
@@ -63,8 +73,7 @@ def test_a_crlf_file_stays_crlf(
     """Install, a second install and uninstall each leave no bare LF."""
     project = tmp_path / "project"
     project.mkdir()
-    target = (Path.home() if name[0] == "~" else project) / name[2:]
-    target.parent.mkdir(parents=True, exist_ok=True)
+    target = _target(name, project)
     target.write_bytes(_crlf(text))
 
     _run("install", harness, project, "--yes", "--include-absent")
@@ -88,8 +97,7 @@ def test_a_byte_order_mark_stays(
     """The file is merged as one without the mark is, and the mark stays first."""
     project = tmp_path / "project"
     project.mkdir()
-    target = (Path.home() if name[0] == "~" else project) / name[2:]
-    target.parent.mkdir(parents=True, exist_ok=True)
+    target = _target(name, project)
     before = codecs.BOM_UTF8 + text.encode("utf-8")
     target.write_bytes(before)
 

@@ -53,6 +53,7 @@ from apothem.cli._stray_begin_report import (
     stray_begin_paths,
 )
 from apothem.cli._user_level_report import is_project_scope, verify_hint
+from apothem.lib.error_text import error_text
 from apothem.lib.install_advisories import instruction_override_advisories
 from apothem.lib.next_command import inline_command
 from apothem.lib.profile import ProfileValidationError
@@ -246,7 +247,7 @@ def _verify_row(
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
                 f"[red]✗[/] [cyan]{harness_id}[/] verify failed: "
-                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
+                f"{escape(error_text(exc) + _run_step('for the fix', 'doctor', project=project_root))}"
             )
         return failure
     if installed:

@@ -46,6 +46,7 @@ from apothem.harnesses.hermes.uninstall import uninstall
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.atomic_io import write_bytes_atomically
 from apothem.lib.data_home import DataHome
+from apothem.lib.error_text import error_text
 from apothem.lib.hermes_home import HERMES_HOME_ENV, unread_hermes_home
 from apothem.lib.tool_folder import same_folder
 
@@ -197,7 +198,7 @@ def _pending_copies(
                 data = source.read_bytes()
                 current = target.read_bytes() if target.exists() else None
             except OSError as exc:
-                problems.append(f"{source} could not be copied ({exc})")
+                problems.append(f"{source} could not be copied ({error_text(exc)})")
                 continue
             if current is None or (holds_no_entry(current) and current != data):
                 copies.append((target, data))
@@ -252,7 +253,7 @@ def retire_unread_install(
         copies, problems = _pending_copies(old_data, new_home)
         plans = _plans_line(old_data)
     except (OSError, RuntimeError) as exc:  # RuntimeError: a link loop
-        copies, problems, plans = [], [str(exc)], ""
+        copies, problems, plans = [], [error_text(exc)], ""
     if problems and dry_run:
         line = f"The Apothem install in {old} would stay: {'; '.join(problems)}."
         return [_result("warning", _OPERATION, old, line)]
@@ -279,7 +280,7 @@ def retire_unread_install(
         RuntimeError,  # a link loop
         install_ledger.LedgerError,
     ) as exc:
-        return [_unfinished(old, str(exc))]
+        return [_unfinished(old, error_text(exc))]
     errors = [result.message for result in results if result.outcome == "error"]
     kept = [result for result in results if result.outcome != "error"]
     if errors or not finished:

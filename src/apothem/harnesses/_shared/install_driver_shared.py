@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.propagation import (
     SHARED_EMISSION,
@@ -455,7 +456,7 @@ class UserLevelGate:
             "shared_retained",
             Path(covered[0]),
             "stopped before changing anything: an install ledger could not be read "
-            f"({self._fault}), so Apothem cannot tell whether other installs use the "
+            f"({error_text(self._fault)}), so Apothem cannot tell whether other installs use the "
             f"shared folders in your home; {install_ledger.way_out(self._fault)}, "
             "then run the command again",
         )

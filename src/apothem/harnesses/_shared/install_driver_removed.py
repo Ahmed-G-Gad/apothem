@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_materializer import whole_blocks
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
@@ -225,7 +226,7 @@ def restore_removed(
                         "error",
                         RESTORE_REMOVED,
                         Path(recorded.path),
-                        f"could not restore it from {recorded.backup_ref} ({exc}); "
+                        f"could not restore it from {recorded.backup_ref} ({error_text(exc)}); "
                         "copy it from the backup by hand",
                         backup_path=Path(str(recorded.backup_ref)),
                     )

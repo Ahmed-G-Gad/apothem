@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.error_text import error_text
 from apothem.lib.harness_materializer import extract_managed_block, whole_blocks
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.next_command import ANY_UNINSTALL, ANY_UPDATE
@@ -235,7 +236,7 @@ def unrecorded_warning(
         if finished
         else "did not finish, and that could not be recorded"
     )
-    message = f"{ledger}: the uninstall {done} ({error})"
+    message = f"{ledger}: the uninstall {done} ({error_text(error)})"
     sets = [
         str(install_driver.BACKUP_ROOT / stamp / record.harness)
         for stamp in sorted(_referenced_timestamps([record]))
