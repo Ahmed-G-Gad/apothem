@@ -1,11 +1,11 @@
 ---
 name: "prompt-engineering"
 version: "0.1.0"
-updated: "2026-12-23"
-description: "Designs a prompt and tests it on edge and adversarial cases. Use for 'write a system prompt' or 'improve this prompt'."
+updated: "2026-12-27"
+description: "Designs and tests prompts and agent teams. Use for 'write a system prompt', 'improve this prompt' or 'design an agent team'."
 archetype: "ai-template"
 userInvocable: true
-argument-hint: "[--task DESCRIPTION]"
+argument-hint: "[--task DESCRIPTION] [--team]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
 ---
@@ -18,16 +18,18 @@ The discipline that separates this skill from ad-hoc prompt writing: a prompt is
 
 This skill builds a standing prompt (a system prompt, a template, an agent's instructions). Refining each request and agent brief as it is sent is a lighter step, run while the `orchestration.refine_prompts` setting is on: `rules/agent-orchestration-patterns.md` §3.4. A standing prompt designed here passes that step's four checks too.
 
+With `--team`, or when the user asks for several agents that work together, the deliverable is a team design: [`references/agent-team.md`](references/agent-team.md) sets the steps around the prompts, and each agent's prompt still goes through the workflow below.
+
 ## Detection Signal
 
-The user asks to author or refine an instruction surface consumed by a language model, paired with an implicit or explicit need to know the surface works. Trigger phrases: "design a prompt", "write a system prompt for", "improve this prompt", "engineer a prompt", "build a prompt template". The defining marker is the demand for **demonstrable correctness** — the user wants an instruction surface whose behavior can be checked, not merely a paragraph of instructions.
+The user asks to author or refine an instruction surface consumed by a language model, paired with an implicit or explicit need to know the surface works. Trigger phrases: "design a prompt", "write a system prompt for", "improve this prompt", "engineer a prompt", "build a prompt template", "design a team of agents for". The defining marker is the demand for **demonstrable correctness** — the user wants an instruction surface whose behavior can be checked, not merely a paragraph of instructions.
 
 ## Non-Goals
 
 The skill carries a deliberately narrow surface. It is NOT:
 
 - **Not a model selector.** The skill designs the prompt, not the deployment. Choosing a specific model, context window, or pricing tier is the user's decision, surfaced through the structured-inquiry channel when the prompt's design depends on it.
-- **Not an agent scaffolder.** The skill emits a prompt and its eval cases — not a running agent, a tool-dispatch loop, or an orchestration harness. Wiring the prompt into an executable system is downstream work governed by the host's discovered conventions.
+- **Not an agent scaffolder.** The skill emits a prompt and its eval cases, or a team's design on paper — not a running agent, a tool-dispatch loop, or an orchestration harness. Wiring the prompt into an executable system is downstream work governed by the host's discovered conventions.
 - **Not a fine-tuning pipeline.** The skill shapes behavior through instruction, not through weight adjustment. Dataset curation, training runs, and checkpoint management are out of scope.
 - **Not a benchmark suite.** The eval cases the skill defines are scoped to the prompt under design — they verify this prompt against its contract. Standardized cross-model benchmarking is a separate workstream.
 - **Not a vendor-specific feature exploiter.** The prompt avoids single-vendor primitives (proprietary tags, vendor-only tool schemas) unless the user approves the target vendor; portability is the default posture.
@@ -69,7 +71,7 @@ A numbered, testable procedure. Each step produces a checkable artifact; the ste
 
 ## Return Contract
 
-Three artifacts, emitted **together** — absent any one, the deliverable is incomplete, because a prompt without its eval cases is an assertion, not a validated surface:
+A team design returns the parts listed under *What to deliver* in the agent-team reference, with the three artifacts below for each agent. A single prompt returns three artifacts, emitted **together** — absent any one, the deliverable is incomplete, because a prompt without its eval cases is an assertion, not a validated surface:
 
 - **The prompt** — role declaration + instruction body + output schema, ready to consume with no vendor-specific dependency unless the user approved one.
 - **The eval cases** — the full happy / edge / adversarial set, each with input, expected output, and a mechanically-checkable pass predicate.
@@ -122,4 +124,4 @@ When the design reaches a decision in any authoritative-data category per `rules
 - **Satisfies →** ● Prompt design checked against eval cases. ● The project's own conventions per `rules/host-discovery.md`.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Read / Write / Edit / Glob / Grep tool surface. ● The structured-inquiry channel's availability (ambiguity routes there or to `TODO(clarify)`).
-- **Cross-bound with ↔** ↔ `rules/interactive-questions.md` (structured-inquiry channel for ambiguity and refusal escalation). ↔ `rules/clean-room-generation.md` (the prompt is re-derived from contract, never pattern-matched). ↔ `skills/eval-harness/SKILL.md` (repeatable scored runs of the prompt). ↔ `agents/prompt-evaluator.md` (rubric scoring of outputs). ↔ `rules/agent-orchestration-patterns.md` §3.4 (per-request prompt refinement).
+- **Cross-bound with ↔** ↔ `rules/interactive-questions.md` (structured-inquiry channel for ambiguity and refusal escalation). ↔ `rules/clean-room-generation.md` (the prompt is re-derived from contract, never pattern-matched). ↔ `skills/eval-harness/SKILL.md` (repeatable scored runs of the prompt). ↔ `agents/prompt-evaluator.md` (rubric scoring of outputs). ↔ `rules/agent-orchestration-patterns.md` §3.4 (per-request prompt refinement). ↔ `skills/diagram-authoring/SKILL.md` (the flow of a team design). ↔ `rules/human-sign-off.md` (where a person approves in a team design).

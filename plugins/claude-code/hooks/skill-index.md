@@ -1,10 +1,10 @@
 Skills by task. /apothem:name = manual, run only on request.
 
 Planning (specs and phased plans): apothem:plan, plan-{amend,audit,design,doc,generate,review,spec,status,verify}, /apothem:plan-execute (one phase)
-Research (question to findings): knowledge-wiki (wiki, synthesis), paper-toolkit, research, research-{analysis,design,disseminate,ideate,paper,proposal,review,sources,spec,synthesis,theory}, /apothem:research-experiment, /apothem:research-publish
+Research (question to findings): knowledge-wiki (wiki, notes, synthesis), paper-toolkit, research, research-{analysis,design,disseminate,ideate,paper,proposal,review,sources,spec,synthesis,theory}, /apothem:research-experiment, /apothem:research-publish
 Decisions (choose, schedule, allocate): decision-matrix (few options), optimize (schedules, routes), perspectives (contested question)
 Review and audit (find and rank defects): a11y-audit, architecture-review, audit (all areas), code-audit (code), dependency-audit, docs-review, ecosystem-audit (agent config), security-audit, supply-chain-audit, threat-model-audit, ux-review (usability), vuln-triage
-Engineering (build, test, refactor): dev-toolkit (debug, specs), eval (run evals), eval-harness, prompt-engineering, refactor-extract, surgical-guard (minimal edit), test-authoring, test-suite, /apothem:dependency-upgrade
+Engineering (build, test, refactor): dev-toolkit (debug, specs), eval (run evals), eval-harness, prompt-engineering (prompts, agent teams), refactor-extract, surgical-guard (minimal edit), test-authoring, test-suite, /apothem:dependency-upgrade
 Authoring and design (documents, diagrams, UI): diagram-authoring, document-authoring, media-authoring (video, audio), projectify (import, export chat projects), teaching-pack, ui-design
 Operations and release (ship, repair, rotate): incident-runbook, /apothem:elevate (fix, harden), /apothem:freshify (clean repo), apothem:goal (manual), /apothem:issue-lifecycle, /apothem:release (check, ship), /apothem:secret-rotation (leaked key)
 

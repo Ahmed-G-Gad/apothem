@@ -25,7 +25,7 @@
 
 | Tag | Cases |
 | --- | --- |
-| `trigger` | 84 |
+| `trigger` | 86 |
 | `no-trigger` | 75 |
 | `no-auto-trigger` | 12 |
 | `outcome` | 114 |

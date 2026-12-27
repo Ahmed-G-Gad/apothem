@@ -23,7 +23,8 @@ answer is for, not by how hard the question sounds.
 
 The report's voice follows its purpose: teach a newcomer, survey a field,
 analyse a choice, or argue a position. The purpose is recorded with the
-question; an argued report still shows the strongest contrary evidence.
+question, and so are the reader and any format the user asked for; an argued
+report still shows the strongest contrary evidence.
 
 ## Procedure
 
@@ -37,7 +38,7 @@ question; an argued report still shows the strongest contrary evidence.
 4. **Cluster copies.** Group syndicated copies, press releases, preprint and published versions, translations and reposts of one source into one cluster. A cluster counts as one source. Sources that share one upstream origin, or report one underlying study, dataset or sample, are not independent.
 5. **Cross-check each claim.** Seek at least two independent sources that confirm or contradict every extracted claim. Surface contradictions with both sides and their evidence; never resolve them silently in favour of one side.
 6. **Stop when rounds go dry.** Repeat steps 2 to 5 in rounds. Stop when a round adds no new cluster and no new claim, deduplicated against both kept and rejected sources, or when the round cap in the `research.max_rounds` setting (default 3) is reached; record which stop fired.
-7. **Write the cited report.** Every claim carries its sources, a confidence level from the closed scale below, and its reason. An open-questions list names what the evidence did not settle.
+7. **Write the cited report.** Open with the answer in a few lines, written for its reader. Every claim carries its sources, a confidence level from the closed scale below, and its reason. When the report is meant to support a decision, close with recommendations: each names the claims it rests on and is marked as advice, not as a finding. An open-questions list names what the evidence did not settle.
 
 ## Confidence scale (closed, three-tier)
 
@@ -51,7 +52,7 @@ quotation is ever invented to close a claim.
 
 ## Return contract
 
-A cited report with five required parts:
+A cited report that opens with the short answer, and five required parts:
 
 - **Claims**: each stated definitively, with the sub-question it answers.
 - **Sources**: per claim, the independent source clusters, the passages that carry the claim, each source's provenance tag, and which copy was read.

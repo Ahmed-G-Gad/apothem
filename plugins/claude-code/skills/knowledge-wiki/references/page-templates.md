@@ -12,6 +12,7 @@ Reference for the [`knowledge-wiki`](../SKILL.md) skill. Every file the skill wr
 - [Unread stub (source not opened)](#unread-stub-source-not-opened)
 - [Entity page](#entity-page)
 - [Synthesis page](#synthesis-page)
+- [Note page](#note-page)
 - [Relation line grammar](#relation-line-grammar)
 - [Redirect stub (renamed page)](#redirect-stub-renamed-page)
 - [Retired stub](#retired-stub)
@@ -25,12 +26,14 @@ Reference for the [`knowledge-wiki`](../SKILL.md) skill. Every file the skill wr
   sources/<id>.md   one page per source
   entities/<id>.md  one page per concept, method, tool, person, or dataset
   syntheses/<id>.md one page per question answered across sources
+  notes/<id>.md     one page per idea the user keeps (only in a base with notes)
+  inbox/            items waiting to be filed; not pages, never linked
 ```
 
 ## IDs and links
 
 - An ID is lowercase kebab-case: `[a-z0-9]+(-[a-z0-9]+)*`. The file stem equals the `id` front-matter value.
-- An ID is unique across all three page directories, so `[[id]]` resolves to exactly one file.
+- An ID is unique across all page directories, so `[[id]]` resolves to exactly one file.
 - An ID is never reused. Pages are not deleted. A page that is replaced becomes a redirect stub; a page that is withdrawn becomes a retired stub. Either way the file stays and its ID stays taken.
 - Source IDs follow the cite key when one exists (`lastname-year-keyword`); entity and synthesis IDs name the subject in two to four words.
 - A link is `[[id]]`. A link to a focus block is `[[source-id#F2]]`. Links use IDs only, never titles or paths.
@@ -43,6 +46,7 @@ Reference for the [`knowledge-wiki`](../SKILL.md) skill. Every file the skill wr
 - [[source-id]] | source | One-line description of what the source is and its newest focus.
 - [[entity-id]] | entity | One-line definition.
 - [[synthesis-id]] | synthesis | The question it answers.
+- [[note-id]] | note | The claim the note states.
 ```
 
 One line per page, redirect and retired stubs included (their description starts with `redirect to [[new-id]]` or `retired`). The index carries no other content, so a reader can scan the whole base in one screen of lines.
@@ -62,7 +66,7 @@ One line per page, redirect and retired stubs included (their description starts
 - 2026-10-27 | baseline | all | pages=41; last=2026-10-26|retire|some-id
 ```
 
-Each line is `- <date> | <operation> | <id or all> | <detail>`. Operations are `create` (a new page, a renamed page's new ID included), `ingest` (a new focus block on a source page), `update` (an edit to an entity or synthesis page), `rename`, `retire`, `lint`, `baseline`. Lines are only ever appended; an earlier line is never edited or removed. A correction is a new line.
+Each line is `- <date> | <operation> | <id or all> | <detail>`. Operations are `create` (a new page, a renamed page's new ID included), `ingest` (a new focus block on a source page), `update` (an edit to an entity, synthesis, or note page), `rename`, `retire`, `lint`, `baseline`, `review` (a review of the notes; it changes no page). Lines are only ever appended; an earlier line is never edited or removed. A correction is a new line.
 
 ## Source page
 
@@ -148,7 +152,13 @@ created: "<date>"
 ## Open points
 
 - [unverified: <reason>] <statement made about the entity that no opened source backs yet>
+
+## Commitments
+
+- [ ] <what was promised> | by: <the user, or [[person-id]]> | due: <date or none given> | from: <[[note-id]], or where it was said>
 ```
+
+`Commitments` appears only on the page of a person or a project, and only when there is one. A kept promise is ticked, with its date, and stays.
 
 ## Synthesis page
 
@@ -183,6 +193,32 @@ created: "<date>"
 
 A synthesis saved from `--mode synthesize` keeps its four sections: Consensus becomes `Answer so far` plus `Evidence`, Contested becomes `Disagreements`, Singletons stay in `Evidence`, and Gaps keeps its own heading. Each `Evidence` line ends with its confidence label (`confirmed`, `single source`, `inferred`, or `gap`). A claim from a source that has no page in the base cites its source anchor (path plus heading, line range, or quoted span) instead of a block.
 
+## Note page
+
+```markdown
+---
+id: "<id>"
+kind: "note"
+title: "<the claim, as a full sentence>"
+status: "active"
+standing: "<read|thought|checked>"
+origin: "<path, URL, conversation, or own thought>"
+created: "<date>"
+---
+
+# <the claim, as a full sentence>
+
+- Why it matters: <one line>
+- My take: <the user's own words, or `none given`>
+- Checked by: <[[source-id#F1]]; only when standing is `checked`>
+
+## Links
+
+- [[other-id]]: <one line on why the two belong together>
+```
+
+When the same idea arrives again, its new origin is added to `origin`, separated by `; `. How to write a good note is in [`personal-notes.md`](personal-notes.md#what-makes-a-good-note).
+
 ## Relation line grammar
 
 ```text
@@ -199,7 +235,7 @@ A synthesis saved from `--mode synthesize` keeps its four sections: Consensus be
 ```markdown
 ---
 id: "<old-id>"
-kind: "<source|entity|synthesis>"
+kind: "<source|entity|synthesis|note>"
 status: "redirect"
 redirect: "<new-id>"
 ---

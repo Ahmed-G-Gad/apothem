@@ -120,7 +120,7 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "research-proposal": ("research", ""),
     "research-publish": ("research", ""),
     "research-disseminate": ("research", ""),
-    "knowledge-wiki": ("research", "wiki, synthesis"),
+    "knowledge-wiki": ("research", "wiki, notes, synthesis"),
     "paper-toolkit": ("research", ""),
     # Decisions: choosing, scheduling and allocating come up in any task, not
     # only in research, so they sit in their own group.
@@ -150,7 +150,7 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "refactor-extract": ("engineering", ""),
     "eval": ("engineering", "run evals"),
     "eval-harness": ("engineering", ""),
-    "prompt-engineering": ("engineering", ""),
+    "prompt-engineering": ("engineering", "prompts, agent teams"),
     "dependency-upgrade": ("engineering", ""),
     # Authoring and design
     "document-authoring": ("authoring", ""),
