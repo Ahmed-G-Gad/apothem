@@ -29,7 +29,7 @@ This review does not rewrite pages; rewriting belongs to document-authoring.
 
 ## Instructions
 
-Execute `/docs-review`: ingest the documentation corpus, walk every Markdown page under the host docs source (Apothem: `site/content/docs/`) plus the root-level singletons (`README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`, ADR/RFC directories), apply the Markdown craft rule and the ten-dimension check per page, and emit a per-page findings artifact at the consuming suite's `_inputs/docs-review-findings.md` ready for remediation.
+Execute `/docs-review`: ingest the documentation corpus, walk every Markdown page under the project's docs source, found per `rules/host-discovery.md`, plus the root-level singletons (`README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`, ADR/RFC directories), apply the Markdown craft rule and the ten-dimension check per page, and emit a per-page findings artifact at the consuming suite's `_inputs/docs-review-findings.md` ready for remediation.
 
 Governance scales with seriousness per the seriousness-scaling discipline; creative architecture is active throughout.
 
