@@ -56,7 +56,6 @@ from apothem.harnesses._shared.install_driver_sharedback import (
     kept_version_warning,
 )
 from apothem.harnesses._shared.install_driver_written import kept_file_warnings
-from apothem.harnesses._shared.user_instructions_copy import remove_user_instructions
 from apothem.harnesses._shared.user_setting import remove_user_setting
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.error_text import error_text
@@ -492,13 +491,8 @@ def _rollback_harness(
             *_end_install(entry.package_key, install_root, record, target_results),
         ]
         install_driver.apply_retention(entry.package_key)
-        # Once no project has the harness any more, what an install added to the
-        # user's own files goes too.
-        after = [
-            *after,
-            *remove_user_setting(entry.package_key),
-            *remove_user_instructions(entry.package_key),
-        ]
+        # Once no project has the harness any more, the setting goes too.
+        after = [*after, *remove_user_setting(entry.package_key)]
     _record_rollback_results(run, tally, harness_id, record, target_results)
     _record_after_rollback(run, tally, harness_id, after)
     return True

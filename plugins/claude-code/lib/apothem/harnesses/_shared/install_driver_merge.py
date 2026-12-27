@@ -10,10 +10,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Final
 
-from apothem.lib.harness_materializer import APOTHEM_BLOCK_END
 from apothem.lib.install_ledger import OwnedEntry
 from apothem.lib.propagation import InstallEntry, resolve_target
-from apothem.lib.user_instructions import covered
 
 from .install_driver_backup import write_bytes_safely
 from .install_driver_evidence import block_prior, entry_prior
@@ -135,7 +133,7 @@ def profile_document_body(
     from apothem.lib.profile_projection import project
 
     for_harness = coerce_profile(profile).for_harness(harness_id)
-    body = project(for_harness, harness_id, harness_root).managed_block_body
+    body = project(for_harness, harness_id).managed_block_body
     if announces_in_profile_document(harness_name):
         body = with_support_announcement(body, harness_name, harness_root)
     return body
@@ -346,15 +344,11 @@ def apply_operator_owned_content(
 
 
 def _unified_diff(before: str, after: str, target: Path) -> str:
-    """Return a unified diff from *before* to *after* for *target*.
-
-    It is printed and goes into the JSON output, so the user's standing
-    instructions are left out of it (:func:`~apothem.lib.user_instructions.covered`).
-    """
+    """Return a unified diff from *before* to *after* for *target*."""
     return "".join(
         difflib.unified_diff(
-            covered(before, APOTHEM_BLOCK_END).splitlines(keepends=True),
-            covered(after, APOTHEM_BLOCK_END).splitlines(keepends=True),
+            before.splitlines(keepends=True),
+            after.splitlines(keepends=True),
             fromfile=f"a/{target.name}",
             tofile=f"b/{target.name}",
         )

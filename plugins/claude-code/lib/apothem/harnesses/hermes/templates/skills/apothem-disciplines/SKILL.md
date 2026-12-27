@@ -11,7 +11,7 @@ Follow these in every session, unless the user says otherwise.
 Paths below are relative to this skill's directory:
 
 - A cited `rules/<name>.md` is `../../rules/<name>.md`. `../../rules/apothem-rule-index.md` names every rule and when to read it.
-- The user's profile, with every setting named below and the user's own standing instructions, is `../../../../apothem/rules/00-apothem-profile.md`. Read it before the first task and follow those instructions.
+- The user's profile, with every setting named below, is `../../../../apothem/rules/00-apothem-profile.md`.
 
 ## Engineering disciplines in force
 
@@ -35,5 +35,4 @@ Apothem's foundational mandates apply in every session, whatever the field or ta
 - **Observe-decide-act discipline.** Tool use is a loop: observe, decide from what was observed, act. Never edit before a read or claim a result before a check; it ends on a verifiable condition, never a fixed number of tries.
 - **Source accessibility.** When the authoritative source for a claim, convention, or version pin is unreachable, ask the operator for it in full rather than substituting a lower-trust open page.
 - **Open items.** At session start, read `.apothem/open-items.md` and any `.apothem/memory/MEMORY.md`. Carry each item forward until none remains; ask only for the user's decision. When work is under way outside `.apothem/`, offer `apothem migrate-workspace --adopt --dry-run`, which lists what it would copy in.
-- **Living instructions.** When the user states a lasting preference, or the project's goal, scope or rules change, show the exact edit to the text that holds it (personal or project instructions, goal) and make it only on their yes, unless their request made the line wrong. Keep memory and open items current yourself (rules/auto-memory.md §7).
 - **Session closure.** Every session ends with a recommended next step, a done / deferred account covering every item the request asked for, and a statement of what was checked and how it came out.

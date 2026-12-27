@@ -26,7 +26,6 @@ import pytest
 
 from apothem.lib import (
     atomic_io,
-    harness_instruction_files,
     harness_registry,
     harness_registry_data,
     home_write_guard,
@@ -48,20 +47,14 @@ _ROOTS = (
     ".config/apothem",
     ".config/devin/config.json",
     ".config/opencode",
-    ".config/zed/AGENTS.md",
-    ".copilot/copilot-instructions.md",
-    ".devin/rules/apothem-user-instructions.md",
     ".dsh",
     ".gemini",
-    ".grok/AGENTS.md",
     ".hermes",
-    ".kimi-code/AGENTS.md",
     ".kiro",
     ".openclaw",
     ".qwen",
     ".trae",
     "AppData/Local/hermes",
-    "AppData/Roaming/Zed/AGENTS.md",
     "AppData/Roaming/devin/config.json",
 )
 
@@ -623,8 +616,7 @@ def test_the_protected_folders_follow_the_registry_and_the_manifest() -> None:
     )
     paths = home_write_guard.manifest_paths(propagation.load_manifest(), entries)
     derived = home_write_guard.narrowest_roots(
-        folders,
-        [*paths, *user_settings.HOME_PATHS, *harness_instruction_files.HOME_PATHS],
+        folders, [*paths, *user_settings.HOME_PATHS]
     )
     # A new tool folder, or a manifest path outside every folder (an earlier
     # release's file a stale sweep removes), fails here until it is listed in

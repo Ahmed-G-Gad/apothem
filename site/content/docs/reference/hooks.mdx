@@ -9,7 +9,7 @@ short guidance for the assistant. They advise: only the two answers listed under
 
 | Event | What it does |
 |-------|---------|
-| SessionStart | Reads plan state, the [shared project memory](/docs/reference/directory-tree#shared-project-memory) and other memory the tool does not load itself, lists [open items](#open-items), says when the tool's copy of your [standing instructions](#standing-instructions) is old, shows the [setup notice](#setup-notice), and restores working state after compaction |
+| SessionStart | Reads plan state, the [shared project memory](/docs/reference/directory-tree#shared-project-memory) and other memory the tool does not load itself, lists [open items](#open-items), shows the [setup notice](#setup-notice), and restores working state after compaction |
 | PreToolUse, shell commands | Keeps plan references and AI authorship out of git, and plans in the project; flags dynamic evaluation of untrusted input |
 | PreToolUse, file writes and edits | Keeps plan references out of the codebase and plans in the project; flags risky dependencies and dynamic evaluation |
 | PreToolUse, questions | Checks that a question marks its recommended option correctly and gives a reason |
@@ -69,7 +69,7 @@ Two answers stop a tool call on purpose:
 
 ## Settings from the profile
 
-The hooks read the shared `orchestration`, `context`, `memory` and `instructions` blocks of
+The hooks read the shared `orchestration`, `context` and `memory` blocks of
 `~/.config/apothem/profile.yaml`, on a plugin-only install too. They do not read the overrides
 under `harnesses.<id>`. A missing profile, or a block they cannot read, leaves the defaults. An
 environment variable under [Runtime contract](#runtime-contract) wins over the profile.
@@ -90,7 +90,6 @@ environment variable under [Runtime contract](#runtime-contract) wins over the p
 | `context.open_items_shown` | `5` | Open items, and open signals, listed at session start |
 | `memory.index_max_lines`, `memory.consolidate_after_sessions` | `200`, `null` (never) | When the [memory upkeep](#memory-upkeep) line appears |
 | `memory.review_notice_days` | `7` | Days between two lines about lessons waiting for review |
-| `instructions.file` | `user-instructions.md` | The file that the [standing instructions](#standing-instructions) line compares with the tool's copy. `null` turns the line off |
 
 ### Usage pause
 
@@ -227,14 +226,6 @@ Local), and by the instruction file where Apothem registers no session-start hoo
 The hook lists the unchecked items of `.apothem/open-items.md`, then those of `.apothem/signals.md` (new
 work a session noticed, or a release left behind), up to `context.open_items_shown` of each. The
 [directory tree](/docs/reference/directory-tree#the-project-workspace) page shows the format.
-
-### Standing instructions
-
-When the tool's copy of your [standing instructions](/docs/reference/personal-instructions)
-is old or missing, one line asks the assistant to read your own file before the first task, and
-names `apothem profile instructions`. The line gives the file's path, never its text. It does not
-show when `instructions.only_for` may keep a section from this tool, or when the copy comes from
-another profile.
 
 ### Memory upkeep
 

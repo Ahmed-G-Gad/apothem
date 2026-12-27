@@ -20,8 +20,8 @@ It installs into `~/.openclaw/` only. A config that `OPENCLAW_STATE_DIR`,
 | Path | What it is |
 | --- | --- |
 | `~/.openclaw/openclaw.json` | Two entries (below). Your other keys stay |
-| `<workspace>/apothem/AGENTS.md` | The [rules file](#rules-in-each-workspace): one block with your profile, your [standing instructions](/docs/reference/personal-instructions) once you save some, where the rule index is, and Apothem's working disciplines |
-| `~/.openclaw/apothem/rules/00-apothem-profile.md` | Your profile and standing instructions again, with the full paths of the support files |
+| `<workspace>/apothem/AGENTS.md` | The [rules file](#rules-in-each-workspace): one block with your profile, where the rule index is, and Apothem's working disciplines |
+| `~/.openclaw/apothem/rules/00-apothem-profile.md` | Your profile again, with the full paths of the support files |
 | `~/.openclaw/.apothem/support/` | The skills, commands, helpers, rules, templates and hook texts |
 | `~/.openclaw/.apothem/contexts/`, `learning/`, `memory/` | Your data. The profile's `workspace` settings do not move it |
 
@@ -136,8 +136,7 @@ of them the working disciplines, and loads after the six files and your other ex
 - **Where only the disciplines make it too long,** they are left out and a warning says so.
 - **Where it would not fit whole, it is not written.** A warning says why, and an earlier
   copy is taken out. If it fits in no workspace, the hook gets no path either.
-- **To fix it,** shorten your standing instructions or the profile's custom rules, or raise
-  the limit, then update.
+- **To fix it,** shorten the profile's custom rules or raise the limit, then update.
 - **Counting** is as in OpenClaw: an emoji and a Windows line break are two each. When
   entries share a workspace, the smallest limit counts.
 - **Old Apothem text counts too.** A block that lost its END marker leaves its text in the

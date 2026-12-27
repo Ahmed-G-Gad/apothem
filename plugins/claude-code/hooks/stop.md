@@ -10,7 +10,7 @@ Session-end protocol: externalize state; evaluate memory and artifacts.
 
 **Phase B — Evaluation** (skip only on immediate-exit signal)
 
-1. Memory evaluation (`rules/auto-memory.md` §5): scan session for stable patterns / preferences / architectural decisions / debugging insights; write or update memory entries; prune any entry this session contradicted. When this session made a standing text wrong (§7: personal instructions, project instructions, the project's goal), show the user the exact edit and make it only on their yes; a line the requested change itself made wrong is part of that change.
+1. Memory evaluation (`rules/auto-memory.md` §5): scan session for stable patterns / preferences / architectural decisions / debugging insights; write or update memory entries; prune any entry this session contradicted.
 2. Artifact evolution (`rules/persistent-conventions-vigilance-checklist.md` §2): when a pattern came back this session, suggest the one rule, skill, command, agent, hook, connector, tool or extension that would help most. Suggest only; create nothing unasked.
 3. Convention sweep: verify cross-references still resolve, no orphan artifacts were created, naming remains consistent.
 
@@ -28,4 +28,4 @@ No active suite: in place of Phase A, append what is still open to `<project-roo
 
 - **Drives →** The session-end protocol: externalize task state and decisions, then run the memory evaluation and the artifact-evolution sweep. `hooks/session_end_gate.py` (emits this body at most once per session).
 - **Established by ↑** The Stop registration in `hooks/hooks.json` and the harness settings templates. `rules/session-closure.md` (the formal close every session ends with).
-- **Cross-bound with ↔** `rules/context-management.md` + `rules/context-management-protocol.md` (the externalization procedure this context runs). `rules/auto-memory.md` §3–§5 (topic files and the session-end memory evaluation) and §7 (standing texts). `hooks/messages/sessionstart.md` (the session's opening counterpart).
+- **Cross-bound with ↔** `rules/context-management.md` + `rules/context-management-protocol.md` (the externalization procedure this context runs). `rules/auto-memory.md` §3–§5 (topic files and the session-end memory evaluation). `hooks/messages/sessionstart.md` (the session's opening counterpart).
