@@ -146,6 +146,9 @@ def open_line_endings(content: str) -> list[tuple[int, str]]:
     turns conversion off with ``-text`` and sets no ``eol``. ``binary`` is
     git's name for a macro that holds ``-text``, so it passes as well.
 
+    Args:
+        content: The text of a ``.gitattributes`` file.
+
     Returns:
         ``(line number, settings)`` pairs in file order, where *settings* are
         the rule's own line-ending words.

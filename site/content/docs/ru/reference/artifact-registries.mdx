@@ -2,13 +2,13 @@
 title: "Реестры артефактов"
 description: "Сколько команд, навыков, помощников, правил, сообщений хуков и стилей вывода поставляет Apothem, где найти каждый полный список и какие записи можете запустить только вы."
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | Класс | Количество | Полный список |
 |---|---:|---|
 | Команды | 42 | [Команды](/docs/reference/commands) |
-| Навыки | 23 | [Навыки](/docs/reference/skills) |
+| Навыки | 33 | [Навыки](/docs/reference/skills) |
 | Помощники | 12 | [Помощники](/docs/reference/agents) |
 | Правила | 94: пять загружаются в каждой сессии, остальные — когда затронуты их файлы или этого требует указатель правил | [Правила](/docs/reference/rules) |
 | Сообщения хуков | 18 | [Хуки](/docs/reference/hooks) |
@@ -23,10 +23,11 @@ sourceHash: "4044ba3c5bb3759f"
 | Вид | Имена |
 |---|---|
 | Команды | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| Навыки | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| Навыки | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
 Первые две группы запускаются вручную, потому что меняют состояние за пределами
-рабочего дерева или зависят от того, какой момент вы выберете. У `plan-suite` и
+рабочего дерева, зависят от того, какой момент вы выберете, или, как `academic-reviewer` и имена,
+которые оканчиваются на `-architect`, задают ход всего дальнейшего разговора. У `plan-suite` и
 `research-suite` та же настройка по другой причине: это шаблоны, которые читают
 конвейеры, и запустить их вы не можете вовсе.
 

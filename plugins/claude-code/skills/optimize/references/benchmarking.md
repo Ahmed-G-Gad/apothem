@@ -2,6 +2,8 @@
 
 Reference for the [`optimize`](../SKILL.md) skill, steps 6 and 8. A method is only as good as what it beats, under the same budget, on instances it was not tuned on.
 
+A benchmark of a metaheuristic meant for publication follows the stricter protocol in [`metaheuristic-architect`](../../metaheuristic-architect/references/implementation-and-benchmarks.md): suites, dimensions, runs, budgets, tests and ablation.
+
 ## Contents
 
 - [Baselines](#baselines)

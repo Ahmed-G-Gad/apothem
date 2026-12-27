@@ -2,13 +2,13 @@
 title: "Registres des artefacts"
 description: "Combien de commandes, de skills, de sous-agents, de règles, de messages de hooks et de styles de sortie Apothem livre, où se trouve chaque liste complète et quelles entrées vous seul pouvez lancer."
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | Classe | Nombre | Liste complète |
 |---|---:|---|
 | Commandes | 42 | [Commandes](/docs/reference/commands) |
-| Skills | 23 | [Skills](/docs/reference/skills) |
+| Skills | 33 | [Skills](/docs/reference/skills) |
 | Sous-agents | 12 | [Sous-agents](/docs/reference/agents) |
 | Règles | 94 : cinq se chargent dans chaque session, les autres quand leurs fichiers sont touchés ou que l'index des règles les appelle | [Règles](/docs/reference/rules) |
 | Messages de hooks | 18 | [Hooks](/docs/reference/hooks) |
@@ -23,10 +23,11 @@ correspond à la description. Celles-ci portent `disable-model-invocation: true`
 | Type | Noms |
 |---|---|
 | Commandes | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| Skills | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| Skills | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
 Les deux premiers groupes sont manuels parce qu'ils changent un état hors de l'arbre de
-travail ou dépendent du moment que vous choisissez. `plan-suite` et `research-suite` portent
+travail, dépendent du moment que vous choisissez ou, pour `academic-reviewer` et les noms qui
+finissent par `-architect`, fixent le déroulement du reste de la conversation. `plan-suite` et `research-suite` portent
 le même paramètre pour une autre raison : ce sont des modèles de fichiers que les pipelines
 lisent, et vous ne pouvez pas les lancer du tout.
 

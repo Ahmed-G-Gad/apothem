@@ -36,7 +36,7 @@ Reference for the [`optimize`](../SKILL.md) skill, steps 3 to 5. Choose the meth
 - **Constraint programming.** Strong for scheduling and timetabling with many logical rules; proves infeasibility well.
 - **First-order methods.** Gradient-style updates on very large linear and quadratic models; fast per iteration and suited to a GPU, with lower accuracy per unit of time than interior-point on small models.
 - **Local search family.** Hill climbing, simulated annealing, tabu search, and large neighbourhood search improve a solution by small or structured moves. Simple, strong, and the usual first heuristic to try.
-- **Population methods.** Evolutionary, genetic, swarm, and ant-colony methods keep many candidates at once. Useful on rugged landscapes and for multi-objective fronts; they need more evaluations.
+- **Population methods.** Evolutionary, genetic, swarm, and ant-colony methods keep many candidates at once. Useful on rugged landscapes and for multi-objective fronts; they need more evaluations. To tell whether a named method is new or a known family under another name, and how to repair one that stagnates, read `skills/metaheuristic-architect/references/deconstruction-and-taxonomy.md` and `skills/metaheuristic-architect/references/diagnostics-and-remediation.md`.
 - **Surrogate methods.** Fit a cheap model of the objective from the evaluations so far and choose the next point where the model predicts gain or is most uncertain. Use when each evaluation is costly.
 - **Decomposition.** Column generation, Benders, and Lagrangian methods split a large structured model into a master problem and subproblems.
 

@@ -1,6 +1,6 @@
 # Typeset Document Structure
 
-Reference for the [`document-authoring`](../SKILL.md) skill, step 3. It describes a file layout for a long LaTeX document. When the project already has a template or a layout, follow that instead and use this only to fill gaps.
+Reference for the [`document-authoring`](../SKILL.md) skill, step 3. It describes a file layout for a long LaTeX document. When the project already has a template or a layout, follow that instead and use this only to fill gaps. The preambles for an article, a thesis and a book, with load order, cross-references and the compile audit, are in [latex-build.md](latex-build.md).
 
 ## Contents
 

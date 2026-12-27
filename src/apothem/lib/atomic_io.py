@@ -91,10 +91,13 @@ def write_bytes_atomically(path: Path, data: bytes) -> None:
 
 
 def has_crlf(path: Path) -> bool:
-    """Return True when every line of the file at *path* ends in CRLF.
+    """Report whether every line of the file at *path* ends in CRLF.
 
-    Such a file was saved on Windows, and a write keeps its line ends. False for
-    one that mixes them, has none, is absent or cannot be read.
+    Such a file was saved on Windows, and a write keeps its line ends.
+
+    Returns:
+        True for such a file. False for one that mixes line ends, has none, is
+        absent or cannot be read.
     """
     try:
         data = path.read_bytes()

@@ -59,7 +59,8 @@ reads a short, complete statement faster than a list of topics.
    presentations or documents), not on a name.
 2. With one candidate, pass it the outline file path, the audience, the talk length,
    and any style constraints the user gave. With several, ask which to use. With
-   none, deliver the outline and say that no deck was built.
+   none, deliver the outline, say that no deck was built, and name `deck-architect`, which
+   the user can run with the outline to get slide source.
 3. When the builder returns a deck, open it if it can be read and compare slide
    titles with the outline. Report slides that are missing, merged, or reordered.
 4. Record in the Return Contract which skill was used and which file was passed.

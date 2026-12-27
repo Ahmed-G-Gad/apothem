@@ -18,6 +18,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   what was measured, seen, heard or left for a person. The rule on choosing a visual form now has
   a row for audio and short guidance for movement, for sound, and for the two together, and
   `/plan-design` sends such work to the skill.
+- **Nine expert roles you start by name.** `academic-reviewer`, `deck-architect`,
+  `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`,
+  `research-architect`, `software-architect` and `thesis-architect`. Each one holds for the rest
+  of the conversation, picks its mode from what you ask, and answers in a fixed form: a verdict
+  with a note to the editor, compile-ready LaTeX one unit at a time, slide source one slide at a
+  time, one copy-ready prompt, or a design with its trade-offs. They run only when you type the
+  name, and they hand a job to the skill or command that already does it.
+- **More checks behind the research, writing and prompt skills.** The research skills now have
+  checks per type of study, for learned models, for code and data, for reporting standards and
+  for signs of misconduct, plus ways to find a question. `document-authoring` has complete LaTeX
+  preambles for an article, a thesis and a book, author declarations and the craft of a book.
+  `prompt-engineering` says which technique fits which failure and how to stress a prompt.
 - **Personal notes in the `knowledge-wiki` skill.** `--mode inbox` sorts loose thoughts, passages
   and links into notes, one idea to a page, each linked with a reason, and lists what you
   promised. `--mode ask` answers from your notes and sources first, links every statement, shows
