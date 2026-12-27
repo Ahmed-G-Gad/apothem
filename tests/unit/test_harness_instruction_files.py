@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
 
 from apothem.cli import main
 from apothem.harnesses._shared.install_driver_verify import profile_anchor_targets
+from apothem.lib import harness_instruction_files, hermes_home
 from apothem.lib.harness_instruction_files import (
     HOME_PATHS,
     INSTRUCTION_FILES,
@@ -58,6 +60,13 @@ def test_the_docs_page_shows_the_row(harness_id: str) -> None:
     assert rows == [[_HOW[entry.carrier], f"`{path}`", limit, entry.read]]
 
 
+def test_the_docs_page_names_each_file_that_windows_keeps_elsewhere() -> None:
+    line = " ".join(_PAGE.split("- **On Windows** ", 1)[1].split("\n- ", 1)[0].split())
+    paths = [entry.windows_path for entry in INSTRUCTION_FILES.values()]
+    expected = {path.replace("/", "\\") for path in paths if path}
+    assert set(line.split("`")[1::2]) == expected
+
+
 @pytest.mark.parametrize("harness_id", sorted(INSTRUCTION_FILES))
 def test_the_row_names_the_harness(harness_id: str) -> None:
     word = _NAMES[harness_id].split(" (")[0].replace("-", "").casefold()
@@ -98,6 +107,35 @@ def test_a_moved_tool_folder_holds_the_file_an_install_writes(harness_id: str) -
     assert entry.file(root=root) in profile_anchor_targets(
         key, harness_root=root, project_root=None
     )
+
+
+@pytest.mark.parametrize("local", [None, "local"])
+def test_hermes_on_windows_has_its_folder_where_the_install_writes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, local: str | None
+) -> None:
+    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    if local:
+        monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / local))
+    for module in (harness_instruction_files, hermes_home):
+        monkeypatch.setattr(module, "sys", SimpleNamespace(platform="win32"))
+    entry = INSTRUCTION_FILES["hermes"]
+    root = hermes_home.hermes_home(Path.home())
+    assert root.name == "hermes"
+    assert entry.tool_folder() == root
+    assert entry.file() == entry.file(root=root)
+    assert not entry.moved(root)
+    assert entry.moved(Path.home() / ".hermes")
+
+
+def test_line_ends_of_windows_leave_the_same_room() -> None:
+    entry = INSTRUCTION_FILES["antigravity"]
+    path = entry.file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"My own line.\n" * 400)
+    room = entry.room()
+    path.write_bytes(b"My own line.\r\n" * 400)
+    assert entry.room() == room
 
 
 def test_a_variable_moves_the_file_and_is_told_from_the_default(

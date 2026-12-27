@@ -188,7 +188,7 @@ def test_a_name_the_profile_command_writes_is_read(home: Path, name: str) -> Non
     result = CliRunner().invoke(main, ["profile", "set", "instructions.file", name])
     assert result.exit_code == 0, result.output
     hooks = _codex(home, _block("Older words."))
-    assert name in state.instructions_notice("", hooks)
+    assert str(Path(name)) in state.instructions_notice("", hooks)
 
 
 @pytest.mark.parametrize(

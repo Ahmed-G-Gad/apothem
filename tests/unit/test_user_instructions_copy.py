@@ -6,6 +6,7 @@ an isolated home, for every tool whose vendor documents a personal file.
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
 
@@ -524,7 +525,8 @@ def test_an_unclear_copy_in_the_earlier_folder_is_not_forgotten(
     monkeypatch.setenv("KIMI_CODE_HOME", str(second))
     output = _run("update", "kimi-code", project)
     assert "marker lines" in " ".join(output.split())
-    assert str(first) in _record("kimi-code").read_text(encoding="utf-8")
+    record = json.loads(_record("kimi-code").read_text(encoding="utf-8"))
+    assert record["path"] == str(first / "AGENTS.md")
     copy.write_text(whole, encoding="utf-8")
     _run("update", "kimi-code", project)
     assert not copy.exists()

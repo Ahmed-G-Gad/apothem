@@ -70,7 +70,7 @@ def test_the_commands_it_names_bring_every_tool_up_to_date(
         profile.parent.mkdir()
         profile.write_text("identity:\n  name: Bo\n", encoding="utf-8")
     extra = ("--profile", str(profile)) if own_profile else ()
-    (Path.home() / ".config" / "zed").mkdir(parents=True, exist_ok=True)
+    INSTRUCTION_FILES["zed"].tool_folder().mkdir(parents=True, exist_ok=True)
     projects = [tmp_path / "one", tmp_path / "the second"]
     for project in projects:
         project.mkdir()
@@ -94,7 +94,7 @@ def test_the_commands_it_names_bring_every_tool_up_to_date(
 
 def test_each_project_without_the_line_is_named(folder: Path, tmp_path: Path) -> None:
     (folder / "user-instructions.md").write_text(f"# Style\n{_LONG}\n")
-    (Path.home() / ".config" / "zed").mkdir(parents=True, exist_ok=True)
+    INSTRUCTION_FILES["zed"].tool_folder().mkdir(parents=True, exist_ok=True)
     first, second = tmp_path / "one", tmp_path / "two"
     for project in (first, second):
         project.mkdir()
@@ -216,8 +216,9 @@ def test_an_edit_inside_the_block_makes_the_copy_old(folder: Path) -> None:
 @pytest.mark.parametrize(
     "harness", [name for name, entry in INSTRUCTION_FILES.items() if entry.limit]
 )
+@pytest.mark.parametrize("line_end", ["\n", "\r\n"])
 def test_the_users_own_text_counts_toward_the_size_limit(
-    folder: Path, tmp_path: Path, harness: str
+    folder: Path, tmp_path: Path, harness: str, line_end: str
 ) -> None:
     entry = INSTRUCTION_FILES[harness]
     long_text = "\n\n".join(f"# Part {n}\n\n{_LONG} é" for n in range(1_000))
@@ -225,7 +226,7 @@ def test_the_users_own_text_counts_toward_the_size_limit(
     path = entry.file()
     path.parent.mkdir(parents=True, exist_ok=True)
     own = "My own line, é.\n" * 400
-    path.write_text(own, encoding="utf-8")
+    path.write_text(own, encoding="utf-8", newline=line_end)
     args = ("--harness", harness, "--project", str(tmp_path))
     _run("install", *args, "--include-absent")
     written = path.read_text(encoding="utf-8")

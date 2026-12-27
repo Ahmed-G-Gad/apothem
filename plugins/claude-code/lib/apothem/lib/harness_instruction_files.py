@@ -89,8 +89,17 @@ class InstructionFile:
             with contextlib.suppress(RuntimeError):
                 folder = folder.expanduser()
             return folder / below_root
-        raw = self.windows_path if on_windows and self.windows_path else self.path
+        return self._default(on_windows)
+
+    def _default(self, windows: bool) -> Path:
+        """Return the file where no variable moves the tool's folder."""
+        raw = self.windows_path if windows and self.windows_path else self.path
         return expand_path(raw, home=user_home(), env=os.environ)
+
+    def _folder_of(self, file: Path) -> Path:
+        """Return the tool's folder when *file* is its instruction file."""
+        below_root = len(Path(self.path).parts) - len(Path(self.root or "~").parts)
+        return file.parents[below_root - 1]
 
     def tool_folder(self) -> Path:
         """Return the tool's own folder, which holds the file.
@@ -98,8 +107,7 @@ class InstructionFile:
         Returns:
             The folder an install of the tool itself makes.
         """
-        below_root = len(Path(self.path).parts) - len(Path(self.root or "~").parts)
-        return self.file().parents[below_root - 1]
+        return self._folder_of(self.file())
 
     def moved(self, root: Path) -> bool:
         """Say whether *root* is not the folder the tool uses by default.
@@ -109,7 +117,7 @@ class InstructionFile:
         """
         if self.root is None:
             return False
-        default = expand_path(self.root, home=user_home(), env=os.environ)
+        default = self._folder_of(self._default(sys.platform == "win32"))
         return os.path.realpath(root) != os.path.realpath(default)
 
     def misplaced(self, root: Path | None = None) -> str | None:
@@ -136,7 +144,8 @@ class InstructionFile:
         """Return the size the user's instructions and profile may take in the file.
 
         The user's own text in the file, outside Apothem's block, is taken off, so
-        the tool reads the whole of both.
+        the tool reads the whole of both. A line end counts as one character: a
+        file saved on Windows has the same room before and after an install.
 
         Args:
             root: The tool's folder; by default, the one in use.
@@ -148,8 +157,7 @@ class InstructionFile:
         if self.limit is None:
             return None
         try:
-            data = self.file(root=root).read_bytes()
-            text = data.decode("utf-8", errors="replace")
+            text = self.file(root=root).read_text(encoding="utf-8", errors="replace")
         except OSError:
             text = ""
         own = size(remove_managed_block(text), self.unit)
@@ -255,6 +263,7 @@ INSTRUCTION_FILES: Final[Mapping[str, InstructionFile]] = MappingProxyType(
             "~/.hermes/apothem/rules/00-apothem-profile.md",
             "2026-12-25",
             "https://hermesagent.com/docs/user-guide/features/personality",
+            windows_path="%LOCALAPPDATA%/hermes/apothem/rules/00-apothem-profile.md",
             root_variable="HERMES_HOME",
             root="~/.hermes",
         ),
