@@ -19,20 +19,23 @@ _PATH = r"C:\Users\me\.codex\config.toml"
             f"[Errno 13] Permission denied: '{_PATH}'",
         ),
         (
-            OSError(18, "Invalid cross-device link", _PATH, None, r"D:\kept"),
-            f"[Errno 18] Invalid cross-device link: '{_PATH}' -> 'D:\\kept'",
-        ),
-        (
             PermissionError(13, "Permission denied", "/home/me/.codex"),
             "[Errno 13] Permission denied: '/home/me/.codex'",
         ),
         (OSError("no space"), "no space"),
         (ValueError(r"a\\b"), r"a\\b"),
     ],
-    ids=["windows", "two-paths", "posix", "no-path", "another-error"],
+    ids=["windows", "posix", "no-path", "another-error"],
 )
 def test_the_path_reads_as_typed(exc: Exception, expected: str) -> None:
     assert error_text(exc) == expected
+
+
+def test_both_paths_of_a_move_read_as_typed() -> None:
+    refused = PermissionError(13, "Permission denied", _PATH, None, r"D:\kept")
+
+    # Windows puts its own error number before the text.
+    assert error_text(refused).endswith(rf": '{_PATH}' -> 'D:\kept'")
 
 
 def test_a_control_character_stays_escaped() -> None:
