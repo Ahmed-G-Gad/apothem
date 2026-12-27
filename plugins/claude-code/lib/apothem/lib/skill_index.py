@@ -55,9 +55,9 @@ __all__ = [
 INDEX_MESSAGE_REL: Final[Path] = Path("hooks") / "messages" / "skill-index.md"
 
 #: Ceiling on the model-facing index text, in characters. The index costs its
-#: size on every session start, so it stays near 400 tokens. 1650 leaves room
+#: size on every session start, so it stays near 430 tokens. 1750 leaves room
 #: for the ``apothem:`` form of the names Claude Code uses itself.
-INDEX_MAX_CHARS: Final[int] = 1650
+INDEX_MAX_CHARS: Final[int] = 1750
 
 #: Prefix a manual plugin skill is typed with, on both install paths. The
 #: bootstrap rewrites it to a bare ``/`` only when no Claude Code settings file
@@ -88,8 +88,8 @@ DOMAINS: Final[tuple[tuple[str, str, str], ...]] = (
 
 #: Curated cue map: catalog name to ``(domain key, short cue)``. An empty cue
 #: means the name states its own purpose. Every shipped name needs an entry.
-#: Cues stay to a few words: the whole index shares a 1,650 character cap
-#: across more than sixty names, so only names that do not explain themselves
+#: Cues stay to a few words: the whole index shares a 1,750 character cap
+#: across more than seventy names, so only names that do not explain themselves
 #: carry one. ``plan`` and ``research`` carry none: each stands beside its
 #: ``<family>-{...}`` stages, which marks it as the whole pipeline.
 CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
@@ -120,13 +120,15 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "research-proposal": ("research", ""),
     "research-publish": ("research", ""),
     "research-disseminate": ("research", ""),
-    "knowledge-wiki": ("research", "wiki, synthesis"),
+    "knowledge-wiki": ("research", "wiki, notes, synthesis"),
     "paper-toolkit": ("research", ""),
+    "research-architect": ("research", ""),
     # Decisions: choosing, scheduling and allocating come up in any task, not
     # only in research, so they sit in their own group.
     "decision-matrix": ("decisions", "few options"),
     "optimize": ("decisions", "schedules, routes"),
     "perspectives": ("decisions", "contested question"),
+    "metaheuristic-architect": ("decisions", ""),
     # Review and audit
     "audit": ("review", "all areas"),
     "code-audit": ("review", "code"),
@@ -142,6 +144,7 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     # keeps a general audit request on audit.
     "ecosystem-audit": ("review", "agent config"),
     "vuln-triage": ("review", ""),
+    "academic-reviewer": ("review", ""),
     # Engineering
     "dev-toolkit": ("engineering", "debug, specs"),
     "test-suite": ("engineering", ""),
@@ -150,8 +153,10 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "refactor-extract": ("engineering", ""),
     "eval": ("engineering", "run evals"),
     "eval-harness": ("engineering", ""),
-    "prompt-engineering": ("engineering", ""),
+    "prompt-engineering": ("engineering", "prompts, agent teams"),
     "dependency-upgrade": ("engineering", ""),
+    "prompt-architect": ("engineering", ""),
+    "software-architect": ("engineering", ""),
     # Authoring and design
     "document-authoring": ("authoring", ""),
     "diagram-authoring": ("authoring", ""),
@@ -159,6 +164,10 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "teaching-pack": ("authoring", ""),
     "ui-design": ("authoring", ""),
     "projectify": ("authoring", "import, export chat projects"),
+    "deck-architect": ("authoring", ""),
+    "manuscript-architect": ("authoring", ""),
+    "monograph-architect": ("authoring", ""),
+    "thesis-architect": ("authoring", ""),
     # Operations and release
     "release": ("operations", "check, ship"),
     "freshify": ("operations", "clean repo"),
@@ -249,37 +258,57 @@ def _item(entry: IndexEntry, cue: str) -> str:
     return f"{label} ({cue})" if cue else label
 
 
-def _group_items(members: list[IndexEntry]) -> list[str]:
-    """Return the rendered items of one group.
+def _collapsed(names: list[str], *, by_last_word: bool) -> dict[str, str]:
+    """Map each name that shares its first or last word to its joint item.
 
-    Model-invocable names with no cue that share a ``<family>-`` prefix, three
-    or more of them, collapse to ``family-{a,b,c}``: the prefix is the longest
-    repeated text in the index. Everything else renders one item per name, with
-    manual names last.
+    Three or more names with the same first word render as ``family-{a,b,c}``;
+    with *by_last_word*, three or more with the same last word render as
+    ``{a,b,c}-kind``. The shared word is the longest repeated text in the index.
     """
-    plain = [
-        e
-        for e in members
-        if not e.manual and not CATALOG_CUES[e.name][1] and e.name not in _reserved()
-    ]
-    families: dict[str, list[str]] = {}
-    for entry in plain:
-        family, sep, rest = entry.name.partition("-")
+    rests: dict[str, dict[str, str]] = {}
+    for name in names:
+        if by_last_word:
+            rest, sep, word = name.rpartition("-")
+        else:
+            word, sep, rest = name.partition("-")
         if sep:
-            families.setdefault(family, []).append(rest)
-    collapsed = {
-        family: sorted(tails) for family, tails in families.items() if len(tails) >= 3
-    }
+            rests.setdefault(word, {})[name] = rest
+    items: dict[str, str] = {}
+    for word, by_name in rests.items():
+        if len(by_name) >= 3:
+            braces = f"{{{','.join(sorted(by_name.values()))}}}"
+            joint = f"{braces}-{word}" if by_last_word else f"{word}-{braces}"
+            items.update(dict.fromkeys(by_name, joint))
+    return items
+
+
+def _group_items(members: list[IndexEntry]) -> list[str]:
+    """Return the rendered items of one group, manual names last.
+
+    Names with no cue that share a word collapse into one item
+    (:func:`_collapsed`). Sharing the last word counts for manual names only:
+    the model never calls those itself, so it needs no whole name to match.
+    Everything else renders one item per name.
+    """
     items: list[str] = []
-    emitted: set[str] = set()
-    for entry in sorted(members, key=lambda e: (e.manual, e.name)):
-        family, sep, _ = entry.name.partition("-")
-        if sep and family in collapsed and entry in plain:
-            if family not in emitted:
-                emitted.add(family)
-                items.append(f"{family}-{{{','.join(collapsed[family])}}}")
-            continue
-        items.append(_item(entry, CATALOG_CUES[entry.name][1]))
+    for manual, prefix in ((False, ""), (True, MANUAL_PREFIX)):
+        kind = sorted((e for e in members if e.manual is manual), key=lambda e: e.name)
+        plain = [
+            e.name
+            for e in kind
+            if not CATALOG_CUES[e.name][1] and e.name not in _reserved()
+        ]
+        joint = _collapsed(plain, by_last_word=False)
+        if manual:
+            rest = [name for name in plain if name not in joint]
+            joint |= _collapsed(rest, by_last_word=True)
+        for entry in kind:
+            if entry.name in joint:
+                item = f"{prefix}{joint[entry.name]}"
+            else:
+                item = _item(entry, CATALOG_CUES[entry.name][1])
+            if item not in items:
+                items.append(item)
     return items
 
 

@@ -1684,14 +1684,14 @@ def test_a_repository_that_reads_as_an_option_is_refused(
 # cannot move aside, and the rollback cannot move the data back.
 _MOVE_ENTRY_HEAD = (
     "    $ToFull = $ExecutionContext.SessionState.Path"
-    ".GetUnresolvedProviderPathFromPSPath($To)\r\n"
+    ".GetUnresolvedProviderPathFromPSPath($To)\n"
 )
 _MOVE_ENTRY_FAULT = (
     "    $HomeFull = $ExecutionContext.SessionState.Path"
-    ".GetUnresolvedProviderPathFromPSPath($ApothemHome)\r\n"
+    ".GetUnresolvedProviderPathFromPSPath($ApothemHome)\n"
     "    if ($FromFull -eq $HomeFull -or "
     "[System.IO.Path]::GetDirectoryName($ToFull) -eq $HomeFull) "
-    "{ throw 'injected fault' }\r\n"
+    "{ throw 'injected fault' }\n"
 )
 
 

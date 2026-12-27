@@ -1380,7 +1380,11 @@ _KB_LOCATIONS: Final[tuple[str, ...]] = (
 )
 
 #: The page directories the fingerprint counts, directly inside the base.
-_KB_PAGE_DIRS: Final[tuple[str, ...]] = ("sources", "entities", "syntheses")
+_KB_PAGE_DIRS: Final[tuple[str, ...]] = ("sources", "entities", "syntheses", "notes")
+
+#: Log operations that change no page, so the newest-entry key skips them.
+#: ``baseline`` is skipped too, where the scan reads the stored fingerprint.
+_KB_CHECK_OPERATIONS: Final[frozenset[str]] = frozenset({"lint", "review"})
 
 #: How much of the end of ``log.md`` the check reads: the first size covers the
 #: usual case (a baseline within the last hundred or so lines), the second is
@@ -1439,7 +1443,8 @@ def _scan_log(lines: list[str]) -> tuple[bool, KbBaseline | None, str | None]:
 
     Returns whether a baseline line was seen, its parsed value (None when that
     line is malformed), and the ``<date>|<operation>|<id>`` key of the newest
-    line whose operation is neither ``lint`` nor ``baseline`` (None if unseen).
+    line that changed a page, so not a ``lint``, ``review`` or ``baseline`` one
+    (None if unseen).
     """
     seen_baseline = False
     baseline: KbBaseline | None = None
@@ -1455,7 +1460,7 @@ def _scan_log(lines: list[str]) -> tuple[bool, KbBaseline | None, str | None]:
                 baseline = _parse_baseline(date, detail)
                 if baseline is None:
                     break
-        elif operation != "lint" and newest is None:
+        elif operation not in _KB_CHECK_OPERATIONS and newest is None:
             newest = f"{date}|{operation}|{entry_id}"
         if seen_baseline and newest is not None:
             break
@@ -1465,8 +1470,8 @@ def _scan_log(lines: list[str]) -> tuple[bool, KbBaseline | None, str | None]:
 def _read_log_state(log: Path) -> tuple[KbBaseline, str] | None:
     """Return the stored baseline and the current newest-entry key of *log*.
 
-    The key is ``none`` when the log has no entry other than ``lint`` and
-    ``baseline`` lines. Returns None when either part cannot be told: no
+    The key is ``none`` when the log has no entry other than ``lint``,
+    ``review`` and ``baseline`` lines. Returns None when either part cannot be told: no
     baseline, a malformed newest baseline, or one further back than the
     largest window read.
     """
@@ -1529,7 +1534,7 @@ def read_knowledge_base_drift(project: Path) -> str:
     each, so a project without one pays a few microseconds). Its fingerprint is
     the page count plus the newest log entry; the stored copy is the newest
     ``baseline`` line in ``log.md``, which only the skill's drift mode writes.
-    This reads the tail of that one file and lists three flat directories; it
+    This reads the tail of that one file and lists four flat directories; it
     never walks the tree and writes nothing. The line carries only the fixed
     location, a validated date and two integers, never text taken from the base.
 

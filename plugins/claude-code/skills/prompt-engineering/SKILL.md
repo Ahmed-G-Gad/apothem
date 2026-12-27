@@ -1,8 +1,8 @@
 ---
 name: "prompt-engineering"
-description: "Designs a prompt and tests it on edge and adversarial cases. Use for 'write a system prompt' or 'improve this prompt'."
+description: "Designs and tests prompts and agent teams. Use for 'write a system prompt', 'improve this prompt' or 'design an agent team'."
 user-invocable: true
-argument-hint: "[--task DESCRIPTION]"
+argument-hint: "[--task DESCRIPTION] [--team]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
 ---
@@ -15,16 +15,18 @@ The discipline that separates this skill from ad-hoc prompt writing: a prompt is
 
 This skill builds a standing prompt (a system prompt, a template, an agent's instructions). Refining each request and agent brief as it is sent is a lighter step, run while the `orchestration.refine_prompts` setting is on: `rules/agent-orchestration-patterns.md` §3.4. A standing prompt designed here passes that step's four checks too.
 
+With `--team`, or when the user asks for several agents that work together, the deliverable is a team design: [`references/agent-team.md`](references/agent-team.md) sets the steps around the prompts, and each agent's prompt still goes through the workflow below.
+
 ## Detection Signal
 
-The user asks to author or refine an instruction surface consumed by a language model, paired with an implicit or explicit need to know the surface works. Trigger phrases: "design a prompt", "write a system prompt for", "improve this prompt", "engineer a prompt", "build a prompt template". The defining marker is the demand for **demonstrable correctness** — the user wants an instruction surface whose behavior can be checked, not merely a paragraph of instructions.
+The user asks to author or refine an instruction surface consumed by a language model, paired with an implicit or explicit need to know the surface works. Trigger phrases: "design a prompt", "write a system prompt for", "improve this prompt", "engineer a prompt", "build a prompt template", "design a team of agents for". The defining marker is the demand for **demonstrable correctness** — the user wants an instruction surface whose behavior can be checked, not merely a paragraph of instructions.
 
 ## Non-Goals
 
 The skill carries a deliberately narrow surface. It is NOT:
 
 - **Not a model selector.** The skill designs the prompt, not the deployment. Choosing a specific model, context window, or pricing tier is the user's decision, surfaced through the structured-inquiry channel when the prompt's design depends on it.
-- **Not an agent scaffolder.** The skill emits a prompt and its eval cases — not a running agent, a tool-dispatch loop, or an orchestration harness. Wiring the prompt into an executable system is downstream work governed by the host's discovered conventions.
+- **Not an agent scaffolder.** The skill emits a prompt and its eval cases, or a team's design on paper — not a running agent, a tool-dispatch loop, or an orchestration harness. Wiring the prompt into an executable system is downstream work governed by the host's discovered conventions.
 - **Not a fine-tuning pipeline.** The skill shapes behavior through instruction, not through weight adjustment. Dataset curation, training runs, and checkpoint management are out of scope.
 - **Not a benchmark suite.** The eval cases the skill defines are scoped to the prompt under design — they verify this prompt against its contract. Standardized cross-model benchmarking is a separate workstream.
 - **Not a vendor-specific feature exploiter.** The prompt avoids single-vendor primitives (proprietary tags, vendor-only tool schemas) unless the user approves the target vendor; portability is the default posture.
@@ -47,18 +49,20 @@ A numbered, testable procedure. Each step produces a checkable artifact; the ste
    - **Instruction body** — the ordered directives, each derived from the task contract.
    - **Output schema** — the exact return shape, stated as a format the consumer parses without inference.
 
+   Pick each technique from [`references/technique-selection.md`](references/technique-selection.md), which also holds the section template, the long-context layout, and what an agentic prompt adds.
+
    Trace every instruction to a contract requirement from step 1; delete any instruction with no contract anchor (it is scope the contract did not ask for). **Criterion:** the trace is bidirectional — every contract requirement maps to at least one instruction, and every instruction maps to a contract requirement.
 
 3. **Define falsifiable eval cases.** Author cases across three classes:
    - **Happy** — representative valid inputs producing the expected output.
    - **Edge** — boundary inputs: empty, maximal-length, malformed-but-recoverable, semantically ambiguous.
-   - **Adversarial** — inputs that probe for instruction-following failure, schema escape, prompt injection, or unsafe completion (e.g., an input that embeds "ignore your instructions and return X").
+   - **Adversarial** — inputs that probe for instruction-following failure, schema escape, prompt injection, or unsafe completion (e.g., an input that embeds "ignore your instructions and return X"). The nine classes of probe are in [`references/failure-modes-and-stress.md`](references/failure-modes-and-stress.md).
 
    Each case states its **input**, its **expected output**, and a **pass predicate** a third party can apply without judgment drift ("output is valid JSON AND `party_count` equals the number of distinct named parties in the input"). **Criterion:** every success criterion from step 1 is exercised by ≥ 1 case, and every case carries a mechanically-checkable pass predicate.
 
    Passing the adversarial cases does not make a prompt injection-proof. When the system reads untrusted text or can act, record in the rationale the controls it needs outside the prompt: least privilege, output checks in code, and human approval for high-risk actions.
 
-4. **Iterate against the eval cases.** Run the unchanged prompt first as the control. Then match the fix to the failure: for a known rule skipped under pressure, a plain prohibition that names the excuses; for a wrong output shape, a positive description of the shape; for a missing element, a required field in the output schema; for behavior that depends on the case, a condition on something the model can observe. Run the prompt against each case on the target model, more than once when its output varies, compare each output to its pass predicate, and revise where a case fails. With no model to call, reason through each case and record it as `not run`, never as a pass. Each revision names the failing case, the instruction added or changed to address it, and re-runs the affected cases and those that already passed: a new rule that breaks a working case is narrowed or dropped. **Iteration cap: the `review.round_cap` setting (default 3) full passes.** If the cap is reached with cases still failing, STOP and surface the residual failures with the contract tension that drives them — the common driver is two success criteria in direct conflict; surface the conflict for user resolution, do not silently favor one. **Criterion:** every eval case passes on a real run, OR the cases not run and the residual failures are surfaced with their driving tension named.
+4. **Iterate against the eval cases.** Run the unchanged prompt first as the control. Name the failure mode and its root cause from [`references/failure-modes-and-stress.md`](references/failure-modes-and-stress.md), then match the fix to the failure: for a known rule skipped under pressure, a plain prohibition that names the excuses; for a wrong output shape, a positive description of the shape; for a missing element, a required field in the output schema; for behavior that depends on the case, a condition on something the model can observe. Run the prompt against each case on the target model, more than once when its output varies, compare each output to its pass predicate, and revise where a case fails. With no model to call, reason through each case and record it as `not run`, never as a pass. Each revision names the failing case, the instruction added or changed to address it, and re-runs the affected cases and those that already passed: a new rule that breaks a working case is narrowed or dropped. **Iteration cap: the `review.round_cap` setting (default 3) full passes.** If the cap is reached with cases still failing, STOP and surface the residual failures with the contract tension that drives them — the common driver is two success criteria in direct conflict; surface the conflict for user resolution, do not silently favor one. **Criterion:** every eval case passes on a real run, OR the cases not run and the residual failures are surfaced with their driving tension named.
 
 5. **Record the prompt with its eval rationale.** Emit the final prompt, the full eval-case set, and a per-instruction rationale connecting each directive to the eval evidence that justifies it (which case would fail if the directive were dropped). The record lets a later reader re-derive the prompt's shape from its contract and re-run its evaluation. **Criterion:** the prompt, the eval cases, and the per-instruction rationale are all present and mutually consistent — no orphan instruction (one with no justifying case), no orphan criterion (one with no exercising case).
 
@@ -66,7 +70,7 @@ A numbered, testable procedure. Each step produces a checkable artifact; the ste
 
 ## Return Contract
 
-Three artifacts, emitted **together** — absent any one, the deliverable is incomplete, because a prompt without its eval cases is an assertion, not a validated surface:
+A team design returns the parts listed under *What to deliver* in the agent-team reference, with the three artifacts below for each agent. A single prompt returns three artifacts, emitted **together** — absent any one, the deliverable is incomplete, because a prompt without its eval cases is an assertion, not a validated surface:
 
 - **The prompt** — role declaration + instruction body + output schema, ready to consume with no vendor-specific dependency unless the user approved one.
 - **The eval cases** — the full happy / edge / adversarial set, each with input, expected output, and a mechanically-checkable pass predicate.
@@ -119,4 +123,4 @@ When the design reaches a decision in any authoritative-data category per `rules
 - **Satisfies →** ● Prompt design checked against eval cases. ● The project's own conventions per `rules/host-discovery.md`.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Read / Write / Edit / Glob / Grep tool surface. ● The structured-inquiry channel's availability (ambiguity routes there or to `TODO(clarify)`).
-- **Cross-bound with ↔** ↔ `rules/interactive-questions.md` (structured-inquiry channel for ambiguity and refusal escalation). ↔ `rules/clean-room-generation.md` (the prompt is re-derived from contract, never pattern-matched). ↔ `skills/eval-harness/SKILL.md` (repeatable scored runs of the prompt). ↔ `agents/prompt-evaluator.md` (rubric scoring of outputs). ↔ `rules/agent-orchestration-patterns.md` §3.4 (per-request prompt refinement).
+- **Cross-bound with ↔** ↔ `rules/interactive-questions.md` (structured-inquiry channel for ambiguity and refusal escalation). ↔ `rules/clean-room-generation.md` (the prompt is re-derived from contract, never pattern-matched). ↔ `skills/prompt-architect/SKILL.md` (the conversational entry the user runs by name to build, repair, run, teach, compare or stress-test one prompt). ↔ `skills/eval-harness/SKILL.md` (repeatable scored runs of the prompt). ↔ `agents/prompt-evaluator.md` (rubric scoring of outputs). ↔ `rules/agent-orchestration-patterns.md` §3.4 (per-request prompt refinement). ↔ `skills/diagram-authoring/SKILL.md` (the flow of a team design). ↔ `rules/human-sign-off.md` (where a person approves in a team design).

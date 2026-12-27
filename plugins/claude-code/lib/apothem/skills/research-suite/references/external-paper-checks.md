@@ -45,6 +45,13 @@ A paper that fits no row (a field or laboratory study of materials, an analysis 
 existing data, a design study) takes the checks whose objects it contains, and
 the report header names them. A paper that fits two rows takes both sets.
 
+Three references add the detail a type needs, loaded only when it applies:
+[`study-type-checks.md`](study-type-checks.md) for a causal, survey, qualitative,
+clustered or longitudinal study; [`learned-model-evaluation.md`](learned-model-evaluation.md)
+when the claim rests on a trained model, a language model or a benchmark; and
+[`reporting-standards.md`](reporting-standards.md) for the guideline a study type
+answers to.
+
 §11 applies to every paper that makes an inferential claim, whatever its type.
 
 **Cost detection.** For an empirical method or system paper, note whether the
@@ -235,7 +242,9 @@ results, conclusion, tables, and figures. Recompute every derived number.
   splice or a duplicated region the statement does not mention, is a finding at
   its locus. The review runs no image forensics and alleges no manipulation: it
   reports what is visible and what is missing, and routes a suspected
-  alteration to the user.
+  alteration to the user. The wording for a fact, a signal and a suspicion, and
+  when to write to the editor instead of the authors, is in
+  [`integrity-signals.md`](integrity-signals.md).
 
 ## 8. Reproducibility pointers (no re-run)
 
@@ -247,6 +256,9 @@ gives a reader who wants to re-run it.
 - Seeds, hyperparameters, and data splits are complete enough to re-implement
   the method from the text.
 - The evaluation script or protocol is named.
+- The level of evidence reached is named on the ladder in
+  [`artifact-and-reproducibility.md`](artifact-and-reproducibility.md), which
+  also covers availability statements and work with no computation.
 
 A link is opened only when the user allows network access; a link that was
 not opened is recorded as `not opened`.

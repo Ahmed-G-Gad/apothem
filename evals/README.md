@@ -25,17 +25,17 @@
 
 | Tag | Cases |
 | --- | --- |
-| `trigger` | 84 |
+| `trigger` | 86 |
 | `no-trigger` | 75 |
-| `no-auto-trigger` | 12 |
-| `outcome` | 114 |
+| `no-auto-trigger` | 21 |
+| `outcome` | 123 |
 | `rule-effect` | 118 |
 | `pipeline:plan` | 12 |
 | `pipeline:research` | 18 |
 | `pipeline:audit` | 10 |
 | `pipeline:goal` | 2 |
 | `class:command` | 8 |
-| `class:skill` | 24 |
+| `class:skill` | 33 |
 | `class:agent` | 12 |
 | `class:hook` | 14 |
 | `class:setting` | 6 |
@@ -111,7 +111,18 @@ Claude Code runs a granted `Bash` only inside its sandbox and refuses the run wh
 
 `--tag rule-scoping-regression --ablation none` runs only the rule-effect pairs; `--tag trigger`, `--tag class:hook` and so on select one group. CI runs the same command from the manual `Evals` workflow (`.github/workflows/evals.yml`), gated on the repository variable `RUN_PAID_EVALS` and the `ANTHROPIC_API_KEY` secret; its `shell_cases` input picks the shell run. The runner sends each case's prompt body verbatim, with no header line added.
 
-Six trigger cases are known to fail: `trigger-design-critic`, `trigger-mcp-builder`, `trigger-memory-auditor`, `trigger-paper-toolkit`, `trigger-prompt-evaluator` and `trigger-refactor-surgeon`. In each, Claude Code answered the request itself, without a `Skill` or `Agent` call, and the answers were correct. This was measured on 2026-12-05 with `claude-sonnet-5-5`: each failed every one of its runs (local runs, results not committed). That one model and date are the scope. The plugin keeps this behavior on purpose, because telling every session to delegate would add text to every session and could send near misses to a subagent. A run that includes these cases still exits 1. Read their failures as expected and a failure of any other trigger case as a regression.
+**What a run costs.** On 2026-12-27 a `--tag trigger --ablation none` run with `claude-sonnet-5-6` spent about 0.25 USD per case (three runs each) and reached its 15 USD ceiling after 60 cases. Allow about 25 USD for all of them; a lower ceiling ends the run as partial (exit 2), and the cases left over are the last ones by name.
+
+**Trigger cases that fail for a known reason.** In some cases Claude Code answers the request itself, with no `Skill` or `Agent` call. For the first row the answers were read on 2026-12-05 and were correct; for the other rows they were not read. The plugin keeps this behavior on purpose, because telling every session to delegate would add text to every session and could send near misses to a subagent. A run that includes these cases exits 1.
+
+| Case | 2026-12-05, `claude-sonnet-5-5` | 2026-12-27, `claude-sonnet-5-6` |
+| --- | --- | --- |
+| `trigger-design-critic`, `trigger-mcp-builder`, `trigger-memory-auditor`, `trigger-paper-toolkit`, `trigger-prompt-evaluator`, `trigger-refactor-surgeon` | failed every run | failed every run |
+| `trigger-convention-auditor`, `trigger-optimize-everyday` | not among the failures | failed every run |
+| `trigger-dependency-auditor`, `trigger-projectify` | not among the failures | passed one run of three |
+| `trigger-dev-toolkit-interview`, `trigger-eval-harness` | not among the failures | passed two runs of three |
+
+The second run stopped before the cases named after `trigger-research-paper`, so it says nothing about them. Ten more cases fell short in it. Their prompts name files that the workspace did not hold, which is the likely cause; each has a `scaffold.sh` now and has not been run since. Read a failure of any case outside this table as a regression.
 
 ## Operating in this folder
 

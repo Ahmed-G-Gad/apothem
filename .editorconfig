@@ -32,11 +32,10 @@ indent_size = 4
 indent_style = space
 indent_size = 2
 
-# Windows scripts: CRLF, to agree with .gitattributes (`*.ps1/*.bat/*.cmd text eol=crlf`).
-# PowerShell data and module files (.psd1, .psm1) stay LF under [*]. Keep this
-# set in sync with .gitattributes and the mixed-line-ending exclude in
-# .pre-commit-config.yaml.
-[*.{ps1,bat,cmd}]
+# Batch files: committed with CRLF, to agree with .gitattributes (`*.bat`,
+# `*.cmd -text`). PowerShell files stay LF under [*]. Keep this set in sync with
+# .gitattributes and the two mixed-line-ending hooks in .pre-commit-config.yaml.
+[*.{bat,cmd}]
 end_of_line = crlf
 
 [Makefile]

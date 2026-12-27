@@ -1,6 +1,6 @@
 # Knowledge-Wiki Lint Catalog
 
-Reference for the [`knowledge-wiki`](../SKILL.md) skill, `lint` mode. Each check is a Glob or Grep procedure with a fixed pattern, so two runs over the same base give the same findings. No check edits a page. Patterns are ripgrep syntax; `<kb>` is the resolved base directory and `<pages>` means `<kb>/sources`, `<kb>/entities`, and `<kb>/syntheses`.
+Reference for the [`knowledge-wiki`](../SKILL.md) skill, `lint` mode. Each check is a Glob or Grep procedure with a fixed pattern, so two runs over the same base give the same findings. No check edits a page. Patterns are ripgrep syntax; `<kb>` is the resolved base directory and `<pages>` means `<kb>/sources`, `<kb>/entities`, `<kb>/syntheses`, and, in a base with notes, `<kb>/notes`. Files under `<kb>/inbox` are waiting to be filed and are not checked.
 
 ## Contents
 
@@ -29,7 +29,7 @@ Blocking means the base cannot be navigated or attributed reliably until the fin
 
 ### L1. Dangling links
 
-1. Grep `\[\[([a-z0-9]+(-[a-z0-9]+)*)(#F[0-9]+)?\]\]` with `-o -n` over every `.md` file under `<kb>`, `index.md` included.
+1. Grep `\[\[([a-z0-9]+(-[a-z0-9]+)*)(#F[0-9]+)?\]\]` with `-o -n` over every `.md` file under `<kb>`, `index.md` included and `<kb>/inbox` left out.
 2. Glob `<pages>/*.md` once and build the set of page stems.
 3. A link whose ID is not in the set is a finding (`no page`).
 4. For a link with `#F<n>`, Grep `^## F<n>: ` in the target page. No match is a finding (`no such block`).
@@ -37,7 +37,7 @@ Blocking means the base cannot be navigated or attributed reliably until the fin
 
 ### L2. Orphan pages and index defects
 
-1. Grep `^- \[\[([a-z0-9-]+)\]\] \| (source|entity|synthesis) \| ` with `-o` in `index.md`.
+1. Grep `^- \[\[([a-z0-9-]+)\]\] \| (source|entity|synthesis|note) \| ` with `-o` in `index.md`.
 2. A page stem missing from those lines is an orphan.
 3. An ID listed twice in the index is a finding.
 4. An index line whose kind word disagrees with the directory holding the page is a finding.
@@ -87,7 +87,7 @@ Blocking means the base cannot be navigated or attributed reliably until the fin
 
 ### L9. Log integrity and unlogged pages
 
-1. Every line after the `# Log` heading must match `^- [0-9]{4}-[0-9]{2}-[0-9]{2} \| (create|ingest|update|rename|retire|lint|baseline) \| [a-z0-9-]+ \| `, with `all` allowed in place of an ID for `lint` and `baseline`. Other lines are findings.
+1. Every line after the `# Log` heading must match `^- [0-9]{4}-[0-9]{2}-[0-9]{2} \| (create|ingest|update|rename|retire|lint|baseline|review) \| [a-z0-9-]+ \| `, with `all` allowed in place of an ID for `lint`, `baseline`, and `review`. Other lines are findings.
 2. Dates must not decrease from one line to the next. Read the file to check.
 3. Each page stem needs a `create` line: Grep `\| create \| <stem> \|`. A missing line means an unlogged page.
 4. Each focus block `F<n>` needs an `ingest` line: Grep `\| ingest \| <id> \| F<n>`. A missing line means an unlogged block.
@@ -99,6 +99,8 @@ Blocking means the base cannot be navigated or attributed reliably until the fin
 - **Resolvable markers.** An unverified marker that names `[[source-id]]` where that source page is now `active` can be re-checked against the opened source. List these first, since they are the cheapest to clear.
 - **Stubs.** List every page with `status: "unread"`.
 - **Redirects still in use.** The informational L1 hits.
+- **Notes that stand alone.** Notes whose `Links` section names no page and that no page links to.
+- **Waiting in the inbox.** The number of files directly inside `<kb>/inbox`.
 
 ## Report layout
 

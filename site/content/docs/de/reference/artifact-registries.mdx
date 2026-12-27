@@ -2,13 +2,13 @@
 title: "Artefakt-Register"
 description: "Wie viele Befehle, Skills, Helfer, Regeln, Hook-Meldungen und Ausgabestile Apothem mitliefert, wo jede vollständige Liste steht und welche Einträge nur Sie starten können."
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | Klasse | Anzahl | Vollständige Liste |
 |---|---:|---|
 | Befehle | 42 | [Befehle](/docs/reference/commands) |
-| Skills | 23 | [Skills](/docs/reference/skills) |
+| Skills | 33 | [Skills](/docs/reference/skills) |
 | Helfer | 12 | [Helfer](/docs/reference/agents) |
 | Regeln | 94: fünf werden in jeder Sitzung geladen, die übrigen, wenn ihre Dateien berührt werden oder der Regelindex sie verlangt | [Regeln](/docs/reference/rules) |
 | Hook-Meldungen | 18 | [Hooks](/docs/reference/hooks) |
@@ -23,10 +23,11 @@ Beschreibung passt. Diese tragen `disable-model-invocation: true`:
 | Art | Namen |
 |---|---|
 | Befehle | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| Skills | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| Skills | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
 Die ersten beiden Gruppen sind manuell, weil sie Zustand außerhalb des Arbeitsbaums
-ändern oder davon abhängen, dass Sie den Zeitpunkt wählen. `plan-suite` und
+ändern, davon abhängen, dass Sie den Zeitpunkt wählen, oder, bei `academic-reviewer` und den
+Namen, die auf `-architect` enden, bestimmen, wie der Rest des Gesprächs abläuft. `plan-suite` und
 `research-suite` tragen dieselbe Einstellung aus einem anderen Grund: Sie sind Vorlagen,
 die die Pipelines lesen, und Sie können sie gar nicht starten.
 

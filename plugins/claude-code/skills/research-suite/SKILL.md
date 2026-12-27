@@ -42,12 +42,16 @@ Houses the Research Suite knowledge surface — the specification every `/resear
   - [`references/talk-and-poster.md`](references/talk-and-poster.md) — talk intake, time budget, poster adaptation, figure rule, and compiled-artifact check for `/research-disseminate` and `/research-publish` (operationalizes R2 / R4 / R7).
   - [`references/venue-profiles.md`](references/venue-profiles.md) — opt-in generic venue shapes, their readiness weights, the axis-to-verdict rule and recommendation-scale mappings that `/research-review` applies.
   - [`references/external-paper-checks.md`](references/external-paper-checks.md) — paper types, reviewer roles and duties, the literature retrieval rounds, and the equation, notation, ablation, baseline and consistency checks a review applies.
+  - [`references/study-type-checks.md`](references/study-type-checks.md) — what each study type has to show, and claim language to match (R5 / R7).
+  - [`references/learned-model-evaluation.md`](references/learned-model-evaluation.md) — leakage, calibration, language models, benchmarks (R2 / R7).
+  - [`references/artifact-and-reproducibility.md`](references/artifact-and-reproducibility.md) — availability, registered reports, artifact review (R2 / R8).
+  - [`references/reporting-standards.md`](references/reporting-standards.md) — the guideline per study type, ethics frameworks (R6 / R9).
+  - [`references/integrity-signals.md`](references/integrity-signals.md) — integrity wording, retraction checks, escalation (R4 / R6).
+  - [`references/ideation-lenses.md`](references/ideation-lenses.md) — five lenses for distinct research trajectories (R10).
 
 ## Reference Surfaces
 
-This router defines five foundational shared surfaces; each is progressively
-disclosed through a bundled reference file, so the entry-point stays tight and a
-consuming stage loads a section only when it needs it.
+Five foundational shared surfaces, each loaded only when a stage needs it:
 
 - **Research-suite directory structure** — where every working artifact and deliverable lands. See [`references/directory-structure.md`](references/directory-structure.md).
 - **The rigor mandates (R1–R10)** — the research-suite floor every stage attests. See [`references/rigor-mandates.md`](references/rigor-mandates.md).
@@ -121,7 +125,7 @@ When a consuming `/research` stage reaches a decision in any of the seven author
 
 ## Conformity Posture
 
-The three-element conformity discipline applies to **consumers** of this surface — every `/research` stage invocation that resolves the surface inherits the obligations below — and is reproduced here so consumers reach the discipline at the same surface they reach the knowledge surface.
+The three-element conformity discipline applies to **consumers** of this surface: every `/research` stage that resolves it inherits the obligations below.
 
 **Discover-don't-assume preamble (host agnosticism).** Before any `/research` stage populates a deliverable from this surface, the consuming command walks the host's approved source-of-truth files per `rules/host-discovery.md` — the host's documentation layout, data-directory convention, figure/table naming, citation-style convention, and any host-discovered analog of the rigor mandates. Honor discoveries; never silently install a research convention where the host has its own.
 
@@ -131,7 +135,7 @@ The three-element conformity discipline applies to **consumers** of this surface
 
 ## Resolution & Recovery
 
-Not directly invocable. The `/research` pipeline stages resolve this surface by its fixed path `skills/research-suite/research-template.md`. Resolution is path-based, not registry-based — there is no fallback registry and no auto-discovery; the path must match exactly.
+Not directly invocable. The `/research` pipeline stages resolve this surface by its fixed path `skills/research-suite/research-template.md`. Resolution is path-based, with no fallback registry; the path must match exactly.
 
 **Fallback handling.** If the surface file is missing, malformed (corrupted YAML/markdown that prevents parsing of the R1–R10 / lifecycle sections), or unreachable: STOP and inform the user. Do NOT attempt to regenerate the surface from training-time memory or scaffold a partial replacement — `/research` pipeline stages depend on the R-mandate IDs and lifecycle order, and any divergence silently corrupts every cross-reference downstream. Recovery options surfaced via the structured-inquiry channel: (a) re-clone or re-install the Apothem ecosystem from version control (Recommended); (b) restore the surface file from a backup; (c) point commands at a known-good surface via an explicit override path.
 
@@ -188,5 +192,5 @@ Invoke `/research-ideate` to consume this skill's `research-template.md` and for
 - **Drives →** ● Every `/research` stage's resolution of the research surface at `skills/research-suite/research-template.md`. ● Every R1–R10 cross-reference resolution across the thirteen `/research` pipeline stages. ● Every research-suite emission's structural conformity (the surface is the schema). ◐ The version-compatibility gate (`Requires surface v0.1.0+`).
 - **Satisfies →** ● `skills/README.md` registry row "research-suite".
 - **Established by ↑** ● `skills/research-suite/research-template.md` (the fixed template path). ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention).
-- **Gated by ←** ● The harness's Read tool surface (commands resolve the surface by reading the path). ● The presence of the surface file at the path (path-based resolution per the Resolution & Recovery clause).
-- **Cross-bound with ↔** ↔ `commands/research-ideate.md` + `commands/research-spec.md` + `commands/research-theory.md` + `commands/research-sources.md` + `commands/research-synthesis.md` + `commands/research-proposal.md` + `commands/research-design.md` + `commands/research-experiment.md` + `commands/research-analysis.md` + `commands/research-paper.md` + `commands/research-review.md` + `commands/research-publish.md` + `commands/research-disseminate.md` (the thirteen consumer commands). ↔ `commands/research.md` (the wrapped dynamic workflow over the thirteen stages). ↔ `skills/plan-suite/SKILL.md` (the structural sibling this surface mirrors). ↔ `agents/research-scout.md` + `agents/citation-auditor.md` + `agents/fact-checker.md` + `skills/knowledge-wiki/SKILL.md` (the discovery / reference-check / verification agents and the synthesis procedure the stages use). ↔ the operationalizing detail surfaces under `references/` (listed under Contents, mapped to their mandates at [`references/rigor-mandates.md`](references/rigor-mandates.md); the empirical stages load them at Step 0).
+- **Gated by ←** ● The harness's Read tool surface (commands resolve the surface by reading the path). ● The presence of the surface file at the path.
+- **Cross-bound with ↔** ↔ `commands/research-ideate.md` + `commands/research-spec.md` + `commands/research-theory.md` + `commands/research-sources.md` + `commands/research-synthesis.md` + `commands/research-proposal.md` + `commands/research-design.md` + `commands/research-experiment.md` + `commands/research-analysis.md` + `commands/research-paper.md` + `commands/research-review.md` + `commands/research-publish.md` + `commands/research-disseminate.md` (the thirteen consumer commands). ↔ `commands/research.md` (the wrapper over the thirteen stages). ↔ `skills/plan-suite/SKILL.md`. ↔ `agents/research-scout.md` + `agents/citation-auditor.md` + `agents/fact-checker.md` + `skills/knowledge-wiki/SKILL.md` (the discovery / reference-check / verification agents and the synthesis procedure the stages use). ↔ the operationalizing detail surfaces under `references/` (listed under Contents, mapped to their mandates at [`references/rigor-mandates.md`](references/rigor-mandates.md); the empirical stages load them at Step 0). ↔ `skills/academic-reviewer/SKILL.md` + `skills/research-architect/SKILL.md` (they read these references).

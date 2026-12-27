@@ -2,13 +2,13 @@
 title: "산출물 레지스트리"
 description: "Apothem이 제공하는 명령, 스킬, 도우미, 규칙, 훅 메시지, 출력 스타일의 수, 각 전체 목록의 위치, 여러분만 시작할 수 있는 항목."
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | 종류 | 개수 | 전체 목록 |
 |---|---:|---|
 | 명령 | 42 | [명령](/docs/reference/commands) |
-| 스킬 | 23 | [스킬](/docs/reference/skills) |
+| 스킬 | 33 | [스킬](/docs/reference/skills) |
 | 도우미 | 12 | [도우미](/docs/reference/agents) |
 | 규칙 | 94: 다섯 개는 모든 세션에서, 나머지는 해당 파일을 다루거나 규칙 색인이 부를 때 불러옵니다 | [규칙](/docs/reference/rules) |
 | 훅 메시지 | 18 | [훅](/docs/reference/hooks) |
@@ -23,9 +23,10 @@ sourceHash: "4044ba3c5bb3759f"
 | 종류 | 이름 |
 |---|---|
 | 명령 | `/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`, `/research-experiment`, `/research-publish` |
-| 스킬 | `dependency-upgrade`, `issue-lifecycle`, `secret-rotation` |
+| 스킬 | `academic-reviewer`, `deck-architect`, `dependency-upgrade`, `issue-lifecycle`, `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`, `research-architect`, `secret-rotation`, `software-architect`, `thesis-architect` |
 
-앞의 두 그룹은 작업 트리 밖의 상태를 바꾸거나 여러분이 시점을 골라야 하기 때문에
+앞의 두 그룹은 작업 트리 밖의 상태를 바꾸거나, 여러분이 시점을 골라야 하거나,
+`academic-reviewer`와 `-architect`로 끝나는 이름의 경우 이후 대화 전체의 진행 방식을 정하기 때문에
 수동입니다. `plan-suite`와 `research-suite`는 다른 이유로 같은 설정을 가집니다.
 파이프라인이 읽는 템플릿이며, 시작할 수 있는 것이 아닙니다.
 

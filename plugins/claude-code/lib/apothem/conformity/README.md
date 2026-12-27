@@ -85,7 +85,7 @@
 | `cross_platform_matrix_grep.py` | CI declares a cross-platform OS × Python matrix. |
 | `oidc_trusted_publishing_grep.py` | Release workflows publish with OIDC-signed build provenance; PyPI stays keyless (no `PYPI_API_TOKEN`). |
 | `editorconfig_presence_grep.py` | Canonical `.editorconfig` present at the project root. |
-| `gitattributes_presence_grep.py` | Repo-root `.gitattributes` carries the canonical contract and sets no attribute Claude's plugin directory refuses. |
+| `gitattributes_presence_grep.py` | Repo-root `.gitattributes` carries the canonical contract, sets no attribute Claude's plugin directory refuses and leaves no line ending open. |
 
 ### Release & branding
 

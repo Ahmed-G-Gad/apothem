@@ -98,6 +98,15 @@ def _shipped_listable_skills() -> dict[str, bool]:
     return found
 
 
+def _expanded(item: str) -> list[str]:
+    """Return the names one index item stands for: ``a-{b,c}`` or ``{a,b}-c``."""
+    match = re.fullmatch(r"([a-z0-9-]*)\{([^}]*)\}([a-z0-9-]*)", item)
+    if match is None:
+        return [item]
+    before, middle, after = match.groups()
+    return [f"{before}{part}{after}" for part in middle.split(",")]
+
+
 def test_every_listed_name_is_a_shipped_skill() -> None:
     """Names, braces expanded, are real catalog members, and none is missing."""
     oracle = _shipped_listable_skills()
@@ -115,17 +124,12 @@ def test_every_listed_name_is_a_shipped_skill() -> None:
         manual_listed.update(
             re.findall(r"(?<![/\w])apothem:([a-z0-9-]+) \(manual", raw)
         )
-        items = re.sub(r"\([^)]*\)", "", raw)
-        manual_listed.update(re.findall(r"/apothem:([a-z0-9-]+)", items))
-        for token in re.findall(
-            r"(?:/?apothem:)?[a-z0-9]+(?:-[a-z0-9-]+)?(?:-\{[^}]*\})?", items
-        ):
-            token = token.removeprefix("/").removeprefix("apothem:")
-            if "-{" in token:
-                family, tails = token.rstrip("}").split("-{")
-                listed.update(f"{family}-{tail}" for tail in tails.split(","))
-            else:
-                listed.add(token)
+        # Split on the commas between items, not on those inside braces.
+        for item in re.split(r", (?![^{]*\})", re.sub(r" \([^)]*\)", "", raw)):
+            names = _expanded(item.removeprefix("/").removeprefix("apothem:"))
+            listed.update(names)
+            if item.startswith("/"):
+                manual_listed.update(names)
     assert listed == shipped
     assert manual_listed == {name for name, manual in oracle.items() if manual}
 
@@ -143,11 +147,16 @@ def test_manual_skills_carry_the_plugin_prefix() -> None:
     manual = [entry.name for entry in entries if entry.manual]
     assert manual, "the catalog ships manual skills"
     reserved = builtin_names("claude_code")
+    listed_manual = {
+        f"{si.MANUAL_PREFIX}{name}"
+        for item in re.findall(r"/apothem:([a-z0-9{},-]*[a-z0-9}])", body)
+        for name in _expanded(item)
+    }
     for name in manual:
         if name in reserved:
             assert f"{si.RESERVED_PREFIX}{name} (manual" in body, name
         else:
-            assert f"{si.MANUAL_PREFIX}{name}" in body
+            assert f"{si.MANUAL_PREFIX}{name}" in listed_manual, name
     for entry in entries:
         if not entry.manual:
             pattern = re.escape(f"{si.MANUAL_PREFIX}{entry.name}") + r"(?![\w-])"
@@ -230,6 +239,31 @@ def test_family_collapse_needs_three_cueless_invocable_members() -> None:
         [si.IndexEntry("plan-spec", False), si.IndexEntry("plan-review", False)]
     )
     assert two == ["plan-review", "plan-spec"]
+
+
+def test_manual_names_collapse_on_a_shared_first_or_last_word() -> None:
+    entries = [
+        si.IndexEntry(name, True)
+        for name in (
+            "deck-architect",
+            "manuscript-architect",
+            "thesis-architect",
+            "research-architect",
+            "research-experiment",
+            "research-publish",
+        )
+    ]
+    # A name joins one item only, and the shared first word goes first.
+    assert si._group_items(entries) == [
+        "/apothem:{deck,manuscript,thesis}-architect",
+        "/apothem:research-{architect,experiment,publish}",
+    ]
+
+
+def test_invocable_names_never_collapse_on_a_shared_last_word() -> None:
+    # The model calls these by name, so each one stays whole.
+    names = ["dependency-audit", "security-audit", "supply-chain-audit"]
+    assert si._group_items([si.IndexEntry(name, False) for name in names]) == names
 
 
 def test_standalone_name_equal_to_a_family_prefix_is_kept(

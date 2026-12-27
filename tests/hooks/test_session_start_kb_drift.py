@@ -118,6 +118,21 @@ class TestUnchangedKnowledgeBase:
 
         assert ssb.read_knowledge_base_drift(tmp_path) == ""
 
+    def test_a_review_of_the_notes_does_not_count_as_a_change(
+        self, tmp_path: Path
+    ) -> None:
+        log = _LOG_TO_BASELINE + "- 2026-10-28 | review | all | asked=3; missed=none\n"
+        _make_kb(tmp_path, log=log)
+
+        assert ssb.read_knowledge_base_drift(tmp_path) == ""
+
+    def test_items_waiting_in_the_inbox_are_not_pages(self, tmp_path: Path) -> None:
+        base = _make_kb(tmp_path)
+        (base / "inbox").mkdir()
+        (base / "inbox" / "idea.md").write_text("an idea\n", encoding="utf-8")
+
+        assert ssb.read_knowledge_base_drift(tmp_path) == ""
+
     def test_newest_baseline_wins_over_a_stale_one(self, tmp_path: Path) -> None:
         log = (
             "- 2026-10-20 | baseline | all | pages=1; last=2026-10-19|create|a\n"
@@ -173,6 +188,13 @@ class TestChangedKnowledgeBase:
         assert "pages 3 -> 4" in line
         assert "--mode drift --kb wiki" in line
         assert "\n" not in line
+
+    def test_added_note_yields_one_line(self, tmp_path: Path) -> None:
+        base = _make_kb(tmp_path)
+        (base / "notes").mkdir()
+        (base / "notes" / "extra.md").write_text("page\n", encoding="utf-8")
+
+        assert "pages 3 -> 4" in ssb.read_knowledge_base_drift(tmp_path)
 
     def test_new_log_entry_with_same_page_count_yields_one_line(
         self, tmp_path: Path

@@ -18,6 +18,31 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   what was measured, seen, heard or left for a person. The rule on choosing a visual form now has
   a row for audio and short guidance for movement, for sound, and for the two together, and
   `/plan-design` sends such work to the skill.
+- **Nine expert roles you start by name.** `academic-reviewer`, `deck-architect`,
+  `manuscript-architect`, `metaheuristic-architect`, `monograph-architect`, `prompt-architect`,
+  `research-architect`, `software-architect` and `thesis-architect`. Each one holds for the rest
+  of the conversation, picks its mode from what you ask, and answers in a fixed form: a verdict
+  with a note to the editor, compile-ready LaTeX one unit at a time, slide source one slide at a
+  time, one copy-ready prompt, or a design with its trade-offs. They run only when you type the
+  name, and they hand a job to the skill or command that already does it.
+- **More checks behind the research, writing and prompt skills.** The research skills now have
+  checks per type of study, for learned models, for code and data, for reporting standards and
+  for signs of misconduct, plus ways to find a question. `document-authoring` has complete LaTeX
+  preambles for an article, a thesis and a book, author declarations and the craft of a book.
+  `prompt-engineering` says which technique fits which failure and how to stress a prompt.
+- **Personal notes in the `knowledge-wiki` skill.** `--mode inbox` sorts loose thoughts, passages
+  and links into notes, one idea to a page, each linked with a reason, and lists what you
+  promised. `--mode ask` answers from your notes and sources first, links every statement, shows
+  both sides where they disagree, and says so when the base holds nothing. `--mode review` goes
+  over what you filed lately and asks you a few questions from it.
+- **Agent team design in the `prompt-engineering` skill.** Ask for a team of agents, or pass
+  `--team`, and it designs one for a single workflow: who does what, what each hands on, their
+  prompts, a form that starts every run, the tests, the first week, and what not to build yet.
+  One agent with one prompt is the control the team has to beat.
+- **Work done in parts comes together safely.** A failed part goes back alone, with the reason
+  and what must stay as it is, and results built on it are checked again. Agents that share a
+  database, an account or a browser session take turns. A check that ran nothing is not a
+  pass, and a report says if work is done, stopped at a limit, or stalled.
 - **Rules are held as firmly as a breach costs.** Where one mistake cannot be undone, the
   assistant proposes a permission, a hook or a required check instead of one more line of
   instructions. `/ecosystem-audit` now also reports such unprotected rules, rules that give
@@ -118,6 +143,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   from the system, such as a missing permission, doubled each one.
 - **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
   so the note an install prints about a shared skills folder now names Kiro too.
+- **Installed files match the files Claude's plugin directory validates.** The directory reports
+  a `.gitattributes` line that leaves line endings open. Every such line now says `eol=lf`, so
+  the PowerShell scripts have LF endings, which PowerShell runs as before. The batch files are
+  stored with CRLF, also in the release archives, where a missed label could stop them.
 
 ## [2.0.0] - 2026-12-26
 

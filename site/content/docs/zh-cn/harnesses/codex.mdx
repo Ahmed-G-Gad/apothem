@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem 为 OpenAI Codex 设置什么：指令、钩子、代理和共享技能，各自放在哪里，如何放宽技能列表，以及什么会导致文件无法加载。"
 machineTranslated: true
-sourceHash: "9aee8116afee3a39"
+sourceHash: "ad29eb902f31c2cf"
 ---
 
 OpenAI 的 Codex 会得到一个指令区块、钩子、采用其自有 TOML 格式的代理，以及
@@ -54,7 +54,7 @@ omit_skill_descriptions = false
 max_context_tokens = 8000
 ```
 
-第二个设置项把列表预算提高到最多 10,000 token。默认值是模型上下文窗口的 2%，窗口大小未知时为 8,000 个字符，而本次安装写入的技能描述合计超过 8,000 个字符。当列表放不下时，Codex 先缩短描述，然后舍弃部分技能并显示警告。该预算只覆盖这个列表：Codex 运行某个技能时会完整读取它。
+第二个设置项把列表预算提高到最多 10,000 token。默认值是模型上下文窗口的 2%，窗口大小未知时为 8,000 个字符，而本次安装写入的技能描述合计超过 10,000 个字符。当列表放不下时，Codex 先缩短描述，然后舍弃部分技能并显示警告。该预算只覆盖这个列表：Codex 运行某个技能时会完整读取它。
 
 ## 钩子
 

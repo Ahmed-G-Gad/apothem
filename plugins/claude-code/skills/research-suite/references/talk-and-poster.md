@@ -117,8 +117,8 @@ redraw), and every number against the paper. Report each difference. Record the
 skill used and the file passed in the plan; the builder is a tool use for the
 statement required by `rules/authoritative-referencing-assurance.md` §5. A deck
 or poster the builder did not produce is never reported as made; when no builder
-is found, or the stage cannot invoke one, deliver the plan and say that nothing
-was built.
+is found, or the stage cannot invoke one, deliver the plan, say that nothing
+was built, and name `deck-architect`, which the user can run with the plan.
 
 ## Compiled-artifact check
 
@@ -168,4 +168,4 @@ evidence for `met`, for each of these:
 - **Drives →** ● The talk and poster plans in `/research-disseminate` (Phase 2) and the readiness lines it adds at Phase 4. ● The compiled-document check on the manuscript PDF in `/research-publish` (Phase 2 and the submission checklist).
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the talk-and-poster surface loads selectively, beside the router).
 - **Established by ↑** ● [`research-suite/SKILL.md`](../SKILL.md) (the knowledge surface this reference extends). ● [`references/rigor-mandates.md`](rigor-mandates.md) (the R2, R4 and R7 mandates this surface operationalizes).
-- **Cross-bound with ↔** ↔ `commands/research-disseminate.md` (plans the talk and the poster by this surface). ↔ `commands/research-publish.md` (applies the compiled-artifact check to the manuscript). ↔ [`references/blinding-and-disclosure.md`](blinding-and-disclosure.md) (the anonymity policy the document-properties check enforces). ↔ [`references/figure-integrity.md`](figure-integrity.md) (final-size legibility and colour-independent encoding). ↔ `skills/teaching-pack/references/slide-outline.md` (the hand-off pattern this surface reuses). ↔ `skills/diagram-authoring/SKILL.md` (schematic diagrams). ↔ `rules/host-discovery.md` (tool and builder discovery). ↔ `rules/authority-inquiry.md` (printer-side and venue facts are asked, never assumed).
+- **Cross-bound with ↔** ↔ `commands/research-disseminate.md` (plans the talk and the poster by this surface). ↔ `commands/research-publish.md` (applies the compiled-artifact check to the manuscript). ↔ [`references/blinding-and-disclosure.md`](blinding-and-disclosure.md) (the anonymity policy the document-properties check enforces). ↔ [`references/figure-integrity.md`](figure-integrity.md) (final-size legibility and colour-independent encoding). ↔ `skills/teaching-pack/references/slide-outline.md` (the hand-off pattern this surface reuses). ↔ `skills/deck-architect/SKILL.md` (slide source from the plan, run by the user). ↔ `skills/diagram-authoring/SKILL.md` (schematic diagrams). ↔ `rules/host-discovery.md` (tool and builder discovery). ↔ `rules/authority-inquiry.md` (printer-side and venue facts are asked, never assumed).

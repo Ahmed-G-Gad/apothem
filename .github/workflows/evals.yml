@@ -35,7 +35,7 @@ on:
   workflow_dispatch:
     inputs:
       max_cost_usd:
-        description: "Cost ceiling in USD for the whole run (list-price estimate)"
+        description: "Cost ceiling in USD for the whole run (list-price estimate); tag trigger with ablation none needs about 25"
         required: true
         type: string
       model:

@@ -2,13 +2,13 @@
 title: "产物登记表"
 description: "Apothem 随附多少命令、技能、子代理、规则、钩子消息和输出样式，各完整清单在哪里，以及哪些条目只能由你启动。"
 machineTranslated: true
-sourceHash: "4044ba3c5bb3759f"
+sourceHash: "b02e6f7c827572ac"
 ---
 
 | 类别 | 数量 | 完整清单 |
 |---|---:|---|
 | 命令 | 42 | [命令](/docs/reference/commands) |
-| 技能 | 23 | [技能](/docs/reference/skills) |
+| 技能 | 33 | [技能](/docs/reference/skills) |
 | 子代理 | 12 | [子代理](/docs/reference/agents) |
 | 规则 | 94：五条在每个会话中加载，其余在相关文件被触及或规则索引要求时加载 | [规则](/docs/reference/rules) |
 | 钩子消息 | 18 | [钩子](/docs/reference/hooks) |
@@ -22,9 +22,9 @@ sourceHash: "4044ba3c5bb3759f"
 | 类型 | 名称 |
 |---|---|
 | 命令 | `/elevate`、`/freshify`、`/goal`、`/plan-execute`、`/release`、`/research-experiment`、`/research-publish` |
-| 技能 | `dependency-upgrade`、`issue-lifecycle`、`secret-rotation` |
+| 技能 | `academic-reviewer`、`deck-architect`、`dependency-upgrade`、`issue-lifecycle`、`manuscript-architect`、`metaheuristic-architect`、`monograph-architect`、`prompt-architect`、`research-architect`、`secret-rotation`、`software-architect`、`thesis-architect` |
 
-前两组需要手动启动，是因为它们会改变工作树之外的状态，或取决于你选择时机。`plan-suite` 和 `research-suite` 带有同一设置则是另一个原因：它们是流水线读取的模板，你根本无法启动。
+前两组需要手动启动，是因为它们会改变工作树之外的状态，或取决于你选择时机，或者（`academic-reviewer` 和以 `-architect` 结尾的名称）决定了后续整个对话的进行方式。`plan-suite` 和 `research-suite` 带有同一设置则是另一个原因：它们是流水线读取的模板，你根本无法启动。
 
 ## 流水线
 
