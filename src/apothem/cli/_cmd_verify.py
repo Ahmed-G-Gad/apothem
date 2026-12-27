@@ -204,9 +204,16 @@ def _excludes_profile(
 
 @dataclass(frozen=True)
 class _VerifySweep:
-    """The fixed inputs every verify row is computed against.
+    """What every row of the verify report is worked out from.
 
-    ``shared_profile`` and ``profile_path`` are set together, by ``--profile``.
+    Attributes:
+        fmt: The output format, ``plain`` or ``json``.
+        con: The console for plain output.
+        no_color: Whether to print without color.
+        project_root: The project folder, or None without one.
+        shared_profile: The settings of the profile ``--profile`` named, or None without
+            the option.
+        profile_path: That profile's file, or None without the option.
     """
 
     fmt: str

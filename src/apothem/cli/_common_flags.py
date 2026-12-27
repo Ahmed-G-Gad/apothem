@@ -16,13 +16,17 @@ from rich.console import Console
 
 
 def common_options(f: Callable[..., Any]) -> Callable[..., Any]:
-    """Apply the standard cross-subcommand flag set to *f*.
+    """Add the options every subcommand has.
 
-    Click stacks decorators bottom-up, so the order in which the
-    options appear in ``--help`` output is the *reverse* of the order
-    they are applied here. To get ``--quiet, --verbose, --format,
-    --no-color, --json`` in that visible order, the decorators below
-    are applied in reverse.
+    Click lists the options in the reverse of the order they are added here, so
+    ``--help`` shows ``--quiet``, ``--verbose``, ``--format``, ``--no-color``
+    and ``--json``.
+
+    Args:
+        f: The function behind the command.
+
+    Returns:
+        The function with the options on it.
     """
     f = click.option(
         "--json",
@@ -62,12 +66,18 @@ def common_options(f: Callable[..., Any]) -> Callable[..., Any]:
 
 
 def get_console(no_color: bool = False, quiet: bool = False) -> Console:
-    """Return a Rich :class:`Console` honoring ``--no-color`` and ``--quiet``.
+    """Return a console that follows ``--no-color`` and ``--quiet``.
 
-    ``soft_wrap=True`` keeps each printed message on one logical line. When
-    stdout is not a terminal, Rich assumes 80 columns and would otherwise break
-    a long path across lines, so a piped or logged path could not be copied.
-    A terminal still wraps long lines visually; tables keep their layout.
+    Each message stays on one line. Off a terminal Rich assumes 80 columns and
+    would break a long path, which then could not be copied from a pipe or a
+    log. A terminal still wraps long lines, and tables keep their layout.
+
+    Args:
+        no_color: Whether to print without color.
+        quiet: Whether to print nothing.
+
+    Returns:
+        A new console for stdout.
     """
     if quiet:
         return Console(highlight=False, quiet=True, soft_wrap=True)
@@ -88,7 +98,15 @@ def get_error_console(no_color: bool = False) -> Console:
 
 
 def resolve_format(output_format: str, json_flag: bool) -> str:
-    """Return ``"json"`` when ``--json`` is set or ``--format json`` was chosen, else ``"plain"``."""
+    """Return the output format the two options ask for.
+
+    Args:
+        output_format: What ``--format`` gave.
+        json_flag: Whether ``--json`` was given, which wins.
+
+    Returns:
+        ``json`` or ``plain``.
+    """
     if json_flag:
         return "json"
     return output_format

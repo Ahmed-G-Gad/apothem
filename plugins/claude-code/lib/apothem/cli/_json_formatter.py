@@ -19,10 +19,12 @@ JSON_SCHEMA_VERSION = 1
 
 
 def json_requested(argv: list[str]) -> bool:
-    """Return True when *argv* asks for JSON output (``--json`` or ``--format json``).
+    """Tell whether the command line asks for JSON output.
 
-    Used where Click has not parsed the options yet (a usage error), so the
-    error can still honor the caller's requested format.
+    This is for an error that Click raises before it has read the options.
+
+    Args:
+        argv: The words after the program's name.
     """
     for index, arg in enumerate(argv):
         if arg in {"--json", "--format=json"}:
@@ -34,11 +36,12 @@ def json_requested(argv: list[str]) -> bool:
 
 
 def emit_json(data: object) -> None:
-    """Serialize *data* to stdout as a JSON document followed by a newline.
+    """Print one JSON document, with a line ending.
 
-    A mapping without a ``schema_version`` gains one as its first key. Uses
-    ``default=str`` so :class:`pathlib.Path` and other non-JSON-native types
-    round-trip to their string form rather than raising.
+    An object without a ``schema_version`` gets one as its first key.
+
+    Args:
+        data: The value to print. Types that JSON lacks, such as paths, become text.
     """
     if isinstance(data, dict) and "schema_version" not in data:
         data = {"schema_version": JSON_SCHEMA_VERSION, **data}

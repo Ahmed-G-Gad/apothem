@@ -45,10 +45,13 @@ from apothem.lib.tool_presence import INCLUDE_ABSENT_ENV, ToolPresence
 
 @dataclass(frozen=True)
 class PresencePolicy:
-    """Whether a run installs harnesses whose tool was not found, and why.
+    """Whether to install for a tool that was not found, and who said so.
 
-    ``source`` is ``"flag"``, ``"env"`` or ``"profile"`` when the override is
-    on, else ``None``.
+    Attributes:
+        include_absent: Whether to install anyway.
+        source: Where that was asked for, ``flag``, ``env`` or ``profile``; None when it
+            was not.
+        assume_present: The harnesses the profile says are there.
     """
 
     include_absent: bool = False
@@ -58,11 +61,14 @@ class PresencePolicy:
 
 @dataclass
 class GateOutcome:
-    """The harness ids a run writes, and what it reports about the rest.
+    """The harnesses a run writes, and what it says about the others.
 
-    ``skipped`` holds one ``results`` row per harness left out; ``warnings``
-    holds the advisories (override, newly detected, tool gone, weak signal);
-    ``lines`` holds the plain-mode lines for the skipped harnesses.
+    Attributes:
+        kept: The harnesses to write.
+        skipped: One ``results`` row per harness left out.
+        warnings: What there is to say: the check was switched off, a tool is new or
+            gone, or the sign of it is weak.
+        lines: The lines that name the skipped harnesses in plain output.
     """
 
     kept: list[str]
@@ -76,7 +82,13 @@ def resolve_policy(
     shared_profile: Mapping[str, Any] | None,
     env: Mapping[str, str] | None = None,
 ) -> PresencePolicy:
-    """Return the run's policy: the flag, then the environment, then the profile."""
+    """Work out the policy from the flag, then the environment, then the profile.
+
+    Args:
+        flag: Whether ``--include-absent`` was given.
+        shared_profile: The profile's settings, or None without a profile.
+        env: The environment; None means the process's own.
+    """
     environ = os.environ if env is None else env
     install = (shared_profile or {}).get("install")
     install_block: Mapping[str, Any] = install if isinstance(install, Mapping) else {}
@@ -121,7 +133,11 @@ def not_found_message(presence: ToolPresence) -> str:
 
 
 def absent_error(presence: ToolPresence) -> _CliUserError:
-    """Return the ``harness.tool_absent`` refusal for a named absent harness."""
+    """Describe a harness the user named whose tool was not found.
+
+    Args:
+        presence: What the search for the tool found.
+    """
     display = _display_name(presence.harness_id)
     return _CliUserError(
         code="harness.tool_absent",
@@ -137,7 +153,11 @@ def absent_error(presence: ToolPresence) -> _CliUserError:
 
 
 def none_present_error(absent: list[ToolPresence]) -> _CliUserError:
-    """Return the ``harness.none_present`` error for a batch that found nothing."""
+    """Describe a run in which none of the selected tools was found.
+
+    Args:
+        absent: What the search found for each of them.
+    """
     listed = "; ".join(
         f"{item.harness_id} ("
         f"{'no tool to detect' if item.signal == 'not-applicable' else item.looked_for_text()})"
@@ -160,6 +180,7 @@ NO_TOOL_REASON = "no tool to detect; name it with --harness to install"
 
 
 def _advisory(harness_id: str, operation: str, message: str) -> dict[str, object]:
+    """Return a ``results`` row that only tells the user something."""
     return {
         "harness": harness_id,
         "outcome": "advisory",

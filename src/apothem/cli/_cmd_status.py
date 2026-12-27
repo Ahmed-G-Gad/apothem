@@ -140,9 +140,16 @@ def status(
 
 @dataclass(frozen=True)
 class _StatusSweep:
-    """The fixed inputs every status row is computed against.
+    """What every row of the status table is worked out from.
 
-    ``profile_path`` is the profile ``--profile`` named, or None for the default.
+    Attributes:
+        fmt: The output format, ``plain`` or ``json``.
+        con: The console for plain output.
+        no_color: Whether to print without color.
+        project_root: The project folder, or None without one.
+        shared_profile: The profile's settings.
+        has_baseline: Whether files can be compared with what the profile gives.
+        profile_path: The file ``--profile`` named, or None for the default one.
     """
 
     fmt: str

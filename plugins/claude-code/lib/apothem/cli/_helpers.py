@@ -109,19 +109,21 @@ class _CliUserError(Exception):
         safe_value: object | None = None,
         files_written: tuple[str, ...] = (),
     ) -> None:
-        """Capture the structured payload behind an operator-facing failure.
+        """Keep everything the error report shows.
 
-        Pre-conditions: ``code`` is the stable machine-readable identifier;
-        ``message`` is the human sentence; ``field`` names the offending input;
-        ``reason`` says why it was rejected; ``fix`` states the corrective
-        action. ``safe_value`` carries a redacted echo of the input when one can
-        be shown without leaking a secret, and ``files_written`` lists any paths
-        already written before the failure, so a partial run is recoverable
-        rather than silently half-applied.
+        The message also goes to :class:`Exception`, so a traceback shows it.
+        Each part stays available for :meth:`to_dict`.
 
-        Post-conditions: ``message`` is passed to ``Exception`` so the plain
-        string surfaces in a traceback; every field is also retained for
-        :meth:`to_dict`.
+        Args:
+            code: The stable name of the error, for programs.
+            message: What went wrong, in one sentence.
+            field: The input that is at fault.
+            reason: Why it was refused.
+            fix: What to do about it.
+            safe_value: The input's value, when it can be shown without giving away a
+                secret.
+            files_written: The files that were written before the failure, so that a
+                half-done run can be cleaned up.
         """
         super().__init__(message)
         self.code = code
@@ -901,10 +903,13 @@ def kept_paths(warning: MaterializationResult) -> list[str]:
 
 
 def kept_listing(message: str, paths: list[str], own: str | None) -> str:
-    """Return *message* with *paths* under it, one indented path per line.
+    """Return a message with the paths below it, one per line.
 
-    A warning about one kept path already names it (*own*), so it is not
-    listed again; with *own* ``None`` every path is listed.
+    Args:
+        message: The warning.
+        paths: The files that were kept.
+        own: The path the message already names, or None. When it is the only path, it
+            is not listed again.
     """
     if own is not None and paths == [own]:
         return message

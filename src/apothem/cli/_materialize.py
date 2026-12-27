@@ -96,18 +96,29 @@ from apothem.lib.user_instructions import DEFAULT_FILE
 
 @dataclass(frozen=True)
 class _RunContext:
-    """The fixed inputs of one install/update run, shared by its phases."""
+    """What the user asked for, the same in every step of an install or update."""
 
+    #: The harness the command named, or ``all``.
     harness: str
+    #: The profile file in use.
     profile_path: Path
+    #: The command's name, such as ``install``.
     verb_present: str
+    #: The same verb for the report, such as ``installed``.
     verb_past: str
+    #: The output format, ``plain`` or ``json``.
     fmt: str
+    #: Whether to show the changes without making them.
     dry_run: bool
+    #: Whether to print nothing but errors.
     quiet: bool
+    #: Whether to print each warning by itself.
     verbose: bool
+    #: The console for plain output.
     con: Console
+    #: Whether to print without color.
     no_color: bool = False
+    #: Whether to install for a tool that was not found.
     include_absent: bool = False
     #: The file ``--profile`` gave, for the commands a message names; None
     #: when the default profile applies.
@@ -145,11 +156,16 @@ class _RunContext:
 
 @dataclass(frozen=True)
 class _RunInputs:
-    """What the load phase resolved: the project root, profile, and adapters.
+    """What the run loaded before it writes anything.
 
-    ``skipped`` holds a ``results`` row for each harness the tool-presence
-    gate left out; ``presence_warnings`` the gate's advisories; and
-    ``presence_lines`` the plain-mode lines that name the skipped harnesses.
+    Attributes:
+        project_root: The project folder, or None without one.
+        shared_profile: The profile's settings.
+        adapters: The harnesses to write, each with its adapter.
+        first_run_entry: The ``results`` row for a profile this run created, or None.
+        skipped: One ``results`` row for each harness whose tool was not found.
+        presence_warnings: What the search for the tools has to say.
+        presence_lines: The lines that name the skipped harnesses in plain output.
     """
 
     project_root: Path | None
@@ -163,10 +179,16 @@ class _RunInputs:
 
 @dataclass
 class _RunTotals:
-    """What the per-harness loop has accumulated so far.
+    """What the run has done so far, over all its harnesses.
 
-    ``left_as_is`` lists each file a real run left as it is because of its
-    Apothem markers (see :data:`LEFT_AS_IS`): the run is then partial.
+    Attributes:
+        files_written: Every file that was written.
+        results: One row per harness, for JSON output.
+        warnings: What the run has to say about them.
+        last_output_path: Where the harness visited last keeps its configuration.
+        last_materialization: What its adapter reported.
+        left_as_is: The files a real run left alone because of their Apothem markers
+            (see :data:`LEFT_AS_IS`). The run is then partial.
     """
 
     files_written: list[str] = field(default_factory=list)
@@ -718,14 +740,18 @@ def _print_harness_outcome(
 def print_adapter_warnings(
     con: Console, harness_id: str, run: MaterializationRun, *, verbose: bool
 ) -> None:
-    """Print an adapter's warnings: each one under --verbose, else grouped.
+    """Print what an adapter has to say about its harness.
 
-    Without --verbose only capability-projection cells collapse into the
-    grouped count; any other adapter warning (an instruction file an install
-    hides, a data surface it could not create) prints on its own line, because
-    the grouped Note would misreport it as a capability. A warning the adapter
-    marks with :data:`ADVISORY` prints as a ``Note:`` in either mode, as the
-    install advisories do.
+    Without ``--verbose`` the capabilities a harness lacks become one count. Any
+    other warning, such as an instruction file the install hides, prints by
+    itself. One marked with :data:`ADVISORY` prints as a ``Note:`` either way,
+    as the install's own notes do.
+
+    Args:
+        con: The console to print on.
+        harness_id: The harness, as the user types it.
+        run: What the adapter reported.
+        verbose: Whether to print each warning by itself.
     """
     capability_count = 0
     for warning in run.warnings:

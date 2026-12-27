@@ -51,12 +51,20 @@ from apothem.lib.harness_registry import HarnessRegistryEntry
 def stray_begin_paths(
     entry: HarnessRegistryEntry, adapter: _Adapter, project_root: Path | None
 ) -> list[Path]:
-    """Return the files of *entry*'s install that hold Apothem markers to fix.
+    """Find the files of an install whose Apothem markers need a fix by hand.
 
-    The roots are the ones the install driver checks (see :func:`_harness_roots`).
-    Empty when there is none, and when the files cannot be listed: a
-    project-scope tool without ``--project``, or a manifest the driver cannot
-    load. The caller then keeps its generic message.
+    The install's folders are the ones the install driver checks (see
+    :func:`_harness_roots`).
+
+    Args:
+        entry: The harness's registry entry.
+        adapter: Its adapter.
+        project_root: The project folder, or None without one.
+
+    Returns:
+        The files. Empty also when they cannot be listed, for a project's harness
+        without ``--project`` or a manifest that cannot be loaded. The caller then keeps
+        its general message.
     """
     harness_root, scoped_project = _harness_roots(entry, adapter, project_root)
     if harness_root is None and scoped_project is None:
@@ -86,16 +94,21 @@ def _unlisted(path: Path) -> bool:
 def record_lists(
     entry: HarnessRegistryEntry, adapter: _Adapter, project_root: Path | None
 ) -> Callable[[Path], bool]:
-    """Return whether an install record lists a file, as install and update read it.
+    """Return a check whether an install record lists a file.
 
-    The lookup is the one the merge reads (see
-    :func:`apothem.harnesses._shared.install_driver_evidence.listed_in_record`),
-    at the root the install driver checks (see :func:`_harness_roots`): only
-    while it lists a file do install and update leave a marker pair in code
-    there as it is, apart from a pair that holds exactly the block they
-    write, which they leave as it is with or without a record and which this
-    lookup does not check. Without a root (a project-scope tool without
-    ``--project``) no file is listed.
+    Install and update read the same record
+    (:func:`apothem.harnesses._shared.install_driver_evidence.listed_in_record`).
+    They leave a marker pair inside code alone only while it lists the file. A
+    pair that holds exactly the block they write is left alone either way, and
+    this check does not look at that.
+
+    Args:
+        entry: The harness's registry entry.
+        adapter: Its adapter.
+        project_root: The project folder, or None without one.
+
+    Returns:
+        The check. It lists no file for a project's harness without ``--project``.
     """
     harness_root, scoped_project = _harness_roots(entry, adapter, project_root)
     root = harness_root if harness_root is not None else scoped_project
@@ -155,29 +168,31 @@ def stray_begin_note(
     listed: Callable[[Path], bool] = _unlisted,
     limited: Callable[[Path], bool] = _unlisted,
 ) -> str:
-    """Return one line that names each of *files* and says how to clear its marker.
+    """Say in one line which markers need a fix, and how to make it.
 
-    A file with a BEGIN marker that starts no whole block gets its own text:
-    the marker by its line, and a numbered step that changes that line (see
-    :func:`stray_fix_text`). The old Apothem text below the marker is the
-    operator's to delete: an install or update writes a whole block of its
-    own apart from the marker, so that text only repeats Apothem's rules. The text says not to add the END
-    marker back instead (see :func:`not_back_text`): once an install or
-    update has written Apothem's block apart from the marker, the file would
-    then hold two Apothem blocks, and before that, with a line of the
-    operator's between the two markers, the next run replaces or takes out
-    that line. A file with two or more whole blocks, or whose marker pairs
-    no rule can place, is named on its own, with each block or pair, where
-    its marker lines read, and how to fix it (see :func:`two_blocks_report`
-    and :func:`unclear_block_report`). *then* is the step that follows; both
-    callers name an update, which writes Apothem's block back when the file
-    holds none. *listed* says whether an install record lists a file (see
-    :func:`record_lists`); without it, the text for marker pairs says that
-    install and update leave a file as it is only for the pair rule 3 fired
-    on, which holds the file back with or without one. *limited* says
-    whether the update writes a file only while it fits a size limit (see
-    :func:`size_limited`); the steps for such a file say the update writes
-    Apothem's block only if the file then fits.
+    A file with a BEGIN marker that starts no whole block gets its own text: the
+    marker's line, and a numbered step that changes it (see
+    :func:`stray_fix_text`). The old Apothem text below it is the user's to
+    delete, since the next run writes a whole block apart from it.
+
+    The text advises against adding the END marker back (see
+    :func:`not_back_text`). After that next run the file would hold two blocks.
+    Before it, a line of the user's between the two markers would be replaced or
+    removed.
+
+    A file with several whole blocks, or with pairs that no rule can place, is
+    described by itself, with each block, its marker lines and the fix (see
+    :func:`two_blocks_report` and :func:`unclear_block_report`).
+
+    Args:
+        files: The files :func:`stray_begin_paths` returned.
+        then: The step that follows the fix. It is an update, which writes the block
+            back where none is left.
+        listed: Whether an install record lists a file (see :func:`record_lists`).
+            Without it, the text for marker pairs names only the case that holds a file
+            back with or without a record.
+        limited: Whether a size limit applies to a file (see :func:`size_limited`). Its
+            steps then say that the update writes the block only if it fits.
     """
     parts: list[str] = []
     for path in files:

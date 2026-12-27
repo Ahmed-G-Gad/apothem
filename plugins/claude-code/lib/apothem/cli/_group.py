@@ -97,7 +97,14 @@ class AliasedGroup(click.Group):
         parent: click.Context | None = None,
         **extra: object,
     ) -> click.Context:
-        """Build the context, mapping a parse-time usage error to the contract."""
+        """Build the context; report a wrong command line in the asked-for format.
+
+        Args:
+            info_name: The name Click shows for the command.
+            args: The words after it.
+            parent: The context of the group above, or None for the root.
+            **extra: Further settings for the context, as Click takes them.
+        """
         argv = list(args)
         try:
             ctx = super().make_context(info_name, args, parent=parent, **extra)
@@ -110,21 +117,31 @@ class AliasedGroup(click.Group):
         return ctx
 
     def invoke(self, ctx: click.Context) -> object:
-        """Invoke the subcommand, mapping any usage error to the contract."""
+        """Run the subcommand; report a wrong command line in the asked-for format.
+
+        Args:
+            ctx: The group's context.
+        """
         try:
             return super().invoke(ctx)
         except click.UsageError as exc:
             raise _usage_failure(exc, ctx.meta.get(_ARGV_META_KEY, [])) from None
 
     def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
-        """Resolve *cmd_name* exactly, then fall back to a case-insensitive match.
+        """Find a subcommand by its name, in any letter case.
 
-        Pre-conditions: ``cmd_name`` is the subcommand token as typed.
-        Post-conditions: an exact match wins without any case folding, so
-        declared names always take precedence. Otherwise a single
-        case-insensitive match is returned; several matches fail the context
-        with an ambiguity message rather than silently picking one, and no match
-        returns ``None`` so Click emits its own unknown-command error.
+        An exact match always wins.
+
+        Args:
+            ctx: The group's context.
+            cmd_name: The name as it was typed.
+
+        Returns:
+            The command, or None when no name matches, for which Click has its own
+            error.
+
+        Raises:
+            UsageError: Several names differ from *cmd_name* only in letter case.
         """
         cmd = super().get_command(ctx, cmd_name)
         if cmd is not None:
@@ -140,10 +157,13 @@ class AliasedGroup(click.Group):
 
 @dataclass(frozen=True)
 class LazyCommand:
-    """Where a root command is defined, and the summary its help line shows.
+    """Where a root command is defined, and what the help says about it.
 
-    ``summary`` is the first sentence of the command's docstring; the root
-    ``--help`` passes it through Click's own short-help shortening.
+    Attributes:
+        module: The module that defines the command.
+        summary: The first sentence of the command's docstring. ``--help`` shortens it
+            as Click shortens any other.
+        hidden: Whether ``--help`` leaves it out.
     """
 
     module: str
@@ -237,7 +257,12 @@ class RootGroup(AliasedGroup):
         return sorted({*self.commands, *self.lazy_commands})
 
     def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
-        """Import the module behind *cmd_name* (any letter case), then resolve it."""
+        """Import the module that defines the command, then return it.
+
+        Args:
+            ctx: The group's context.
+            cmd_name: The name as it was typed, in any letter case.
+        """
         lower = cmd_name.lower()
         for name, spec in self.lazy_commands.items():
             if name.lower() == lower and name not in self.commands:
@@ -247,10 +272,14 @@ class RootGroup(AliasedGroup):
     def format_commands(
         self, ctx: click.Context, formatter: click.HelpFormatter
     ) -> None:
-        """Write the Commands section without importing any command module.
+        """Write the help's list of commands without importing any of them.
 
-        Mirrors :meth:`click.Group.format_commands`: hidden commands are
-        skipped and each summary is shortened to the same width limit.
+        It follows :meth:`click.Group.format_commands`: hidden commands are left
+        out, and each summary is cut to the same width.
+
+        Args:
+            ctx: The group's context.
+            formatter: What collects the help text.
         """
         rows: list[tuple[str, str]] = []
         names = [name for name in self.list_commands(ctx) if not self._hidden(name)]

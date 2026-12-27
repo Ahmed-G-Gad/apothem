@@ -49,10 +49,13 @@ def backups() -> None:
 
 @dataclass
 class _PruneTally:
-    """Result rows and outcome flags accumulated across the selected harnesses.
+    """What the run has done so far, over all selected harnesses.
 
-    *pruned* records that some harness had something to prune (or, for a dry
-    run, would have); *errored* that some harness failed.
+    Attributes:
+        dry_run: Whether the run only shows what it would delete.
+        results: One row per harness, for JSON output.
+        pruned: Whether some harness had something to delete.
+        errored: Whether some harness failed.
     """
 
     dry_run: bool

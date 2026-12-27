@@ -257,7 +257,13 @@ def _restore_profile(
 
 @dataclass(frozen=True)
 class _Kept:
-    """A file the removal may take: its bytes, and where it led as a link."""
+    """A file the removal may delete, read before it does.
+
+    Attributes:
+        path: The file.
+        content: Its bytes.
+        link: Where it led, when it was a link.
+    """
 
     path: Path
     content: bytes

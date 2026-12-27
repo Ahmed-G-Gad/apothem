@@ -174,6 +174,7 @@ def _tool_cell(entry: dict[str, object]) -> str:
 
 
 def _presence_dict(presence: ToolPresence) -> dict[str, object]:
+    """Return the JSON form of what was found out about one tool."""
     entry = _pkg.get_harness_entry(presence.harness_id)
     return {
         "name": presence.harness_id,

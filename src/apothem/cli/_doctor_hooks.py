@@ -164,18 +164,22 @@ class LedgerOpenError(Exception):
 def registered_hooks(
     package_key: str, *, root: Path, project: bool = False
 ) -> RegisteredHooks | None:
-    """Return the Apothem hook commands the install at *root* registered.
+    """Find the hook commands that one install of Apothem registered.
 
-    *root* is the install root being checked: the harness folder of a
-    user-scope harness, the project root of a project-scope one (*project*).
-    Only that root's current install record is read (under whichever spelling
-    of the folder the ledger holds, see :func:`_install_record`), so a newer
-    install at another root (a ``CODEX_HOME`` or project since deleted, say)
-    never stands in for it. For a project, a line is kept to start only when
-    it runs nothing but known code (see the module docstring). Returns ``None``
-    when *root* has no install record (installed before the ledger existed, or
-    by other means), so the caller can report the hook check as not run rather
-    than as passed.
+    Only the current install record of *root* is read, under whichever spelling
+    of the folder the ledger holds (see :func:`_install_record`). A newer
+    install elsewhere, in a project deleted since or another ``CODEX_HOME``,
+    never stands in for it. In a project only a line that runs nothing but known
+    code is kept to start (see the module docstring).
+
+    Args:
+        package_key: The adapter's folder name.
+        root: The harness folder, or the project's root with *project*.
+        project: Whether the harness is installed per project.
+
+    Returns:
+        The commands, or None when *root* has no install record, so that the caller can
+        report the check as not run.
 
     Raises:
         install_ledger.LedgerError: The ledger exists but cannot be read.
@@ -260,7 +264,14 @@ def _install_record(package_key: str, root: Path) -> install_ledger.LedgerRecord
 
 
 def probe_hooks(argvs: list[list[str]]) -> list[HookProbe]:
-    """Start each distinct interpreter, options and script once; return the outcomes."""
+    """Start each command once and return what happened.
+
+    Two commands with the same interpreter, options and script count as one,
+    whatever follows the script.
+
+    Args:
+        argvs: The commands, as separate words.
+    """
     seen: set[tuple[str, ...]] = set()
     probes: list[HookProbe] = []
     for argv in argvs:

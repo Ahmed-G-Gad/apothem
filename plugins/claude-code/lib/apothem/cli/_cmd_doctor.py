@@ -458,7 +458,15 @@ def _ledger_unreadable(
 
 @dataclass(frozen=True)
 class _ProfileCheck:
-    """The shared-profile check: whether it exists, validates, and why not."""
+    """What doctor found out about the shared profile.
+
+    Attributes:
+        path: The profile file.
+        exists: Whether it is there.
+        valid: Whether it can be used; None when it is not there.
+        error: Why it cannot be used.
+        error_code: The code of that problem.
+    """
 
     path: Path
     exists: bool
