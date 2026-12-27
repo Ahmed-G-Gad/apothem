@@ -154,7 +154,12 @@ _STATE_TTL_SECONDS: Final[float] = 24 * 60 * 60
 
 @dataclass(frozen=True)
 class Thresholds:
-    """Resolved tool-call and output-byte thresholds for one invocation."""
+    """How much activity it takes before the advice is given.
+
+    Attributes:
+        tool_calls: The number of tool calls.
+        output_bytes: The size of their output, in bytes.
+    """
 
     tool_calls: int
     output_bytes: int
@@ -162,12 +167,14 @@ class Thresholds:
 
 @dataclass
 class SessionState:
-    """Mutable per-session counters since the last advisory.
+    """What the tracker remembers about one session.
 
-    ``tool_calls`` counts PostToolUse firings; ``output_bytes`` accumulates the
-    estimated size of each tool's output. Both reset to zero when an advisory
-    fires (the anti-spam back-off). ``context_tokens`` is the last measured
-    context size (0 when unmeasured); a sharp drop marks a compaction.
+    Attributes:
+        tool_calls: Tool calls since the last advice.
+        output_bytes: The size of their output, estimated.
+        advisories: How often the advice was given.
+        context_tokens: The last measured context size, or 0. A sharp drop means the
+            context was compacted.
     """
 
     tool_calls: int = 0
@@ -356,13 +363,13 @@ def _purge_stale_state(state_dir: Path, *, now: float | None = None) -> None:
 
 
 def estimate_output_bytes(payload: dict[str, object] | None) -> int:
-    """Estimate the byte size of a PostToolUse tool result from the payload.
+    """Estimate how much a tool put into the context.
 
-    The harness PostToolUse stdin carries ``tool_response`` (the tool's output).
-    Its shape varies by tool, so the estimate serializes whatever is present to
-    a JSON string and measures its UTF-8 length — a stable, tool-agnostic proxy
-    for "how much did this tool emit". An absent or unserializable response
-    contributes zero (fail-open).
+    The shape of ``tool_response`` differs per tool, so the size is that of its
+    JSON text in UTF-8.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The size in bytes; 0 when there is nothing to measure.
@@ -538,12 +545,17 @@ def idle_seconds(
     *,
     now: float | None = None,
 ) -> float | None:
-    """Return how long the cache has gone unused before this tool result, or ``None``.
+    """Return how long the prompt cache has gone unused before this result.
 
-    Measured from *answered_at*, the time of the model's last answer (the one
-    that asked for this tool): the tool's run and any permission prompt both
-    count. Without that time, the payload's ``duration_ms`` (the tool's run
-    alone) is used.
+    The tool's run and any permission prompt both count, so the time starts at
+    the model's last answer. Without that time only the tool's run counts, from
+    ``duration_ms``.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
+        answered_at: When the model asked for this tool, in seconds since the epoch, or
+            None.
+        now: The current time, for tests; None reads the clock.
 
     Returns:
         Seconds of 0 or more, or ``None`` when neither time is known.
@@ -586,22 +598,25 @@ def _positive_number(value: object) -> float | None:
 
 
 def measured_window(context: object) -> int | None:
-    """Return the window Claude Code measures the context against, or ``None``.
+    """Return the window that Claude Code measures the context against.
 
-    *context* is the status line's ``context_window`` object. Claude Code
-    gives ``used_percentage`` as ``total_input_tokens`` over its auto-compact
-    window (over ``context_window_size``, the model's full window, when
-    auto-compact is off or before v2.1.336). On a model with a 1,000,000-token
-    window the auto-compact window is far smaller by default, so the full size
-    would put the save-state and compact points past the point where the
-    session compacts. The window is therefore ``total_input_tokens * 100 /
-    used_percentage``. A percentage within rounding of the full size's share
-    gives the full size; the result never exceeds the full size. With no
-    usable percentage (missing, null early in a session, or zero) the full
-    size is used.
+    Its ``used_percentage`` is ``total_input_tokens`` as a share of the
+    auto-compact window, or of ``context_window_size``, the model's full window,
+    when auto-compact is off or the version is older than 2.1.336. On a model
+    with a window of 1,000,000 tokens the auto-compact window is far smaller by
+    default, so with the full size the advice would come after the session
+    compacts.
+
+    The window is therefore ``total_input_tokens * 100 / used_percentage``. A
+    percentage within rounding of the full size's share gives the full size, and
+    the result is never larger than that. Without a usable percentage the full
+    size counts.
+
+    Args:
+        context: The status line's ``context_window`` object.
 
     Returns:
-        The window in tokens, or ``None``.
+        The window in tokens, or None when it cannot be told.
 
     Example:
         >>> measured_window({"total_input_tokens": 50_000, "used_percentage": 25})
@@ -630,12 +645,13 @@ def measured_window(context: object) -> int | None:
 
 
 def record_context_window(payload: object) -> bool:
-    """Save the window the status line's ``context_window`` is measured against.
+    """Save the size of the context window, for the hook to read.
 
-    Called by Apothem's status line with its input JSON; never raises. The
-    size comes from :func:`measured_window`. Returns True when a size was
-    written. A payload without a usable size or a session id writes nothing;
-    an unchanged size is not written again.
+    Apothem's status line calls this with its JSON input. An unchanged size is
+    not written again. Never raises.
+
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         False when nothing was written, whatever the reason.
@@ -658,7 +674,10 @@ def record_context_window(payload: object) -> bool:
 
 
 def recorded_context_window(session_id: object) -> int | None:
-    """Return the window size the status line recorded for *session_id*, or None.
+    """Return the window size the status line saved for a session.
+
+    Args:
+        session_id: The payload's ``session_id``, of any type.
 
     Returns:
         The size in tokens, or None.
@@ -677,14 +696,16 @@ def recorded_context_window(session_id: object) -> int | None:
 
 
 def context_window(session_id: object = None) -> int | None:
-    """Return the context-window size in tokens, or ``None`` when unknown.
+    """Return the size of the context window in tokens.
 
-    The environment wins (``APOTHEM_CONTEXT_WINDOW_TOKENS``, then
-    ``CLAUDE_CODE_AUTO_COMPACT_WINDOW``); then the size the status line
-    recorded for *session_id*.
+    ``APOTHEM_CONTEXT_WINDOW_TOKENS`` wins, then
+    ``CLAUDE_CODE_AUTO_COMPACT_WINDOW``, then the size the status line saved.
+
+    Args:
+        session_id: The payload's ``session_id``, of any type.
 
     Returns:
-        A positive token count, or ``None``.
+        A positive number, or None when it is not known.
     """
     for name in (CONTEXT_WINDOW_ENV, _HARNESS_WINDOW_ENV):
         value = _positive_int_env(name, 0)
@@ -695,7 +716,14 @@ def context_window(session_id: object = None) -> int | None:
 
 @dataclass(frozen=True)
 class ContextPoints:
-    """The two context-fill points as fractions of the window; ``None`` is off."""
+    """How full the context may get before the advice changes.
+
+    Each point is a share of the window, from 0 to 1, or None when it is off.
+
+    Attributes:
+        save_state: Where the advice is to save the state.
+        compact_now: Where the advice is to compact.
+    """
 
     save_state: float | None = _SAVE_STATE_FRACTION
     compact_now: float | None = _COMPACT_NOW_FRACTION
@@ -838,20 +866,18 @@ def _operator_text(
 
 
 def build_envelope(state: SessionState, thresholds: Thresholds) -> dict[str, object]:
-    """Map current counters to a hook-output envelope.
+    """Return the advice when enough has happened since the last one.
 
-    Returns the advisory envelope when either threshold is crossed (the caller
-    has already reset the counters on the crossing path), or an empty envelope
-    when below both thresholds (the silent, low-noise default).
+    The output threshold also needs :data:`_MIN_CALLS_FOR_OUTPUT_TRIGGER` tool
+    calls. Without that floor one large result would trigger the advice on its
+    own, and a row of them would repeat it each time.
 
-    The output threshold is additionally gated on the tool-call floor
-    (``_MIN_CALLS_FOR_OUTPUT_TRIGGER``): a single large tool response cannot
-    cross on its own next call, so N consecutive large outputs raise at most one
-    advisory per window rather than one per output. The tool-call threshold is
-    unaffected — it already implies a multi-call window.
+    Args:
+        state: The session's counters.
+        thresholds: How much activity it takes.
 
     Returns:
-        The JSON object to print; empty below the thresholds.
+        The JSON object to print; empty below both thresholds.
     """
     output_crossed = (
         state.output_bytes >= thresholds.output_bytes
@@ -890,13 +916,13 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def evaluate(payload: dict[str, object] | None) -> dict[str, object]:
-    """Increment the per-session counters and return the advisory envelope.
+    """Count this tool call and return the advice, if there is any.
 
-    Pre-condition: *payload* is the harness PostToolUse stdin object (or
-    ``None``). Post-condition: the per-session counter file reflects this tool
-    call; when a threshold crosses, the counters are reset to zero and the
-    advisory envelope is returned; otherwise an empty envelope is returned and
-    the counters carry forward.
+    The session's state file is updated either way. The counters go back to zero
+    when the advice is given.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The JSON object to print; empty when there is no advice to give.
@@ -1019,14 +1045,12 @@ def _observe_execution(payload: dict[str, object] | None) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point. Tracks activity and emits one envelope; never raises.
+    """Count the tool call and print one JSON object. Never raises.
 
-    The ``argv`` parameter is accepted for signature parity with the sibling
-    dispatch handlers (the dispatcher calls ``main([])``); this handler reads no
-    flags, so it is intentionally unused.
+    An error in here prints an empty object, so it never disturbs the session.
 
-    FAIL-OPEN: any unexpected exception is swallowed and an empty (no-op)
-    envelope is written, so a tracker bug never disrupts the session.
+    Args:
+        argv: Not used; every handler the dispatcher starts takes it.
     """
     try:
         payload = _read_payload()

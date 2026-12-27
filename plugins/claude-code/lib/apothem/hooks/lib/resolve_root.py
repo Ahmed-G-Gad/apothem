@@ -66,11 +66,11 @@ _FILE_MARKERS: Final[tuple[str, ...]] = ("CLAUDE.md",)
 
 @dataclass(frozen=True)
 class ResolutionStrategy:
-    """Concrete resolution configuration derived from a `Mode`.
+    """What a folder must hold to count as the root.
 
     Attributes:
-        directory_markers: Subdirectories whose presence identifies a root.
-        file_markers: Files whose presence identifies a root.
+        directory_markers: The folders it must hold.
+        file_markers: The files it must hold.
     """
 
     directory_markers: tuple[str, ...]
@@ -78,7 +78,10 @@ class ResolutionStrategy:
 
     @classmethod
     def for_mode(cls, mode: Mode) -> ResolutionStrategy:
-        """Return the strategy corresponding to `mode`.
+        """Return what to look for in one mode.
+
+        Args:
+            mode: How the caller wants the root found.
 
         Returns:
             The folders to look for in the hooks mode, or the files to look for in any
@@ -89,7 +92,10 @@ class ResolutionStrategy:
         return cls(directory_markers=(), file_markers=_FILE_MARKERS)
 
     def matches(self, candidate: Path) -> bool:
-        """Return True when `candidate` contains all required markers.
+        """Tell whether a folder holds every marker.
+
+        Args:
+            candidate: The folder to check.
 
         Returns:
             False also when *candidate* is not a folder.

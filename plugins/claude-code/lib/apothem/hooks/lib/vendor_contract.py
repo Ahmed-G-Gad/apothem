@@ -151,7 +151,19 @@ HOST_CONTRACT_BY_ENV: Final[Mapping[str, str]] = {
 
 @dataclass(frozen=True)
 class Contract:
-    """One vendor's hook contract; see the module docstring for the five parts."""
+    """How one vendor's hooks differ from Claude Code's (see the module docstring).
+
+    Attributes:
+        contract_id: The name ``--contract`` takes.
+        output: The shape of the answer: ``envelope``, ``plain``, ``flat`` or ``snake``.
+        delivers: The events whose answer the vendor hands to the model.
+        events: The vendor's event name -> the canonical one.
+        tools: The vendor's tool name -> Claude Code's.
+        dedupe_session_start: Whether the same start may also come from an imported
+            Claude Code setting, so that only the first is answered.
+        project_dir_env: The variable that names the project when the payload has no
+            working folder.
+    """
 
     contract_id: str
     output: str
@@ -545,6 +557,7 @@ def _failure_envelope(event: str, message: str) -> str:
 
 
 def _write(text: str) -> None:
+    """Write *text* to stdout as UTF-8, whatever the console's encoding."""
     if not text:
         return
     buffer = getattr(sys.stdout, "buffer", None)
@@ -557,6 +570,7 @@ def _write(text: str) -> None:
 
 
 def _read_stdin() -> str:
+    """Return what stdin holds, or ``""`` for a terminal or an unreadable stream."""
     try:
         if sys.stdin.isatty():
             return ""
@@ -566,6 +580,7 @@ def _read_stdin() -> str:
 
 
 def _parse(raw: str) -> dict[str, object] | None:
+    """Return the JSON object in *raw*, or None when it holds none."""
     if not raw.strip():
         return None
     try:
@@ -578,13 +593,20 @@ def _parse(raw: str) -> dict[str, object] | None:
 def run_contracted(
     contract_id: str, event_name: str, run: Callable[[str], None]
 ) -> None:
-    """Run the handler *run* under the contract named *contract_id*.
+    """Run a handler for one vendor, translating what it reads and writes.
 
-    Reads the vendor payload once, hands the handler a Claude-shaped copy on
-    ``sys.stdin``, captures what it writes to ``sys.stdout`` and writes it back
-    in the vendor's shape. *run* receives the canonical event name. Raises
-    ``ValueError`` for an unknown contract; a handler error becomes a shaped
-    failure message, so the command still exits cleanly.
+    The payload is read once and handed to the handler on ``sys.stdin`` in
+    Claude Code's shape. What the handler prints is caught and written in the
+    vendor's shape. A handler's error becomes a failure message in that shape,
+    so the command still ends cleanly.
+
+    Args:
+        contract_id: The contract's name.
+        event_name: The event in the vendor's spelling.
+        run: The handler. It gets the event's canonical name.
+
+    Raises:
+        ValueError: No contract has that name.
     """
     contract = get_contract(contract_id)
     event = contract.canonical_event(event_name)
@@ -625,16 +647,21 @@ def run_contracted(
 
 
 def run_session_start_once(run: Callable[[], None]) -> None:
-    """Run the default SessionStart handler *run* unless this start was just delivered.
+    """Run the SessionStart handler unless this start was just answered.
 
-    The default command line is what the Claude Code adapter writes to
-    ``~/.claude/settings.json`` and what Grok Build and Devin Local import from it.
-    Under either host (:func:`host_contract_id`) the vendor's own registration
-    delivers the same start, so the pair share one marker (see
-    :func:`first_session_start`) and the second to run is silent. The payload is
-    read once and handed to *run* on ``sys.stdin`` with the vendor's spellings
-    filled in (the session id, and the working directory a Devin payload lacks);
-    the output is the handler's own, unchanged. Anything unexpected runs *run*.
+    Grok Build and Devin Local import the command line that the Claude Code
+    adapter writes to ``~/.claude/settings.json``, next to their own
+    registration. Under either of them (:func:`host_contract_id`) one start
+    arrives twice. The two share a marker (:func:`first_session_start`), and the
+    second stays silent.
+
+    The payload is read once and handed on with the vendor's spellings filled
+    in: the session's identifier, and the working folder that Devin leaves out.
+    The output stays the handler's own. When anything goes wrong here, the
+    handler runs.
+
+    Args:
+        run: The handler, which reads ``sys.stdin``.
     """
     raw = _read_stdin()
     text = raw

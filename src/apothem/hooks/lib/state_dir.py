@@ -128,13 +128,16 @@ def _state_root(*, shared: bool = False) -> Path:
 
 
 def hook_state_dir(name: str, *, shared: bool = False) -> Path:
-    """Return the per-user state directory for the handler called *name*.
+    """Return the folder where a handler keeps its state, and create it.
 
-    With ``shared=True`` the plugin data folder is skipped, so a status line
-    and a plugin hook name the same directory (see the module docstring). The
-    directory and every missing parent this call creates get mode ``0700``. An
-    existing directory the current user owns is tightened to ``0700``. Errors
-    are left to the caller, which is fail-open by contract.
+    Folders this call creates get mode ``0700``, and an existing one that
+    belongs to the current user is tightened to it. The caller handles errors,
+    since a hook must go on without its state.
+
+    Args:
+        name: The handler's name, which names the folder.
+        shared: True to skip the plugin's data folder, so that a status line and a
+            plugin hook use the same one (see the module docstring).
 
     Returns:
         The folder, which now exists.
@@ -152,15 +155,17 @@ def hook_state_dir(name: str, *, shared: bool = False) -> Path:
 
 
 def session_key(session_id: object) -> str:
-    """Map a payload ``session_id`` to a safe, bounded filename stem.
+    """Turn a session's identifier into a safe file name.
 
-    Keeps ``[A-Za-z0-9._-]`` only (no path traversal) and bounds the length.
-    When the payload carries no usable id, the key falls back to the parent
-    process id: the harness process that spawns every hook of one session, so
-    two sessions without ids never share a counter.
+    Only ``[A-Za-z0-9._-]`` is kept, and the length is limited. Without a usable
+    identifier the parent process's number takes its place: the harness starts
+    every hook of a session, so two sessions never share a counter.
+
+    Args:
+        session_id: The payload's ``session_id``, of any type.
 
     Returns:
-        A non-empty name that is safe as a file name.
+        A name that is never empty.
     """
     if isinstance(session_id, str):
         cleaned = "".join(ch for ch in session_id if ch in _ALLOWED_KEY_CHARS)

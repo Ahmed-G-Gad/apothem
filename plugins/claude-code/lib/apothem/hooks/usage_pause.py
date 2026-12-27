@@ -139,14 +139,19 @@ def _number(value: object) -> float | None:
 
 
 def record_rate_limits(payload: object) -> bool:
-    """Save the status-line payload's usage windows; return True when written.
+    """Save how much of each usage window is spent, for the hook to read.
 
-    Only windows with a numeric ``used_percentage`` and ``resets_at`` are kept.
-    A payload without ``rate_limits`` (not a subscriber, or before the first
-    reply) leaves the saved file as it is. With the pause off for every
-    window: nothing is written and a saved file is deleted, so the hook's
-    no-file shortcut (``dispatch.py`` and ``lib/bootstrap.sh``) answers every
-    tool call without loading the handler. Never raises.
+    Apothem's status line calls this with its JSON input. Only windows with a
+    numeric ``used_percentage`` and ``resets_at`` are kept. A payload without
+    ``rate_limits``, as before the first reply or without a subscription, leaves
+    the saved file alone. Never raises.
+
+    With the pause off for every window the saved file is deleted instead.
+    Without that file ``dispatch.py`` and ``lib/bootstrap.sh`` answer every tool
+    call without loading this handler.
+
+    Args:
+        payload: The status line's JSON input.
 
     Returns:
         False when nothing was written, whatever the reason.
@@ -183,14 +188,19 @@ def high_windows(
     now: float | None = None,
     path: Path | None = None,
 ) -> list[tuple[str, float, float]]:
-    """Return ``(window, used_percentage, resets_at)`` at or above its point.
+    """List the usage windows that have reached their pause point.
 
-    *points* is ``OrchestrationSettings.usage_points()``; a window it does not
-    name never pauses. Windows whose reset time has passed are skipped: their
-    figure is stale. The highest use comes first.
+    A window whose reset time has passed is left out, since its figure is old.
+
+    Args:
+        points: What ``OrchestrationSettings.usage_points()`` returned. A window it does
+            not name never pauses.
+        now: The current time, for tests; None reads the clock.
+        path: The file with the saved figures; None means the user's own.
 
     Returns:
-        The windows, highest use first; empty when no figure is saved.
+        The name, the used percentage and the reset time of each window, highest use
+        first; empty when nothing is saved.
     """
     current = time.time() if now is None else now
     try:
@@ -334,6 +344,7 @@ def _settle(key: str, now: float) -> bool:
 
 
 def _purge_markers(directory: Path, now: float, *, keep: str) -> None:
+    """Delete the markers of old questions, except the one named *keep*."""
     for pattern in ("asked-*.json", f"{OPEN_ASKS_PARTS[1]}/open-*.json"):
         with contextlib.suppress(OSError):
             for entry in directory.glob(pattern):
@@ -450,6 +461,7 @@ def evaluate(
 
 
 def _read_payload() -> dict[str, object] | None:
+    """Return the JSON object on stdin, or None when there is none."""
     try:
         if sys.stdin.isatty():
             return None
@@ -466,9 +478,12 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point: one JSON object on stdout; never raises.
+    """Print one JSON object. Never raises, so a fault here never blocks a tool.
 
     ``argv`` is accepted for parity with the sibling handlers and unused.
+
+    Args:
+        argv: Not used; every handler the dispatcher starts takes it.
     """
     del argv
     try:

@@ -105,11 +105,12 @@ _EVENT_NAME: Final[str] = "Stop"
 
 @dataclass
 class SessionState:
-    """Mutable per-session gate state.
+    """What the gate remembers about one session.
 
-    ``stops`` counts ``Stop`` firings observed for the session. ``emitted``
-    latches to ``True`` the moment the protocol fires and is never cleared, which
-    is what makes the gate terminating rather than periodic.
+    Attributes:
+        stops: How often the session has stopped.
+        emitted: Whether the protocol was shown. It never goes back to False, which is
+            why the gate cannot repeat itself.
     """
 
     stops: int = 0
@@ -232,15 +233,16 @@ def _purge_stale_state(state_dir: Path, *, now: float | None = None) -> None:
 
 
 def read_protocol_text(context_file: str) -> str:
-    """Return the protocol body from *context_file*, or ``""`` when unreadable.
+    """Return the protocol's text from its message file.
 
-    The text is owned by ``messages/stop.md``, not by this module: the gate
-    decides cadence, the message file decides content. An unreadable or empty
-    file yields ``""``, which :func:`build_envelope` turns into silence rather
-    than an empty advisory.
+    ``messages/stop.md`` says what is shown; this module decides only when. An
+    empty result makes :func:`build_envelope` stay silent.
+
+    Args:
+        context_file: The message file's path, or ``""``.
 
     Returns:
-        The text without comments and the Bindings section, or ``""``.
+        The text for the model, or ``""`` when the file is empty or unreadable.
     """
     if not context_file:
         return ""
@@ -252,7 +254,10 @@ def read_protocol_text(context_file: str) -> str:
 
 
 def build_envelope(text: str) -> dict[str, object]:
-    """Wrap *text* in the ``Stop`` envelope, or return an empty envelope.
+    """Return the text as an answer to ``Stop``.
+
+    Args:
+        text: The protocol's text.
 
     Returns:
         The JSON object to print; empty for empty text.
@@ -288,15 +293,14 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def evaluate(payload: dict[str, object] | None, context_file: str) -> dict[str, object]:
-    """Advance the per-session gate and return the envelope for this firing.
+    """Count this stop and return the protocol when it is time for it.
 
-    Pre-condition: *payload* is the harness ``Stop`` stdin object (or ``None``)
-    and *context_file* points at the protocol message.
+    It is shown once per session: on the first stop at or after the configured
+    number. Every later stop gets an empty answer.
 
-    Post-condition: the session's state file reflects this firing. The protocol
-    envelope is returned exactly once per session — on the first firing at or
-    above the configured floor — and every later firing in that session returns
-    an empty envelope.
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
+        context_file: The message file with the protocol.
 
     Returns:
         The JSON object to print; empty when the gate stays silent.
@@ -338,14 +342,14 @@ def evaluate(payload: dict[str, object] | None, context_file: str) -> dict[str, 
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point. Advances the gate and emits one envelope; never raises.
+    """Count the stop and print one JSON object. Never raises.
 
-    *argv* carries the dispatcher's ``--context-file <path>`` pair. Parsing is
-    deliberately minimal — the dispatcher is the only caller and passes a fixed
-    shape — and an absent flag degrades to silence rather than an error.
+    An error in here prints an empty object, so it never holds up the end of a
+    session.
 
-    FAIL-OPEN: any unexpected exception is swallowed and an empty (no-op)
-    envelope is written, so a gate bug never disrupts session shutdown.
+    Args:
+        argv: The arguments; only ``--context-file <path>`` is read, and without it the
+            gate stays silent.
     """
     try:
         args = list(argv or [])

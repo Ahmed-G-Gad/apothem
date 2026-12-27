@@ -572,11 +572,18 @@ def run(
 ) -> None:
     """Dispatch *event_name*, under the vendor *contract* when one is named.
 
-    Without a contract this is :func:`dispatch` and nothing else runs: the
-    contract module is not even imported, so the default command line pays no
-    cost for the shim. The one exception is a SessionStart under Grok Build or Devin
-    Local (named by their environment variables), which shares the vendor
-    registration's per-session marker so the session start is delivered once.
+    Without a contract this is :func:`dispatch`, and the contract module is not
+    even imported, so the default command line pays nothing for it. The one
+    exception is a SessionStart under Grok Build or Devin Local (named by their
+    environment variables). It shares the per-session marker of the vendor's own
+    registration, so the start is delivered once.
+
+    Args:
+        event_name: The hook event, in the spelling the command line gave.
+        context_file: The event's message file, or ``""``.
+        quiet: True to print nothing.
+        context_files: Several message files, for a hook that joins them.
+        contract: The vendor contract's identifier, or ``""`` for none.
     """
     if not contract:
         if event_name == "SessionStart" and any(

@@ -116,13 +116,21 @@ _MAX_PROFILE_BYTES: Final[int] = 256 * 1024
 
 @dataclass(frozen=True)
 class OrchestrationSettings:
-    """The resolved settings plus whether a profile file was found."""
+    """The profile's orchestration settings, with defaults filled in.
+
+    Attributes:
+        values: The settings, shaped like :data:`DEFAULTS`.
+        profile_found: Whether there is a profile file.
+    """
 
     values: dict[str, Any]
     profile_found: bool
 
     def limit(self, key: str) -> int | None:
-        """Return the ``limits.<key>`` percent, or ``None`` when turned off.
+        """Return a percent from the ``limits`` settings.
+
+        Args:
+            key: The setting's name under ``limits``.
 
         Returns:
             The percent, or None when it is turned off or the key is unknown.
@@ -234,11 +242,15 @@ def parse_orchestration_block(text: str) -> dict[str, object] | None:
 
 
 def parse_block(text: str, block_key: str) -> dict[str, object] | None:
-    """Return the raw mapping under the top-level *block_key*, or ``None``.
+    """Return the settings under one top-level key of the profile.
 
-    The same reader as :func:`parse_orchestration_block`, for any top-level
-    block of plain nested mappings (the ``enforcement`` toggles, for one).
-    Raises ``ValueError`` on a shape this reader does not handle.
+    It reads any top-level block of plain nested mappings, such as the
+    ``enforcement`` toggles, the way :func:`parse_orchestration_block` reads its
+    own.
+
+    Args:
+        text: The profile's content.
+        block_key: The top-level key.
 
     Returns:
         The mapping, empty for a block set to null, or ``None`` when the block is
@@ -411,13 +423,18 @@ def enforcement_flag(name: str, path: Path | None = None) -> bool:
 
 
 def profile_block(block_key: str, path: Path | None = None) -> dict[str, object]:
-    """Return the profile's raw top-level *block_key* mapping; never raises.
+    """Return one top-level block of the profile file. Never raises.
 
     A missing, oversized or unreadable profile, a missing block, or a shape
     this reader does not handle gives an empty mapping.
 
+    Args:
+        block_key: The top-level key.
+        path: The profile file; None means the user's own.
+
     Returns:
-        The mapping as the profile has it, without defaults.
+        The block as the profile has it, without defaults. It is empty when the profile
+        or the block is missing or cannot be read.
     """
     target = path if path is not None else profile_path()
     try:
@@ -478,16 +495,19 @@ DEFAULT_WORKSPACE_NAME: Final[str] = ".apothem"
 
 
 def workspace_dir(project: Path, path: Path | None = None) -> Path:
-    """Return the working directory the profile's ``workspace`` block names.
+    """Return the working folder that the profile's ``workspace`` block names.
 
-    ``workspace.directory_name`` (default ``.apothem``) sits under *project*,
-    or under the user home when ``workspace.scope`` is ``user-home``: the same
-    folder ``apothem routing`` and the learning loop read. A name that is not
-    a single path component counts as the default. Never raises; the folder
-    may not exist.
+    ``workspace.directory_name`` (default ``.apothem``) sits under the project,
+    or under the user's home when ``workspace.scope`` is ``user-home``.
+    ``apothem routing`` and the learning loop read the same folder. A name with
+    a separator in it counts as the default. Never raises.
+
+    Args:
+        project: The project's root.
+        path: The profile file; None means the user's own.
 
     Returns:
-        The folder's path.
+        The folder's path, which may not exist yet.
     """
     block = profile_block("workspace", path)
     raw = block.get("directory_name")

@@ -113,16 +113,20 @@ _KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 def classify_outcome(payload: dict[str, object] | None) -> str:
-    """Return ``ok``, ``error`` or ``interrupted`` for a post-tool payload.
+    """Say how a tool call ended, from the payload sent after it.
 
-    A ``PostToolUseFailure`` payload names a failure outright, with
-    ``is_interrupt: true`` when the call was aborted. Other harnesses send a
-    failed call to their post-tool event: the response may be the error text,
-    or an object carrying ``is_error``, ``success: false``, ``interrupted`` or a
-    non-zero exit code. Anything else counts as ``ok``.
+    ``PostToolUseFailure`` names a failure outright, with ``is_interrupt: true``
+    for a call that was aborted. Other harnesses send a failed call to their
+    normal event. There the response is the error's text, or an object with
+    ``is_error``, ``success: false``, ``interrupted`` or an exit code other than
+    0.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
-        One of the three outcomes; ``ok`` for a missing payload.
+        ``ok``, ``error`` or ``interrupted``. A missing payload and anything unknown
+        count as ``ok``.
 
     Example:
         >>> classify_outcome({"tool_response": {"exit_code": 2}})
@@ -148,18 +152,19 @@ def classify_outcome(payload: dict[str, object] | None) -> str:
 
 
 def latest_model(payload: dict[str, object] | None) -> str | None:
-    """Return the model that made the call, or ``None`` when it is not known.
+    """Return the model that made the call.
 
-    The payload's own ``model`` wins: inside a subagent it names the
-    subagent's model. Without it, a subagent's call (the payload carries an
-    ``agent_id``) gives ``None``, because the transcript names the main
-    thread's model. Otherwise it is the newest main-thread assistant record's
-    model, read from at most :data:`_MODEL_TAIL_BYTES` at the end of the
-    payload's ``transcript_path``; a harness without a transcript gives
-    ``None``.
+    The payload's own ``model`` wins, because inside a subagent it names the
+    subagent's. A subagent's call without it stays unknown: the transcript names
+    the main thread's model. Otherwise the newest assistant record of the main
+    thread decides, read from the last :data:`_MODEL_TAIL_BYTES` bytes of the
+    payload's ``transcript_path``.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
-        The model id as the harness spells it, or ``None``.
+        The model id as the harness spells it, or None when it is not known.
     """
     if isinstance(payload, dict):
         named = payload.get("model")
@@ -193,17 +198,19 @@ def latest_model(payload: dict[str, object] | None) -> str | None:
 
 
 def project_workspace(payload: dict[str, object] | None) -> Path | None:
-    """Return the workspace folder to record in, or ``None`` to record nothing.
+    """Return the workspace folder to record in.
 
-    The project is ``CLAUDE_PROJECT_DIR`` when set, else the payload ``cwd``
-    and its parents up to the first that holds a workspace or ``.git``. A
-    project counts when it holds the folder the profile's ``workspace`` block
-    names, or ``.apothem/`` (where plans live under every setting). The result
-    is always the named folder, which the readers use, so it may not exist
-    yet.
+    The project is ``CLAUDE_PROJECT_DIR`` when that is set, else the payload's
+    ``cwd`` or the nearest folder above it with a workspace or ``.git``. It
+    counts when it holds the folder that the profile's ``workspace`` block
+    names, or ``.apothem/``, where plans live under every setting.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
-        The workspace folder's path, or ``None``.
+        The folder the profile names, which may not exist yet, or None to record
+        nothing.
     """
     candidates: list[Path] = []
     env = os.environ.get("CLAUDE_PROJECT_DIR", "").strip()
@@ -249,10 +256,16 @@ def record_signal(
     outcome: str,
     model: str | None,
 ) -> dict[str, object] | None:
-    """Append one execution signal under *workspace*; return what was written.
+    """Append one record of a tool call to the workspace's signals file.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
+        workspace: The folder :func:`project_workspace` returned.
+        outcome: What :func:`classify_outcome` returned.
+        model: What :func:`latest_model` returned.
 
     Returns:
-        The entry, or None when the payload names no tool and nothing was written.
+        The record, or None when the payload names no tool and nothing was written.
     """
     if not isinstance(payload, dict):
         return None
@@ -778,17 +791,19 @@ def lessons_notice(project: Path) -> str:
 
 
 def review_notice(project: Path) -> str:
-    """Return one line when captured lessons wait for the user, else ``""``.
+    """Return one line when captured lessons wait for the user.
 
-    Silent while ``enforcement.learning_loop`` is off, when nothing waits, when
-    no command could run the review, and for
-    ``memory.review_notice_days`` days (default 7) after the line was last
-    shown for *project*. It counts signals newer than the lessons files and the skill
-    drafts under ``learning/skills/``; it runs nothing, promotes nothing and
-    puts no text from the store into the line. Never raises.
+    It counts signals that are newer than the lessons files, and the drafts
+    under ``learning/skills/``. It runs nothing and puts no text from the store
+    into the line. Never raises.
+
+    Args:
+        project: The project's root.
 
     Returns:
-        The line, or ``""``.
+        The line. It is ``""`` when nothing waits, no command could run the review,
+        ``enforcement.learning_loop`` is off, or the line was shown for *project* within
+        the last ``memory.review_notice_days`` days (default 7).
     """
     try:
         if not enforcement_flag("learning_loop"):
@@ -866,16 +881,17 @@ def _read_payload() -> dict[str, object] | None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Hook entry point for ``PostToolUseFailure``: answer, then record.
+    """Answer ``PostToolUseFailure``, then record the call.
 
-    The dispatcher calls ``main([])``. The answer is the empty envelope, or
-    :func:`failure_advice` as context when a tool keeps failing; it never
-    blocks, and nothing here raises. With
-    ``--capture`` first in *argv* this is the background learning capture
-    :func:`start_capture` started, which prints nothing. With ``--review``
-    first it runs the learning cycle the session-start notice names, and with
-    ``--record`` first it records one signal from the arguments that follow;
-    both exit with the command's code.
+    The answer is empty, or :func:`failure_advice` as context when a tool keeps
+    failing. It never blocks a tool, and nothing here raises. Three flags use
+    the module for other work instead: ``--capture`` is the background capture
+    :func:`start_capture` starts, which prints nothing; ``--review`` runs the
+    learning cycle the session-start notice names; ``--record`` writes one
+    signal from the arguments after it.
+
+    Args:
+        argv: The arguments; the dispatcher passes an empty list.
 
     Raises:
         SystemExit: Only with ``--review`` or ``--record``, with the command's exit

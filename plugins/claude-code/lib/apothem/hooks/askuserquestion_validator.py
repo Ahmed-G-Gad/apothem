@@ -119,13 +119,16 @@ _REASON_FILLER_RE: Final[re.Pattern[str]] = re.compile(
 
 
 def hollow_reason(description: str) -> bool:
-    """True when *description* is empty or names only a hollow reason.
+    """Tell whether an option's description gives no real reason.
 
-    Punctuation and filler words are dropped first, so "The safest option."
-    and "Most common approach" read as the bare "safest" and "common".
+    Punctuation and filler words are dropped first, so "The safest option." and
+    "Most common approach" read as the bare "safest" and "common".
+
+    Args:
+        description: The text below the option's label.
 
     Returns:
-        False when a word is left that says something about the option.
+        True when the text is empty or holds only a word of :data:`HOLLOW_REASONS`.
     """
     text = re.sub(r"[^\w\s-]", " ", description).casefold()
     if not text.strip():
@@ -143,13 +146,15 @@ _IMPLICIT_OTHER_RE: Final[re.Pattern[str]] = re.compile(r"^\s*other\s*$", re.IGN
 
 @dataclass(frozen=True)
 class Finding:
-    """One validation result against the canonical marker rules.
+    """One problem with the option labels of a question.
 
-    ``severity`` is ``"finding"`` for an objectively-decidable well-formedness
-    violation (escalatable to a block under strict mode) or ``"nudge"`` for the
-    heuristic missing-marker advisory (never escalated — it can only advise).
-    The ``Literal`` pins the two-value domain so a typo (``"warn"``) is a
-    type error rather than a silently-mis-severitied finding.
+    Attributes:
+        severity: ``"finding"`` for a rule that is clearly broken, which strict mode may
+            block, or ``"nudge"`` for a missing marker, which never blocks.
+        kind: A short name for the problem.
+        question_index: The question's place in the payload, from 0.
+        label: The option's label, or ``""`` when the question as a whole is meant.
+        detail: What is wrong, in one sentence.
     """
 
     severity: Literal["finding", "nudge"]
@@ -161,7 +166,11 @@ class Finding:
 
 @dataclass(frozen=True)
 class ValidationResult:
-    """Aggregate outcome of validating one ``AskUserQuestion`` payload."""
+    """All problems found in one ``AskUserQuestion`` payload.
+
+    Attributes:
+        findings: The problems, in question order.
+    """
 
     findings: list[Finding] = field(default_factory=list)
 
@@ -379,13 +388,13 @@ def _validate_question(index: int, question: dict[str, object]) -> list[Finding]
 
 
 def validate_payload(payload: dict[str, object] | None) -> ValidationResult:
-    """Validate an ``AskUserQuestion`` tool payload's option markers.
+    """Check the option markers of every question in the payload.
 
-    Pre-condition: *payload* is the harness ``PreToolUse`` stdin object (or
-    ``None`` when stdin carried no parseable object). Post-condition: every
-    well-formedness violation and missing-marker nudge across every question is
-    enumerated; an unparseable or shapeless payload yields an empty result
-    (fail-open — nothing to validate).
+    A payload that cannot be read has nothing to check, so the question goes
+    ahead.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The findings in question order; empty for a sound or unreadable payload.
@@ -437,16 +446,19 @@ def _format_findings(findings: list[Finding]) -> str:
 
 
 def build_envelope(result: ValidationResult, *, strict: bool) -> dict[str, object]:
-    """Map a validation result to a hook-output envelope.
+    """Turn the result into the hook's answer.
 
-    Default (advisory): ``additionalContext`` surfacing well-formedness findings
-    and nudges to the model, which is the party that can fix the labels; the
-    question proceeds. Strict: ``permissionDecision: deny`` with the findings as
-    ``permissionDecisionReason`` when well-formedness findings exist (nudges
-    never block). Both live in ``hookSpecificOutput``, the PreToolUse channel;
-    the top-level ``decision`` field is deprecated for PreToolUse and a
-    ``systemMessage`` reaches only the operator. A clean result yields an empty
-    envelope (the question proceeds silently).
+    By default the problems go to the model as ``additionalContext``, because
+    the model can fix the labels, and the question goes ahead. In strict mode a
+    clearly broken rule denies the call, with the problems as
+    ``permissionDecisionReason``; a nudge never does. Both sit in
+    ``hookSpecificOutput``, which is where PreToolUse reads them: its top-level
+    ``decision`` field is deprecated, and a ``systemMessage`` reaches only the
+    user.
+
+    Args:
+        result: What :func:`validate_payload` found.
+        strict: Whether a clearly broken rule denies the call.
 
     Returns:
         The JSON object to print; empty when there is nothing to report.

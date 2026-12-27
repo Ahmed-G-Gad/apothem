@@ -464,21 +464,17 @@ def should_suppress_bash_hook(
     context_file: str,
     payload: dict[str, object] | None,
 ) -> bool:
-    """Return True when a Bash PreToolUse hook should emit no context.
+    """Tell whether a shell command needs no reminder about git artifacts.
 
-    The pretooluse-bash context message is a git-artifact-isolation
-    reminder keyed to the fixed git-mutation trigger set above. For
-    non-git Bash invocations the message adds noise, so the hook emits
-    an empty envelope instead. Mirrors the trigger declaration in
-    ``hooks/messages/pretooluse-bash.md`` to preserve the message-
-    dispatcher paired-shape invariant.
+    The ``pretooluse-bash`` message is only of use before a command that writes
+    to git, so it stays silent for every other command. The commands that call
+    for it are the ones ``hooks/messages/pretooluse-bash.md`` names. A command
+    that cannot be read counts as one that needs no reminder.
 
-    Degraded stdin (no payload, a non-Bash tool, or an unreadable command
-    string) suppresses the reminder: with no command to inspect the guard
-    cannot confirm a git mutation, and the git-artifact reminder is only
-    relevant to a git-write command — firing it on every Bash call when
-    stdin is unavailable is pure noise. The reminder fires ONLY when a
-    git-mutation trigger is positively matched at a command-word boundary.
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file that would be shown.
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         True to stay silent; False for any other event or message.
@@ -530,6 +526,7 @@ def _path_from_tool_input(tool_input: dict[str, object]) -> str:
 
 
 def _text_from_tool_input(tool_input: dict[str, object]) -> str:
+    """Return the text a tool call would write or run, one part per line."""
     chunks: list[str] = []
     for key in ("content", "new_string", "command", "cell_source"):
         value = tool_input.get(key)
@@ -539,6 +536,7 @@ def _text_from_tool_input(tool_input: dict[str, object]) -> str:
 
 
 def _nearest_git_root(start: Path) -> Path:
+    """Return the nearest folder with ``.git`` from *start* up, else that of *start*."""
     current = start.resolve()
     if current.is_file():
         current = current.parent
@@ -551,11 +549,14 @@ def _nearest_git_root(start: Path) -> Path:
 def target_project_root(payload: dict[str, object] | None) -> Path:
     """Return the root of the project the tool call edits.
 
-    The project is the nearest git root above the payload's ``cwd`` (falling back
-    to ``$CLAUDE_PROJECT_DIR`` / ``$LLM_PROJECT_DIR``, then the process cwd). It
-    is never the tree the hook ships in: a plugin install lives under the
-    harness's plugin cache, so anchoring "inside the project" on that tree made
-    every write to the project's own ``.apothem/plans/`` look global.
+    It is the nearest git root at or above the payload's ``cwd``, else of
+    ``$CLAUDE_PROJECT_DIR`` or ``$LLM_PROJECT_DIR``, else of the process's own
+    folder. It is never the folder the hook ships in: a plugin lives in the
+    harness's plugin cache, and measured from there every write to the project's
+    own ``.apothem/plans/`` would look global.
+
+    Args:
+        payload: The hook's JSON input, or None when there was none to read.
 
     Returns:
         The folder's path. It is the process's own folder when the payload's cannot be
@@ -679,17 +680,20 @@ def classify_plan_target(
     exempt: list[Path] | Callable[[], list[Path]] | None = None,
     base: Path | None = None,
 ) -> str:
-    """Apply the plans-locality verdict matrix to one write target.
+    """Say whether a write may go to its target, by where plans belong.
 
-    Inside the project every write is allowed: the canonical
-    ``.apothem/plans/`` tree, a legacy ``.plans/`` tree (the session-start
-    bootstrap surfaces its ``apothem migrate-workspace`` upgrade), and any other
-    project file. Outside it, a plans tree is redirect-required, and a
-    plan-named Markdown file or plan-shaped content is soft-flagged unless it
-    sits in an exempt working directory. A relative *raw_path* resolves against
-    *base* (the tool call's working directory), else against the project root.
-    *exempt* may be a list or a zero-argument function, evaluated only when a
-    target is outside the project.
+    Every write inside the project is allowed, also one to a legacy ``.plans/``
+    tree, which the session start offers to migrate. Outside the project a plans
+    tree calls for a redirect. A Markdown file named like a plan, or text shaped
+    like one, gets a soft flag there, unless it lies in an exempt folder.
+
+    Args:
+        raw_path: The target as the tool call spells it.
+        text: The content to be written, or ``""``.
+        project_root: The project the tool call edits.
+        exempt: Folders outside the project where plan-like files are fine, or a
+            function that returns them, called only when a target needs it.
+        base: The folder a relative *raw_path* starts from; None means *project_root*.
 
     Returns:
         :data:`PLAN_ALLOW`, :data:`PLAN_REDIRECT` or :data:`PLAN_SOFT_FLAG`.
@@ -1329,23 +1333,26 @@ def _unquoted_redirect_targets(text: str, *, powershell: bool = False) -> list[s
 
 
 def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
-    """Return the paths a shell command writes, de-duplicated and capped.
+    """List the files a shell command writes to, each once.
 
-    Covers the forms ``pretooluse-bash-plan-guard.md`` names: POSIX redirects
-    (``>``, ``>>``, ``2>``, ``&>``, ``>|``), ``tee`` and ``touch`` (every
-    operand), the destination of ``cp`` / ``mv`` / ``install`` (``-t`` aware),
-    and the PowerShell write cmdlets by parameter or position. Heredoc bodies
-    and comments (PowerShell block comments and here-strings included) are
-    not inspected, null devices are dropped, and at most
-    ``_MAX_SHELL_TARGETS`` distinct targets are returned. A ``>``, ``|`` or
-    ``;`` inside single or double quotes (a search pattern, a message) or in a
-    ``#`` comment is data, never a redirect or a statement break. Set
-    *powershell* for a PowerShell command: its escape character is the
-    backtick, so a backslash is a path separator and a double-quoted Windows
-    path that ends in one still closes its quote.
+    It reads the forms that ``pretooluse-bash-plan-guard.md`` names: POSIX
+    redirects (``>``, ``>>``, ``2>``, ``&>``, ``>|``), every operand of ``tee``
+    and ``touch``, the destination of ``cp``, ``mv`` and ``install`` (also with
+    ``-t``), and the PowerShell cmdlets that write, by parameter or position.
+
+    Heredoc bodies, comments and PowerShell here-strings are not read, and null
+    devices are dropped. A ``>``, ``|`` or ``;`` inside quotes or a ``#``
+    comment is text, never a redirect or the end of a command.
+
+    Args:
+        command: The command line.
+        powershell: True for PowerShell. Its escape character is the backtick, so a
+            backslash is a path separator, and a quoted Windows path that ends in one
+            still closes its quote.
 
     Returns:
-        The targets as the command spells them, in command order.
+        The targets as the command spells them, in order, at most
+        :data:`_MAX_SHELL_TARGETS` of them.
 
     Example:
         >>> shell_write_targets("cat notes.md > out.md 2>/dev/null")
@@ -1433,6 +1440,7 @@ def _git_write_findings(command: str) -> list[str]:
 
 
 def _is_project_local_plan_path(path: str, root: Path | None = None) -> bool:
+    """Tell whether *path* lies in the plans folder of the project at *root*."""
     if not path:
         return False
     try:
@@ -1467,6 +1475,7 @@ def _is_project_local_plan_path(path: str, root: Path | None = None) -> bool:
 
 
 def _looks_plan_shaped(path: str, text: str, root: Path | None = None) -> bool:
+    """Tell whether a write outside the project's plans folder looks like a plan."""
     if _is_project_local_plan_path(path, root):
         return False
     haystack = f"{path}\n{text}".lower().replace("\\", "/")
@@ -1486,16 +1495,17 @@ def should_suppress_pretooluse_context(
     payload: dict[str, object] | None,
     root: Path | None = None,
 ) -> bool:
-    """Suppress allow-class PreToolUse context messages.
+    """Tell whether a PreToolUse message has nothing to say about this call.
 
-    The actual conformity hooks still run. This emitter only controls
-    advisory context volume, so pass-class tool calls should return an
-    empty envelope and reserve prose for findings or guarded actions.
+    This concerns only the advice in the context. The hooks that check something
+    run either way.
 
-    *root* is the resolved project root the hook runner already computed; it is
-    threaded into the plan-guard predicate so a relative target and the
-    "inside the project" test anchor on the real root rather than ``Path.cwd()``
-    (which can differ from the project root when the hook fires).
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file that would be shown.
+        payload: The hook's JSON input, or None when there was none to read.
+        root: The project's root, for a relative target. None finds it with
+            :func:`target_project_root`; the process's own folder may be another one.
 
     Returns:
         True when the guard has nothing to say about this call.
@@ -1510,15 +1520,23 @@ def guard_values(
     payload: dict[str, object] | None,
     project_root: Path,
 ) -> dict[str, str] | None:
-    """Decide whether a PreToolUse guard fires, and with which findings.
+    """Decide whether a PreToolUse guard speaks up, and what it found.
 
     Returns ``None`` when the guard stays silent, else the placeholder values the
     message's ``## Advisory`` template is filled with (an empty dict for a message
     no guard owns, which always emits). *project_root* is the project the tool
     call edits (:func:`target_project_root`), not the hook's install tree.
 
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The guard's message file.
+        payload: The hook's JSON input, or None when there was none to read.
+        project_root: The project the tool call edits (:func:`target_project_root`), not
+            the folder the hook is installed in.
+
     Returns:
-        The template's values, or None.
+        What fills the message's ``## Advisory`` template, or None when the guard stays
+        silent. A message no guard owns gives an empty mapping and is always shown.
     """
     if event_name != "PreToolUse":
         return {}
@@ -1675,7 +1693,11 @@ def _leaks_plan_terms(text: str) -> bool:
 
 
 def compose_context(message: str, payload: dict[str, object] | None) -> str:
-    """Combine a metadata prefix (if any) with the message body.
+    """Put the metadata line in front of the message.
+
+    Args:
+        message: The message's text.
+        payload: The hook's JSON input, which the metadata line is built from.
 
     Returns:
         The prefix and the message on separate lines; either alone when the other is
@@ -1689,16 +1711,18 @@ def compose_context(message: str, payload: dict[str, object] | None) -> str:
 
 
 def resolve_context_path(context_file: str, root: Path) -> Path | None:
-    """Return `context_file` as an absolute path within `root`.
+    """Return the absolute path of a message file.
 
-    Absolute paths are accepted as-is (the caller — typically a hook
-    configuration in ``settings.json`` — explicitly chose them). Relative
-    paths are joined against `root` and verified not to escape it via
-    parent-directory traversal; on escape, returns ``None`` so the caller
-    can decline the read instead of leaking arbitrary file contents.
+    An absolute path is taken as it is, because whoever wrote the hook's
+    configuration chose it. A relative path must stay inside *root*, so that
+    ``..`` cannot reach other files.
+
+    Args:
+        context_file: The path as the configuration gives it.
+        root: The folder a relative path starts from.
 
     Returns:
-        The path, which may not exist, or None for a path outside *root*.
+        The path, which may not exist, or None for a relative path that leaves *root*.
     """
     candidate = Path(context_file)
     if candidate.is_absolute():
@@ -1712,7 +1736,11 @@ def resolve_context_path(context_file: str, root: Path) -> Path | None:
 
 
 def build_envelope(event_name: str, additional_context: str) -> dict[str, object]:
-    """Return the schema-valid envelope for `event_name`.
+    """Return the JSON object an event accepts, with the text in it.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        additional_context: The text for the model.
 
     Returns:
         The text under ``hookSpecificOutput`` where the event takes it, else under
@@ -1729,7 +1757,13 @@ def build_envelope(event_name: str, additional_context: str) -> dict[str, object
 
 
 def emit_hook_envelope(event_name: str, additional_context: str, quiet: bool) -> None:
-    """Print the schema-appropriate JSON envelope (unless quiet)."""
+    """Print the JSON object of :func:`build_envelope`, unless *quiet* is set.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        additional_context: The text for the model.
+        quiet: True to print nothing.
+    """
     envelope = build_envelope(event_name, additional_context)
     if not quiet:
         sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
@@ -1777,16 +1811,21 @@ def message_context(
     root: Path,
     project_root: Path,
 ) -> str:
-    """Return the text one message contributes for this tool call ("" when silent).
+    """Return the text one message adds for this tool call.
 
-    *root* anchors relative message paths (the hook's install tree);
-    *project_root* is the project the tool call edits. A firing guard whose
-    message has an ``## Advisory`` section contributes only that template, filled
-    with the findings and closed by a pointer to the full procedure; a message
-    without one contributes its whole stripped body.
+    A guard that speaks up adds only its ``## Advisory`` template, filled with
+    what it found and followed by a pointer to the full procedure. A message
+    without that section adds its whole text.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file's path, absolute or relative to *root*.
+        payload: The hook's JSON input, or None when there was none to read.
+        root: The install tree that relative message paths start from.
+        project_root: The project the tool call edits.
 
     Returns:
-        The text to add, or ``""``.
+        The text, or ``""`` when the message stays silent or cannot be read.
     """
     resolved = resolve_context_path(context_file, root)
     if resolved is None:
