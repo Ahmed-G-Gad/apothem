@@ -37,6 +37,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import TypedDict
 
+# Test paths are relative to this folder, and pytest runs in it.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 #: One line of pytest's ``--durations`` table: seconds, phase, node id.
@@ -50,7 +51,15 @@ _OUTCOME = re.compile(
 
 
 class Run(TypedDict):
-    """What one pytest run took: its wall time, exit code, counts and tests."""
+    """What one pytest run took.
+
+    Attributes:
+        wall_seconds: The time from start to exit, start-up included.
+        exit_code: pytest's exit code; 0 when every test passed.
+        outcomes: Outcome to count, such as ``{"passed": 12}``.
+        tests: Node id to seconds (setup, call and teardown added up). A test
+            whose every phase is under ``--durations-min`` is left out.
+    """
 
     wall_seconds: float
     exit_code: int
@@ -59,7 +68,12 @@ class Run(TypedDict):
 
 
 class Report(TypedDict):
-    """The JSON report ``run`` writes: pytest's arguments and one Run per path."""
+    """The JSON report ``run`` writes.
+
+    Attributes:
+        pytest_args: The arguments after ``--``, which every run got.
+        runs: Test path to its :class:`Run`, in the order they ran.
+    """
 
     pytest_args: list[str]
     runs: dict[str, Run]
@@ -123,6 +137,12 @@ def run_paths(
     Each run's whole output goes to ``<log_stem>.<path>.log``, so a failing
     or erroring test can be read after the run.
 
+    Args:
+        paths: The test folders and files, each timed in a run of its own.
+        extra: More arguments for every pytest run.
+        min_seconds: Leave out a test phase shorter than this many seconds.
+        log_stem: The path each log's name starts with.
+
     Returns:
         Each path's wall time, exit code, outcomes and test times.
     """
@@ -170,6 +190,10 @@ def run_paths(
 
 
 def _all_tests(report: Report) -> dict[str, float]:
+    """Return the seconds of every test in *report*, whichever run timed it.
+
+    A test that two runs timed keeps the later run's figure.
+    """
     merged: dict[str, float] = {}
     for entry in report["runs"].values():
         merged.update(entry["tests"])

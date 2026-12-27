@@ -15,6 +15,13 @@ merge would change any value:
 ``int`` / ``float`` / ``bool`` / ``None``), the same shapes :func:`json.loads`
 produces, so a parsed operator file compares directly against a parsed
 strict-JSON template. A later duplicate key wins, as in :mod:`json`.
+
+The grammar is JSON5 (https://spec.json5.org/), which contains JSON and JSONC;
+the comments below cite its section numbers. The reader does not check that a
+file is well formed in every detail, because the program that owns the file has
+already accepted it. It takes a number with a leading zero (``010`` is 10) and a
+backslash before any digit. It refuses two rare forms JSON5 allows: an escape
+inside an unquoted key, and Unicode spaces other than the no-break space.
 """
 
 from __future__ import annotations
@@ -42,6 +49,8 @@ _STRING_BREAKS: Final[frozenset[str]] = frozenset({"\n", "\r"})
 _WHITESPACE: Final[frozenset[str]] = _LINE_BREAKS | frozenset(
     {" ", "\t", "\v", "\f", chr(0x00A0), chr(0xFEFF)}
 )
+# The one-character escapes of JSON and JSON5 (JSON5 5.1). A backslash before
+# any other character stands for that character.
 _SIMPLE_ESCAPES: Final[dict[str, str]] = {
     '"': '"',
     "'": "'",
@@ -55,20 +64,44 @@ _SIMPLE_ESCAPES: Final[dict[str, str]] = {
     "v": "\v",
     "0": "\0",
 }
+# The words that are values. ``Infinity`` and ``NaN`` are read as numbers,
+# because they can carry a sign.
 _LITERALS: Final[dict[str, object]] = {"true": True, "false": False, "null": None}
 
 
 class LenientJSONError(ValueError):
-    """The text is not valid JSON, JSONC, or JSON5."""
+    """The text is not valid JSON, JSONC, or JSON5.
+
+    Args:
+        message: What is wrong, without the position.
+        position: Where the reader stopped, as a character offset from 0. The
+            error text ends with it.
+
+    Attributes:
+        position: The same offset, for a caller that points at the place.
+    """
 
     def __init__(self, message: str, position: int) -> None:
-        """Record *message* and the character *position* it refers to."""
         super().__init__(f"{message} (at character {position})")
         self.position = position
 
 
 class _Parser:
-    """A recursive-descent reader over one document."""
+    """A recursive-descent reader over one document.
+
+    Each reading method starts at the first character of what it reads and
+    leaves :attr:`pos` just after it. Only :meth:`document`, :meth:`obj` and
+    :meth:`array` skip the white space and comments between tokens. Every
+    syntax error is a :class:`LenientJSONError` at the current position.
+
+    Args:
+        text: The whole document.
+
+    Attributes:
+        text: The whole document.
+        pos: The offset of the next character to read.
+        depth: How many objects and arrays are open at :attr:`pos`.
+    """
 
     def __init__(self, text: str) -> None:
         self.text = text
@@ -76,6 +109,7 @@ class _Parser:
         self.depth = 0
 
     def error(self, message: str) -> LenientJSONError:
+        """Return an error with *message* at the current position, to be raised."""
         return LenientJSONError(message, self.pos)
 
     def enter(self) -> None:
@@ -85,9 +119,15 @@ class _Parser:
         self.depth += 1
 
     def peek(self) -> str:
+        """Return the next character without reading it, or ``""`` at the end."""
         return self.text[self.pos] if self.pos < len(self.text) else ""
 
     def skip_space(self) -> None:
+        """Move past white space and comments (JSON5 7 and 8).
+
+        A line comment stops before its line break, which is white space itself.
+        A block comment that never closes is an error.
+        """
         text = self.text
         while self.pos < len(text):
             char = text[self.pos]
@@ -105,6 +145,7 @@ class _Parser:
                 return
 
     def document(self) -> object:
+        """Read the one value a document holds, with nothing but space around it."""
         self.skip_space()
         value = self.value()
         self.skip_space()
@@ -113,6 +154,11 @@ class _Parser:
         return value
 
     def value(self) -> object:
+        """Read the value that starts here, chosen by its first character.
+
+        ``I`` and ``N`` start a number, for ``Infinity`` and ``NaN``. Any other
+        letter starts a word, which must be one of :data:`_LITERALS`.
+        """
         char = self.peek()
         if char == "{":
             return self.obj()
@@ -130,6 +176,7 @@ class _Parser:
         raise self.error(f"unexpected token {word!r}")
 
     def obj(self) -> dict[str, object]:
+        """Read an object (JSON5 3): quoted or bare keys, trailing comma allowed."""
         self.enter()
         self.pos += 1
         result: dict[str, object] = {}
@@ -154,6 +201,7 @@ class _Parser:
                 raise self.error("expected ',' or '}' in object")
 
     def array(self) -> list[object]:
+        """Read an array (JSON5 4), with a trailing comma allowed."""
         self.enter()
         self.pos += 1
         result: list[object] = []
@@ -172,6 +220,12 @@ class _Parser:
                 raise self.error("expected ',' or ']' in array")
 
     def identifier(self) -> str:
+        """Read a bare word: an object key, or a literal such as ``true``.
+
+        The word holds letters, digits, ``_`` and ``$``, and does not start with
+        a digit. On an error the position goes back to the start of the word, so
+        the message points at it.
+        """
         start = self.pos
         text = self.text
         while self.pos < len(text) and (
@@ -185,6 +239,12 @@ class _Parser:
         return word
 
     def string(self) -> str:
+        """Read a string in single or double quotes and decode its escapes (JSON5 5).
+
+        A backslash before a line break joins the two lines. ``\\x`` takes two
+        hexadecimal digits and ``\\u`` four, and two ``\\u`` escapes that form a
+        UTF-16 surrogate pair give one character.
+        """
         quote = self.text[self.pos]
         self.pos += 1
         parts: list[str] = []
@@ -239,6 +299,12 @@ class _Parser:
                 self.pos += 1
 
     def number(self) -> int | float:
+        """Read a number (JSON5 6).
+
+        Returns:
+            An ``int`` for a decimal or hexadecimal whole number, and a ``float``
+            for ``Infinity``, ``NaN`` and any literal with a point or an exponent.
+        """
         text = self.text
         sign = 1
         if self.peek() in "+-":
@@ -276,6 +342,9 @@ class _Parser:
 
 def loads(text: str) -> object:
     """Parse *text* as JSON, JSONC, or JSON5 and return the Python value.
+
+    Args:
+        text: The whole document, one value with optional comments around it.
 
     Returns:
         The value, built from dicts, lists, strings, numbers, booleans and None.

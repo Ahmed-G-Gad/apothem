@@ -1,6 +1,9 @@
-# DCO (Developer Certificate of Origin) enforcement.
-# Requires every PR commit to carry a "Signed-off-by: Name <email>" trailer.
-# A manual `workflow_dispatch` run is a no-op (no pull-request context to check).
+# Require a sign-off on every commit of a pull request to main.
+#
+# The "Signed-off-by: Name <email>" trailer states that the author agrees to the
+# Developer Certificate of Origin (https://developercertificate.org/).
+# Starts on a pull request to main, when it opens and at each push. A manual run
+# has no pull request to check and passes.
 
 name: DCO
 

@@ -1,10 +1,10 @@
-"""Tests for the gated operator-owned native-config apply path.
+"""A rendered native config is merged into the operator's file, never over it.
 
-The four materializer adapters (opencode, hermes, open_claw, qwen_code) write
-their native config through ``apply_operator_owned_content`` so the write gets
-the same backup + unified-diff + destructive-authorization gate that
-claude_code's settings.json receives — and YAML targets now key-merge instead
-of clobbering operator content.
+An adapter that renders its config from the profile (opencode, hermes,
+open_claw and qwen_code) writes it through ``apply_operator_owned_content``.
+These tests hold three promises of that path: the operator's own keys survive a
+YAML merge, a declined change leaves the file as it was, and a new file gets
+the rendered text unchanged.
 """
 
 from __future__ import annotations

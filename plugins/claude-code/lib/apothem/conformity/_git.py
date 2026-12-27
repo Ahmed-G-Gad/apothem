@@ -1,5 +1,4 @@
-"""Run git in a project the conformity gate checks, with that project's
-program-running git settings turned off.
+"""Run git in a checked project without the programs its settings name.
 
 Why this module exists. The gate and several validators read the checked
 project's git data: the tracked-file list (``ls-files``), the commit history
@@ -176,6 +175,19 @@ def is_full_path_entry(entry: str, *, windows: bool = os.name == "nt") -> bool:
     folder or drive. Elsewhere the entry must start with ``/``. An empty or
     relative entry names the current folder, so it never qualifies. This is the
     rule the gate applies to a validator's ``PYTHONPATH`` as well.
+
+    Args:
+        entry: One entry of the variable, without quotes.
+        windows: Apply the Windows rule. The default is the running platform.
+
+    Returns:
+        True for a full path, False for a relative or empty entry.
+
+    Example:
+        >>> is_full_path_entry("bin", windows=False)
+        False
+        >>> is_full_path_entry("C:/Git/cmd", windows=True)
+        True
     """
     if not windows:
         return entry.startswith("/")
@@ -189,6 +201,18 @@ def full_path_entries(path_value: str, *, windows: bool = os.name == "nt") -> li
 
     On Windows a pair of double quotes around an entry is dropped first, as
     the Windows shells accept quoted ``PATH`` entries.
+
+    Args:
+        path_value: The whole value of the variable.
+        windows: Split at ``;`` and apply the Windows rule, rather than ``:``
+            and the POSIX one. The default is the running platform.
+
+    Returns:
+        The entries :func:`is_full_path_entry` accepts; empty when there are none.
+
+    Example:
+        >>> full_path_entries("/usr/bin::.:/bin", windows=False)
+        ['/usr/bin', '/bin']
     """
     separator = ";" if windows else ":"
     kept: list[str] = []
@@ -206,6 +230,13 @@ def find_git(environ: Mapping[str, str] | None = None) -> str | None:
     the current folder. On Windows only ``git.exe`` is accepted: a ``git.cmd``
     or ``git.bat`` runs through ``cmd.exe``, which reads its arguments with
     different quoting rules.
+
+    Args:
+        environ: The environment whose ``PATH`` is searched. The default is
+            this process's own.
+
+    Returns:
+        The first executable file found, or None when no entry holds one.
     """
     source = os.environ if environ is None else environ
     name = "git.exe" if os.name == "nt" else "git"
@@ -236,14 +267,19 @@ def git_environment(
 ) -> dict[str, str]:
     """Return the environment for one git run.
 
-    A copy of *environ* (default ``os.environ``) with :data:`GIT_ENVIRONMENT`
-    set and ``PATH`` narrowed to its full-path entries, so a program git
-    starts by name is never taken from the current folder either. With
-    *discover*, :data:`GIT_LOCATION_VARIABLES` (the variables that name the
-    repository, its stores, its index, or a file git reads in place of one
-    of the repository's own) are left out, so git searches from the folder it
-    runs in: the search path whose ``.git`` entries
-    :func:`~apothem.conformity._grep_base.nearest_linked_git_entry` checked.
+    It is a copy with :data:`GIT_ENVIRONMENT` set and ``PATH`` narrowed to its
+    full-path entries, so a program git starts by name is never taken from the
+    current folder either.
+
+    Args:
+        environ: The environment to copy. The default is this process's own.
+        discover: Leave out :data:`GIT_LOCATION_VARIABLES`, so git searches
+            from the folder it runs in: the search path whose ``.git`` entries
+            :func:`~apothem.conformity._grep_base.nearest_linked_git_entry`
+            checked. By default those variables stay.
+
+    Returns:
+        The new environment. It has no ``PATH`` when no entry is a full path.
     """
     env = dict(os.environ if environ is None else environ)
     if discover:
@@ -263,9 +299,20 @@ def git_argv(
 ) -> list[str]:
     """Return the full argument vector for ``git <args>``.
 
-    *args* starts with the subcommand. :data:`PROTECTIVE_OPTIONS` go before
-    it, then ``-C <cwd>`` when *cwd* is given, and :data:`DIFF_OPTIONS`
-    right after the subcommand for ``diff``, ``log`` and ``show``.
+    The order is git, :data:`PROTECTIVE_OPTIONS`, ``-C <cwd>``, the subcommand,
+    :data:`DIFF_OPTIONS` for ``diff``, ``log`` and ``show``, then the rest.
+
+    Args:
+        git: The path of the git to run, from :func:`find_git`.
+        args: The subcommand and its own arguments.
+        cwd: The folder git works in. The default adds no ``-C``, so git works
+            in the current folder.
+
+    Returns:
+        The vector to start, git's path first.
+
+    Raises:
+        ValueError: *args* is empty.
     """
     if not args:
         raise ValueError("git_argv needs a subcommand")
@@ -286,38 +333,48 @@ def run_git(
 ) -> subprocess.CompletedProcess[str]:
     """Run ``git <args>`` in *cwd* with the project's program-running settings off.
 
-    *args* starts with the git subcommand (``ls-files``, ``log``, ...). *cwd*
-    reaches git as ``-C <cwd>``, so a folder that does not exist is git's own
-    error (a non-zero exit), as for any other git failure. Output is captured
-    and decoded as text: UTF-8, a byte that is not UTF-8 as U+FFFD, and every
-    line ending as ``\\n``. That changes a path name that holds a carriage
-    return or a byte that is not UTF-8, so a command that prints a ``-z`` list
-    of names sets *file_names*: the output then keeps every byte (see
-    :func:`~apothem.conformity._bounded_run.decode_output`), and
-    :func:`split_names` splits it. Standard input is empty. git runs through
-    :func:`~apothem.conformity._bounded_run.run_bounded`, so *timeout* holds
+    Standard input is empty. git runs through
+    :func:`~apothem.conformity._bounded_run.run_bounded`, so a time limit holds
     for every program git starts, also behind Git for Windows' launcher.
 
-    Raises :class:`FileNotFoundError` when no git is found in a full-path
-    ``PATH`` entry, and otherwise what :func:`subprocess.run` would raise
-    (:class:`subprocess.TimeoutExpired`, after git and the programs it
-    started are stopped, and :class:`subprocess.CalledProcessError` when
-    *check* is set), so a caller handles a missing git as it would any failed
-    start.
-
-    A check that asked :func:`~apothem.conformity._grep_base.nearest_linked_git_entry`
-    before git sets *discover*: git then searches from *cwd*, the search path
-    whose ``.git`` entries that check looked at, and not from a ``GIT_DIR``
-    the environment names (see :func:`git_environment`). Which repository
-    git then reads is not checked.
-
     On Windows a git that started but could not be resumed
-    (:class:`~apothem.conformity._bounded_run.ProgramResumeError`) is a
-    failed git, not a missing one: the result has the exit code
-    :data:`NOT_RESUMED_EXIT_CODE` and the reason on standard error, and with
-    *check* it raises :class:`subprocess.CalledProcessError`. A caller that
-    reads an :class:`OSError` as "no git" would otherwise pass a check that
-    never ran.
+    (:class:`~apothem.conformity._bounded_run.ProgramResumeError`) is a failed
+    git, not a missing one. A caller that reads an :class:`OSError` as "no git"
+    would otherwise pass a check that never ran.
+
+    Args:
+        args: The git subcommand (``ls-files``, ``log``, ...) and its arguments.
+        cwd: The folder git works in, passed as ``-C <cwd>``. A folder that
+            does not exist is git's own error (a non-zero exit), as for any
+            other git failure. The default is the current folder.
+        timeout: The most seconds git and the programs it starts may take. The
+            default sets no limit.
+        check: Raise on a non-zero exit. By default the caller reads
+            ``returncode``.
+        file_names: Keep every byte of the output, for a command that prints a
+            ``-z`` list of names (see
+            :func:`~apothem.conformity._bounded_run.decode_output`);
+            :func:`split_names` splits it. By default a byte that is not UTF-8
+            becomes U+FFFD and every line ending ``\\n``, which changes a name
+            that holds a carriage return or such a byte.
+        discover: Search for the repository from *cwd*, and not from a
+            ``GIT_DIR`` the environment names (see :func:`git_environment`). A
+            check that asked
+            :func:`~apothem.conformity._grep_base.nearest_linked_git_entry`
+            first sets it, because that is the search path it looked at. Which
+            repository git then reads is not checked.
+
+    Returns:
+        The finished run, with its output captured and decoded as text. A git
+        that could not be resumed has the exit code
+        :data:`NOT_RESUMED_EXIT_CODE` and the reason on standard error.
+
+    Raises:
+        FileNotFoundError: No git is in a full-path ``PATH`` entry. A caller
+            handles it as any failed start.
+        subprocess.TimeoutExpired: *timeout* passed. git and the programs it
+            started are stopped first.
+        subprocess.CalledProcessError: *check* is set and the exit code is not 0.
     """
     git = find_git()
     if git is None:
@@ -349,6 +406,12 @@ def split_names(output: str) -> list[str]:
     decoding keeps every byte, so a name with a line break, a carriage return
     or a byte that is not UTF-8 comes back whole and encodes back to what git
     stores.
+
+    Args:
+        output: The standard output of that run.
+
+    Returns:
+        The names, in git's order; empty when git printed none.
     """
     return [name for name in output.split("\0") if name]
 
@@ -363,6 +426,13 @@ def reaches_git_unchanged(name: str, *, windows: bool = os.name == "nt") -> bool
     as other bytes, so git finds no such entry. Such a name can sit in an
     index made elsewhere, never in a Windows folder. A caller that needs its
     content reports the name as unread; it never skips it.
+
+    Args:
+        name: A name from :func:`split_names`.
+        windows: Apply the Windows rule. The default is the running platform.
+
+    Returns:
+        False only on Windows, for a name that is not valid UTF-8.
     """
     if not windows:
         return True

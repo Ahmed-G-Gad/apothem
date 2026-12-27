@@ -1052,9 +1052,12 @@ def dispatch(
         event_name: The hook event in Claude Code's spelling.
         context_file: The message file's path, or ``""``.
         quiet: True to print nothing.
+        context_files: The messages of a combined invocation, in order; None or empty
+            uses *context_file*.
 
     Raises:
-        ValueError: *event_name* is not an event this dispatcher handles.
+        ValueError: *event_name* is not an event this dispatcher handles, or no
+            message was given for an event without a dedicated handler.
     """
     files = [c for c in (context_files or [context_file]) if c]
     context_file = files[0] if files else ""

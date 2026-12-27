@@ -469,13 +469,11 @@ def _apply_rendered_cohort(
     """Materialize a source ``*.md`` cohort into a target directory.
 
     Every rendered-cohort mode (the ``apply_*_agents`` family and the
-    ``apply_*_commands`` family) shares one shape: resolve the source cohort
-    directory and its target, skip when the source is absent, validate the
-    target path, create the target directory, then render each cohort member
-    (excluding the documentation companions) to bytes and write it safely.
-    The per-harness variance is carried by the parameters:
+    ``apply_*_commands`` family) goes through here, and what differs between
+    harnesses is a parameter. Documentation companions are left out.
 
     Args:
+        entry: The manifest entry to apply.
         renderer: The harness's Markdown-to-native text renderer.
         operation: The mode name recorded on every emitted result.
         target_extension: When given (e.g. ``"toml"``), the target file keeps
@@ -488,6 +486,9 @@ def _apply_rendered_cohort(
         exclude: Stems of source members this target is not given (see
             :func:`_cohort_members`); a skipped member is neither rendered nor
             written, and an earlier copy of it is left alone.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+        harness_name: The harness the backups are filed under.
     """
     src = resolve_source(entry.source)
     dst = resolve_target(
