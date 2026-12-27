@@ -114,7 +114,15 @@ _JSON_SCALAR_TYPES: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class Finding:
-    """One frontmatter value that violates its schema enum/pattern constraint."""
+    """One frontmatter value its schema does not allow.
+
+    Attributes:
+        surface: The file, relative to the root.
+        artifact_class: The class whose schema applies.
+        key: The frontmatter key.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     artifact_class: str
@@ -125,7 +133,16 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for one corpus sweep."""
+    """Aggregated walk result for one corpus sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        files_inspected: How many files with frontmatter it read.
+        passed: The verdict.
+        informational: One sentence on why there was nothing to check, or None.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -370,6 +387,9 @@ def _cohort_files(root: Path, glob_pattern: str) -> list[Path]:
 def check(root: Path) -> GrepResult:
     """Walk every governed cohort under *root*; flag enum/pattern value violations.
 
+    Args:
+        root: The repository root, or another folder to inspect.
+
     Returns:
         The report; ``informational`` is set when no artifact with frontmatter was
         found.
@@ -405,6 +425,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

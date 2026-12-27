@@ -137,7 +137,15 @@ RULE_ANCHOR: Final[str] = (
 
 @dataclass(frozen=True)
 class Finding:
-    """One per-option (or per-block) bind violation."""
+    """One option, or block of options, that breaks the bind.
+
+    Attributes:
+        line: The line, counted from 1.
+        kind: The kind of problem.
+        label: The option's label.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     line: int
     kind: str
@@ -148,16 +156,24 @@ class Finding:
 
 @dataclass(frozen=True)
 class _Option:
+    """One option of a question, as its label and body read."""
+
+    # The label's line, counted from 1.
     line: int  # 1-indexed label line
+    # The label's text.
     label: str
+    # The label carries ``(Recommended)``.
     has_canonical_postfix: bool
+    # It carries the same word in lower case.
     has_lowercase_postfix: bool
+    # The body marks the option as recommended.
     body_recommended: bool
-    # 1-indexed line of a marker leak inside a body segment, or None.
+    # The line of a marker inside a body segment, counted from 1, or None.
     narrative_marker_leak_line: int | None = None
 
 
 def _is_excluded(path: Path | None) -> bool:
+    """Return True for a file that defines the annotation and so quotes it."""
     if path is None:
         return False
     if path.name in _EXCLUDED_BASENAMES:
@@ -235,14 +251,16 @@ def _block_of(line_idx: int, head_indices: list[int]) -> int:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan *content* for per-option Recommended-bind violations.
+    """Find options in *content* whose label and body disagree on the recommendation.
 
-    Pre-conditions: *content* is the artifact body about to be emitted; *path*
-    is its destination (used only for definitional-file exclusion).
-    Post-conditions: ``result.passed`` is True when every annotated option
-    satisfies the bidirectional bind (capital canonical postfix iff body value
-    is ``recommended``), no label carries the lowercase variant, and no
-    single-select block recommends more than one option.
+    The report passes when a label carries ``(Recommended)`` exactly when its
+    body says ``recommended``, no label has the word in lower case, and no block
+    for one answer recommends more than one option.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin. A file that defines the
+            annotation passes unread.
 
     Returns:
         The report, with one finding per option or block that breaks the bind.

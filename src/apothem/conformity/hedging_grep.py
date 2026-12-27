@@ -118,7 +118,14 @@ RULE_ANCHOR: Final[str] = "M8 definitiveness §Hedging"
 
 @dataclass(frozen=True)
 class Finding:
-    """One hedge occurrence outside a fenced code block."""
+    """One hedging word outside a fenced code block.
+
+    Attributes:
+        line: The line, counted from 1.
+        match: The text that matched.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     line: int
     match: str
@@ -137,11 +144,14 @@ def _is_kind_of_noun_phrase(match: re.Match[str], line: str) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find hedging words in *content*.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True iff zero hedges were found
-    outside fenced code blocks and inline-code spans.
+    A word inside a fenced code block or an inline-code span is a citation and
+    does not count.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per hedge.

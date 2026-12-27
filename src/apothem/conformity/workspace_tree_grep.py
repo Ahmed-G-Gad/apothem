@@ -88,7 +88,13 @@ _DATE: Final[re.Pattern[str]] = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 @dataclass(frozen=True)
 class Finding:
-    """One workspace entry outside the canonical layout."""
+    """One workspace entry outside the canonical layout.
+
+    Attributes:
+        path: The file, relative to the root.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     path: str
     detail: str
@@ -99,8 +105,13 @@ class Finding:
 class GrepResult:
     """The result of one workspace sweep.
 
-    ``files_inspected`` counts every entry the sweep looked at, folders
-    included, under the name the other root validators use.
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        files_inspected: How many entries it looked at, folders included. The name is
+            the one the other root validators use.
+        passed: The verdict.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -216,6 +227,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

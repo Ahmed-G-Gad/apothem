@@ -131,7 +131,14 @@ _EXEMPT_FRAGMENTS: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True)
 class Finding:
-    """One leaked reference-platform token on an authored surface."""
+    """One leaked reference-platform token on an authored surface.
+
+    Attributes:
+        surface: The file, relative to the root.
+        kind: The kind of problem.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     kind: str
@@ -141,7 +148,13 @@ class Finding:
 
 @dataclass(frozen=True)
 class Denylist:
-    """Parsed denylist: word digests, literal digests by length, bad lines."""
+    """The parsed denylist. It holds digests, never the words themselves.
+
+    Attributes:
+        words: The digest of each forbidden word.
+        literals: Length -> the digests of the forbidden literals of that length.
+        malformed_lines: The lines that could not be read, counted from 1.
+    """
 
     words: frozenset[str] = frozenset()
     literals: dict[int, frozenset[str]] = field(default_factory=dict)
@@ -155,7 +168,15 @@ class Denylist:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single corpus sweep."""
+    """Aggregated walk result for a single corpus sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        files_inspected: How many files it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -193,19 +214,21 @@ def _sha256(text: str) -> str:
 
 
 def digest_entry(token: str) -> str:
-    """Return the denylist line that forbids ``token``.
+    """Return the denylist line that forbids *token*.
 
-    Pre-conditions: ``token`` is ASCII and either pure-alpha or a run of word,
-    dot, and hyphen characters that starts and ends with a letter or digit and
-    carries at least one dot or hyphen.
-    Post-conditions: returns ``word sha256:<hex>`` or
-    ``literal <n> sha256:<hex>``; the plaintext token is not in the result.
+    The line is ``word sha256:<hex>`` or ``literal <n> sha256:<hex>``, so the
+    denylist never shows the token.
+
+    Args:
+        token: ASCII text: letters only, or a run of word characters, dots and hyphens
+            that starts and ends with a letter or digit and has at least one dot or
+            hyphen.
 
     Returns:
         The line to add to the denylist.
 
     Raises:
-        ValueError: when ``token`` has neither accepted shape.
+        ValueError: *token* has neither shape.
     """
     folded = _fold(token.strip())
     if folded.isascii() and folded.isalpha():
@@ -221,10 +244,10 @@ def digest_entry(token: str) -> str:
 def _load_denylist(path: Path | None = None) -> Denylist:
     """Parse the denylist data file into digest sets.
 
-    Pre-conditions: ``path`` (default :data:`_DENYLIST_PATH`) is the data file.
-    Post-conditions: every ``word`` / ``literal`` line is parsed; any other
-    non-empty, non-comment line is recorded in ``malformed_lines``. A missing
-    or unreadable file yields an empty denylist.
+    A line that is neither a ``word`` nor a ``literal`` entry, blank or a
+    comment is recorded in ``malformed_lines``. A file that is missing or cannot
+    be read gives an empty denylist. *path* is the data file, by default
+    :data:`_DENYLIST_PATH`.
     """
     try:
         raw = (path or _DENYLIST_PATH).read_text(encoding="utf-8")
@@ -414,11 +437,13 @@ def _scan_file(
 
 
 def check(root: Path) -> GrepResult:
-    """Walk the corpus under ``root``; flag leaked reference-platform tokens.
+    """Find words of the denylist in the project's own text files.
 
-    Pre-conditions: ``root`` is the repository root (or an arbitrary subtree).
-    Post-conditions: ``result.passed`` is True iff the denylist parsed cleanly
-    and every authored in-scope text file contained zero denylisted tokens.
+    The report passes when no file in scope holds one and every line of the
+    denylist could be read.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The report; a malformed denylist line is a finding of its own.
@@ -458,6 +483,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     # Advisory posture: ``to_json`` declares ``advisory: true``, so ``_main``

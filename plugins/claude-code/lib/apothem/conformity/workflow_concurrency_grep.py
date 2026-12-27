@@ -121,7 +121,15 @@ DEPLOYMENT_NAME_MARKERS: Final[tuple[str, ...]] = ("release", "publish", "deploy
 
 @dataclass(frozen=True)
 class Finding:
-    """One concurrency / timeout drift instance inside a workflow."""
+    """One problem with a workflow's concurrency or time limits.
+
+    Attributes:
+        workflow: The workflow file.
+        job: The job concerned, or None for the workflow as a whole.
+        drift_class: The kind of drift.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     workflow: str
     job: str | None
@@ -132,14 +140,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on every workflow of the project.
 
-    Carries its own result shape rather than reusing the shared base because
-    the payload adds ``not_yet_materialised``, ``workflow_count``.
-
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        not_yet_materialised: True when the project has no workflows folder.
+        workflow_count: How many workflows it read.
+        passed: The verdict.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -447,12 +456,14 @@ def _check_workflow(path: Path, *, root: Path) -> list[Finding]:
 
 
 def check(root: Path) -> GrepResult:
-    """Walk ``<root>/.github/workflows/*.yml``; return aggregated result.
+    """Check every workflow under ``<root>/.github/workflows/``.
 
-    Pre-conditions: ``root`` is a directory path.
-    Post-conditions: ``result.passed`` is True iff every push-/PR-
-    triggered workflow declares conformant concurrency + per-job
-    timeouts, OR the workflows directory does not yet exist.
+    The report passes when every workflow that a push or a pull request starts
+    declares its concurrency and a time limit per job, and when the project has
+    no workflows folder.
+
+    Args:
+        root: The repository root.
 
     Returns:
         The report; ``workflow_count`` is the number of files read.
@@ -486,6 +497,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

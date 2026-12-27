@@ -198,7 +198,19 @@ DEFAULT_SCAN_DIR: Final[str] = "rules"
 
 @dataclass(frozen=True)
 class Finding:
-    """One per-rule budget verdict."""
+    """The budget verdict on one rule.
+
+    Attributes:
+        path: The file it read, or None for stdin.
+        always_on: True when every session loads the rule.
+        substantive_words: How many words count toward the budget.
+        over_budget: True when they exceed it.
+        warn_band: True when they come close to it.
+        loaded_bytes: The size of the text a harness loads.
+        loaded_chars: The same in characters.
+        loaded_words: The same in words, counted or not.
+        rule: The rule the finding cites.
+    """
 
     path: str
     always_on: bool
@@ -213,7 +225,16 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single always-on-budget sweep."""
+    """Aggregated walk result for a single always-on-budget sweep.
+
+    Attributes:
+        grep: The validator's name.
+        passed: The verdict.
+        findings: One entry per rule read, over budget or not. A per-write check gives
+            only the rule over budget.
+        path_loaded: What the scoped rules load for each probe path, from
+            :func:`measure_path_loaded`.
+    """
 
     grep: str
     passed: bool
@@ -305,6 +326,9 @@ def loaded_body(content: str) -> str:
     the byte count is the on-disk count. With no frontmatter block, the whole
     content loads.
 
+    Args:
+        content: The whole rule file.
+
     Returns:
         The text after the closing ``---``, or *content* when no block is closed.
 
@@ -352,6 +376,9 @@ def is_always_on(frontmatter: dict[str, str]) -> bool:
     A rule is always-on iff `alwaysApply` is the literal string `true`
     AND `pathFilter` is empty (absent or whitespace-only). Path-filtered
     rules demand-load on glob match and are exempt from the body budget.
+
+    Args:
+        frontmatter: The rule's keys and values, from :func:`parse_frontmatter`.
 
     Returns:
         True for an always-on rule.
@@ -456,14 +483,12 @@ def check_file(path: Path) -> Finding:
 def check(content: str, path: Path | None = None) -> GrepResult:
     """Per-Write dispatch entry consumed by `conformity/gate.py`.
 
-    Measures one rule body's substantive word count. The orchestrator
-    invokes this on every Write/Edit; non-rule paths and non-always-on
-    rules pass without a finding.
+    The gate calls this on every write. A file that is not a rule, or a rule
+    that is not always on, passes without a finding.
 
-    Pre-conditions: `content` is the artifact about to be emitted; `path`
-    is the target file path or None.
-    Post-conditions: `result.passed` is True iff the artifact is not an
-    over-budget always-on rule body.
+    Args:
+        content: The text about to be written.
+        path: Where it goes, or None for stdin.
 
     Returns:
         A failing report with one finding for an over-budget rule; a passing one without
@@ -481,6 +506,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 def discover_rule_files(target: Path) -> list[Path]:
     """Resolve a target into the rule files to inspect.
 
+    Args:
+        target: A rule file, or a folder.
+
     Returns:
         The file itself, or every rule file below the folder in name order.
 
@@ -497,9 +525,13 @@ def discover_rule_files(target: Path) -> list[Path]:
 def over_byte_ceiling(findings: list[Finding], *, single_file: bool = False) -> bool:
     """Return True when the loaded always-on set or the index file is too big.
 
-    The aggregate ceiling is meaningful only over a whole rules directory, so a
-    single-file run never trips it. The index ceiling applies to the index file
-    wherever it appears in *findings*.
+    The index ceiling applies to the index file wherever it appears in
+    *findings*.
+
+    Args:
+        findings: The verdict on each rule read.
+        single_file: The run read one file. The total of the always-on set says
+            something only over a whole rules folder, so it is then not judged.
 
     Returns:
         True when either ceiling that applies is exceeded.
@@ -568,6 +600,10 @@ def _glob_regex(pattern: str) -> re.Pattern[str]:
 
 def glob_matches(patterns: Sequence[str], path: str) -> bool:
     """Return True when any of *patterns* matches *path* or a directory above it.
+
+    Args:
+        patterns: Glob patterns, as a rule's ``pathFilter`` lists them.
+        path: A file, relative to the project, with ``/`` between its parts.
 
     Returns:
         True on the first match; False for an empty list of patterns.
@@ -649,6 +685,7 @@ def _parse_args(argv: list[str]) -> tuple[bool, Path]:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     read_stdin, target = _parse_args(argv)
     if read_stdin:
         finding = _read_stdin_finding()

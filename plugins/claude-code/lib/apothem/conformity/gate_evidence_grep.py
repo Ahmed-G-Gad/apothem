@@ -288,13 +288,21 @@ _ISO_DATE_RE: Final[re.Pattern[str]] = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\S*
 class _Block:
     """One claim-sized unit of a plan-suite file."""
 
+    # The line it starts on, counted from 1.
     line: int
     kind: str  # row | item | para | heading | record
+    # Its lines, without the fenced ones.
     prose: list[str]
+    # The number of the section it stands in, counted by headings.
     section: int = 0
+    # The headings above it, and the parent or sibling lines whose evidence
+    # counts for it.
     scope: str = ""
+    # How far a list item is indented.
     indent: int = 0
+    # A table row's cells by column name; None for another kind.
     cells: dict[str, str] | None = None
+    # The lines of the fenced blocks that belong to it.
     fenced: list[str] = field(default_factory=list)
 
     @property
@@ -305,7 +313,19 @@ class _Block:
 
 @dataclass(frozen=True)
 class Finding:
-    """One gate claim or attestation block that lacks required evidence."""
+    """One gate claim or attestation block without the evidence it needs.
+
+    Attributes:
+        surface: The file, relative to the root.
+        suite: The plan suite's folder name.
+        line: The line, counted from 1.
+        kind: The kind of problem.
+        form: The kind of block that makes the claim.
+        claim: The words of the claim.
+        missing: The parts of the evidence that are absent.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     suite: str
@@ -320,7 +340,18 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result across every plan suite under the root."""
+    """Aggregated walk result across every plan suite under the root.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        suites_inspected: How many plan suites it found.
+        files_inspected: How many files it read.
+        claims_inspected: How many claims those files make.
+        passed: The verdict.
+        findings: One entry per problem.
+        notes: The files that could not be read as text.
+    """
 
     grep: str
     root: str
@@ -409,6 +440,7 @@ def _is_command(span: str) -> bool:
 
 
 def _has_command(prose: str, fenced: list[str]) -> bool:
+    """Return True when the text or its fenced lines name a command that ran."""
     for match in _COMMAND_LABEL_RE.finditer(prose):
         if not _is_placeholder(match.group("v")):
             return True
@@ -420,6 +452,7 @@ def _has_command(prose: str, fenced: list[str]) -> bool:
 
 
 def _has_output(text: str, fenced: list[str]) -> bool:
+    """Return True when the text or its fenced lines show a result, or say where it is."""
     if _EXIT_RE.search(text) or _SUMMARY_RE.search(text):
         return True
     if _POINTER_TARGET_RE.search(text):
@@ -803,10 +836,12 @@ def _suite_files(suite: Path) -> list[Path]:
 def check(root: Path) -> GrepResult:
     """Walk every plan suite under *root* for gate claims lacking evidence.
 
-    Pre-conditions: *root* is a project root (holding ``.apothem/plans/``), the
-    plans directory, or a single suite directory. Post-conditions:
-    ``passed`` is True when no claim or attestation block lacks evidence; a
-    root with no suite inspects nothing and passes.
+    The report passes when no claim or attestation block lacks evidence. A root
+    with no suite inspects nothing and passes.
+
+    Args:
+        root: A project root that holds ``.apothem/plans/``, that folder, or one plan
+            suite's folder.
 
     Returns:
         The report; ``notes`` names the files that could not be read as text.
@@ -856,6 +891,7 @@ def _read_input(argv: list[str]) -> tuple[Path, bool]:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root, strict = _read_input(argv)
     result = check(root)
     # Plan suites are optional working state under ``.apothem/plans/``, so a

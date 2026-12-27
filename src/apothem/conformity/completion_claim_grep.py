@@ -102,7 +102,14 @@ RULE_ANCHOR: Final[str] = "rules/session-closure.md (verifiable-close output hon
 
 @dataclass(frozen=True)
 class Finding:
-    """One unsupported-completion-claim occurrence."""
+    """One completion claim without support.
+
+    Attributes:
+        line: The line, counted from 1.
+        kind: The kind of claim that matched.
+        text: The words that matched.
+        rule: The rule the finding cites.
+    """
 
     line: int
     kind: str
@@ -129,10 +136,12 @@ def _in_scope(path: Path | None) -> bool:
 def check(content: str, path: Path | None = None) -> GrepResult:
     """Scan *content* for absolute-guarantee completion claims.
 
-    Pre-conditions: *content* is the artifact body about to be emitted; *path*
-    is its destination (used for cohort-scope restriction and exclusion).
-    Post-conditions: ``result.passed`` is True when no absolute-guarantee phrase
-    from the closed set appears, or when *path* is out of scope.
+    The phrases are a closed set. A file out of scope passes unread.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, which decides whether it is in scope, or
+            None for stdin.
 
     Returns:
         The report, with one finding per claim.

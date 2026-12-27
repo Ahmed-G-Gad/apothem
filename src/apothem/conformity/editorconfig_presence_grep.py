@@ -89,7 +89,13 @@ ROOT_DECLARATION_RE: Final[re.Pattern[str]] = re.compile(
 
 @dataclass(frozen=True)
 class Finding:
-    """One editorconfig drift observation."""
+    """One setting that is missing or differs.
+
+    Attributes:
+        drift_class: The kind of drift.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     drift_class: str
     detail: str
@@ -98,11 +104,13 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on the project's ``.editorconfig``.
 
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
+    Attributes:
+        grep: The validator's name.
+        path: The project root it inspected.
+        passed: The verdict.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -152,14 +160,13 @@ def _parse_sections(text: str) -> dict[str, dict[str, str]]:
 
 
 def check(root: Path) -> GrepResult:
-    """Verify ``<root>/.editorconfig`` carries the canonical contract.
+    """Check that ``<root>/.editorconfig`` holds the canonical settings.
 
-    Pre-conditions: ``root`` is the project root (the directory holding
-    ``pyproject.toml`` or its closest ancestor).
-    Post-conditions: ``result.passed`` is True iff the editorconfig file
-    exists with the ``root = true`` declaration, the six canonical
-    ``[*]`` keys at their ratified values, and the two per-language
-    overrides at their ratified values.
+    Those are the ``root = true`` line, the six ``[*]`` keys and the two
+    per-language overrides, each at its agreed value.
+
+    Args:
+        root: The project root, the folder that holds ``pyproject.toml``.
 
     Returns:
         The report, with one finding per missing or differing setting.
@@ -296,9 +303,11 @@ def check(root: Path) -> GrepResult:
 def main(root: Path) -> int:
     """Run the check over *root* and print the report.
 
-    Pre-conditions: ``root`` is the repository root to inspect.
-    Post-conditions: the JSON report, stamped with ``inspected`` (1 when the
-    ``.editorconfig`` file was read), is written to stdout.
+    The report carries ``inspected``: 1 when the ``.editorconfig`` file was
+    read.
+
+    Args:
+        root: The project root.
 
     Returns:
         :data:`EXIT_PASS` when the sweep passed, otherwise :data:`EXIT_FAIL`.

@@ -92,7 +92,14 @@ _HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^#{1,6}\s")
 
 @dataclass(frozen=True)
 class Finding:
-    """One instruction that fixes a style without a default or a reason."""
+    """One instruction that fixes a style without a default or a reason.
+
+    Attributes:
+        path: The file, relative to the root.
+        line: The line, counted from 1.
+        match: The text that matched.
+        rule: The rule the finding cites.
+    """
 
     path: str
     line: int
@@ -168,6 +175,9 @@ def check_text(text: str, rel: str) -> list[Finding]:
 def check(root: Path) -> RootGrepResult:
     """Sweep the instruction files below ``src/apothem/`` of *root*.
 
+    Args:
+        root: The repository root, or another folder to inspect.
+
     Returns:
         The report; ``inspected`` counts the files read.
     """
@@ -195,6 +205,7 @@ def check(root: Path) -> RootGrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

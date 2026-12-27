@@ -177,10 +177,15 @@ _CONTENTS_ROW_RE: Final[re.Pattern[str]] = re.compile(r"^\|\s*(?P<cell>§[^|]*)\
 
 @dataclass(frozen=True)
 class Finding:
-    """One citation, at ``file``:``line``, whose ``cited`` target is absent.
+    """One citation whose target is absent.
 
-    ``cited`` is the path, or the path and the section number when the file
-    exists without that section.
+    Attributes:
+        file: The file that cites it, relative to the root.
+        line: The line, counted from 1.
+        cited: The path, or the path and the section number when the file exists without
+            that section.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
     """
 
     file: str
@@ -416,6 +421,7 @@ def check(root: Path) -> RootGrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     # An installed tree has no source corpus to check; that empty scope is

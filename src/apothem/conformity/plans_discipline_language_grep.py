@@ -85,7 +85,14 @@ COVERAGE_FLOOR: Final[float] = 0.6
 
 @dataclass(frozen=True)
 class Finding:
-    """One surface that lacks the directive at admission strength."""
+    """One surface that lacks the directive at admission strength.
+
+    Attributes:
+        surface: The file, relative to the root.
+        detail: What is wrong, in one sentence.
+        coverage: The share of the directive's words the file holds, from 0 to 1.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     detail: str
@@ -95,7 +102,14 @@ class Finding:
 
 @dataclass(frozen=True)
 class SurfaceVerdict:
-    """Per-surface admission record (informational; survives passing surfaces)."""
+    """How well one file carries the directive, whether it passes or not.
+
+    Attributes:
+        surface: The file, relative to the root.
+        mode: How the file was compared.
+        coverage: The share of the directive's words it holds, from 0 to 1.
+        admitted: True when that is enough.
+    """
 
     surface: str
     mode: str
@@ -105,7 +119,16 @@ class SurfaceVerdict:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated multi-surface sweep result."""
+    """Aggregated multi-surface sweep result.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        fixture_present: True when the reference text could be read.
+        surfaces: One verdict per file.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -211,6 +234,9 @@ def _verdict_for_surface(
 def check(root: Path) -> GrepResult:
     """Sweep the four required surfaces under root for the directive.
 
+    Args:
+        root: The repository root, or another folder to inspect.
+
     Returns:
         The report, with one verdict per surface.
     """
@@ -287,6 +313,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

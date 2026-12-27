@@ -136,7 +136,14 @@ _RECOMMENDED_RE: Final[re.Pattern[str]] = re.compile(r"\*\*Recommended\*\*")
 
 @dataclass(frozen=True)
 class Finding:
-    """One infra-file footer (or PROGRESS.md marker) inconsistent with state."""
+    """One footer or marker that does not fit the suite's state.
+
+    Attributes:
+        surface: The file, relative to the root.
+        suite: The plan suite's folder name.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     suite: str
@@ -146,7 +153,18 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result across every plan suite under the root."""
+    """Aggregated walk result across every plan suite under the root.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        suites_inspected: How many plan suites it found.
+        files_inspected: How many files it read.
+        passed: The verdict.
+        advisory: The validator reports findings without failing.
+        findings: One entry per problem.
+        notes: Remarks that are no findings.
+    """
 
     grep: str
     root: str
@@ -415,12 +433,13 @@ def _inspect_suite(
 
 
 def check(root: Path) -> GrepResult:
-    """Walk every plan suite under the canonical project-local plans tree.
+    """Check the footers of every plan suite of the project.
 
-    The sole canonical project-local plans location is
-    ``<root>/.apothem/plans``; a legacy ``<root>/.plans`` tree is no longer
-    canonical — operators upgrade it via ``apothem migrate-workspace``. Suites
-    under the canonical tree are inspected for footer drift.
+    Plan suites live in ``<root>/.apothem/plans`` only. A ``<root>/.plans`` tree
+    is a legacy one, which ``apothem migrate-workspace`` moves.
+
+    Args:
+        root: The project root.
 
     Returns:
         The report; it is advisory, and a project without plan suites passes.
@@ -476,6 +495,7 @@ def _read_input(argv: list[str]) -> tuple[Path, bool]:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root, strict = _read_input(argv)
     result = check(root)
     # Plan suites are optional working state under ``.apothem/plans/``, so a

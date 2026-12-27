@@ -151,7 +151,15 @@ _CHANGELOG_END: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class Finding:
-    """One literal semver embed in an in-scope surface."""
+    """One version number written out in a page that must not hold one.
+
+    Attributes:
+        path: The file, relative to the root.
+        line: The line, counted from 1.
+        match: The version number.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     path: str
     line: int
@@ -162,7 +170,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single dynamism sweep."""
+    """Aggregated walk result for a single dynamism sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        scanned_count: How many pages it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -263,6 +279,9 @@ def check(root: Path) -> GrepResult:
     A page inside a nested git checkout (a worktree, a submodule, a nested
     clone) belongs to another repository and is not scanned.
 
+    Args:
+        root: The repository root, or another folder to inspect.
+
     Returns:
         The report; ``scanned_count`` is the number of pages in scope.
     """
@@ -284,10 +303,13 @@ def check(root: Path) -> GrepResult:
 
 
 def main(root: Path) -> int:
-    """Entry point: scan *root*, print JSON report, return exit code.
+    """Scan *root*, print the JSON report, return the exit code.
 
-    The report carries ``inspected`` (files scanned); a scan that read no
-    file fails rather than passing vacuously.
+    The report carries ``inspected`` (files scanned); a scan that read no file
+    fails rather than passing vacuously.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The exit code: :data:`EXIT_PASS` or :data:`EXIT_FAIL`.

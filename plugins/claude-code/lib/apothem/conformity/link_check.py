@@ -139,13 +139,13 @@ LOCALE_ROUTE_SEGMENTS: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class Finding:
-    """One unresolvable link target in the inspected document.
+    """One link that leads nowhere.
 
-    Pre-conditions: ``line`` is the 1-based line carrying the link;
-    ``destination`` is the raw target as written (a relative path, an anchor,
-    or an absolute URL); ``detail`` states why it failed to resolve.
-    Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR` so every finding
-    cites its governing discipline.
+    Attributes:
+        line: The line, counted from 1.
+        destination: The target as written: a relative path, an anchor or an address.
+        detail: Why it does not resolve.
+        rule: The rule the finding cites.
     """
 
     line: int
@@ -156,14 +156,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on one Markdown file.
 
-    Carries its own result shape rather than reusing the shared base because
-    the payload adds ``internal_count``, ``external_count``.
-
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
+    Attributes:
+        grep: The validator's name.
+        path: The file it read, or None for stdin.
+        passed: The verdict.
+        internal_count: How many internal links it has.
+        external_count: How many external ones.
+        findings: One entry per problem.
     """
 
     grep: str
@@ -367,10 +368,14 @@ def check(
     *,
     root: Path | None = None,
 ) -> GrepResult:
-    """Scan a Markdown body for internal-link reachability.
+    """Check that every internal link in a Markdown text leads somewhere.
 
-    *root*, which the gate passes in a corpus run, is the project folder:
-    nothing outside it is looked up (see the module docstring).
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, from which relative links start, or None for
+            stdin.
+        root: The project folder, which the gate passes in a corpus run. Nothing outside
+            it is looked up (see the module docstring).
 
     Returns:
         The report, with one finding per dead internal link. External links are counted,
@@ -488,6 +493,7 @@ def check(
 
 
 def _main(argv: list[str]) -> int:
+    """Check the file or stdin *argv* names, print the report, return the exit code."""
     # Imported here, not at module top: ``check()`` stays stdlib-only so the
     # gate can load it even where the ``apothem`` package is not importable;
     # only the command-line entry needs the shared parser.

@@ -71,7 +71,14 @@ RULE_SECTION_OUT_OF_ORDER: Final[str] = "COPILOT_SECTION_OUT_OF_ORDER"
 
 @dataclass(frozen=True)
 class Finding:
-    """One diagnostic finding for the presence check."""
+    """One problem with the instruction file.
+
+    Attributes:
+        line: The line, counted from 1, or 0 when the problem has none.
+        match: The sections concerned, or empty.
+        context: What is wrong.
+        rule: The rule the finding cites.
+    """
 
     line: int
     match: str

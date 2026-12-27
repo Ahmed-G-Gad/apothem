@@ -384,13 +384,15 @@ class _CheckCallable(Protocol):
         content: str,
         path: Path | None = None,
     ) -> Any:  # noqa: ANN401  # GrepResult instances are duck-typed across modules.
-        """Scan *content* and return that module's result dataclass.
+        """Scan *content* and return the module's own report.
 
-        Pre-conditions: ``content`` is the artifact body; ``path`` is its
-        location, or ``None`` when the body arrived over stdin and no path
-        context is available. Post-conditions: the return carries at least
-        ``passed`` and ``findings``; its concrete type varies per module, which
-        is why the annotation stays ``Any``.
+        Args:
+            content: The file's text.
+            path: Where the file is, or None when the text came over stdin.
+
+        Returns:
+            A report with at least ``passed`` and ``findings``. Its type differs per
+            module, so the annotation is ``Any``.
         """
         ...
 
@@ -806,12 +808,17 @@ _CORPUS_BINARY_SUFFIXES: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class GrepInvocation:
-    """One grep's result plus its wall-clock timing.
+    """One validator's result, with the time it took.
 
-    ``error`` is non-None only when the matcher's load or ``check()`` raised;
-    such an invocation is recorded ``passed=True`` (fail-open isolation) so one
-    matcher's internal bug never fail-closes the operator's write, while the
-    error text is preserved in the report for diagnosis rather than swallowed.
+    Attributes:
+        grep: The validator's name.
+        passed: The verdict.
+        findings: Each finding as a mapping.
+        elapsed_seconds: How long the check ran.
+        over_budget: True when that is longer than its budget.
+        error: Set only when loading the validator or its ``check()`` raised. Such a run
+            is recorded as passed, so an internal bug never blocks the operator's write,
+            and the error text stays in the report for diagnosis.
     """
 
     grep: str
@@ -824,11 +831,15 @@ class GrepInvocation:
 
 @dataclass(frozen=True)
 class OrchestratorReport:
-    """Aggregate result of one conformity-gate run.
+    """The result of one conformity-gate run.
 
-    Carries the overall pass verdict, the scanned path (``None`` in
-    corpus mode), the grep / pass / fail counts, and the per-grep
-    :class:`GrepInvocation` records.
+    Attributes:
+        passed: The verdict on the whole run.
+        path: The file scanned, or None in corpus mode.
+        grep_count: How many validators ran.
+        pass_count: How many passed.
+        fail_count: How many did not.
+        invocations: One entry per validator.
     """
 
     passed: bool
@@ -2027,31 +2038,26 @@ def _strict_enabled(flag: bool) -> bool:
 def main(argv: list[str] | None = None) -> int:
     """Dispatch one gate invocation and return its process exit code.
 
-    Pre-conditions: ``argv`` is a full argument vector including the program
-    name (``None`` reads ``sys.argv``). ``--strict`` may appear anywhere;
-    ``APOTHEM_CONFORMITY_STRICT`` sets the same posture from the environment.
-
-    Post-conditions: returns :data:`EXIT_PASS` when no blocking finding was
-    raised, or when findings exist but strict mode is off — the advisory
-    default reports without failing a build. Returns the findings-block code
-    under ``--strict`` for a blocking finding, and for an ``--all-perwrite`` run
-    that did not pass because it read no file, met an index entry that
-    leaves the root, or met a file it could not read or a text file over
-    the size limit; and the usage-error code :data:`EXIT_USAGE` for an
-    unknown flag or validator name, a conflicting flag pair, a file that does
-    not exist, or a root that is not an existing directory — kept distinct so
-    a caller can tell a misspelled selector or path from a real finding.
-    ``--help`` prints usage and returns 0. An interrupt (Ctrl+C) prints one
-    line and returns 130, after the running validator has been stopped; a
-    ``SIGTERM`` or ``SIGHUP`` while a validator runs returns 128 plus the
-    signal number the same way.
+    ``--strict`` may appear anywhere; ``APOTHEM_CONFORMITY_STRICT`` sets the
+    same posture from the environment. An interrupt (Ctrl+C) prints one line,
+    after the running validator has been stopped; a ``SIGTERM`` or ``SIGHUP``
+    while a validator runs is handled the same way.
 
     Args:
-        argv: The full argument vector. Default ``None`` reads
-            :data:`sys.argv`.
+        argv: The full argument vector, the program name included. Default ``None``
+            reads :data:`sys.argv`.
 
     Returns:
-        The process exit code, as described above.
+        :data:`EXIT_PASS` when no blocking finding was raised, or when one was and
+        strict mode is off: the advisory default reports without failing a build. The
+        findings-block code under ``--strict`` for a blocking finding, and for an
+        ``--all-perwrite`` run that did not pass because it read no file, met an index
+        entry that leaves the root, or met a file it could not read or a text file over
+        the size limit. :data:`EXIT_USAGE` for an unknown flag or validator name, a
+        conflicting flag pair, a file that does not exist, or a root that is not an
+        existing directory, so a caller can tell a misspelled name or path from a real
+        finding. 0 for ``--help``, 130 for an interrupt, and 128 plus the signal number
+        for a signal.
     """
     if argv is None:
         argv = sys.argv

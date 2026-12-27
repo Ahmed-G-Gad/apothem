@@ -156,7 +156,14 @@ _SWEEP_SKIP_DIRS: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class Finding:
-    """One misplaced plans path, or one workspace file git must not hold."""
+    """One misplaced plans path, or one workspace file git must not hold.
+
+    Attributes:
+        path: The path, relative to the root, or the ``.git`` entry that kept git from
+            running.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     path: str
     detail: str
@@ -165,7 +172,16 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single git-index + filesystem sweep."""
+    """Aggregated walk result for a single git-index + filesystem sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        tracked_count: How many paths the git index lists.
+        passed: The verdict.
+        stray_plans_count: How many plans folders on disk are in the wrong place.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -548,16 +564,17 @@ def _workspace_detail(root: Path, path: str, object_ids: Sequence[str]) -> str |
 
 
 def check(root: Path) -> GrepResult:
-    """Walk the git index + filesystem under root; flag what must not be there.
+    """Find plans and private state in the wrong place, in the git index and on disk.
 
-    Two complementary checks: (1) the git-index check flags any *tracked*
-    plans path outside the root's own ``.apothem/plans/``, and any file under
-    the root's ``.apothem/`` that the canonical block keeps out of git or that
-    holds a credential;
-    (2) the filesystem stray-suite sweep flags any
-    *untracked* on-disk plans directory that is not the sole canonical
-    ``<root>/.apothem/plans`` (a stray suite the index check is blind to).
-    Either check's finding fails the validator.
+    Two checks complete each other. The index check flags a tracked plans path
+    outside the root's own ``.apothem/plans/``, and any file under the root's
+    ``.apothem/`` that the canonical block keeps out of git or that holds a
+    credential. The sweep of the disk flags a plans folder git does not track
+    that is not ``<root>/.apothem/plans``. A finding of either one fails the
+    validator.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The report, with one finding per tracked path and per stray folder.
@@ -611,6 +628,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     try:
         result = check(root)

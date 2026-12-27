@@ -202,13 +202,13 @@ RULE_ANCHOR: Final[str] = "M13.10 magic numbers"
 
 @dataclass(frozen=True)
 class Finding:
-    """One unnamed numeric literal repeated across the inspected file.
+    """One number that is repeated in a file without a name.
 
-    Pre-conditions: ``value`` is the literal as written (so ``3`` and ``-3``
-    are distinct findings); ``occurrences`` lists every 1-based line the
-    literal appears on, and its length is what crosses the repetition
-    threshold. Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR`,
-    which points at the named-constant discipline the literal should satisfy.
+    Attributes:
+        value: The number as written, so ``3`` and ``-3`` are two findings.
+        occurrences: Every line it is on, counted from 1. Their count is what crosses
+            the threshold.
+        rule: The rule the finding cites.
     """
 
     value: str
@@ -244,16 +244,17 @@ def _strip_triple_quoted_spans(content: str) -> str:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find numbers that *content* repeats without naming them.
 
-    Documentation and configuration-file suffixes (per ``NON_CODE_SUFFIXES``)
-    are exempt — the rule scopes to source-language artifacts; numerals
-    appearing in documentation indices, dates, version pins, and config
-    values are values in a non-code context, not logic literals.
+    Files whose suffix is in ``NON_CODE_SUFFIXES`` are exempt: a number in
+    documentation, a date, a version pin or a configuration value is data, not
+    logic. Text between triple quotes (docstrings, multi-line strings) is taken
+    out first for the same reason.
 
-    Triple-quoted spans (module / class / function docstrings, multi-line
-    string literals) are stripped before line iteration so numerals in
-    documentation prose do not surface as logic-literal findings.
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, whose suffix may exempt it, or None for
+            stdin.
 
     Returns:
         The report, with one finding per repeated number and the lines it occurs on.

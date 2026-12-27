@@ -34,7 +34,12 @@ from apothem.conformity._grep_base import GrepResult, run_grep
 
 @dataclass(frozen=True)
 class SecretPattern:
-    """One named credential-class regex with its display label."""
+    """One kind of credential and how to recognize it.
+
+    Attributes:
+        label: The kind, as a finding names it.
+        pattern: What it looks like.
+    """
 
     label: str
     pattern: re.Pattern[str]
@@ -136,7 +141,14 @@ RULE_ANCHOR: Final[str] = "M13.8 security + M15 production-ready"
 
 @dataclass(frozen=True)
 class Finding:
-    """One credential-leak occurrence."""
+    """One credential found in the text.
+
+    Attributes:
+        line: The line, counted from 1.
+        label: The kind of credential.
+        redacted_match: The start of the match, with the rest hidden.
+        rule: The rule the finding cites.
+    """
 
     line: int
     label: str
@@ -225,13 +237,16 @@ def named_credentials(content: str) -> list[Finding]:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find credentials in *content*.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True iff zero credential patterns
-    matched and no high-entropy token exceeded the heuristic threshold. A
-    match that is exactly a vendor-published documentation placeholder
-    (:data:`DOCUMENTATION_EXAMPLE_CREDENTIALS`) is not a finding.
+    A text that matches a named pattern is a finding, and so is a long token
+    whose characters are random enough. A match that is exactly a placeholder a
+    vendor publishes in its documentation
+    (:data:`DOCUMENTATION_EXAMPLE_CREDENTIALS`) is not.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report; each finding carries the match redacted, never the secret.

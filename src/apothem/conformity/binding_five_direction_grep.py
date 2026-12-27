@@ -106,9 +106,12 @@ _WHITESPACE_RE: Final[re.Pattern[str]] = re.compile(r"\s+")
 class Finding:
     """One artifact whose Bindings section is absent or incomplete.
 
-    ``path`` is relative to the content root (``rules/x.md``); ``missing``
-    lists the absent direction labels (every required label when the section
-    itself is absent).
+    Attributes:
+        path: The file, relative to the content root (``rules/x.md``).
+        detail: What is wrong, in one sentence.
+        missing: The labels of the directions that are absent: every required one when
+            the section itself is.
+        rule: The rule the finding cites.
     """
 
     path: str
@@ -201,15 +204,17 @@ def _section_labels(text: str) -> set[str] | None:
 def check(root: Path) -> RootGrepResult:
     """Walk the content strata under *root*; report every incomplete section.
 
-    Pre-conditions: *root* is a repository root or an installed harness tree.
-    Post-conditions: ``result.inspected`` counts the artifacts examined (0 when
-    no stratum exists under *root*); ``result.passed`` is True iff every
-    examined artifact carries its stratum's required directions inside a
-    ``## Bindings`` section. In an installed tree a rule or skill copy with no
-    section at all is the shipped form and passes (see the module docstring).
+    The report passes when every artifact names the directions its kind requires
+    inside a ``## Bindings`` section. In an installed tree a rule or skill copy
+    with no section at all is the shipped form and passes (see the module
+    docstring).
+
+    Args:
+        root: A repository root, or an installed harness tree.
 
     Returns:
         The report, with one finding per file that is unreadable or lacks a direction.
+        ``inspected`` is 0 when *root* holds none of the folders.
     """
     content = _content_root(root)
     if content is None:
@@ -260,6 +265,7 @@ def check(root: Path) -> RootGrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     # Blocking posture: a missing or incomplete section is a gating

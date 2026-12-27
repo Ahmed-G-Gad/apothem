@@ -142,7 +142,14 @@ DECLARATION_FILENAMES: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True)
 class Finding:
-    """One harness lacking a complete capability matrix."""
+    """One harness lacking a complete capability matrix.
+
+    Attributes:
+        harness: The harness's folder name under ``src/apothem/harnesses/``.
+        detail: What is wrong, in one sentence.
+        missing_fields: The names from :data:`REQUIRED_FIELDS` that are absent.
+        rule: The rule the finding cites.
+    """
 
     harness: str
     detail: str
@@ -152,7 +159,17 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single cohort sweep."""
+    """Aggregated walk result for a single cohort sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        harnesses_present: How many of the harness folders were found.
+        harnesses_total: How many there should be.
+        passed: The verdict.
+        informational: One sentence on why there was nothing to check, or None.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -251,6 +268,9 @@ def _missing_fields(declaration: dict[str, object]) -> list[str]:
 def check(root: Path) -> GrepResult:
     """Walk the harness cohort under root; flag incomplete declarations.
 
+    Args:
+        root: The repository root, or another folder to inspect.
+
     Returns:
         The report. With no harness folder under *root* it passes and says so in
         ``informational``.
@@ -313,6 +333,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

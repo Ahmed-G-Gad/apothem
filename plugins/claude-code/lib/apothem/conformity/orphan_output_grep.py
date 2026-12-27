@@ -168,13 +168,12 @@ RULE_ANCHOR: Final[str] = "M12 canonical-layout + M14 systemicity"
 
 @dataclass(frozen=True)
 class Finding:
-    """One artifact written outside every ratified output prefix.
+    """One problem with where a file goes or what it says about its origin.
 
-    Pre-conditions: ``issue`` is the short orphan classification (the emitted
-    path matched no ratified prefix and is not a root-level canonical
-    singleton); ``detail`` names the offending path and the prefixes it was
-    checked against. Post-conditions: ``rule`` defaults to :data:`RULE_ANCHOR`
-    so every finding cites the output-locality discipline as its authority.
+    Attributes:
+        issue: Which of the two it is.
+        detail: The path and the folders it was checked against, or what the text lacks.
+        rule: The rule the finding cites.
     """
 
     issue: str
@@ -192,7 +191,11 @@ def _is_under_ratified_prefix(path: Path) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content + path; return a structured result.
+    """Check that a file goes to an agreed folder and names where it came from.
+
+    Args:
+        content: The file's text.
+        path: Where the file goes, or None for stdin.
 
     Returns:
         The report, with at most two findings: the location is not a ratified one, and

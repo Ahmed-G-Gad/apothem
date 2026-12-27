@@ -65,7 +65,15 @@ SEVERITY_WARNING: Final[str] = "warning"
 
 @dataclass(frozen=True)
 class Finding:
-    """One diagnostic finding from the LICENSE author-presence check."""
+    """One problem with the author named in ``LICENSE``.
+
+    Attributes:
+        line: Always 0: the check looks at the whole file.
+        match: The file, or the placeholder that was found in it.
+        context: What is wrong.
+        rule: The rule the finding cites.
+        severity: ``error`` fails the check; ``warning`` is only reported.
+    """
 
     line: int
     match: str
@@ -97,16 +105,20 @@ def _is_in_scope(path: Path) -> bool:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Validate that the LICENSE carries a parseable author identity.
+    """Check that ``LICENSE`` names its author.
 
     Hook-mode pass-through. When *path* is set and is not the LICENSE
     file, the validator returns ``passed=True`` immediately. The check
     runs on in-scope dispatches and on CLI mode without a path argument.
 
+    Args:
+        content: Not read. The gate gives every validator the text it is about to write.
+        path: The file about to be written, or None to check in every case. A file other
+            than ``LICENSE`` passes unread.
+
     Returns:
-        ``GrepResult`` with ``passed=True`` when the LICENSE names an
-        author (or is pending, with an advisory finding), ``passed=False``
-        when the LICENSE is present and non-pending but names no author.
+        A report that passes when ``LICENSE`` names an author, or still holds the
+        placeholder, which gives a warning. It fails when the file names none.
     """
     # `content` is unused — interface parity with the orchestrator's
     # _CheckCallable Protocol.

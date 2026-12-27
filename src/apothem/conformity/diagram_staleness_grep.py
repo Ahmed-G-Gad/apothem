@@ -70,7 +70,14 @@ RULE_ANCHOR: Final[str] = "M9 visual-leverage §Fidelity"
 
 @dataclass(frozen=True)
 class Finding:
-    """One stale or missing-verification diagram occurrence."""
+    """One diagram whose verified date is missing or too old.
+
+    Attributes:
+        line: The line the diagram opens on, counted from 1.
+        issue: Which of the two it is.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     line: int
     issue: str
@@ -118,11 +125,13 @@ def _verified_date(fence_body: list[str]) -> date | None:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find the Mermaid diagrams in *content* without a recent verified date.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True iff every Mermaid fence
-    carries a verified-date marker no older than `STALENESS_THRESHOLD_DAYS`.
+    A date is recent for ``STALENESS_THRESHOLD_DAYS`` days.
+
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per diagram without a date or with one too old.

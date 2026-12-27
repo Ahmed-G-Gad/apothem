@@ -57,7 +57,13 @@ _CANONICAL_DOCS_TREE: Final[str] = "site/content/docs/"
 
 @dataclass(frozen=True)
 class Finding:
-    """The single finding: a root-level ``docs/`` directory exists."""
+    """The single finding: a root-level ``docs/`` directory exists.
+
+    Attributes:
+        path: The file, relative to the root.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     path: str
     detail: str
@@ -65,11 +71,12 @@ class Finding:
 
 
 def check(root: Path) -> RootGrepResult:
-    """Flag a ``docs/`` directory living directly under *root*.
+    """Flag a ``docs/`` directory directly under *root*.
 
-    The report carries the canonical ``{grep, root, passed, advisory,
-    findings}`` payload with ``advisory=False`` — this is a hard structural
-    invariant, not an advisory sweep.
+    A finding fails the check: this is a fixed rule of the layout, not advice.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The report; ``inspected`` is always 1, the one location looked at.

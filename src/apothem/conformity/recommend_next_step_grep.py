@@ -75,7 +75,13 @@ RECOMMENDED_MARKER_RE: Final[re.Pattern[str]] = re.compile(r"\*\*Recommended\*\*
 
 @dataclass(frozen=True)
 class Finding:
-    """One command file that lacks a valid Recommended-Next-Step block."""
+    """One command file that lacks a valid Recommended-Next-Step block.
+
+    Attributes:
+        surface: The file or folder, relative to the root.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     detail: str
@@ -84,7 +90,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated sweep result across every command file."""
+    """Aggregated sweep result across every command file.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        files_inspected: How many files it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -203,6 +217,9 @@ def _classify_command_file(path: Path, *, root: Path) -> Finding | None:
 def check(root: Path) -> GrepResult:
     """Sweep every command and skill surface under root for the block.
 
+    Args:
+        root: The repository root, or another folder to inspect.
+
     Returns:
         The report, with one finding per missing folder and per surface without the
         block.
@@ -257,6 +274,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

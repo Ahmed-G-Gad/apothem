@@ -319,7 +319,15 @@ _PAGE_ALLOWED_BRANDS: Final[dict[str, frozenset[str]]] = {
 
 @dataclass(frozen=True)
 class Finding:
-    """One forbidden token in a user-facing prose surface."""
+    """One word in user-facing prose that readers cannot know.
+
+    Attributes:
+        path: The file, relative to the root.
+        line: The line, counted from 1.
+        match: The text that matched.
+        context: The whole line, without the blanks around it.
+        rule: The rule the finding cites.
+    """
 
     path: str
     line: int
@@ -330,7 +338,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Aggregated walk result for a single corpus sweep."""
+    """Aggregated walk result for a single corpus sweep.
+
+    Attributes:
+        grep: The validator's name.
+        root: The folder it inspected.
+        scanned_count: How many files it read.
+        passed: The verdict.
+        findings: One entry per problem.
+    """
 
     grep: str
     root: str
@@ -630,6 +646,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     return finish_root_report(

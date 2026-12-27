@@ -1,51 +1,41 @@
 """Shared scaffolding for path-based conformity matchers.
 
-Why this module exists. The path-based conformity matchers
-(``check(content, path) -> GrepResult``) each defined a byte-identical
-``GrepResult`` dataclass, an identical ``to_json`` serialiser, and a
-near-identical ``_read_input`` / ``_main`` / ``__main__`` skeleton. Hoisting
-that boilerplate here removes the duplication while preserving every matcher's
-observable behaviour: the JSON report shape, the exit codes, and the
-stdin-or-path input contract are unchanged.
-
-Scope. This base serves two matcher shapes. The path-based matchers
-(``check(content, path) -> GrepResult``) whose canonical report payload is
-exactly ``{grep, path, passed, findings}`` — optionally carrying a ``note``
-emitted only when present — use :class:`GrepResult` / :func:`run_grep`. The
-root-based standalone matchers (``check(root) -> RootGrepResult``) whose
-canonical payload is ``{grep, root, passed, advisory, findings}`` use
-:class:`RootGrepResult` / :func:`run_root_grep`. Matchers with extra report
-keys or a bespoke ``_main`` (custom flags such as ``--staged`` / ``--strict``)
-keep their own result dataclass because their serialised shape or CLI diverges
-from these two.
+Two shapes of matcher build on this module. The path-based matchers
+(``check(content, path) -> GrepResult``), whose report is exactly ``{grep, path,
+passed, findings}``, with a ``note`` only when there is one, use
+:class:`GrepResult` and :func:`run_grep`. The root-based standalone matchers
+(``check(root) -> RootGrepResult``), whose report is ``{grep, root, passed,
+advisory, findings}``, use :class:`RootGrepResult` and :func:`run_root_grep`. A
+matcher with more report keys, or with flags of its own such as ``--staged`` or
+``--strict``, keeps its own result dataclass or ``_main``.
 
 Command-line contract. Every conformity entry point parses its arguments with
 the one minimal parser built here (:func:`make_parser`), so they share one
-behaviour: ``--help`` prints usage and exits 0; an unknown flag, a missing
-file, or a root directory that does not exist is a usage error that prints a
-one-line message and exits :data:`EXIT_USAGE` (3), never a traceback. A
-root-based validator resolves its root to an absolute path before scanning, so
-``.`` and the absolute form inspect the same tree, and its report carries an
-``inspected`` count (:func:`finish_root_report`). A validator that inspected
-nothing cannot pass unless it declares that an empty scope is expected.
+behaviour: ``--help`` prints usage and exits 0; an unknown flag, a missing file,
+or a root directory that does not exist is a usage error that prints a one-line
+message and exits :data:`EXIT_USAGE` (3), never a traceback. A root-based
+validator resolves its root to an absolute path before scanning, so ``.`` and
+the absolute form inspect the same tree, and its report carries an ``inspected``
+count (:func:`finish_root_report`). A validator that inspected nothing cannot
+pass unless it declares that an empty scope is expected.
 
 Tree walks. A validator that walks the repository from its root uses
 :func:`iter_tree_files`, which prunes every nested checkout (a worktree, a
-submodule, or a nested clone, each marked by a ``.git`` entry) and the
-vendored, virtual-environment, cache and build-output trees in
-:data:`PRUNED_SEGMENTS`. Files below a nested checkout belong to another
-repository, so a root-level finding on one is a false positive, and a walk that
-descends into ``node_modules`` or a built site costs minutes.
+submodule, or a nested clone, each marked by a ``.git`` entry) and the vendored,
+virtual-environment, cache and build-output trees in :data:`PRUNED_SEGMENTS`.
+Files below a nested checkout belong to another repository, so a root-level
+finding on one is a false positive, and a walk that descends into
+``node_modules`` or a built site costs minutes.
 
-Project files only. A project can arrive with its files from someone else, in
-an archive or a shared folder, so every validator reads and lists only what
-the project itself holds: regular files and real folders below its root. The
-walk lists each folder with ``os.scandir`` and never follows a link, and the
-helpers in ``_project_paths`` (re-exported here: :func:`is_project_file`,
-:func:`is_project_dir`, :func:`project_file_target`,
-:func:`list_real_entries`, :func:`child_folder_files`) treat a symbolic link,
-a Windows junction, a named pipe, a device or a socket as if it were not
-there. A root report lists what they left out under ``skipped_links``.
+Project files only. A project can arrive with its files from someone else, in an
+archive or a shared folder, so every validator reads and lists only what the
+project itself holds: regular files and real folders below its root. The walk
+lists each folder with ``os.scandir`` and never follows a link, and the helpers
+in ``_project_paths`` (re-exported here: :func:`is_project_file`,
+:func:`is_project_dir`, :func:`project_file_target`, :func:`list_real_entries`,
+:func:`child_folder_files`) treat a symbolic link, a Windows junction, a named
+pipe, a device or a socket as if it were not there. A root report lists what
+they left out under ``skipped_links``.
 """
 
 from __future__ import annotations
@@ -215,7 +205,11 @@ class UsageParser(argparse.ArgumentParser):
     """
 
     def error(self, message: str) -> NoReturn:
-        """Report a usage error on stderr and exit :data:`EXIT_USAGE`."""
+        """Report a usage error on stderr and exit :data:`EXIT_USAGE`.
+
+        Args:
+            message: What is wrong with the command line.
+        """
         self.print_usage(sys.stderr)
         self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
 
@@ -230,10 +224,15 @@ def _summary(doc: str | None) -> str | None:
 def make_parser(prog: str, doc: str | None = None) -> UsageParser:
     """Return the shared conformity parser for one entry point.
 
-    Pre-conditions: ``prog`` is the name shown in usage text; ``doc`` is the
-    module docstring (its first paragraph becomes the description).
-    Post-conditions: abbreviated flags are rejected (``allow_abbrev=False``)
-    so ``--al`` never silently means ``--all``.
+    Abbreviated flags are rejected (``allow_abbrev=False``), so ``--al`` never
+    silently means ``--all``.
+
+    Args:
+        prog: The name shown in usage text.
+        doc: The module docstring. Its first paragraph becomes the description.
+
+    Returns:
+        A parser with no arguments of its own yet.
     """
     return UsageParser(prog=prog, description=_summary(doc), allow_abbrev=False)
 
@@ -251,7 +250,11 @@ def _entry_identity(
 
 
 def add_path_arguments(parser: argparse.ArgumentParser) -> None:
-    """Add the path-or-stdin input arguments of a per-file matcher."""
+    """Add the path-or-stdin input arguments of a per-file matcher.
+
+    Args:
+        parser: The parser to add them to.
+    """
     parser.add_argument(
         "path",
         nargs="?",
@@ -271,9 +274,16 @@ def read_path_arguments(
 ) -> tuple[str, Path | None]:
     """Return ``(content, path)`` from parsed path-or-stdin arguments.
 
-    Post-conditions: a ``path`` that is not an existing regular file is a
-    usage error (exit :data:`EXIT_USAGE`); a ``path`` combined with
-    ``--stdin`` is a usage error; with neither, stdin is read.
+    With neither a path nor ``--stdin``, stdin is read. A path that is not an
+    existing regular file, that cannot be read, or that comes with ``--stdin``
+    is a usage error (exit :data:`EXIT_USAGE`).
+
+    Args:
+        parser: The parser that reports a usage error.
+        args: What it parsed, with the arguments :func:`add_path_arguments` added.
+
+    Returns:
+        The text, and the file it came from, or None for stdin.
     """
     if args.path is not None and args.stdin:
         parser.error("pass either a file path or --stdin, not both")
@@ -297,11 +307,18 @@ def parse_root_args(
 ) -> argparse.Namespace:
     """Parse a root-based validator's arguments; resolve and check the root.
 
-    Pre-conditions: ``argv`` is ``sys.argv`` (``argv[0]`` is the script
-    name). ``configure``, when given, adds validator-specific flags.
-    Post-conditions: ``namespace.root`` is the absolute, resolved root (the
-    current directory when omitted). A root that is not an existing directory,
-    or an unknown flag, exits :data:`EXIT_USAGE`; ``--help`` exits 0.
+    A root that is not an existing directory, or an unknown flag, exits
+    :data:`EXIT_USAGE`; ``--help`` exits 0.
+
+    Args:
+        argv: ``sys.argv``: ``argv[0]`` is the script name.
+        prog: The name shown in usage text.
+        doc: The module docstring, for the description.
+        configure: Adds the validator's own flags to the parser.
+
+    Returns:
+        The namespace. Its ``root`` is the absolute, resolved root: the current
+        directory when omitted.
     """
     parser = make_parser(prog, doc)
     parser.add_argument(
@@ -336,31 +353,37 @@ def finish_root_report(
     advisory: bool = False,
     check_error: str | None = None,
 ) -> int:
-    """Stamp the ``inspected`` count on a root report, print it, return the exit.
+    """Stamp the ``inspected`` count on a root report, print it, return the exit code.
 
-    Pre-conditions: ``report_json`` is the validator's JSON object report;
-    ``passed`` is its verdict; ``inspected`` is how many targets it examined;
-    ``empty_scope_expected`` is True only when the validator documents that
-    an empty scope is legitimate (for example a plans tree that a
-    clean checkout does not carry). ``advisory`` validators report findings
-    without failing. ``check_error`` is why the check could not finish (a
-    git command that ran past its time limit, say), or None when it finished.
-    Post-conditions: the printed payload carries ``inspected``. When nothing
-    was inspected it also carries ``empty_scope_expected``; an unexpected empty
-    scope sets ``passed`` to false and returns :data:`EXIT_FAIL` even for an
+    When nothing was inspected the report also carries ``empty_scope_expected``.
+    An unexpected empty scope sets ``passed`` to false and fails even an
     advisory validator, because a validator that inspected nothing has not
-    earned a pass. A ``check_error`` is stamped on the payload and fails the
-    run the same way, advisory or not: a check that could not finish has not
-    earned a pass either. Otherwise the return is :data:`EXIT_PASS` for a pass
-    or an advisory validator, and :data:`EXIT_FAIL` for a failing blocking one.
-    When the run left out links or special files, the payload lists them under
+    earned a pass.
+
+    When the run left out links or special files, the report lists them under
     ``skipped_links`` (relative to the root, or by full path for an entry
-    outside it, such as a linked ``.git`` above the root), so a link never hides a file
-    without a trace. A run that inspected nothing while it left a link out
-    does not pass, even when an empty scope is expected: a fixed folder that
+    outside it, such as a linked ``.git`` above the root), so a link never hides
+    a file without a trace. A run that inspected nothing while it left a link
+    out does not pass, even when an empty scope is expected: a fixed folder that
     is a link must not pass as a folder that is not there yet. Every folder a
     walk left out as a nested checkout is listed under ``skipped_checkouts``
     (relative to the root); that list never changes the verdict.
+
+    Args:
+        report_json: The validator's report, a JSON object.
+        passed: The validator's verdict.
+        inspected: How many targets it examined.
+        empty_scope_expected: True only when the validator documents that an empty scope
+            is legitimate, for example a plans tree that a clean checkout does not
+            carry.
+        advisory: The validator reports findings without failing.
+        check_error: Why the check could not finish (a git command that ran past its
+            time limit, say), or None when it finished. It is stamped on the report and
+            fails the run, advisory or not: a check that could not finish has not earned
+            a pass either.
+
+    Returns:
+        :data:`EXIT_PASS` for a pass or an advisory validator, else :data:`EXIT_FAIL`.
     """
     payload = json.loads(report_json)
     payload[INSPECTED_KEY] = inspected
@@ -638,6 +661,13 @@ def git_entry_state(directory: Path, *, root: Path | None = None) -> str:
     *root* down is opened without following a link, so an entry, or a folder
     between *root* and it, swapped for a link or a named pipe after the look
     is not read, is noted in the skip log, and the entry is broken.
+
+    Args:
+        directory: The folder that holds the entry.
+        root: The folder the caller trusts; *directory* itself when None.
+
+    Returns:
+        One of the three constants above.
     """
     entry = directory / GIT_ENTRY
     kind = path_kind(entry)
@@ -808,6 +838,12 @@ def checkout_search_folders(directory: Path) -> Iterator[Path]:
     folder. The walk stops where git's search stops: below a folder that
     ``GIT_CEILING_DIRECTORIES`` names, and, outside Windows, at a folder on
     another file system unless ``GIT_DISCOVERY_ACROSS_FILESYSTEM`` is set.
+
+    Args:
+        directory: The folder git would run in.
+
+    Yields:
+        Each folder, resolved, starting with *directory* itself.
     """
     start = directory.resolve()
     # The drive of a ceiling entry with no drive letter is the drive git runs
@@ -865,6 +901,12 @@ def nearest_linked_git_entry(root: Path) -> Path | None:
     ``discover=True``. The ``--staged`` checks call it too, through
     :func:`refuse_linked_git` on the folder git runs in; they keep the
     repository a hook's ``GIT_DIR`` names.
+
+    Args:
+        root: The folder git would run in.
+
+    Returns:
+        The path of the entry, or None when git may run.
     """
     # What this look finds replaces what an earlier one found.
     _unreadable_entries.discard(os.fspath(root / GIT_ENTRY))
@@ -900,14 +942,19 @@ def refuse_linked_git(folder: Path) -> None:
     """Raise when git must not run in *folder* (see :func:`nearest_linked_git_entry`).
 
     For a check that runs git in *folder* and reports a refusal as its
-    ``check_error``. Raises :class:`GitEntryUnreadableError` when a ``.git``
-    entry on git's search path could not be looked at, and
-    :class:`GitEntryLinkedError` when one is a link (noted in the skip log).
-    The message is :func:`linked_git_message`'s sentence, except for a link
-    in *folder* itself: a ``--staged`` check keeps a hook's ``GIT_DIR``, so
-    git may not read the link's target, and the sentence
-    (:data:`STAGED_LINKED_GIT_MESSAGE`) says only that the gate does not run
-    git. Returns when git may run.
+    ``check_error``. Returns when git may run. The message is
+    :func:`linked_git_message`'s sentence, except for a link in *folder* itself:
+    a ``--staged`` check keeps a hook's ``GIT_DIR``, so git may not read the
+    link's target, and the sentence (:data:`STAGED_LINKED_GIT_MESSAGE`) says
+    only that the gate does not run git.
+
+    Args:
+        folder: The folder git would run in.
+
+    Raises:
+        GitEntryUnreadableError: A ``.git`` entry on git's search path could not be
+            looked at.
+        GitEntryLinkedError: One is a link. It is noted in the skip log.
     """
     entry = nearest_linked_git_entry(folder)
     if entry is None:
@@ -972,8 +1019,12 @@ def git_entry_unreadable(entry: Path) -> bool:
 def linked_git_label(root: Path, entry: Path) -> str:
     """Return how a report names *entry*, as the skip log names it.
 
-    ``.git`` for the root's own entry, and the full path of one above the
-    root.
+    Args:
+        root: The folder git would run in.
+        entry: The ``.git`` entry, from :func:`nearest_linked_git_entry`.
+
+    Returns:
+        ``.git`` for the root's own entry, and the full path of one above the root.
     """
     try:
         return entry.relative_to(root).as_posix()
@@ -984,10 +1035,17 @@ def linked_git_label(root: Path, entry: Path) -> str:
 def linked_git_message(root: Path, entry: Path) -> str:
     """Return the sentence for a check that did not run git because of *entry*.
 
-    It names *entry* (see :func:`linked_git_label`) and nothing git printed.
-    The root's own ``.git`` keeps the sentence it always had; an entry above
+    It names *entry* (see :func:`linked_git_label`) and nothing git printed. The
+    sentence for the root's own ``.git`` says where git would go. An entry above
     the root may lie above a repository git would use first, so its sentence
     says only what the gate did.
+
+    Args:
+        root: The folder git would run in.
+        entry: The ``.git`` entry, from :func:`nearest_linked_git_entry`.
+
+    Returns:
+        One sentence, without a period.
     """
     if git_entry_unreadable(entry):
         return (
@@ -1005,16 +1063,19 @@ def linked_git_message(root: Path, entry: Path) -> str:
 def is_git_entry(path: Path, listed: frozenset[str]) -> bool:
     """Return True when the listed entry *path* is the ``.git`` of its folder.
 
-    *listed* holds the names in the folder's own listing. ``.git`` as listed
-    is; another spelling of it in case (``.GIT``) is only when the listing
-    holds no exact ``.git`` and the file system opens ``.git`` there as that
-    same entry, judged by ``os.lstat`` and ``os.path.samestat``. Where the
-    file system gives no file number (0, as some network and FUSE file
+    ``.git`` as listed is; another spelling of it in case (``.GIT``) is only
+    when the listing holds no exact ``.git`` and the file system opens ``.git``
+    there as that same entry, judged by ``os.lstat`` and ``os.path.samestat``.
+    Where the file system gives no file number (0, as some network and FUSE file
     systems do), the listing settles it: no exact ``.git`` is listed, yet
     ``.git`` opens, so the file system matched it to this entry. A
     case-sensitive folder (NTFS, APFS) can hold both, and git uses only
-    ``.git``. A folder listing gives long names
-    only, so a short name such as ``GIT~2`` is a name of its own.
+    ``.git``. A folder listing gives long names only, so a short name such as
+    ``GIT~2`` is a name of its own.
+
+    Args:
+        path: An entry of the folder, as listed.
+        listed: Every name in the folder's own listing.
     """
     if path.name == GIT_ENTRY:
         return True
@@ -1035,19 +1096,23 @@ def nested_checkout(
 ) -> bool:
     """Return True when a walk skips *folder*, listed as *entries*, as a checkout.
 
-    *folder* is below *root*, the folder the walk started from, and was built
-    from it; a ``.git`` file is read from *root* down, one level at a time.
-    Its ``.git`` entry, as listed (see :func:`is_git_entry`), decides. A link
-    (dangling or not) or a special file marks a checkout for git too, but the
-    folder is then left out because of that entry, so the entry is noted in
-    the skip log. A ``.git`` folder or file is a checkout only when it holds
-    or names a repository (:func:`git_entry_state`): a plain ``.git`` file or
-    an empty ``.git`` folder is not one to git, so it does not hide its
-    folder, and the walk goes on into it (never into the ``.git`` entry
-    itself). Every folder this returns True for is noted in the checkout log
-    (:func:`note_checkout`), which the report lists under
-    ``skipped_checkouts`` and which never changes a verdict: one ``gitdir:``
-    line can make git, and so the walk, skip any folder.
+    The folder's ``.git`` entry, as listed (see :func:`is_git_entry`), decides.
+    A link (dangling or not) or a special file marks a checkout for git too, but
+    the folder is then left out because of that entry, so the entry is noted in
+    the skip log. A ``.git`` folder or file is a checkout only when it holds or
+    names a repository (:func:`git_entry_state`): a plain ``.git`` file or an
+    empty ``.git`` folder is not one to git, so it does not hide its folder, and
+    the walk goes on into it (never into the ``.git`` entry itself). Every
+    folder this returns True for is noted in the checkout log
+    (:func:`note_checkout`), which the report lists under ``skipped_checkouts``
+    and which never changes a verdict: one ``gitdir:`` line can make git, and so
+    the walk, skip any folder.
+
+    Args:
+        folder: A folder below *root*, built from it.
+        entries: Its listing, from :func:`scan_entries`.
+        root: The folder the walk started from. A ``.git`` file is read from here down,
+            one level at a time.
     """
     listed = frozenset(path.name for path, _ in entries)
     git_entries = [(path, kind) for path, kind in entries if is_git_entry(path, listed)]
@@ -1073,29 +1138,36 @@ def iter_tree_files(
 ) -> Iterator[Path]:
     """Yield the matching regular files below ``root``, skipping pruned subtrees.
 
-    Pre-conditions: ``root`` is an existing directory. ``suffixes`` are file
-    name endings (``".md"``) and ``names`` exact file names (``"README.md"``);
-    a file matching either is yielded, and with both empty every file is.
     Matching follows the host's file-name case rules, as ``Path.rglob`` does.
-    ``extra_prune`` adds directory names to :data:`PRUNED_SEGMENTS`.
-    ``prune=False`` drops the default pruning, so nested checkouts and the
-    names in :data:`PRUNED_SEGMENTS` are walked too (``extra_prune`` still
-    applies): the files a former ``Path.rglob`` caller saw, minus links.
-    ``include_links=True`` yields each link by its own name, never entering
-    it, for a caller that checks names and reads nothing.
-    Post-conditions: yields regular files as ``root``-prefixed paths,
-    directory by directory in name order, so a run is deterministic. The walk
-    never enters a nested checkout (a directory below ``root`` whose ``.git``
-    file or directory holds or names a repository, see
-    :func:`nested_checkout`; ``root`` itself is never nested, even when its
+    The files come directory by directory in name order, so a run is
+    deterministic.
+
+    The walk never enters a nested checkout (a directory below *root* whose
+    ``.git`` file or directory holds or names a repository, see
+    :func:`nested_checkout`; *root* itself is never nested, even when its
     ``.git`` is a file), a directory named in the pruned set, or a link to a
     folder (a symbolic link or a Windows junction), and never yields a link, a
     named pipe, a device or a socket; each one it leaves out is noted in the
-    skip log (see ``_project_paths``). A link that points inside ``root`` is
-    skipped too; what it points to is yielded under its own path when the
-    walk reaches it. A nested checkout whose ``.git`` is a link or a special
-    file is noted by that entry, and a directory it cannot list (no access,
-    a path too long) by its own path (see ``scan_entries``).
+    skip log (see ``_project_paths``). A link that points inside *root* is
+    skipped too; what it points to is yielded under its own path when the walk
+    reaches it. A nested checkout whose ``.git`` is a link or a special file is
+    noted by that entry, and a directory it cannot list (no access, a path too
+    long) by its own path (see ``scan_entries``).
+
+    Args:
+        root: An existing directory.
+        suffixes: File name endings to match (``".md"``).
+        names: Exact file names to match (``"README.md"``). A file matching either is
+            yielded, and with both empty every file is.
+        extra_prune: Directory names to skip beside :data:`PRUNED_SEGMENTS`. They hold
+            with ``prune=False`` too.
+        prune: Skip nested checkouts and the names in :data:`PRUNED_SEGMENTS`. False
+            walks them too.
+        include_links: Yield each link by its own name, never entering it, for a caller
+            that checks names and reads nothing.
+
+    Yields:
+        Each file, as a path that starts with *root*.
     """
     # Names match as the host's path rules spell them (os.path.normcase);
     # ``.git`` is judged on its own (:func:`is_git_entry`).
@@ -1182,14 +1254,18 @@ def iter_prose_lines(
 ) -> Iterator[tuple[int, str, str]]:
     """Yield ``(line_number, raw_line, scanned_line)`` for non-fenced lines.
 
-    Pre-conditions: ``lines`` is an iterable of already-split lines (no trailing
-    newlines); ``fence_re`` matches a fenced-code delimiter; ``inline_blank_re``,
-    when given, matches an inline-code span to blank column-preservingly.
-    Post-conditions: a line inside a fenced block (delimited by ``fence_re``,
-    opening and closing fences both toggling the state) is skipped; every other
-    line is yielded with a 1-based number offset by ``start``. ``scanned_line``
-    is ``raw_line`` with each ``inline_blank_re`` span replaced by equal-length
-    spaces when ``inline_blank_re`` is supplied, else ``raw_line`` unchanged.
+    An opening and a closing fence both toggle the state, and neither is
+    yielded.
+
+    Args:
+        lines: Lines already split, without their line ends.
+        fence_re: Matches a fenced-code delimiter.
+        inline_blank_re: Matches an inline-code span to blank out, column for column.
+        start: The number of the first line.
+
+    Yields:
+        The line's number, the line, and the line with each inline span replaced by as
+        many spaces (the line itself without *inline_blank_re*).
     """
     inside_fence = False
     for line_number, raw_line in enumerate(lines, start=start):
@@ -1219,14 +1295,19 @@ class _Finding(Protocol):
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Canonical path-based matcher report.
+    """The report of a path-based matcher.
 
-    Pre-conditions: ``findings`` holds the matcher-specific finding dataclasses
-    (each a frozen ``@dataclass``). ``check_error``, when set, says why the
-    check could not finish, and the caller sets ``passed`` to false with it.
-    Post-conditions: ``to_json`` emits the canonical ``{grep, path, passed,
-    findings}`` payload, including ``note`` and ``check_error`` only when they
-    are not ``None``.
+    ``to_json`` emits ``{grep, path, passed, findings}``, with ``note`` and
+    ``check_error`` only when they are not None.
+
+    Attributes:
+        grep: The matcher's name.
+        path: The file it read, or None for stdin.
+        passed: The verdict.
+        findings: The matcher's own finding dataclasses.
+        note: One sentence about the run, when there is something to add.
+        check_error: Why the check could not finish. The caller sets ``passed`` to false
+            with it.
     """
 
     grep: str
@@ -1266,10 +1347,17 @@ def parse_path_input(
 ) -> tuple[argparse.Namespace, str, Path | None]:
     """Parse a per-file matcher's arguments and read its input.
 
-    Pre-conditions: ``argv`` is ``sys.argv``. ``configure`` adds
-    matcher-specific flags.
-    Post-conditions: returns ``(namespace, content, path)``; ``--help`` exits
-    0 and a usage error (unknown flag, missing file) exits :data:`EXIT_USAGE`.
+    ``--help`` exits 0, and a usage error (unknown flag, missing file) exits
+    :data:`EXIT_USAGE`.
+
+    Args:
+        argv: ``sys.argv``: ``argv[0]`` is the script name.
+        prog: The name shown in usage text.
+        doc: The module docstring, for the description.
+        configure: Adds the matcher's own flags to the parser.
+
+    Returns:
+        The namespace, the text, and the file it came from, or None for stdin.
     """
     parser = make_parser(prog, doc)
     add_path_arguments(parser)
@@ -1284,12 +1372,17 @@ def run_grep(
     check: Callable[[str, Path | None], GrepResult],
     argv: list[str],
 ) -> int:
-    """Run ``check`` over the resolved input, print the report, return the exit.
+    """Run *check* over the input it is given, print the report, return the exit code.
 
-    Pre-conditions: ``check`` returns a :class:`GrepResult`. Post-conditions:
-    the JSON report is printed to stdout; the return is ``EXIT_PASS`` when the
-    result passed, ``EXIT_FAIL`` otherwise. ``--help`` and usage errors follow
-    the shared command-line contract (exit 0 and :data:`EXIT_USAGE`).
+    ``--help`` and usage errors follow the shared command-line contract (exit 0
+    and :data:`EXIT_USAGE`).
+
+    Args:
+        check: The matcher: ``(text, path or None) -> GrepResult``.
+        argv: ``sys.argv``: ``argv[0]`` is the script name.
+
+    Returns:
+        :data:`EXIT_PASS` when the result passed, else :data:`EXIT_FAIL`.
     """
     prog, doc = _entry_identity(check, argv)
     _args, content, path = parse_path_input(argv, prog=prog, doc=doc)
@@ -1312,13 +1405,20 @@ def run_grep(
 
 @dataclass(frozen=True)
 class RootGrepResult:
-    """Canonical root-based standalone-matcher report.
+    """The report of a root-based standalone matcher.
 
-    Pre-conditions: ``findings`` holds the matcher-specific finding dataclasses
-    (each a frozen ``@dataclass``). Post-conditions: ``to_json`` emits the
-    canonical ``{grep, root, passed, advisory, findings}`` payload. ``advisory``
-    is always serialised (unlike ``GrepResult.note``, which is conditional) so a
-    consumer can read the advisory disposition without inferring it.
+    ``to_json`` emits ``{grep, root, passed, advisory, findings}``. ``advisory``
+    is always there, unlike the ``note`` of :class:`GrepResult`, so a consumer
+    can read the advisory disposition without inferring it.
+
+    Attributes:
+        grep: The matcher's name.
+        root: The folder it inspected.
+        passed: The verdict.
+        advisory: The matcher reports findings without failing.
+        findings: The matcher's own finding dataclasses.
+        inspected: How many targets the run examined. It is not part of ``to_json``: the
+            CLI stamps it on the printed report through :func:`finish_root_report`.
     """
 
     grep: str
@@ -1351,14 +1451,18 @@ def run_root_grep(
     check: Callable[[Path], RootGrepResult],
     argv: list[str],
 ) -> int:
-    """Run a root-based ``check``, print the report, return the exit code.
+    """Run a root-based *check*, print the report, return the exit code.
 
-    Pre-conditions: ``check`` returns a :class:`RootGrepResult` whose
-    ``inspected`` counts the targets the run examined. Post-conditions: the root is
-    parsed and resolved per :func:`parse_root_args`; the JSON report, stamped
-    with ``inspected``, is printed per :func:`finish_root_report`, whose exit
-    contract this returns. A matcher whose ``--strict``-gated advisory posture
-    differs keeps its own ``_main`` and calls only the dataclass.
+    The root is parsed and resolved by :func:`parse_root_args`. A matcher whose
+    advisory posture depends on ``--strict`` keeps its own ``_main`` and uses
+    only the dataclass.
+
+    Args:
+        check: The matcher. Its ``inspected`` counts the targets the run examined.
+        argv: ``sys.argv``: ``argv[0]`` is the script name.
+
+    Returns:
+        The exit code :func:`finish_root_report` gives.
     """
     prog, doc = _entry_identity(check, argv)
     root = parse_root_args(argv, prog=prog, doc=doc).root

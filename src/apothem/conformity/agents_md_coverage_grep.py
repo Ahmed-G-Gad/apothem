@@ -171,7 +171,14 @@ _PYTHON_SUFFIX: Final[str] = ".py"
 
 @dataclass(frozen=True)
 class Finding:
-    """One stale present per-folder agent-companion file."""
+    """One stale present per-folder agent-companion file.
+
+    Attributes:
+        surface: The stale file, relative to the root.
+        kind: The kind of drift.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     surface: str
     kind: str
@@ -183,11 +190,17 @@ class Finding:
 class GrepResult:
     """Aggregated coverage result for a single sweep."""
 
+    # The validator's name.
     grep: str
+    # The folder it inspected.
     root: str
+    # How many folders count as meaningful.
     folders_inspected: int
+    # True when git history could be read.
     freshness_checked: bool
+    # The verdict.
     passed: bool
+    # One entry per stale file.
     findings: list[Finding] = field(default_factory=list)
     # Why the freshness check could not finish (a git command ran past its
     # limit, or git refused the checkout); None otherwise.
@@ -256,17 +269,18 @@ def _rel_posix(path: Path, root_resolved: Path) -> str | None:
 def meaningful_folders(root: Path) -> list[str]:
     """Enumerate the meaningful-folder set under ``root``.
 
-    Pre-conditions: ``root`` is the repository root (or a subtree).
-    Post-conditions: returns the sorted, deduplicated POSIX-relative folder
-    paths (``.`` denotes the root) that satisfy rule (A) or rule (B) and pass
-    the constant exclusions. A folder inside a nested git checkout (a
-    worktree, a submodule, a nested clone) belongs to another repository and is
-    never listed. Re-running over an unchanged tree yields the identical set —
-    the enumeration is the single source of truth the presence/freshness check
-    and the documentation convention both consume.
+    A folder counts when it satisfies rule (A) or rule (B) and passes the
+    constant exclusions. A folder inside a nested git checkout (a worktree, a
+    submodule, a nested clone) belongs to another repository and is never
+    listed. The freshness check and the documentation convention both read this
+    one list, and an unchanged tree always gives the same one.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
-        The sorted folder paths, relative to *root*.
+        The folder paths, sorted, without duplicates, with ``/`` between their parts and
+        relative to *root*; ``.`` is the root itself.
     """
     root_resolved = root.resolve()
     folders: set[str] = set()
@@ -352,10 +366,11 @@ def _is_partial_clone(root: Path) -> bool:
 class _History:
     """What one read of the history under a root found.
 
-    ``times`` maps each path, relative to the root, to the commit time of the
-    newest commit that touched it. ``deleted`` holds the paths that commit
-    deleted. ``root_is_top`` is True when the root is the top folder of the
-    repository's work tree.
+    Attributes:
+        times: Each path, relative to the root, with the commit time of the newest
+            commit that touched it.
+        deleted: The paths that commit deleted.
+        root_is_top: True when the root is the top folder of the repository's work tree.
     """
 
     times: dict[str, int]
@@ -502,15 +517,15 @@ def _owning_folder(file_posix: str, folder_set: frozenset[str]) -> str:
 def check(root: Path) -> GrepResult:
     """Enumerate meaningful folders; flag only present, stale companions.
 
-    Pre-conditions: ``root`` is the repository root (or an arbitrary subtree).
-    Post-conditions: under the root-only convention, a meaningful folder
-    without a per-folder ``AGENTS.md`` is never a finding — absence passes.
-    ``result.passed`` is True iff (when git history is available) no *present*,
-    committed per-folder companion is stale relative to its folder's
-    directly-contained artifacts; it is always True when git history is
-    unavailable. A git command past its time limit, or a git that refused the
-    repository, is not missing history: ``passed`` is False and
-    ``check_error`` names the command.
+    Agent guidance lives in the root ``AGENTS.md``, so a folder without a file
+    of its own is never a finding. The report passes when no committed file of a
+    folder is stale next to what the folder directly holds, and always when
+    there is no git history to compare with. A git command past its time limit,
+    or a git that refused the repository, is not missing history: the report
+    then fails and ``check_error`` names the command.
+
+    Args:
+        root: The repository root, or another folder to inspect.
 
     Returns:
         The report; ``freshness_checked`` is False when there was no history to read.
@@ -585,6 +600,7 @@ def check(root: Path) -> GrepResult:
 
 
 def _main(argv: list[str]) -> int:
+    """Check the root that *argv* names, print the report, return the exit code."""
     root = parse_root_args(argv, prog=GREP_NAME, doc=__doc__).root
     result = check(root)
     # Advisory posture: exit 0 on findings so the sweep never silent-blocks by

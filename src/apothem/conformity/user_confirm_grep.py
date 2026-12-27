@@ -37,7 +37,13 @@ RULE_ANCHOR: Final[str] = "M5 authority-inquiry §10"
 
 @dataclass(frozen=True)
 class Finding:
-    """One placeholder occurrence in the artifact body."""
+    """One placeholder that waits for the user's answer.
+
+    Attributes:
+        line: The line, counted from 1.
+        match: The text that matched.
+        rule: The rule the finding cites.
+    """
 
     line: int
     match: str
@@ -45,12 +51,11 @@ class Finding:
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content; return a structured result.
+    """Find placeholders in *content* that wait for the user's answer.
 
-    Pre-conditions: `content` is the artifact body about to be emitted.
-    Post-conditions: `result.passed` is True iff zero placeholders were found.
-    Failure mode: malformed UTF-8 raises `UnicodeDecodeError` at the read site,
-    not here — this function operates on already-decoded text.
+    Args:
+        content: The file's text.
+        path: The file the text belongs to, or None for stdin.
 
     Returns:
         The report, with one finding per placeholder.

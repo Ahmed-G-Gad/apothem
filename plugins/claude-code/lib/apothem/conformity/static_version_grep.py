@@ -127,7 +127,14 @@ DYNAMIC_VERSION_MARKERS: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True)
 class Finding:
-    """One static-version site discovered in the project."""
+    """One place that writes the version out instead of looking it up.
+
+    Attributes:
+        site_class: The kind of place: README, site configuration or runtime module.
+        path: The file, relative to the root.
+        detail: What is wrong, in one sentence.
+        rule: The rule the finding cites.
+    """
 
     site_class: str
     path: str
@@ -137,16 +144,15 @@ class Finding:
 
 @dataclass(frozen=True)
 class GrepResult:
-    """Matcher report for a single sweep of this validator.
+    """The report on the places that show the version."""
 
-    Pre-conditions: ``findings`` holds this module's frozen ``Finding``
-    dataclasses. Post-conditions: ``passed`` is ``True`` exactly when
-    ``findings`` is empty; :meth:`to_json` emits the serialised payload.
-    """
-
+    # The validator's name.
     grep: str
+    # The project root it inspected.
     path: str | None
+    # The verdict.
     passed: bool
+    # One entry per problem.
     findings: list[Finding] = field(default_factory=list)
     # Version-bearing sites read (README, site config, runtime module); the
     # command-line entry stamps it on the report as ``inspected``.
@@ -281,14 +287,15 @@ def _check_runtime_version(root: Path, findings: list[Finding]) -> int:
 
 
 def check(root: Path) -> GrepResult:
-    """Walk the three version-bearing site classes; return a structured result.
+    """Check that each place that shows the version looks it up.
 
-    Pre-conditions: ``root`` is the project root (the directory holding
-    ``pyproject.toml`` or its closest ancestor).
-    Post-conditions: ``result.passed`` is True iff every inspected site
-    resolves dynamically (README badges hit shields.io dynamic endpoints,
-    docs config derives version from package metadata, runtime
-    ``__version__`` calls ``importlib.metadata.version`` or equivalent).
+    The three kinds are the README badges, which must use the dynamic endpoints
+    of shields.io, the site configuration, which must take the version from the
+    package metadata, and the runtime ``__version__``, which must call
+    ``importlib.metadata.version`` or an equivalent.
+
+    Args:
+        root: The project root, the folder that holds ``pyproject.toml``.
 
     Returns:
         The report; ``inspected`` is the number of sites read.
@@ -309,9 +316,8 @@ def check(root: Path) -> GrepResult:
 def main(root: Path) -> int:
     """Run the check over *root* and print the report.
 
-    Pre-conditions: ``root`` is the repository root to inspect.
-    Post-conditions: the JSON report, stamped with ``inspected``, is written
-    to stdout.
+    Args:
+        root: The project root.
 
     Returns:
         :data:`EXIT_PASS` when the sweep passed, otherwise :data:`EXIT_FAIL`, which
