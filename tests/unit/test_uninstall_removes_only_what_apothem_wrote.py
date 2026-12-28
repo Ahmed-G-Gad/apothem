@@ -834,7 +834,7 @@ def test_a_folder_the_quotes_cannot_carry_gets_the_steps_in_words() -> None:
     from apothem.harnesses._shared import install_driver_datahome as datahome
 
     # The apostrophe ends single quotes; the $ expands inside double quotes.
-    gone = "/work/it's $site"
+    gone = str(Path("/work/it's $site"))
 
     message = datahome._release_steps(Path("/x/.apothem"), "grok_build", gone)
 
