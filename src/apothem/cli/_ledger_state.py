@@ -63,8 +63,9 @@ def missing_projects(entry: HarnessRegistryEntry) -> list[Path]:
         entry: The harness. One that installs into the home folder has none.
 
     Returns:
-        The folders, as recorded; empty when the ledger cannot be read, which the
-        caller's own ledger check reports.
+        The folders, as recorded. One the system will not look into is left out.
+        Empty when the ledger cannot be read, which the caller's own ledger check
+        reports.
     """
     if entry.scope != "project":
         return []
@@ -72,7 +73,18 @@ def missing_projects(entry: HarnessRegistryEntry) -> list[Path]:
         roots = install_ledger.installed_roots(entry.package_key)
     except (install_ledger.LedgerError, OSError):
         return []
-    return [Path(root) for root in roots if not Path(root).exists()]
+    return [Path(root) for root in roots if _is_gone(root)]
+
+
+def _is_gone(folder: str) -> bool:
+    """Return True when *folder* is not there, False when that cannot be told."""
+    try:
+        Path(folder).stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except (OSError, ValueError):
+        return False
+    return False
 
 
 def ledger_problem(harness_id: str, *, writing: bool) -> _CliUserError | None:

@@ -8,6 +8,7 @@ from the install record, so the uninstall and doctor go by that.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import pytest
 from click.testing import CliRunner
 
 from apothem.cli import main
+from apothem.cli._ledger_state import missing_projects
 from apothem.lib import install_ledger
 from apothem.lib.harness_registry import get_harness_entry, iter_harness_entries
 from apothem.lib.user_settings import USER_SETTINGS
@@ -104,6 +106,136 @@ def test_a_second_uninstall_finds_nothing(home: Path, tmp_path: Path) -> None:
 
     assert result.exit_code == 0
     assert "kiro is not installed; nothing to remove." in result.output
+
+
+def _uninstall(tool: str, project: Path):  # type: ignore[no-untyped-def]
+    return _run("uninstall", "--harness", tool, "--project", str(project), "--yes")
+
+
+def test_a_note_in_a_folder_made_again_stays(home: Path, tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    _installed("kiro", project)
+    shutil.rmtree(project)
+    note = project / ".apothem" / "memory" / "MEMORY.md"
+    note.parent.mkdir(parents=True)
+    note.write_text("mine\n", encoding="utf-8")
+
+    result = _uninstall("kiro", project)
+
+    assert result.exit_code == 0, result.output
+    assert note.read_text(encoding="utf-8") == "mine\n"
+    assert "kept your entries in" in " ".join(result.output.split())
+
+
+def test_an_uninstall_with_its_files_in_place_removes_the_stores(
+    home: Path, tmp_path: Path
+) -> None:
+    project = tmp_path / "project"
+    _installed("kiro", project)
+    note = project / ".apothem" / "memory" / "MEMORY.md"
+    note.write_text("mine\n", encoding="utf-8")
+
+    assert _uninstall("kiro", project).exit_code == 0
+
+    assert not note.parent.exists()
+
+
+def _stores_in_home() -> None:
+    result = _run("profile", "set", "workspace.scope", "user-home")
+    assert result.exit_code == 0, result.output
+
+
+def test_a_note_in_the_home_stays_after_its_project_was_deleted(
+    home: Path, tmp_path: Path
+) -> None:
+    _stores_in_home()
+    project = tmp_path / "project"
+    _installed("gemini-cli", project)
+    note = home / ".apothem" / "memory" / "mine.md"
+    note.write_text("mine\n", encoding="utf-8")
+    shutil.rmtree(project)
+    (check,) = _missing(json.loads(_run("doctor", "--json").output))
+    assert check["harness"] == "gemini-cli"
+
+    result = _uninstall("gemini-cli", project)
+
+    assert result.exit_code == 0, result.output
+    assert note.read_text(encoding="utf-8") == "mine\n"
+    assert not (home / ".apothem" / "contexts").exists()
+    assert _missing(json.loads(_run("doctor", "--json").output)) == []
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "geteuid") or os.geteuid() == 0,
+    reason="needs a folder this account may not open",
+)
+def test_a_project_the_system_will_not_open_is_not_called_deleted(
+    home: Path, tmp_path: Path
+) -> None:
+    project = tmp_path / "closed" / "project"
+    project.parent.mkdir()
+    _installed("kiro", project)
+    project.parent.chmod(0)
+    try:
+        assert _run("doctor", "--json").exit_code == 0
+        typo = _uninstall("kiro", tmp_path / "typo")
+    finally:
+        project.parent.chmod(0o755)
+    assert "The project folder does not exist." in typo.output
+
+
+@pytest.mark.parametrize("error", [PermissionError(13, "x"), OSError(5, "x")])
+def test_a_folder_that_cannot_be_looked_at_is_not_missing(
+    error: OSError, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = tmp_path / "project"
+    _installed("kiro", project)
+    shutil.rmtree(project)
+    entry = get_harness_entry("kiro")
+    assert missing_projects(entry) == [project]
+    stat = Path.stat
+
+    def refuse(path: Path, **kwargs: bool) -> os.stat_result:
+        if path == project:
+            raise error
+        return stat(path, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", refuse)
+
+    assert missing_projects(entry) == []
+
+
+@pytest.mark.skipif(os.name == "nt", reason="making a link needs a permission there")
+def test_a_deleted_project_is_found_after_its_parent_became_a_link(
+    home: Path, tmp_path: Path
+) -> None:
+    parent = tmp_path / "parent"
+    parent.mkdir()
+    project = parent / "project"
+    _installed("kiro", project)
+    parent.rename(tmp_path / "moved")
+    parent.symlink_to(tmp_path / "moved")
+    shutil.rmtree(tmp_path / "moved" / "project")
+
+    result = _uninstall("kiro", project)
+
+    assert result.exit_code == 0, result.output
+    assert not install_ledger.installed_roots("kiro")
+
+
+def test_a_damaged_record_is_not_reported_as_nothing_installed(
+    home: Path, tmp_path: Path
+) -> None:
+    project = tmp_path / "project"
+    _installed("kiro", project)
+    install_ledger.ledger_path("kiro").write_text("not a record\n", encoding="utf-8")
+    shutil.rmtree(project)
+    project.mkdir()
+
+    result = _uninstall("kiro", project)
+
+    assert result.exit_code == 1
+    assert "is not installed" not in result.output
 
 
 def _missing(payload: dict[str, list[dict[str, str]]]) -> list[dict[str, str]]:

@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "apothem uninstall 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "87fbdbfd49fdfe1b"
+sourceHash: "28eda84740f78982"
 ---
 
 移除 Apothem 为某一个工具或全部工具安装的内容。你添加或编辑过的文件会保留，但有[一个例外](#卸载移除什么)。
@@ -75,6 +75,9 @@ apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
 你也可以手动删除这些文件夹。
+
+如果你删除或清空了安装 Apothem 的文件夹，卸载会保留这些文件夹中含有条目的那些，并用
+`Warning:` 列出它们。
 
 ### 链接
 

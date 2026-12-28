@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "apothem uninstall コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "87fbdbfd49fdfe1b"
+sourceHash: "28eda84740f78982"
 ---
 
 1 つのハーネス、またはすべてのハーネスについて、Apothem がインストールしたものを削除します。あなたが追加または編集したファイルは残ります。ただし、[例外が 1 つ](#アンインストールで削除されるもの)あります。
@@ -61,6 +61,8 @@ apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
 フォルダーは手作業で削除することもできます。
+
+Apothem をインストールしたフォルダーを削除または空にした場合、アンインストールは、これらのうち記録が入っているフォルダーを残し、`Warning:` でその名前を示します。
 
 ### リンク
 

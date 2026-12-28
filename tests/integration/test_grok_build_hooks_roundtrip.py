@@ -336,11 +336,15 @@ def test_operator_entries_and_keys_survive_install_update_and_uninstall(
     assert not _support(project).exists()
 
 
-def test_uninstall_restores_a_file_that_had_no_hooks(tmp_path: Path) -> None:
+@pytest.mark.parametrize("hooks", [{}, {"hooks": {}}])
+def test_uninstall_leaves_no_empty_hooks_key(
+    hooks: dict[str, object], tmp_path: Path
+) -> None:
     project = _project(tmp_path)
     operator = {"version": 1, "x-team": "platform"}
+    before = json.dumps({**operator, **hooks}, indent=2) + "\n"
     _file(project).parent.mkdir(parents=True, exist_ok=True)
-    _file(project).write_text(json.dumps(operator, indent=2) + "\n", encoding="utf-8")
+    _file(project).write_text(before, encoding="utf-8")
 
     _adapter().install({}, project=project)
     assert len(_ours(_load(project))) == 1

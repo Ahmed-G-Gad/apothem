@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -113,7 +114,8 @@ def _on_record(
     """Return True while an install of *adapter* is recorded, its files there or not.
 
     A project folder deleted by hand takes the install's own files with it, but
-    not what the install put in the user's home. Only the record knows of that.
+    not what the install put in the user's home. Only the record knows of that. A
+    record that cannot be read counts, so that the caller's ledger check reports it.
     """
     root = _install_root(harness_id, adapter, project_root, output_path)
     if root is None:
@@ -123,11 +125,14 @@ def _on_record(
             active_install_records(package_key_for_public_id(harness_id), root=root)
         )
     except (LedgerError, OSError):
-        return False
+        return True
 
 
 def _project_to_uninstall(project: str | None) -> Path | None:
     """Resolve ``--project``, which may name a folder that is gone.
+
+    Returns:
+        The folder; one that is gone is spelled as its install recorded it.
 
     Raises:
         _CliUserError: When the folder is unusable, or is gone and no install is
@@ -138,9 +143,14 @@ def _project_to_uninstall(project: str | None) -> Path | None:
     except _CliUserError as exc:
         if project is None or exc.code != "project.not_found":
             raise
-        gone = Path(project).expanduser().resolve(strict=False)
-        if any(gone in missing_projects(e) for e in _pkg.iter_harness_entries()):
-            return gone
+        # As typed, then with its links followed: a folder above may have become a
+        # link since the install recorded the path.
+        typed = Path(os.path.abspath(Path(project).expanduser()))  # noqa: PTH100
+        names = (typed, typed.resolve(strict=False))
+        for entry in _pkg.iter_harness_entries():
+            for folder in missing_projects(entry):
+                if folder in names:
+                    return folder
         raise
 
 

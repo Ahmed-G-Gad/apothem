@@ -61,6 +61,7 @@ from apothem.cli._stray_begin_report import (
     stray_begin_note,
     stray_begin_paths,
 )
+from apothem.harnesses._shared.install_driver_datahome import stores_in_home
 from apothem.harnesses._shared.install_driver_sharedlock import writes_user_level
 from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import HarnessRegistryEntry
@@ -465,14 +466,16 @@ def _check_missing_projects(
 ) -> None:
     """Name each install whose project folder is gone while its home files stay.
 
-    Only for a harness whose project install also writes in the user's home. The
-    folder can be on a drive that is not connected, so this is information.
+    Only one that also wrote in the user's home, which some harnesses always do and
+    any does when the profile puts the data stores there. The folder can be on a
+    drive that is not connected, so this is information.
     """
     key = entry.package_key
-    if not writes_user_level(key) and key not in USER_SETTINGS:
-        return
+    always = writes_user_level(key) or key in USER_SETTINGS
     name = entry.public_id
     for folder in missing_projects(entry):
+        if not always and not stores_in_home(key, folder):
+            continue
         command = inline_command("uninstall", harness=name, project=folder)
         checks.append(
             _check(

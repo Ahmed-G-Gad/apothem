@@ -256,8 +256,51 @@ def stores_with_entries(home: Path) -> tuple[Path, ...]:
     return tuple(found)
 
 
+def own_files_gone(
+    record: install_ledger.LedgerRecord, root: Path, *, removed: Collection[str] = ()
+) -> bool:
+    """Tell whether nothing the install wrote under *root* is there any more.
+
+    The user deleted that folder, or emptied it. A data store in its place, or in
+    the home, may then be the user's alone, so an uninstall keeps one with entries.
+
+    Args:
+        record: The install.
+        root: The folder it was installed in.
+        removed: Paths the caller has just removed or reported, which count as there.
+
+    Returns:
+        True when no file of the record under *root* is left.
+    """
+    base = _normalized(root)
+    own = [
+        target.path
+        for target in record.targets
+        if _within_allowed_root(_normalized(Path(target.path)), base)
+    ]
+    return not any(path in removed or os.path.lexists(path) for path in own)
+
+
+def stores_in_home(package_key: str, root: Path) -> bool:
+    """Tell whether the install at *root* keeps its data stores in the home.
+
+    Args:
+        package_key: The harness's package key.
+        root: The project folder it is installed in, as recorded.
+
+    Returns:
+        True for the home, False for the project folder.
+
+    Raises:
+        LedgerError: The ledger is damaged.
+        OSError: The ledger cannot be opened.
+    """
+    record = install_ledger.current_install_record(package_key, root=root)
+    return not _same_path(_data_home_for(record, root=root).parent, root)
+
+
 def kept_stores_warning(home: Path, kept: Collection[Path]) -> MaterializationResult:
-    """Warn that a rollback kept some of the user's data.
+    """Warn that a rollback or an uninstall kept some of the user's data.
 
     Args:
         home: The data home.
@@ -306,8 +349,8 @@ def _remove_data_home(
       in place so any user ``plans/`` survives. Each removed child is copied
       into the Apothem backup root first, so the data stays recoverable.
       A store listed in *keep* is left as it is: a rollback passes the ones with
-      entries of the user's (see :func:`stores_with_entries`); an uninstall
-      passes none.
+      entries of the user's (see :func:`stores_with_entries`), and so does an
+      uninstall whose own files are gone (see :func:`own_files_gone`).
 
     Returns ``None`` when no data store exists (nothing to remove) or the home
     path falls outside the write boundary (see :func:`_store_boundary`).
