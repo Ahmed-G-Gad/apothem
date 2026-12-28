@@ -7,8 +7,9 @@ metadata:
 
 # Releases
 
-**State on 2026-12-26:** the latest release is v2.0.0 (2026-12-26), on GitHub, npm and the Visual Studio
-Marketplace. The channel smoke test passed on every channel. #355 and #356 followed it.
+**State on 2026-12-28:** the latest release is v2.0.0 (2026-12-26), on GitHub, npm and the Visual Studio
+Marketplace. The next one is 3.0.0, because `adopt` is a breaking change. The npm and Marketplace pages show the
+README of the release, so only a new release refreshes them.
 
 The runbook is `site/content/docs/runbooks/release-cycle.mdx`. These steps come on top of it.
 
@@ -18,7 +19,7 @@ The runbook is `site/content/docs/runbooks/release-cycle.mdx`. These steps come 
    schedule, so nothing else runs it.
 2. On a `release/vX.Y.Z` branch, run `scripts/release/bump_version.py X.Y.Z --date YYYY-MM-DD`. It needs
    `npm ci --prefix site`. In `SECURITY.md`, add by hand the tag-table row and the previous minor's support row.
-   Earlier releases also had a blog post, blog index entries in 12 languages, and updates to `CITATION.cff` and
+   A release also has a blog post, blog index entries in 12 languages, and updates to `CITATION.cff` and
    `SECURITY-INSIGHTS.yml`.
 3. Open a pull request titled `chore(release): cut vX.Y.Z`. Squash it, pinned to the full head commit.
 4. Dispatch `codeql.yml` and `conformity.yml` on the squash commit, because path filters skip a release commit.
@@ -39,8 +40,6 @@ The `release` environment holds three jobs. The maintainer approves each one, fo
    badge one release behind.
 6. When npm and the Marketplace serve the version (about six minutes for 2.0.0), dispatch `channel-smoke.yml` and
    expect every channel to pass.
-7. Merge a pull request that updates `_LATEST_RELEASE` and `_LATEST_RELEASE_DIGESTS` in
-   `tests/unit/test_template_digests.py`. Until then `release-preflight` fails every other pull request.
 
 Publishing uses OIDC, so the repository holds no publishing secret. The variable `VSCODE_MARKETPLACE_READY` must
 stay `true`, or the Marketplace publish is skipped without an error. Ask the maintainer before publishing an
@@ -50,7 +49,7 @@ advisory or requesting a CVE.
 
 - **2027-03-15:** the first harness discovery target (Claude Code, `mcp_servers`) is overdue after this day, and CI
   fails until it is renewed.
-- **2027-03-21:** the last day four harness pins read on 2026-12-21 are within the 90-day limit. The others were read
-  on 2026-12-22 and 2026-12-26.
+- **2027-03-22:** the last day the Claude Code pin, read on 2026-12-22, is within the 90-day limit. The other pins
+  follow from 2027-03-27.
 - Check any date: `python scripts/dev/validate_harness_convention_pins.py --harnesses-root src/apothem/harnesses
   --today YYYY-MM-DD`.
