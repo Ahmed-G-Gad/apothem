@@ -2,7 +2,7 @@
 title: "Proteksi branch"
 description: "Proteksi branch Apothem pada main: pengaturan yang aktif, pemeriksaan status wajib, dan pemeriksaan yang masih akan ditambahkan."
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 `main` dilindungi oleh aturan proteksi branch klasik GitHub; repositori ini tidak memiliki ruleset. Pengaturan di bawah adalah yang aktif, dibaca dari GitHub API pada 2026-12-22. Pengaturan yang direncanakan tetapi belum diterapkan hanya muncul di bawah [Perubahan pemelihara yang tertunda](#perubahan-pemelihara-yang-tertunda).
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`, job `coverage` | Sama seperti `quality`. |
 | `Require Signed-off-by` | `dco.yml`, job `dco` | Tanpa filter `paths`. |
 
-Di Windows, `quality` menjalankan pengujian tiap versi Python dalam dua paruh, `quality / windows-latest / py<ver> / shard 1 of 2` dan `shard 2 of 2`. Kedua paruh itu sendiri tidak wajib: `quality-windows` melaporkan konteks wajib dan lulus hanya jika setiap sel `quality` lulus, sehingga satu sel yang gagal membuat keenam konteks Windows merah.
+Di Windows, `quality` menjalankan pengujian tiap versi Python dalam tiga bagian, `quality / windows-latest / py<ver> / shard 1 of 3` sampai `shard 3 of 3`. Ketiga bagian itu sendiri tidak wajib: `quality-windows` melaporkan konteks wajib dan lulus hanya jika setiap sel `quality` lulus, sehingga satu sel yang gagal membuat keenam konteks Windows merah.
 
 Tidak ada hal lain yang menjadi gerbang merge. Itu termasuk CodeQL, Scorecard, dan pip-audit.
 

@@ -2,7 +2,7 @@
 title: "ब्रांच प्रोटेक्शन"
 description: "main पर Apothem का ब्रांच प्रोटेक्शन: लाइव सेटिंग्स, ज़रूरी status checks, और अभी जोड़ी जानी बाकी जाँचें।"
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 `main` एक क्लासिक GitHub ब्रांच प्रोटेक्शन नियम से सुरक्षित है; रिपॉज़िटरी में कोई ruleset नहीं है। नीचे की सेटिंग्स लाइव हैं, 2026-12-22 को GitHub API से पढ़ी गईं। जो सेटिंग सोची गई है पर लागू नहीं हुई, वह सिर्फ़ [मेंटेनर के लंबित बदलाव](#मेंटेनर-के-लंबित-बदलाव) के नीचे दिखती है।
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`, job `coverage` | `quality` जैसा ही। |
 | `Require Signed-off-by` | `dco.yml`, job `dco` | कोई `paths` फ़िल्टर नहीं। |
 
-Windows पर `quality` हर Python संस्करण के टेस्ट दो हिस्सों में चलाता है, `quality / windows-latest / py<ver> / shard 1 of 2` और `shard 2 of 2`। ये हिस्से खुद ज़रूरी नहीं हैं: `quality-windows` ज़रूरी contexts रिपोर्ट करता है और तभी पास होता है जब हर `quality` cell पास हो, इसलिए एक विफल cell सभी छह Windows contexts को लाल कर देता है।
+Windows पर `quality` हर Python संस्करण के टेस्ट तीन हिस्सों में चलाता है, `quality / windows-latest / py<ver> / shard 1 of 3` से `shard 3 of 3` तक। ये हिस्से खुद ज़रूरी नहीं हैं: `quality-windows` ज़रूरी contexts रिपोर्ट करता है और तभी पास होता है जब हर `quality` cell पास हो, इसलिए एक विफल cell सभी छह Windows contexts को लाल कर देता है।
 
 और कुछ भी मर्ज को नहीं रोकता। इसमें CodeQL, Scorecard और pip-audit शामिल हैं।
 

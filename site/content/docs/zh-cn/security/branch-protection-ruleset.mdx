@@ -2,7 +2,7 @@
 title: "分支保护"
 description: "Apothem main 分支的保护：现行设置、必需状态检查，以及尚待添加的检查。"
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 `main` 由经典的 GitHub 分支保护规则保护；仓库没有任何 ruleset。下面的设置是现行设置，于 2026-12-22 从 GitHub API 读取。已计划但未应用的设置只出现在[待维护者处理的变更](#待维护者处理的变更)下。
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`，作业 `coverage` | 与 `quality` 相同。 |
 | `Require Signed-off-by` | `dco.yml`，作业 `dco` | 没有 `paths` 过滤器。 |
 
-在 Windows 上，`quality` 把每个 Python 版本的测试分成两半运行：`quality / windows-latest / py<ver> / shard 1 of 2` 和 `shard 2 of 2`。这两半本身不是必需项：`quality-windows` 报告必需上下文，且只有当每个 `quality` 单元格都通过时才通过，因此一个单元格失败就会让全部六个 Windows 上下文变红。
+在 Windows 上，`quality` 把每个 Python 版本的测试分成三部分运行：`quality / windows-latest / py<ver> / shard 1 of 3` 到 `shard 3 of 3`。这三部分本身不是必需项：`quality-windows` 报告必需上下文，且只有当每个 `quality` 单元格都通过时才通过，因此一个单元格失败就会让全部六个 Windows 上下文变红。
 
 没有其他东西能卡住合并，包括 CodeQL、Scorecard 和 pip-audit。
 

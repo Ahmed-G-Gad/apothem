@@ -2,7 +2,7 @@
 title: "Proteção de branch"
 description: "Proteção de branch do Apothem em main: as configurações em vigor, as verificações de status obrigatórias e as verificações ainda a adicionar."
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 `main` é protegido por uma regra clássica de proteção de branch do GitHub; o repositório não tem rulesets. As configurações abaixo são as em vigor, lidas da API do GitHub em 2026-12-22. Uma configuração planejada, mas não aplicada, aparece só em [Mudanças pendentes do mantenedor](#mudanças-pendentes-do-mantenedor).
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`, job `coverage` | O mesmo que `quality`. |
 | `Require Signed-off-by` | `dco.yml`, job `dco` | Sem filtro `paths`. |
 
-No Windows, `quality` executa os testes de cada versão do Python em duas metades, `quality / windows-latest / py<ver> / shard 1 of 2` e `shard 2 of 2`. As metades em si não são obrigatórias: `quality-windows` informa os contextos obrigatórios e só passa quando todas as células de `quality` passaram, então uma célula que falha deixa vermelhos os seis contextos do Windows.
+No Windows, `quality` executa os testes de cada versão do Python em três partes, de `quality / windows-latest / py<ver> / shard 1 of 3` a `shard 3 of 3`. As partes em si não são obrigatórias: `quality-windows` informa os contextos obrigatórios e só passa quando todas as células de `quality` passaram, então uma célula que falha deixa vermelhos os seis contextos do Windows.
 
 Nada mais controla um merge. Isso inclui CodeQL, Scorecard e pip-audit.
 
