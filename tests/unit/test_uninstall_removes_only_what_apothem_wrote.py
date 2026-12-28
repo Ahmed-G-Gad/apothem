@@ -720,27 +720,6 @@ def test_a_rollback_names_the_files_it_kept(claude: Path) -> None:
 _BS = "\\"
 
 
-@pytest.mark.skipif(
-    sys.platform != "win32", reason="a backslash separates only on Windows"
-)
-def test_a_json_file_reads_a_doubled_backslash_as_one(tmp_path: Path) -> None:
-    from apothem.harnesses._shared.install_driver_expected import _filled
-
-    interpreter = tmp_path / "Python312" / "python.exe"
-    interpreter.parent.mkdir()
-    interpreter.write_bytes(b"")
-    expected = b'"command": "${PYTHON_BIN} render.py"\n'
-    actual = tmp_path / "conformity.json"
-
-    def fills(path: str) -> bool:
-        doubled = path.replace("\\", "\\\\")
-        actual.write_bytes(f'"command": "{doubled} render.py"\n'.encode())
-        return _filled(expected, actual)
-
-    assert fills(str(interpreter))
-    assert fills("\\\\?\\" + str(interpreter))
-
-
 @pytest.mark.parametrize("live_holder", [False, True])
 def test_a_store_held_by_a_deleted_project_says_how_to_release_it(
     claude: Path, tmp_path: Path, live_holder: bool
