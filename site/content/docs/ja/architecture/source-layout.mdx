@@ -2,7 +2,7 @@
 title: "ソースの構成"
 description: "Apothem が src/ レイアウトを使う理由と、ツリーの構成。"
 machineTranslated: true
-sourceHash: "2a7b8db58633afa0"
+sourceHash: "521006a72ff38930"
 ---
 
 Apothem が提供するものはすべて、[PyPA の src レイアウト](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)に従って `src/apothem/` 配下にあります。`import apothem` は `src/` がパスにある場合にのみ動作するため、無関係なフォルダーから作業ツリーを誤ってインポートすることはありません。また、sdist と wheel には提供するものだけが入ります。
@@ -28,7 +28,7 @@ src/apothem/
     templates/      plan and ledger templates
 ```
 
-Python コードは `audit/`、`benchmarks/`、`cli/`、`conformity/`、`harnesses/`、`hooks/`、`lib/`、`statuslines/` にあります。その他のフォルダーには、アダプターがインストールするコンテンツがあります。各フォルダーの `README.md` に、そのフォルダーでの作業方法が書いてあります。
+Python コードは `benchmarks/`、`cli/`、`conformity/`、`harnesses/`、`hooks/`、`lib/`、`statuslines/` にあります。その他のフォルダーには、アダプターがインストールするコンテンツがあります。各フォルダーの `README.md` に、そのフォルダーでの作業方法が書いてあります。
 
 ### CLI コマンド
 

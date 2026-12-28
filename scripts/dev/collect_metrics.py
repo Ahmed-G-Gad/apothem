@@ -13,7 +13,7 @@ Output (``--out``, default stdout), ``schema_version: 1``:
   over ``src/apothem`` (``--coverage-json``); ``coverage_lines`` gives the
   statement-only figure beside it. ``coverage_floors`` holds each
   package's floor: the engine's is ``[tool.coverage.report] fail_under`` and
-  the others come from ``[tool.coverage.package-floors]`` in ``pyproject.toml``.
+  the other comes from ``[tool.coverage.package-floors]`` in ``pyproject.toml``.
   ``--check-floors`` exits 1 when a measured package is below its floor.
 * ``always_on_bytes`` / ``always_on_files`` — for each of the registered
   harnesses: ``profile init`` and ``install --harness <h> --project <p>`` into
