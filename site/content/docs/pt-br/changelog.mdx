@@ -139,6 +139,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   of the file, one made under another path to the same folder included, and keeps the record of
   each file that still holds Apothem's block.
 - **An uninstall keeps the frontmatter of a file you own,** such as `AGENTS.md`.
+- **An uninstall works after you delete the project folder.** `apothem uninstall --project` accepts a
+  folder that is gone and removes what the install put in your home folder: skills, rules, templates
+  and a tool setting. `apothem doctor` names each such install and the command.
+- **An uninstall for Grok Build leaves `.cursor/hooks.json` as you wrote it.** A file of yours without
+  a `hooks` entry has none afterwards.
+- **`install.ps1` and `update.ps1` leave your PowerShell session as it was,** also when you run them
+  through a pipe, press `Ctrl+C` or the run stops early.
 - **A file saved with CRLF line endings keeps them** through an install, an update and an uninstall.
 - **An install warns when a viewer would show its block as code,** which happens below a code block
   you left open. It also names a second block of Apothem's in a code block, and a numbered fix says
