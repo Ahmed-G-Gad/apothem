@@ -13583,8 +13583,6 @@ Operational bodies live at the (Companion Sub-Rule Anchor) sibling rule, demand-
 | `private/` | Notes and files that must never be committed (below). |
 | `support/`, `providers/`, `backups/`, `ui-design/` | Installed support files, provider configs, backups, design records. |
 
-Apothem's own repository also generates `.audit/` (the scan results of `src/apothem/audit/`, gitignored and rebuilt on demand). It is build output of this repository, not a workspace folder.
-
 **Reviews with no suite.** A review, audit, test, evaluation or sweep command, or a skill that keeps working notes (`ecosystem-audit`, `secret-rotation`), writes into the suite it is given or the one the session is working in. With neither, it writes to one review folder, `plans/<YYYY-MM-DD>-review-<slug>/`: the UTC date it started and a short name for what is reviewed. That folder stands for the suite everywhere a command says "the consuming suite":
 
 - findings and working notes go in its `_inputs/`, reports in its `_outputs/`, under the names the command gives;

@@ -101,7 +101,7 @@ class TestIsExcluded:
         assert cov.is_excluded(Path("tests/conformity/plain_language/fail/README.md"))
 
     def test_an_ordinary_source_folder_is_governed(self) -> None:
-        assert not cov.is_excluded(Path("src/apothem/audit/README.md"))
+        assert not cov.is_excluded(Path("src/apothem/lib/README.md"))
 
 
 class TestShippedFiles:

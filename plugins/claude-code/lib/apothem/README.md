@@ -8,7 +8,6 @@
 
 | Child | Holds |
 |-------|-------|
-| [`audit/`](audit/) | Inventory and drift scanners that map the ecosystem and surface staleness, leakage, and convention findings. |
 | [`benchmarks/`](benchmarks/) | Per-class performance benchmark drivers (hooks, tests, agents, install, ecosystem sweep). |
 | [`cli/`](cli/) | The `apothem` command-line surface, shared flags, JSON formatter, propagation loader, and shell completions. |
 | [`conformity/`](conformity/) | Pre-emission conformity validators — the gate orchestrator plus mechanical `*_grep` matchers and the link checker. |

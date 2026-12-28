@@ -1,7 +1,7 @@
 """Collect the per-commit metrics artifact the CI ``metrics`` job uploads.
 
 Why this exists. A few numbers tell whether a change helped or hurt: the
-coverage of the conformity gate and the audit tools, the context each harness
+coverage of the engine and the conformity gate, the context each harness
 always carries, the start-up time of the command line and the time the hooks
 take. This script measures them on every CI run and writes one JSON document,
 so a change for the worse shows up as a changed number.
@@ -9,7 +9,7 @@ so a change for the worse shows up as a changed number.
 Output (``--out``, default stdout), ``schema_version: 1``:
 
 * ``coverage`` — line + branch coverage percent per package (``engine``,
-  ``conformity``, ``audit``) from a ``coverage json`` report of a run measured
+  ``conformity``) from a ``coverage json`` report of a run measured
   over ``src/apothem`` (``--coverage-json``); ``coverage_lines`` gives the
   statement-only figure beside it. ``coverage_floors`` holds each
   package's floor: the engine's is ``[tool.coverage.report] fail_under`` and

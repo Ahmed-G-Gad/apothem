@@ -919,7 +919,7 @@ jobs:
           python -m coverage json --fail-under=0 -o coverage-all.json
       - name: Collect metrics and enforce package coverage floors
         # Floors: [tool.coverage.report] fail_under (engine) and
-        # [tool.coverage.package-floors] (conformity, audit) in pyproject.toml.
+        # [tool.coverage.package-floors] (conformity) in pyproject.toml.
         # Every other figure is recorded, not gated; a null names its reason.
         run: |
           python scripts/dev/collect_metrics.py \

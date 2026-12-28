@@ -30,7 +30,6 @@ harness-native configuration for the registered adapters, driven by the
 | Signed releases | shipped | Every GitHub Release carries signed artifacts, an SBOM and build provenance |
 | `/plan` and `/research` pipelines | shipped | The staged spec, generate, review and execute planning pipeline, plus the thirteen-stage research pipeline |
 | Audit commands and the hardening loop | shipped | On-demand code, security, architecture, UX, accessibility, docs, dependency, supply-chain and threat-model audits, wrapped by the `/elevate --scope security` hardening loop |
-| Audit and drift-review infrastructure | shipped | Inventory and drift scanners behind the audit commands |
 | Conformity gate | shipped | Validators for naming, code craft, hedging and binding reciprocity over every materialized surface, with behavior-diff goldens locking each adapter's output |
 | Durable memory and opt-in continuous learning | shipped | A persistent memory tier and an opt-in learning loop that carry confirmed conventions across sessions |
 | npm / npx distribution | shipped | `npx @ahmed-g-gad/apothem` runs any `apothem` command from the published package |

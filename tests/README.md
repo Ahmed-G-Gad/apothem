@@ -128,7 +128,7 @@ Known gaps:
 
 - folders that `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `HERMES_HOME`, `LOCALAPPDATA` or `XDG_CONFIG_HOME` move away from their default names, outside the home or inside it: a copied test that inherits `XDG_CONFIG_HOME=~/xdg` writes OpenCode's folder `~/xdg/opencode` with no refusal;
 - the hook state folder (`~/.local/state/apothem`, `%LOCALAPPDATA%\apothem`, `CLAUDE_PLUGIN_DATA`);
-- programs that are not Python (`pwsh`, the shell installers, `git`), and the developer tools (`plugin_tree`, the audit writers);
+- programs that are not Python (`pwsh`, the shell installers, `git`), and the developer tools (such as `plugin_tree`);
 - a checkout that itself sits inside a protected folder (under `~/.claude`, say): its Apothem writes are refused during tests;
 - on Linux and macOS, a second path to a protected folder that is not a link: no file identity is compared there, so a bind mount of the home (a container that mounts it at `/workspace/home`, say) and a case-insensitive Linux mount (an ext4 folder with `casefold` on, a CIFS share), where a name in other letter case is the same folder, are judged by their spelling;
 - on Linux and macOS, a path that climbs out of a link with `..` (`<link>/../.claude/x`): it is judged by its spelling, not by where the system would put it;
