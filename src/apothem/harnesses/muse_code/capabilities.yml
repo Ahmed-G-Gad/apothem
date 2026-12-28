@@ -6,15 +6,15 @@
 # install's block) and warns when a project AGENTS.md or CLAUDE.md hides it.
 # Skills and command skills install at the shared user-level ~/.agents/skills/
 # and the rules and templates corpus at ~/.config/apothem/. MCP is the
-# operator-owned `mcp_servers` block of the user settings.json; Apothem names it
-# and authors no entries. No agents (unknown keys are documented as invalid
-# for JSON definitions and undocumented for Markdown files, and no tool names
-# are documented) and no hooks (no documented hook file schema). The vendor docs are pinned in STANDARD-CONVENTION-PIN.md
-# (snapshot-date 2026-12-21); the model is the user's choice, never
-# adapter-authored.
+# operator-owned `mcpServers` block of the user settings.json (older form
+# `mcp_servers`, never both) or a trusted project's .mcp.json; Apothem names it
+# and authors no entries. No agents (no page lists the tool names an agent file
+# takes) and no hooks (no page gives the hook file schema). The vendor docs are
+# pinned in STANDARD-CONVENTION-PIN.md (snapshot-date 2026-12-28); the model is
+# the user's choice, never adapter-authored.
 
 mcp_servers:
-  - user-scope-~/.config/muse/settings.json#mcp_servers-operator-owned
+  - user-scope-~/.config/muse/settings.json#mcpServers-operator-owned
 # Operator-owned MCP surface: the adapter recognizes it but authors no entries.
 mcp_servers_authored: false
 sub_agent_dispatch: false
@@ -44,26 +44,25 @@ agent_memory_surface: "<repo>/.agents/memory/ and two user-level scopes (MEMORY.
 # Commands ship as skills in ~/.agents/skills/ with the shared skill emission, so
 # the bytes are the same whichever adapter writes the folder: version, updated
 # and portability fold under the standard `metadata` map, and the other source
-# keys stay top-level. Muse Code's docs name a skill by its folder
-# (`<skill-id>/SKILL.md`) and name no SKILL.md frontmatter key. Reading
-# `description` is inferred from the skill list Muse Code matches tasks against;
-# how it treats every key is the open question recorded in
-# STANDARD-CONVENTION-PIN.md.
+# keys stay top-level. Muse Code's own validator knows every key; allowed-tools
+# is advisory there and grants and limits nothing (Muse Code 1.5.5, run
+# 2026-12-27; see STANDARD-CONVENTION-PIN.md).
 conversion_losses:
   commands:
     name: "filename"
     description: "native:description"
-    argument-hint: "ignored"
-    disable-model-invocation: "ignored"
+    argument-hint: "native:argument-hint"
+    disable-model-invocation: "native:disable-model-invocation"
     allowed-tools: "ignored"
     version: "native:metadata.version"
     updated: "native:metadata.updated"
     portability: "native:metadata.portability"
 # Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
-# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
-# up by the user), via-mcp (no native tool; an MCP server the user adds can
-# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
-# "Browser and Computer Use".
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server or
+# plugin, set up by the user), via-mcp (no native tool; an MCP server the user
+# adds can supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use". The desktop feature starts with /computer-use on;
+# its setup text covers macOS, and no page names the platforms.
 computer_use:
   browser: "via-mcp"
-  desktop: "via-mcp"
+  desktop: "built-in"

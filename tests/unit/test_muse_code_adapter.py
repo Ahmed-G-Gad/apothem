@@ -317,4 +317,4 @@ def test_capabilities_name_the_operator_owned_mcp_block() -> None:
     assert capabilities["mcp_servers_authored"] is False
     mcp = capabilities["mcp_servers"]
     assert isinstance(mcp, list)
-    assert any("mcp_servers" in str(e) for e in mcp)
+    assert any("#mcpServers" in str(e) for e in mcp)

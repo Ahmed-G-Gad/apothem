@@ -44,25 +44,27 @@ agent_memory_surface: "<agent workspace>/MEMORY.md and USER.md (vendor-managed; 
 # What each source frontmatter key becomes in a converted cohort (see
 # tests/unit/test_conversion_losses.py for the value vocabulary). Commands land
 # as SKILL.md under .apothem/support/skills/, which skills.load.extraDirs lists.
-# TODO(clarify): the skills page lists OpenClaw's optional SKILL.md frontmatter
-# keys (#optional-frontmatter-keys, read 2026-11-03, re-read 2026-11-28), but every key stays
-# "ignored" (kept as text, not shown to be read) until a change maps each
-# Apothem key to what OpenClaw does with it.
+# The skills page (read 2026-12-27) documents name, description,
+# disable-model-invocation and user-invocable; `openclaw skills list --json`
+# (2026.12.22) shows the skills with disable-model-invocation as not visible to
+# the model. It lists none of the other keys.
 conversion_losses:
   commands:
-    name: "ignored"
-    description: "ignored"
+    name: "native:name"
+    description: "native:description"
     argument-hint: "ignored"
-    disable-model-invocation: "ignored"
+    disable-model-invocation: "native:disable-model-invocation"
     allowed-tools: "ignored"
     version: "ignored"
     updated: "ignored"
     portability: "ignored"
 # Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
-# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
-# up by the user), via-mcp (no native tool; an MCP server the user adds can
-# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server or
+# plugin, set up by the user), via-mcp (no native tool; an MCP server the user
+# adds can supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
 # "Browser and Computer Use".
 computer_use:
   browser: "built-in"
-  desktop: "via-mcp"
+  # macOS through the app; Windows and Linux through the bundled cua-computer
+  # plugin, off until enabled.
+  desktop: "built-in"

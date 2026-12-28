@@ -27,7 +27,6 @@ from typing import Final
 _PACKAGE: Final[str] = __name__
 
 _COMPATIBILITY_MATRIX_NAME: Final[str] = "compatibility-matrix.yaml"
-_HANDOFF_MANIFEST_NAME: Final[str] = "handoff-manifest.yaml"
 _PROFILE_EXAMPLE_NAME: Final[str] = "profile.example.yaml"
 _PROFILE_MINIMAL_NAME: Final[str] = "profile.minimal.yaml"
 
@@ -67,11 +66,6 @@ def resource_path(name: str) -> Path:
 def compatibility_matrix_path() -> Path:
     """Path to the harness compatibility matrix."""
     return resource_path(_COMPATIBILITY_MATRIX_NAME)
-
-
-def handoff_manifest_schema_path() -> Path:
-    """Path to the plan-pipeline handoff-manifest schema."""
-    return resource_path(_HANDOFF_MANIFEST_NAME)
 
 
 def profile_example_path() -> Path:
@@ -140,7 +134,6 @@ __all__ = [
     "command_schema_path",
     "compatibility_matrix_path",
     "context_fragment_schema_path",
-    "handoff_manifest_schema_path",
     "learning_signal_schema_path",
     "memory_record_schema_path",
     "output_style_schema_path",

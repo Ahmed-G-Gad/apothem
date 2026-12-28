@@ -45,7 +45,7 @@ for _path in (_REPO_ROOT / "src" / "apothem" / "_vendor", _REPO_ROOT / "src"):
 
 import yaml  # noqa: E402
 
-from apothem.harnesses._shared.install_driver_converters import (  # noqa: E402
+from apothem.harnesses._shared.install_driver_skill_emission import (  # noqa: E402
     _installed_reference_note,
     claude_code_skill_text,
 )

@@ -4,7 +4,7 @@
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-03 %%
 %% provenance: commands/plan-review.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-review invoked/] --> Found{Any suite under .apothem/plans/?}
     Found -->|no| NoSuite[STOP — no suite yet · recommend /plan-spec]

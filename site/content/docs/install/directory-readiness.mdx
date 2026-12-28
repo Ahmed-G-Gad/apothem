@@ -72,13 +72,15 @@ reviewer would look at both.
 ## OpenAI's plugin directory
 
 The plugin in `plugins/apothem/` is a skill and its logo
-([submit plugins](https://developers.openai.com/codex/submit-plugins)).
+([submit plugins](https://developers.openai.com/plugins/deploy/submission)).
 
 | Needs | State |
 |---|---|
-| A plugin `.zip` uploaded through the submission portal, five positive and three negative test cases, and release notes | Waiting on the publisher, who submits. |
+| A plugin `.zip` uploaded through the submission portal | Waiting on the publisher, who submits. |
+| A short description of at most 30 characters, a long description and the list of capabilities | Ready. |
+| A mark that the plugin needs the user's computer | Ready. The manifest sets `requires_local_executor`, because the skill runs a command. |
 | Logo and display name | Ready. The plugin card shows "Apothem" with the 512 px logo and the release version. |
-| Website, support, privacy and terms URLs | Optional for a skills-only plugin. The website URL is set; the others wait on the same pages as above. |
+| Website, support, privacy and terms URLs | The website URL is set. The [guidelines](https://developers.openai.com/plugins/plugin-guidelines) (4.1) ask every plugin for a published privacy policy, which waits on the same page as above. The form leaves the other two optional for a skills-only plugin. |
 | No lifecycle hooks in the plugin | Ready. The plugin carries none; hooks reach the tool through `apothem install`. |
 
 ## Google's extension gallery
@@ -116,7 +118,7 @@ folder `apothem install --harness antigravity` writes.
 | `version` | Ready. |
 | `suggestedPrompts`, up to three starter prompts (recommended; the publishing steps also ask for it) | Ready: one each for planning, review and research. |
 | A square `logo` inside the plugin and a `README.md` | Ready. The logo is an SVG with a 10% clear margin. |
-| `agy plugin validate` with no errors | Not run on this manifest. With the Antigravity CLI installed, install Apothem, then run `agy plugin validate --strict` on the plugin folder that the [Antigravity](/docs/harnesses/antigravity) page names. |
+| `agy plugin validate` with no errors | Met. `agy plugin validate --strict` (CLI 1.6, 2026-12-27) gave no error and no warning on an installed plugin. To repeat it, install Apothem, then run it on the plugin folder that the [Antigravity](/docs/harnesses/antigravity) page names. |
 | The intake form | Waiting on the publisher, who submits. |
 
 ## Kiro registry
@@ -126,8 +128,8 @@ public GitHub repository.
 
 | Needs | State |
 |---|---|
-| A power with its `plugin.json` | Not offered. Apothem ships no power; its Kiro files come from `apothem install`. |
-| A form with a name, an email and the publisher terms | The publisher's to fill in, once there is a power. |
+| A power with its `plugin.json` | Met. `plugins/apothem/plugin.json` has the keys Kiro asks for, and `kiro-cli powers install <path to plugins/apothem>` accepted the folder (CLI 3.14, 2026-12-27). It holds one skill that runs `apothem install`. |
+| A form with a name, an email and the publisher terms | Waiting on the publisher, who submits. |
 
 ## Hermes plugin catalog
 
@@ -136,7 +138,8 @@ A plugin is listed by a pull request with one catalog file
 
 | Needs | State |
 |---|---|
-| A `plugin.yaml` and an entry point at a pinned commit, passing `hermes plugins validate` | Not offered. Apothem ships no Hermes plugin; its skills and files come from `apothem install`. |
+| A plugin with a root `plugin.json`, at a pinned commit, passing `hermes plugins validate` | Ready. `plugins/apothem/` passed it with the Hermes CLI 1.1 on 2026-12-27. It holds one skill, which runs `apothem install`. |
+| A pull request with one catalog file: the repository, the full commit id and the folder `plugins/apothem` | Waiting on the publisher, who submits. |
 
 ## ClawHub
 
@@ -146,7 +149,7 @@ OpenClaw's registry takes skills, and plugins in several formats
 | Needs | State |
 |---|---|
 | A supported manifest: `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, or a root `plugin.json` with one of the `$schema` addresses that page lists | Ready. The skill bundle in `plugins/apothem/` has `.codex-plugin/plugin.json`. |
-| `clawhub package validate` and a `--dry-run` publish | Not run. Neither uploads anything. From the repository root, with the [ClawHub CLI](https://docs.openclaw.ai/clawhub/cli) installed: `clawhub package validate plugins/apothem`, then `clawhub package publish plugins/apothem --family bundle-plugin --dry-run`. |
+| A `--dry-run` publish, which uploads nothing | Passed with ClawHub CLI 0.28 on 2026-12-27: `clawhub package publish plugins/apothem --family bundle-plugin --name apothem --version <version> --dry-run`. `clawhub package validate` is only for a plugin with a `package.json` or an `openclaw.plugin.json`. |
 | An account signed in with `clawhub login` | Waiting on the publisher, who submits. |
 
 ## Grok Build Marketplace
@@ -156,10 +159,10 @@ A plugin is submitted as a public repository and reviewed by hand
 
 | Needs | State |
 |---|---|
-| A root `plugin.json`, or `.cursor-plugin/plugin.json`; for a repository with several plugins, `.cursor-plugin/marketplace.json` | Ready. The marketplace file at the root points at `plugins/apothem/`, which has its own `.cursor-plugin/plugin.json`. |
+| A root `plugin.json`, or `.cursor-plugin/plugin.json`; for a repository with several plugins, `.cursor-plugin/marketplace.json` | Ready. The marketplace file at the root points at `plugins/apothem/`, which has its own `.cursor-plugin/plugin.json`. `.grok-plugin/marketplace.json` does the same for the terminal app. |
 | A unique name, a description and a `README.md` | Ready. |
 | A logo inside the plugin, by relative path | Ready. |
-| Tested in Grok Build itself | Not run. |
+| Tested in Grok Build itself | Validated and installed with the terminal app, Grok 2.0, on 2026-12-27. Not run in the desktop app. |
 | The repository's address, sent on the publish page | Waiting on the publisher, who submits. |
 
 ## GitHub Copilot's awesome-copilot marketplace
@@ -171,7 +174,7 @@ This marketplace is built in to Copilot CLI. An outside plugin is proposed with 
 |---|---|
 | A `plugin.json` at the plugin's root, in a public repository; a path inside it is allowed | Ready. `plugins/apothem/` has one. |
 | A release tag with its full commit id, a version, a license and keywords | Ready from a published release. |
-| Installs through Copilot CLI with at least one component | The plugin has one skill, at the path the check reads. The install itself was not run. To try it, set `COPILOT_HOME` to an empty folder, then run `copilot plugin install ./plugins/apothem` and `copilot plugin list` ([plugin commands](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)). |
+| Installs through Copilot CLI with at least one component | Installed with Copilot CLI 1.0 on 2026-12-27: one skill. To repeat it, set `COPILOT_HOME` to an empty folder, make a folder that holds a copy of `plugins/apothem/` and a `marketplace.json` that lists it, then run `copilot plugin marketplace add <folder>`, `copilot plugin install apothem@<marketplace name>` and `copilot plugin list` ([plugin commands](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)). |
 | The issue form | Waiting on the publisher, who submits. |
 
 ## Directories with no public way in

@@ -17,7 +17,6 @@ import pytest
 import yaml
 
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver_converters import _native_skill_emission
 from apothem.harnesses._shared.install_driver_layout import (
     ANNOUNCEMENT_HEADING,
     REFERENCE_NOTE_HEADING,
@@ -27,6 +26,9 @@ from apothem.harnesses._shared.install_driver_layout import (
 from apothem.harnesses._shared.install_driver_shared import (
     SHARED_EMISSION,
     SHARED_TOPLEVEL_KEYS,
+)
+from apothem.harnesses._shared.install_driver_skill_emission import (
+    _native_skill_emission,
 )
 from apothem.lib import propagation
 from apothem.lib.frontmatter import field_value, split_frontmatter
@@ -150,7 +152,13 @@ def test_the_apothem_keys_move_under_metadata(installed: _Installed) -> None:
     )
     metadata = front["metadata"]
     assert isinstance(metadata, dict)
-    assert set(metadata) <= {"version", "updated", "archetype", "portability"}
+    assert set(metadata) <= {
+        "version",
+        "updated",
+        "archetype",
+        "portability",
+        "short-description",
+    }
     assert all(isinstance(value, str) for value in metadata.values())
     assert "user-invocable" in front or "userInvocable" not in front
 

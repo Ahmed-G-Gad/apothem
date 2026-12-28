@@ -2,7 +2,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-22
+- Snapshot date: 2026-12-27
+- Snapshot note (2026-12-27): the skills, commands, sub-agents, rules, output-styles, status-line, extension and tools pages were read, with the headless, hooks, settings, memory and extension-releasing pages at v0.32.0 (published 2026-12-26). `qwen` 0.32.0 installed the extension, listed the install's four hooks and reported no hook problem. Found: a skill's tool list is a session grant, sub-agents take `maxTurns`, the tool names `web_search` and `web_fetch`, and folders for rules and output styles (see Skills and the section after it). Arguments inside `!{...}` arrive shell-escaped as one word, so the `/apothem` command asks the model to run the shell tool instead.
 - Snapshot note (settings page, 2026-12-25): the settings page was read in full; the latest npm release was 0.31.1. The keys the adapter writes (`general.gitCoAuthor.commit`, `general.gitCoAuthor.pr`, `mcpServers` and the hooks) agree with it. Added: the `QWEN_HOME` limit below, the permission-rule names (Skills) and the compaction settings (Long Context and Compaction).
 - Snapshot note (2026-12-22): the Qwen Code v0.30.9 source (tag commit `07cb75e1f5f832789a375628bdbe96a836738a66`, published 2026-12-20) was compared with v0.29.0 for the files under Vendor Sources, and its hooks page (`docs/users/features/hooks.md`) and commands page were read at that tag. The skill keys, the skill folders, the extension command folder and the 23 hook events are unchanged. Changes found: new hook behaviour, and hook matcher names the next CLI refuses (see Hook Events below). Every other page keeps its 2026-11-28 reading.
 - Snapshot note (2026-11-28): refreshed against `qwenlm.github.io/qwen-code-docs` (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`) and the Qwen Code source. The 2026-10-02 adapter changes followed these pages: hook timeouts are written in seconds, the hook interpreter path is quoted, and the extension's `/apothem` command is Markdown, since TOML commands are deprecated. The 2026-10-24 refresh re-checked skills and hooks against the Qwen Code v0.26.0 source: a skill's tool allow-list is the `allowedTools` array, skills are also read from `.agents/skills/`, and hooks have 22 events (see Skills and Hook Events below). The 2026-11-28 refresh re-read every cited page (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`, tools introduction, web search) and the Qwen Code v0.29.0 source (tag commit `e67a8f7b`, published 2026-11-28). Changed since 2026-10-24: hooks now have 23 events (`FileChanged` was added), and the skill `user-invocable` key is confirmed hyphenated in both the skills page and `parseUserInvocableField`, which settles the earlier `TODO(clarify)` (see Skills and Hook Events below). The tools pages restore a built-in `web_search` (see Web-Fetch below). Previous 2026-10-24, 2026-10-03.
@@ -90,15 +91,18 @@
 
 ## Vendor Sources
 
-All retrieved 2026-11-28; the source files at v0.30.9 read 2026-12-22.
+All retrieved 2026-11-28 unless a line says otherwise; the source files at v0.30.9 read 2026-12-22.
 
 - <https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/> (settings file locations, `context.fileName`, which the adapter does not set, `mcpServers`; page last updated 2026-11-15)
 - <https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/core/src/utils/memory-constants.ts> (the default context files, `QWEN.md` then `AGENTS.md`; a `context.fileName` name or list replaces both; read 2026-12-25)
 - <https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/memory.md> (Qwen Code also reads a repository's `AGENTS.md`; auto memory, on by default, and `/remember`, `/forget`, `/dream`; read 2026-12-25)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/commands/> (Markdown commands in `~/.qwen/commands/` and `.qwen/commands/`; TOML deprecated with a migration prompt; page last updated 2026-11-15)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/> (MCP: `mcpServers` in user or project `settings.json`, `command` / `httpUrl` / `url` transports; page last updated 2026-10-19)
-- <https://qwenlm.github.io/qwen-code-docs/en/users/features/sub-agents/> (sub-agents: Markdown+YAML in `.qwen/agents/` and `~/.qwen/agents/`, `tools` and `disallowedTools` keys; page last updated 2026-11-13)
-- <https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/> (skills; page last updated 2026-10-19)
+- <https://qwenlm.github.io/qwen-code-docs/en/users/features/sub-agents/> (sub-agents: Markdown+YAML in `.qwen/agents/` and `~/.qwen/agents/`, `tools`, `disallowedTools` and `maxTurns` keys; read 2026-12-27)
+- <https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/> (skills; read 2026-12-27)
+- <https://github.com/QwenLM/qwen-code/blob/v0.32.0/docs/users/features/headless.md> (what a one-shot run needs to load a skill; read 2026-12-27)
+- <https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/> (rules folders and `paths:`; read 2026-12-27)
+- <https://qwenlm.github.io/qwen-code-docs/en/users/features/status-line/> and <https://qwenlm.github.io/qwen-code-docs/en/users/features/output-styles/> (read 2026-12-27)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/> (hook events, matchers, timeouts in seconds, `CLAUDE_PROJECT_DIR`)
 - <https://github.com/QwenLM/qwen-code/blob/v0.30.9/docs/users/features/hooks.md> (the same page at the pinned tag: hook output per event, `onFailure`, `if`, `hooks.disabled`)
 - <https://github.com/QwenLM/qwen-code/pull/18960> and <https://github.com/QwenLM/qwen-code/pull/18971> (the tool names the next CLI refuses in settings; read 2026-12-22)
@@ -121,19 +125,16 @@ Pinned to the Qwen Code v0.30.9 source (tag commit
 2026-12-22, and the skills page (last updated 2026-10-19), retrieved 2026-11-28.
 First pinned to v0.26.0 on 2026-10-24.
 
-- Tool allow-list key: `SKILL.md` frontmatter only. Qwen Code reads the
-  camelCase `allowedTools` key, and its value must be a YAML array of strings;
-  any other shape throws `"allowedTools" must be an array`
-  (`parseAllowedToolsField` in `packages/core/src/skills/types.ts`). The
-  hyphenated `allowed-tools` key written for other agents is ignored (the skills
-  page says so, and neither `types.ts` nor `skill-manager.ts` mentions it). The
-  `native_skills` install mode therefore rewrites each skill's `allowed-tools`
-  string as an `allowedTools` list (`lib/qwen_skill_frontmatter.py`); a plain key
-  rename would leave a string that Qwen Code rejects.
-- Not changed: sub-agent files keep `tools` and `disallowedTools` in Qwen Code's
-  tool names, Markdown commands carry only `description`, and `settings.json`
-  holds no allow-list key. No vendor evidence at this snapshot says any of them
-  reads `allowedTools`.
+- Tool list: Qwen Code reads the camelCase `allowedTools` key as a YAML list and
+  ignores `allowed-tools`. The list is a grant, not a limit: when a skill loads,
+  each entry becomes an allow rule for the rest of the session, in the syntax of
+  `permissions.allow`, and in a one-shot `qwen -p` run the model cannot load a
+  skill with `allowedTools` or `hooks` unless a rule such as `Skill(name)` allows
+  it (headless page at v0.32.0, read 2026-12-27). The `native_skills` install
+  mode therefore writes no tool list: every skill loads without a rule, and
+  Qwen Code asks before a web search or a helper as it does anywhere else.
+- Sub-agent files keep `tools` and `disallowedTools` in Qwen Code's tool names,
+  where a list is a limit; Markdown commands carry only `description`.
 - Discovery roots: `SKILL_PROVIDER_CONFIG_DIRS = ['.qwen', '.agents']`
   (`packages/core/src/config/storage.ts`), joined with the project root and with
   the home directory. Qwen Code reads `<project>/.qwen/skills/`,
@@ -146,24 +147,28 @@ First pinned to v0.26.0 on 2026-10-24.
   another adapter wrote to `~/.agents/skills/` (the Codex adapter does). A stale
   comment in `skill-manager.ts` orders the roots `.qwen > .agent > .cursor`; the
   array is what runs. `.claude/skills` is not a default root.
-- Entry syntax: Apothem carries each `allowedTools` entry as the source writes
-  it, including pattern entries such as `Bash(git status *)`. The settings page
-  (read 2026-12-25) says permission rules accept `Bash`, `Read`, `Edit`, `Write`,
-  `Grep`, `Glob`, `WebFetch`, `Agent` and `Skill` as names for Qwen Code's own
-  tools and take patterns such as `Bash(git *)`. It also says the `allowedTools`
-  of a skill from `skills.directories` become session allow rules.
-  `TODO(clarify)`: the page does not say that a skill in `~/.qwen/skills/` is
-  read the same way, and no run has confirmed it.
-- User-invocable key: checked 2026-11-28, source unchanged at v0.30.9. Qwen Code reads only the hyphenated
-  `user-invocable` key (`parseUserInvocableField` in
-  `packages/core/src/skills/types.ts` reads `frontmatter['user-invocable']`,
-  accepts `true`/`false` or their strings, and defaults to user-invocable), and
-  the skills page lists the same key. The source corpus writes camelCase
-  `userInvocable`, which Qwen Code ignores, so a skill marked
-  `userInvocable: false` still appears in Qwen Code's `/` picker until the
-  `native_skills` mode renames the key, as the Claude Code emission already
-  does. The skills page also reads `disable-model-invocation`, which the corpus
-  already writes hyphenated.
+- User-invocable key: Qwen Code reads `user-invocable`, which hides a skill from
+  the `/` picker when it is `false` (`parseUserInvocableField` in
+  `packages/core/src/skills/types.ts` and the skills page, re-read 2026-12-27).
+  The `native_skills` mode writes that name for the source's `userInvocable`. The
+  skills page also reads `disable-model-invocation`, which the corpus writes
+  hyphenated.
+
+## Rules, Status Line and Output Styles
+
+Read 2026-12-27.
+
+- Rules folders: `~/.qwen/rules/` (or `$QWEN_HOME/rules/`) and, in a trusted
+  workspace, `<project>/.qwen/rules/`, with their subfolders. A rule without a
+  `paths:` list is part of the system prompt from the first request; one with
+  `paths:` joins once a tool call reads or edits a matching file. An extension's
+  `rules/` folder may hold only rules with `paths:`.
+- What Apothem does: its rules stay reference files under
+  `~/.qwen/.apothem/support/rules/`, named by the block in `QWEN.md`, and the
+  install writes nothing to `~/.qwen/rules/`.
+- Status line: a `statusLine` object under `ui` in `~/.qwen/settings.json` runs a
+  command. Output styles: Markdown files in `~/.qwen/output-styles/`. Apothem
+  writes neither.
 
 ## Hook Events
 
@@ -264,9 +269,9 @@ artifact to its Qwen-native shape (Markdown+YAML commands/agents, `.qwen/skills/
 | Artifact class | Persists extension-alone? | Mechanism / limit |
 |---|---|---|
 | Context anchor (rules-as-text) | Yes | `QWEN.md` is loaded as session context by the manifest's `contextFileName`; it now embeds the core engineering disciplines (Plans-Locality, Authority hygiene, Definitiveness, Production-ready, Plain-language) so those directives persist as context text. |
-| Commands | Bootstrap only | The bundled `/apothem` command (`qwen-commands/apothem.md`, Markdown with a `description` frontmatter key) persists; it shells `npx @ahmed-g-gad/apothem`. The full converted command cohort (`~/.qwen/commands/`) requires `apothem install`, and the engine converts it to the Markdown+YAML shape. Qwen Code documents TOML commands as deprecated and shows a migration prompt when it finds one, so the Qwen extension no longer reads the Gemini TOML file. |
-| Skills | No — requires `apothem install` | The extension manifest bundles no skills; `~/.qwen/skills/*/SKILL.md` lands only via the engine, with each `allowed-tools` string written as an `allowedTools` list. |
-| Rules (as native primitive) | No — platform limit | Qwen Code has no native rules-directory primitive; Apothem rules persist as the `QWEN.md` context text above, or as the CLI-installed `~/.qwen/.apothem/support/rules/` reference tree. |
+| Commands | Bootstrap only | The bundled `/apothem` command (`qwen-commands/apothem.md`, Markdown with a `description` frontmatter key) persists; it has the model run `npx @ahmed-g-gad/apothem` with the shell tool, which asks first. The full converted command cohort (`~/.qwen/commands/`) requires `apothem install`, and the engine converts it to the Markdown+YAML shape. Qwen Code documents TOML commands as deprecated and shows a migration prompt when it finds one, so the Qwen extension no longer reads the Gemini TOML file. |
+| Skills | No — requires `apothem install` | The extension manifest bundles no skills; `~/.qwen/skills/*/SKILL.md` lands only via the engine, without a tool list. |
+| Rules (as native primitive) | No | The extension carries no rules folder. Apothem rules persist as the `QWEN.md` context text above, or as the CLI-installed `~/.qwen/.apothem/support/rules/` reference tree; the install does not use the native `~/.qwen/rules/`. |
 | Hooks | No — requires `apothem install` | The adapter's materializer authors the native `settings.json` `hooks` block (SessionStart, PreToolUse, Stop, all among Qwen Code's 23 events); the extension manifest bundles none, so hooks land only via the engine run. Hook helper material lands under `~/.qwen/.apothem/support/hooks/`. |
 | MCP servers | No — requires `apothem install` | The adapter's materializer projects the profile's MCP inventory into the native `settings.json` `mcpServers` block; the extension manifest authors no MCP entries, so they land only via the engine run. |
 | Tools / settings | No — requires `apothem install` | `~/.qwen/settings.json` is materializer-rendered by the engine (co-author switches, hooks, MCP); the extension manifest writes none of it. |

@@ -1,6 +1,6 @@
 ---
 name: apothem
-description: Install and manage the Apothem shared profile across AI assistant harnesses from Codex or Grok Build. Use when the operator asks to install, verify, update, or uninstall Apothem, or to sync their shared rules / skills / hooks / slash-commands / MCP-server profile into Codex, Grok Build or another supported tool.
+description: Install and manage the Apothem shared profile across AI assistant harnesses. Use when the operator asks to install, verify, update, or uninstall Apothem, or to sync their shared rules / skills / hooks / slash-commands / MCP-server profile into Codex, Grok Build or another supported tool.
 ---
 
 # Apothem
@@ -21,7 +21,8 @@ the `click` and `rich` packages, on the `PATH`):
 - `npx @ahmed-g-gad/apothem@2.0.0 update --harness codex` — refresh to the current profile.
 - `npx @ahmed-g-gad/apothem@2.0.0 uninstall --harness codex` — remove the files the install wrote.
 
-In Grok Build, use `--harness grok-build` in place of `--harness codex`.
+In another tool, put its name in place of `codex`: `grok-build`, `hermes`, `kiro` or
+`open-claw`. For `grok-build` and `kiro`, add `--project .` in your project folder.
 
 Pass `--harness all --project .` from your project folder to sync every supported tool at once. Every install backs
 up existing targets first. The matching uninstall removes only the files

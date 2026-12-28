@@ -10,9 +10,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from apothem.harnesses._shared.install_driver_converters import (
+from apothem.harnesses._shared.install_driver_skill_emission import (
     _native_skill_emission,
     claude_code_skill_text,
+    short_description,
 )
 from apothem.lib.claude_skill_frontmatter import (
     METADATA_KEYS,
@@ -151,10 +152,11 @@ def test_user_invocable_rename_composes_with_the_fold() -> None:
     assert fields["metadata"] == {"version": "1"}
 
 
-def test_other_harnesses_keep_the_source_keys() -> None:
+def test_other_harnesses_get_the_source_with_the_native_key_name() -> None:
     text = _doc('name: "x"\nversion: "1"\nuserInvocable: false\n')
-    for harness in ("opencode", "codex", "grok-build"):
-        assert _native_skill_emission(harness, text)[0] == text
+    native = _doc('name: "x"\nversion: "1"\nuser-invocable: false\n')
+    for harness in ("opencode", "codex", "kimi_code"):
+        assert _native_skill_emission(harness, text)[0] == native
 
 
 def _unfold(emitted: str) -> dict[str, object]:
@@ -180,6 +182,43 @@ def test_corpus_fold_keeps_every_key_and_value(path: Path) -> None:
     metadata = fields["metadata"]
     assert isinstance(metadata, dict)
     assert all(isinstance(v, str) for v in metadata.values())
+    short = metadata.pop("short-description")
+    assert short == short_description(str(fields["description"]))
     assert list(metadata) == [k for k in METADATA_KEYS if k in metadata]
-    assert _unfold(emitted) == _load(source)
+    unfolded = _unfold(emitted)
+    assert unfolded.pop("short-description") == short
+    assert unfolded == _load(source)
     assert emitted.endswith(split_frontmatter(source)[1])  # type: ignore[index]
+
+
+@pytest.mark.parametrize(
+    ("description", "short"),
+    [
+        (
+            "Tests one unit: edges, failures. Use for 'write tests' or 'cover x'.",
+            "Tests one unit. Use for 'write tests'.",
+        ),
+        (
+            "Writes a report (cited), then a PDF. Use for 'write up'. Slides: deck.",
+            "Writes a report. Use for 'write up'.",
+        ),
+        (
+            "Takes a defect to a fix: size, reproduce. Manual only.",
+            "Takes a defect to a fix: size, reproduce.",
+        ),
+        ("One sentence", "One sentence."),
+    ],
+)
+def test_the_short_description_keeps_the_first_request(
+    description: str, short: str
+) -> None:
+    """Muse Code shows it in place of a description that it would cut."""
+    assert short_description(description) == short
+
+
+def test_the_first_map_entries_are_the_given_ones() -> None:
+    text = _doc('name: "x"\nversion: "1"\n')
+    folded = fold_apothem_metadata(text, {"short-description": 'Say "x": y'})
+    assert folded == _doc(
+        'name: "x"\nmetadata:\n  short-description: "Say \\"x\\": y"\n  version: "1"\n'
+    )

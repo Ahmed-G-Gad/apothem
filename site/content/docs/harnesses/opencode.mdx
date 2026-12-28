@@ -35,6 +35,10 @@ apothem install --harness opencode
   reads a `.env` file. An `allow` rule in a helper would switch that question off and
   override a stricter rule of yours, so Apothem writes none. Helpers follow your
   `permission` settings.
+- **Skills to start yourself.** OpenCode 2 does not offer them to the model. OpenCode 1 does
+  ([skills](https://opencode.ai/v1/docs/skills/)). To hide one there, add a `deny` rule for
+  it under `permission.skill`.
+- **Names left out:** Apothem's `goal`, because OpenCode 2 has its own `/goal`.
 - **Keep nothing of yours in `~/.config/opencode/apothem/rules/`.** Every install and
   update deletes each file there that Apothem did not write. It is saved under
   `~/.apothem/backups/` first, but that copy goes once 10 newer backup sets exist.

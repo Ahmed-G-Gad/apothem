@@ -55,6 +55,7 @@ _JSON_MANIFESTS: list[tuple[str, tuple[str, ...]]] = [
     ("plugins/apothem/.codex-plugin/plugin.json", ()),
     # The Grok Build marketplace file and the plugin manifest it points at.
     (".cursor-plugin/marketplace.json", ("metadata",)),
+    (".grok-plugin/marketplace.json", ("metadata",)),
     ("plugins/apothem/.cursor-plugin/plugin.json", ()),
     ("src/apothem/harnesses/antigravity/templates/plugin.json", ()),
     ("package.json", ()),

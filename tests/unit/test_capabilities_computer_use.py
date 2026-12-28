@@ -26,11 +26,11 @@ _VALUES = frozenset(
 )
 _SECTION = "## Browser and Computer Use"
 
-#: The phrase each value takes on an English harness page.
+#: The phrases each value may take on an English harness page.
 _PAGE_WORDS = {
-    "built-in": "built in",
-    "vendor-mcp": "the vendor's MCP server",
-    "via-mcp": "an MCP server you add",
+    "built-in": ("built in",),
+    "vendor-mcp": ("the vendor's MCP server", "the vendor's plugins"),
+    "via-mcp": ("an MCP server you add",),
 }
 
 
@@ -115,4 +115,5 @@ def test_english_page_has_the_line(harness_id: str) -> None:
         assert "not apply" in lines[0], harness_id
         return
     for surface in ("browser", "desktop"):
-        assert _PAGE_WORDS[declared[surface]] in lines[0], f"{harness_id}: {surface}"
+        words = _PAGE_WORDS[declared[surface]]
+        assert any(word in lines[0] for word in words), f"{harness_id}: {surface}"

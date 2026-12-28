@@ -2,7 +2,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-26
+- Snapshot date: 2026-12-27
+- Snapshot note (2026-12-27, Devin CLI 3000.18.13 and Devin Desktop 3.18.13): the CLI was run without an account on a copy of what the adapter writes, and the pages on computer use in Devin Local, Adaptive, plugins, the import settings and both changelogs were read. Run facts: `devin doctor` finds no failure and loads all nine subagents, `devin rules list` shows `apothem-rules` as always on, and `devin skills list` loads all 72 skills with no parse error. Changes: the desktop value of `computer_use`, how Devin reads Claude Code's `allowed-tools` and `disable-model-invocation`, `web_search`, Adaptive, and the plugin formats Devin reads. Not run, because it needs an account: the hooks in a live session and a plugin install.
 - Snapshot note: every page this pin cites was re-read on 2026-12-26 from the raw Markdown it serves, with both changelogs up to CLI v3000.18.13 and Desktop v3.18.13 (2026-12-25). The Cascade skills, hooks, memories, `AGENTS.md` and MCP addresses redirect to the Customizations page, web search to the Cascade (legacy) page and the Devin Local page to the Overview; the workspace-rules page answers 404.
 - Adapter source: `src/apothem/harnesses/windsurf/`
 - Evidence level: vendor-doc pinned (living docs at `docs.devin.ai`; no-immutable-source exception). No vendor-native UI claim is made here.
@@ -23,9 +24,11 @@
     (v2026.5.6-1), usable in permission rules (v3000.10.21, which also shows
     `"disabled_tools": ["webfetch", "web_search"]`), and the subagents page says
     the built-in `subagent_explore` has web search but cannot fetch arbitrary
-    URLs (<https://docs.devin.ai/cli/subagents.md>). No page says `allowed-tools`
-    accepts `web_search` or `webfetch`, so the three web agents stay held back (see
-    the TODO below).
+    URLs (<https://docs.devin.ai/cli/subagents.md>). The skills page says an
+    `allowed-tools` entry equals a `permissions.allow` entry, and `devin skills show`
+    (3000.18.13, 2026-12-27) keeps `web_search` and drops `webfetch`, `WebSearch` and
+    `WebFetch`. In a subagent file both names load with no message, and so does an
+    invented one, so the three web agents stay held back (see the TODO below).
   - Claude Code import (<https://docs.devin.ai/cli/reference/configuration/read-config-from.md#claude-code>,
     on by default): rules from `CLAUDE.md`, `.claude/CLAUDE.md` and
     `~/.claude/CLAUDE.md`; skills from `.claude/skills/` and `~/.claude/skills/`; MCP
@@ -143,18 +146,14 @@
   while the shared emission writes Claude Code's comma-separated string
   (`Read, Glob, Grep` in most Apothem skills). The shared folder must carry one
   byte form for every reader, and GitHub Copilot's page shows the string form,
-  so the emission is not translated for Devin. TODO(clarify): whether Devin
-  reads the comma-separated string and matches `Read`, `Glob` and `Grep` to its
-  lowercase tools (its permission rules spell tools `Read(...)` and `Exec(...)`,
-  and it reads Claude Code's `.claude/skills/` in place); if it does not, the
-  listed tools only keep their normal permission prompt, which is the
-  behavior before this mapping. Devin documents no `disable-model-invocation`
-  (its `triggers: [user]` does that job) and no `user-invocable`.
-  TODO(clarify): the vendor docs do not say how Windsurf treats a `SKILL.md`
-  frontmatter key it does not list. The shared emission sets `user-invocable`,
-  `disable-model-invocation` and a `metadata` map that Devin does not list;
-  probe Windsurf with the full set before a release and, if it rejects extras,
-  change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
+  so the emission is not translated for Devin.
+  Seen with Devin CLI 3000.18.13 on 2026-12-27 (`devin skills show`; on no page):
+  the comma-separated string is read, `Read, Glob, Grep` become `read, glob, grep`,
+  and `Agent`, `WebSearch`, `WebFetch` and `Bash(git status *)` are dropped, so
+  those tools keep their prompt. `disable-model-invocation: true` leaves only the
+  user trigger, and with `user-invocable: false` as well (`plan-suite`,
+  `research-suite`) no trigger is left. All 72 skills load with their `metadata`
+  map.
 - Hooks: Devin Local has its own format and files (next section). The Cascade
   (legacy) page keeps only the `post_setup_worktree` example in
   `.windsurf/hooks.json` (<https://docs.devin.ai/desktop/cascade.md#setup-hook>).
@@ -182,8 +181,8 @@
   Devin form and is left out of a grant (a patterned denial denies the whole
   tool), and a source with denials and no grant gets the documented names it does
   not deny. Nine agents are installed. The three that need web tools
-  (citation-auditor, fact-checker, research-scout) are held back: Devin documents
-  no `allowed-tools` name for web search or fetch, and installing them without the
+  (citation-auditor, fact-checker, research-scout) are held back: nothing shows that
+  a subagent's `allowed-tools` gives web search or fetch, and installing them without the
   web grant would leave a research agent unable to research, while installing them
   without `allowed-tools` would give them every tool. The hold is the `exclude`
   set of the `devin_agents` row in `AGENT_EMITTERS`, and a file you wrote in
@@ -199,8 +198,9 @@
 - Shared roots: the agents add no shared root, and the registry does not list
   Windsurf as a reader of `~/.claude/agents/`, because Devin does not import Claude
   Code subagents.
-- TODO(clarify): the `allowed-tools` names for Devin's web search and fetch tools.
-  The held-back agents install once the docs name them.
+- TODO(clarify): whether a subagent whose `allowed-tools` lists `web_search` and
+  `webfetch` gets those tools. The held-back agents install once a page or a run
+  with an account shows it.
 - TODO(clarify): which values `model` accepts. The subagents page shows
   `model: sonnet` and never defines the values; the short names are defined on the
   models page for the `--model` flag, and linking the two is an inference. The
@@ -215,8 +215,9 @@
   (`.agents/agents/`, `~/.config/devin/agents/`): the Customizations page says every
   customization "uses the Devin CLI format and discovery", and its Customize page has
   a Subagents tab.
-- TODO(clarify): how Devin treats a frontmatter key it does not list; the rules
-  `devin doctor` applies are unpublished. The adapter writes only listed keys.
+- A key Devin does not list in a subagent file is ignored: `devin doctor` 3000.18.13
+  answers `CFG005: ... unsupported frontmatter key ignored` (2026-12-27). The adapter
+  writes only listed keys.
 - The registry records Windsurf as a reader of the other
   tools' rule files that an Apothem install writes. The Devin CLI imports
   `AGENTS.md`, `.cursor/rules/*.mdc`, `CLAUDE.md` and `~/.claude/CLAUDE.md` by
@@ -388,12 +389,12 @@ the CLI's format is Devin Local's.
 
 ## Browser and Computer Use
 
-- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+- Capability: `computer_use` = browser **built-in**, desktop **built-in**.
   The backing dimension for `rules/tool-use-discipline.md` §4 (the most
   direct tool first; desktop control only where nothing else reaches).
 - Browser, built-in: Devin Desktop's Browser tabs can be driven by Devin Local sessions, governed by the `BrowserTab(*)` permission rule.
-- Desktop, via MCP: computer use is documented for Devin cloud sessions only, not for Devin Local, the agent the adapter configures; an MCP server can add desktop control.
-- Evidence: <https://docs.devin.ai/desktop/browser> and <https://docs.devin.ai/work-with-devin/computer-use> (living docs, no-immutable-source exception), read 2026-12-22.
+- Desktop, built-in: Computer Use in Devin Local sessions, in Devin Desktop 3.18.0 and later and in the Devin CLI, on macOS, Windows and Linux. Every action other than checking capabilities needs approval under the `Computer(*)` permission scope.
+- Evidence: <https://docs.devin.ai/desktop/browser>, read 2026-12-22, and <https://docs.devin.ai/desktop/devin-local/computer-use.md>, read 2026-12-27 (living docs, no-immutable-source exception).
 
 ## Commit Attribution
 
@@ -455,7 +456,7 @@ Every page below was read on 2026-12-26.
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic, and `/compact`; `agent.compaction_threshold_tokens` in the user config starts it earlier (v3000.10.21). Evidence: <https://docs.devin.ai/cli/changelog/stable.md>, read 2026-12-25.
-- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.devin.ai/cli/subagents.md>, <https://docs.devin.ai/cli/models.md> and <https://docs.devin.ai/cli/fusion.md>, read 2026-12-26.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.devin.ai/cli/subagents.md>, <https://docs.devin.ai/cli/models.md> and <https://docs.devin.ai/cli/fusion.md>, read 2026-12-26, and <https://docs.devin.ai/cli/adaptive.md>, read 2026-12-27.
 
 ## Large-Codebase Practice Projection
 
@@ -463,14 +464,17 @@ Every page below was read on 2026-12-26.
 
 ## Plugin-alone Persistence
 
-Windsurf (Devin Desktop) exposes **no vendor plugin or extension install surface**
-that Apothem ships. The adapter writes a merged rules file at
+Devin installs plugins in its own format (`.devin-plugin/plugin.json`), in the Agent
+Plugins format and, as a fallback, in Claude Code's
+(<https://docs.devin.ai/cli/extensibility/plugins/overview.md>, read 2026-12-27).
+**Apothem ships no Devin plugin**, and its Claude Code plugin has not been tested
+there, because an install needs an account. The adapter writes a merged rules file at
 `<project>/.devin/rules/apothem-rules.md` (the preferred surface;
 `.windsurf/rules/` is the backward-compat fallback), the skills at
 `~/.agents/skills/`, the rules and templates corpus at `~/.config/apothem/`,
 nine agents as Devin Local subagents at `<project>/.devin/agents/`, and the hook
 registration at `<project>/.devin/config.local.json` with its scripts under
-`<project>/.apothem/support/windsurf/hooks/`, and authors no other cohort. There is no standalone-installable bundle; every artifact
+`<project>/.apothem/support/windsurf/hooks/`, and authors no other cohort. Every artifact in the table
 requires the full `apothem install --harness windsurf --project <path>` engine run.
 
 | Artifact class | Persists standalone? | Mechanism / limit |
@@ -482,7 +486,4 @@ requires the full `apothem install --harness windsurf --project <path>` engine r
 | Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/windsurf/hooks/` and registers SessionStart and PostToolUse in `<project>/.devin/config.local.json`. Nothing persists before that run, and Devin runs no hook while the workspace is in Restricted Mode. |
 | MCP / Settings | No — operator-owned | `.devin/mcp_config.json`, `.devin/mcp_config.local.json` and `~/.config/devin/mcp_config.json` (MCP) and the shared `config.json` and `hooks.v1.json` are operator-owned; the adapter authors no entries. The Cascade `hooks.json` is not written. |
 
-The Devin CLI documents plugins and team marketplaces, but Apothem ships no
-Devin plugin, so a
-plugin-alone story does not exist — the files `apothem install` writes are the
-sole persistence surface.
+The files `apothem install` writes are the supported persistence surface.

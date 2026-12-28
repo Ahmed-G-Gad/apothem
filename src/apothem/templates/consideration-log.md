@@ -1,6 +1,6 @@
 # Consideration Log Template
 
-The Consideration Log is the deliverable of Discipline D1 (Meticulous Consideration) inside `src/apothem/commands/plan-spec.md`. Every transformation choice the Forge makes traces back to one row in this log; an empty / skeletal / sham log fires the D1 ◇ Gate at P0 severity and blocks emission.
+The Consideration Log is the deliverable of Discipline D1 (Meticulous Consideration) inside `commands/plan-spec.md`. Every transformation choice the Forge makes traces back to one row in this log; an empty / skeletal / sham log fires the D1 ◇ Gate at P0 severity and blocks emission.
 
 ## Purpose
 
@@ -33,7 +33,7 @@ The D1 ◇ Gate fires at G0 (Consideration-Log-Complete standing). An empty log,
 
 ## Cross-references
 
-- Discipline D1 Meticulous Consideration definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 2.
-- Pairing into the Potency Map: `src/apothem/templates/potency-map.md`.
-- Preservation Audit's verdict per row: `src/apothem/templates/preservation-audit.md` (the Preservation Audit's `clause-id` shares the namespace with this log's `item-id` for traceability).
-- Question-Resolution Audit's row when a consideration surfaced via the structured-inquiry channel: `src/apothem/templates/question-resolution-audit.md`.
+- Discipline D1 Meticulous Consideration definition: `commands/plan-spec.md` §Workflow Phase 2.
+- Pairing into the Potency Map: `templates/potency-map.md`.
+- Preservation Audit's verdict per row: `templates/preservation-audit.md` (the Preservation Audit's `clause-id` shares the namespace with this log's `item-id` for traceability).
+- Question-Resolution Audit's row when a consideration surfaced via the structured-inquiry channel: `templates/question-resolution-audit.md`.

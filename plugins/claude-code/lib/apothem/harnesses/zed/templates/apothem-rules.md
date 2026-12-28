@@ -6,9 +6,9 @@ This file is materialised by `apothem install --harness zed --project <path>` an
 
 Apothem propagates a shared governance and convention surface across every supported AI harness in this project's host environment. Inside Zed, the surface manifests as this `.rules` instruction file:
 
-- **Rules** — engineering rules applied on every interaction. This install writes this one rules file in the project; the disciplines below are the rule text in force here, and the full rule and template files are installed in `~/.config/apothem/` (the Apothem support files section below names them).
+- **Rules** — engineering rules applied on every interaction. This install writes this one rules file in the project; the disciplines below are the rule text in force here, and the full rule and template files are installed in `~/.config/apothem/` (the Apothem support files section below names them). Read those files with the terminal tool, for example with `cat`: Zed's file tools open only the project and `~/.agents/skills/`.
 - **Skills and commands** — Apothem's skills and slash-style command prompts are installed as skills in `~/.agents/skills/`, in your user home. That folder is one copy for every project and for every tool that reads it, so it is not part of this project. Open the `SKILL.md` of a skill there when a task calls for it.
-- **Agents and hooks** — Apothem's sub-agent definitions and hook helpers are not installed by the Zed adapter.
+- **Agents and hooks** — Apothem's sub-agent definitions and hook helpers are not installed by the Zed adapter. To give work to a subagent, use Zed's own `spawn_agent` tool.
 - **Context servers (MCP)** — Zed's MCP surface (`.zed/settings.json` `context_servers`) is operator-owned, not apothem-managed.
 - **Global instructions** — Zed's global instruction surface (`~/.config/zed/AGENTS.md`) is operator-owned, not apothem-managed.
 

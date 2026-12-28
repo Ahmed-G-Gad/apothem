@@ -21,6 +21,7 @@ from apothem.lib import propagation
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _SCHEMAS = _REPO_ROOT / "src" / "apothem" / "schemas"
+_TEMPLATES = _REPO_ROOT / "src" / "apothem" / "templates"
 _VOCAB_PATH = _SCHEMAS / "cohort-metadata-vocabulary.yaml"
 
 
@@ -50,7 +51,7 @@ def test_review_verdict_matches_handoff_manifest() -> None:
     vocab = _vocab()
     declared = sorted(vocab["status_vocabulary"]["review_verdict"]["values"])
     hm = yaml.safe_load(
-        (_SCHEMAS / "handoff-manifest.yaml").read_text(encoding="utf-8")
+        (_TEMPLATES / "handoff-manifest.yaml").read_text(encoding="utf-8")
     )
     actual = sorted(hm["plan_review"]["properties"]["verdict"]["enum"])
     assert declared == actual
@@ -60,7 +61,7 @@ def test_plan_design_applicability_matches_handoff_manifest() -> None:
     vocab = _vocab()
     declared = sorted(vocab["status_vocabulary"]["plan_design_applicability"]["values"])
     hm = yaml.safe_load(
-        (_SCHEMAS / "handoff-manifest.yaml").read_text(encoding="utf-8")
+        (_TEMPLATES / "handoff-manifest.yaml").read_text(encoding="utf-8")
     )
     actual = sorted(hm["plan_design"]["properties"]["applicability"]["enum"])
     assert declared == actual
@@ -70,7 +71,7 @@ def test_plan_verify_mode_matches_handoff_manifest() -> None:
     vocab = _vocab()
     declared = sorted(vocab["status_vocabulary"]["plan_verify_mode"]["values"])
     hm = yaml.safe_load(
-        (_SCHEMAS / "handoff-manifest.yaml").read_text(encoding="utf-8")
+        (_TEMPLATES / "handoff-manifest.yaml").read_text(encoding="utf-8")
     )
     modes = hm["plan_verify"]["properties"]
     actual = sorted(key for key in modes if key != "findings_path")
@@ -81,7 +82,7 @@ def test_plan_verify_verdict_matches_handoff_manifest() -> None:
     vocab = _vocab()
     declared = sorted(vocab["status_vocabulary"]["plan_verify_verdict"]["values"])
     hm = yaml.safe_load(
-        (_SCHEMAS / "handoff-manifest.yaml").read_text(encoding="utf-8")
+        (_TEMPLATES / "handoff-manifest.yaml").read_text(encoding="utf-8")
     )
     modes = hm["plan_verify"]["properties"]
     actual = sorted(

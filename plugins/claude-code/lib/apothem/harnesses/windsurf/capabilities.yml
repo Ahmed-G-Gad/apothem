@@ -59,16 +59,16 @@ agent_memory_surface: "n/a"
 # the skill runs" that are not a restriction, Claude Code's meaning, so the key
 # maps natively: the tools a skill lists run without a prompt while it runs
 # inline. The page's examples are a YAML list of lowercase names, and the shared
-# emission writes Claude Code's comma-separated string; whether Devin matches it
-# is recorded as TODO(clarify) in STANDARD-CONVENTION-PIN.md. Devin documents no
-# disable-model-invocation (triggers does that job). How it treats the keys it
-# does not list is the open question recorded in the pin.
+# emission writes Claude Code's comma-separated string: Devin CLI 3000.18.13 reads
+# it, matches Read, Glob and Grep to its own names and drops the rest (run
+# 2026-12-27). Its pages list no disable-model-invocation; the same run shows that
+# the key leaves the user as the only trigger.
 conversion_losses:
   commands:
     name: "native:name"
     description: "native:description"
     argument-hint: "native:argument-hint"
-    disable-model-invocation: "ignored"
+    disable-model-invocation: "native:disable-model-invocation"
     allowed-tools: "native:allowed-tools"
     version: "native:metadata.version"
     updated: "native:metadata.updated"
@@ -96,10 +96,10 @@ conversion_losses:
     updated: "dropped"
     portability: "dropped"
 # Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
-# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
-# up by the user), via-mcp (no native tool; an MCP server the user adds can
-# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server or
+# plugin, set up by the user), via-mcp (no native tool; an MCP server the user
+# adds can supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
 # "Browser and Computer Use".
 computer_use:
   browser: "built-in"
-  desktop: "via-mcp"
+  desktop: "built-in"

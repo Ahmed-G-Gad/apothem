@@ -7,6 +7,10 @@ Cline, the open-source assistant from Cline Bot, gets one rules file that applie
 every workspace, plus Apothem's skills. The CLI, the IDE extension and the SDK share
 them. The adapter is generally available (GA).
 
+Cline is [joining Replit](https://docs.cline.bot/joining-replit.md). It takes no new
+accounts, and Cline credits and ClinePass end on January 15, 2027. Your own provider key
+works without an account.
+
 ## Install
 
 Install the Cline CLI first: `npm install -g cline`, with Node.js 20 or later
@@ -33,12 +37,20 @@ apothem install --harness cline
 - **Which files Cline reads there.** Its docs do not say. The CLI source, read on
   2026-12-21, reads the `.md`, `.markdown` and `.txt` files at the top of the folder.
 - **Skills.** Cline starts one when your request matches its description, or when you type
-  `/` and choose it ([skills](https://docs.cline.bot/customization/skills.md)). Apothem has
-  not confirmed what Cline does with a `SKILL.md` header key it does not list.
-- **Helpers.** Cline documents no file format for its `agents/` folder. The rules file
-  tells it to read a helper's file and give the text to a subagent.
-- **Hooks are not installed.** Cline runs them as code in a JavaScript or TypeScript
-  plugin.
+  `/` and choose it ([skills](https://docs.cline.bot/customization/skills.md)). It ignores
+  the header key that marks a skill only you start, so the rules file tells it to start such
+  a skill only when you ask for it by name.
+- **An update switches skills back on.** Cline stores its on/off switch in the skill's own
+  file, and `apothem update` or a new install writes that file again.
+- **Helpers.** Cline documents no file format for its `agents/` folder. The CLI reads `.yml`
+  files there, which the install does not write yet. The rules file tells the CLI and
+  Cline Desktop to give a helper's text to a subagent. The VS Code and JetBrains extensions
+  have no subagents, so there Cline follows the text itself.
+- **One approval covers a whole subagent.** When you approve one, it can edit files and run
+  commands in Act mode without asking again
+  ([subagents](https://docs.cline.bot/features/subagents.md)).
+- **Hooks are not installed.** Cline runs hooks from plugins and from script files in its
+  hooks folders. Apothem writes neither.
 - **MCP and settings stay yours.** Apothem does not write `cline_mcp_settings.json` or
   `global-settings.json` in `~/.cline/data/settings/`.
 - **Names left out:** `goal`, `plan` and `research`. Cline uses none of them, but other
@@ -63,6 +75,7 @@ files in `~/.config/apothem/` do not move.
 | What you see | What to do |
 | --- | --- |
 | The rules file is in the wrong folder | Check `CLINE_DIR`. Set it the way Cline sees it, then install again |
+| The CLI asks whether to trust the folder, or a script stops with exit code 1 there | Trust the folder once in the terminal, or set `CLINE_TRUST_WORKSPACE=1` for the script ([release notes](https://github.com/cline/cline/blob/main/apps/cli/CHANGELOG.md)) |
 
 The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
 [conformity gate](/docs/harnesses#conformity-gate) and

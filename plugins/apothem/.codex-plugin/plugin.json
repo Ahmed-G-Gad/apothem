@@ -1,7 +1,7 @@
 {
   "name": "apothem",
   "version": "2.0.0",
-  "description": "Install and manage the Apothem shared profile — one source of truth for rules, slash-commands, skills, hooks, output-styles, settings, schemas, and MCP server definitions — across twenty AI assistant harnesses, from Codex.",
+  "description": "Install and manage the Apothem shared profile — one source of truth for rules, slash-commands, skills, hooks, output-styles, settings, schemas, and MCP server definitions — across twenty AI assistant harnesses.",
   "homepage": "https://apothem.ahmedgad.com/",
   "repository": "https://github.com/ahmed-g-gad/apothem",
   "license": "MIT",
@@ -12,11 +12,14 @@
     "url": "https://github.com/ahmed-g-gad"
   },
   "skills": "./skills/",
+  "requires_local_executor": true,
   "interface": {
     "displayName": "Apothem",
-    "shortDescription": "One profile, every harness: install and manage the Apothem shared profile from Codex.",
+    "shortDescription": "One setup for every AI tool",
+    "longDescription": "Apothem keeps one set of rules, skills, helpers and hooks and installs it for twenty AI coding tools, each in the format that tool reads. This plugin holds one skill. Ask Codex to install, update, check or remove Apothem, and the skill runs the apothem command on your computer through npx. It shows a preview before it changes a file, backs up what it replaces, and can roll an install back. It needs Node.js 18 or later and CPython 3.10 or later. The rules, skills and hooks themselves arrive with that command, not with the plugin.",
     "developerName": "Ahmed G. Gad",
     "category": "Productivity",
+    "capabilities": [],
     "websiteURL": "https://apothem.ahmedgad.com/",
     "brandColor": "#059669",
     "composerIcon": "./assets/logo.png",

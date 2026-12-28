@@ -11,13 +11,12 @@ plugin's ``/apothem:<name>``, never take the bare name and are not affected.
 Each set holds the names as the harness's slash menu shows them, without the
 leading ``/``, aliases included. Each name is one a vendor documentation page
 named beside its set lists. The Cline, DeepSeek Harness and Muse Code pages
-were first read on 2026-12-21, and the Grok Build pages were re-read that day,
-as their entries note. Every other harness's pages were read on 2026-12-19
-(:data:`RETRIEVED`), and the ones marked so were re-read on 2026-12-20 or
-2026-12-22. A vendor's own changelog counts as its page. A name only a source
-file, an issue tracker, a third-party page or a search summary reported is not
-listed. Names are compared exactly: an install never treats
-one as a pattern (see
+were first read on 2026-12-21, and every other harness's pages on 2026-12-19
+(:data:`RETRIEVED`); an entry names the later date its pages were read again. A
+vendor's own changelog counts as its page, and so does the list a run of the
+tool prints. A name that only a source file, an issue tracker, a third-party
+page or a search summary reported is not listed. Names are compared exactly: an
+install never treats one as a pattern (see
 :func:`apothem.harnesses._shared.install_driver_types.literal_glob`).
 """
 
@@ -89,10 +88,13 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
     ),
     # https://docs.cline.bot/core-workflows/using-commands.md
     # https://docs.cline.bot/usage/tui.md (both read 2026-12-21)
+    # The terminal menu of Cline CLI 3.0.77 (read 2026-12-27; config, theme,
+    # plugins, skills, fork and team)
     "cline": _names(
         """
         newtask smol compact newrule deep-planning reportbug settings model
-        account mcp undo clear history help quit
+        account mcp undo clear history help quit config theme plugins skills
+        fork team
         """
     ),
     # https://www.codebuddy.ai/docs/cli/slash-commands
@@ -112,7 +114,8 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
     # 2026-12-20; developers.openai.com/codex pages redirect there)
     # https://learn.chatgpt.com/docs/build-skills.md (the bundled skills)
     # https://learn.chatgpt.com/docs/developer-commands?surface=cli (the Codex
-    # CLI's built-in slash commands; read 2026-12-22)
+    # CLI's built-in slash commands; read 2026-12-27)
+    # The system skills Codex CLI 0.180.0 installs (seen 2026-12-27)
     "codex": _names(
         """
         agents app approve apps archive btw cd chat clear cloud
@@ -123,6 +126,7 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
         pwd quit raw reasoning recap rename resume review
         setup-default-sandbox side skills status statusline stop subagents theme
         title tui usage vim voice warnings worktree skill-creator skill-installer
+        clean create-statusline imagegen openai-docs review-agent
         """
     ),
     # https://docs.grok.com/build/modes-and-commands (the terminal app's
@@ -147,17 +151,20 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
         """
     ),
     # The command package READMEs of DeepSeek Harness at the pinned tag
-    # dsh-v0.3.0-rc.4 (read 2026-12-21), under
-    # https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.3.0-rc.4/packages/
+    # dsh-v0.4.0-rc.1 (read 2026-12-28), under
+    # https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.4.0-rc.1/packages/
     # compaction/command-compact, feedback/command-feedback, goal/command-goal,
     # plan/plan-mode, session-query/session-log-export,
     # interaction/permission-presets and experimental/timeline, and the
     # bundled skills of skill/skill-office (office) and
     # experimental/skill-badge (dsh-badge). Command aliases appear only in the
     # source file interaction/commands/src/builtin.ts, so none is listed.
+    # The Web app's own commands model, file and side and the dsh-doc skill come
+    # from the READMEs of their packages, such as client/ui-model-selection.
     "deepseek_harness": _names(
         """
         compact export feedback goal permission plan timeline office dsh-badge
+        model file side dsh-doc
         """
     ),
     # https://geminicli.com/docs/reference/commands/ (re-read 2026-12-20)
@@ -178,7 +185,8 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
     # (its command table re-read 2026-12-22)
     # https://github.com/github/copilot-cli/blob/main/changelog.md (read
     # 2026-12-22, for remove-dir, computer, loop and memory, which the command
-    # table does not list)
+    # table does not list; /help of Copilot CLI 1.0.129, read 2026-12-27, for
+    # ahp, environments and index)
     "github_copilot": _names(
         """
         plan compact clear fork automate init agents mcp skills plugin yolo
@@ -192,7 +200,7 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
         search find security-review session sessions settings config share
         export statusline footer streamer-mode on-air subagents tasks
         terminal-setup theme tuikit undo rewind update upgrade usage user
-        version vim voice workflows branch worktree move
+        version vim voice workflows branch worktree move ahp environments index
         """
     ),
     # https://docs.z.ai/devpack/tool/zcode lists no slash commands, so no
@@ -263,8 +271,9 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
     # plugins (1.4.24), hud, status and cron (1.4.15), model, usage, exit and
     # logout (1.4.23), and feedback, bug, rules, mcp and theme (1.4.14 and
     # 1.4.15), and the bundled skills git and test-writing (1.4.23), web3d
-    # (1.4.24), browser-game (1.4.15) and gamedev (1.5.0). Medium confidence:
-    # the interactive page says /help shows the full set.
+    # (1.4.24), browser-game (1.4.15) and gamedev (1.5.0). The last five lines
+    # are the /help list and the bundled skills of Muse Code 1.5.5 (read
+    # 2026-12-27).
     "muse_code": _names(
         """
         help keymap new clear name resume fork rewind side btw compact recap
@@ -273,6 +282,12 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
         grill-with-docs gamedev context plugins hud status cron model usage
         exit logout feedback bug rules mcp theme git test-writing web3d
         browser-game
+        init permissions skills import quit vim upgrade onboarding
+        deep-research doctor create-plugin create-skill manage-settings
+        resume-claude resume-codex computer-use blender read-session python-env
+        table-fit visual-coding workflow-authoring requirements-clarification
+        greenfield-project-scaffolding browser-app-delivery
+        durable-test-collateral game-3d-visuals 3d-asset-generation
         """
     ),
     # https://docs.openclaw.ai/tools/slash-commands
@@ -292,8 +307,15 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
     ),
     # https://opencode.ai/docs/cli/tui/ (re-read 2026-12-22). The commands page
     # (https://opencode.ai/docs/commands/) lists no built-in name; it says a
-    # custom command can replace a built-in one.
-    "opencode": _names("new sessions models agents undo redo editor highlights btw"),
+    # custom command can replace a built-in one. The command list of OpenCode
+    # 2.6.7 and its changelog (read 2026-12-27) add goal, init, review and
+    # automation.
+    "opencode": _names(
+        """
+        new sessions models agents undo redo editor highlights btw goal init
+        review automation
+        """
+    ),
     # https://qwenlm.github.io/qwen-code-docs/en/users/features/commands/
     # (re-read 2026-12-20, and 2026-12-22 for btw; it names the bundled skills
     # review, coordinate, loop, goal-draft, autofix-pr, simplify and qc-helper
@@ -314,14 +336,19 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
     ),
     # https://docs.trae.ai/ide/slash-commands
     # https://docs.trae.ai/ide/skills
+    # https://docs.trae.cn/ide_built-in-workflows and the TRAE CN skills page
+    # (read 2026-12-27; goal and TRAE-security-review)
     "trae": _names(
         """
-        plan spec TRAE-generate-mini-app TRAE-debugger TRAE-code-review
+        plan spec goal TRAE-generate-mini-app TRAE-debugger TRAE-code-review
+        TRAE-security-review
         """
     ),
     # https://docs.devin.ai/desktop/cascade/workflows
     # https://docs.devin.ai/desktop/cascade/skills
     # https://docs.devin.ai/cli/reference/commands
+    # https://docs.devin.ai/cli/changelog/stable.md (read 2026-12-27; share,
+    # goal and mouse)
     "windsurf": _names(
         """
         plan mode normal code accept-edits smart ask bypass yolo dangerous
@@ -331,7 +358,7 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
         btw hooks mcp help shortcuts config bug update upgrade login logout
         login-status status org copy feedback vim context usage session-stats
         stats compact confetti cloud handoff repo platform open ssh pickup
-        archive
+        archive share goal mouse
         """
     ),
     # https://zed.dev/docs/ai/agent-panel

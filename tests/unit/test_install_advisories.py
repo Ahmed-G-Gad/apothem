@@ -164,19 +164,17 @@ def test_claude_code_names_no_skill_or_agent_folder(tmp_path: Path) -> None:
     assert str(tmp_path / ".claude" / "skills") not in paths
 
 
-def test_claude_code_memory_file_is_shared_with_muse_opencode_and_windsurf(
-    tmp_path: Path,
-) -> None:
-    # ~/.claude/CLAUDE.md has three readers; the note reads as several tools.
-    # Muse Code's changelog names it as the user rules file unless rules in
-    # Muse Code's own configuration folder take its place, and OpenCode loads
-    # the file only when it has no global AGENTS.md of its own.
+def test_claude_code_memory_file_is_shared_with_four_tools(tmp_path: Path) -> None:
+    # ~/.claude/CLAUDE.md has four readers; the note reads as several tools.
+    # Muse Code and OpenCode load the file only when they have no global
+    # AGENTS.md of their own.
     advisories = shared_root_advisories("claude-code", home=tmp_path, project=None)
     entry = _owner_entry(advisories, "~/.claude/CLAUDE.md")
-    assert entry["readers"] == ["muse-code", "opencode", "windsurf"]
+    assert entry["readers"] == ["grok-build", "muse-code", "opencode", "windsurf"]
     assert str(entry["message"]) == (
-        "~/.claude/CLAUDE.md is shared: Muse Code (unless it uses rules in its "
-        "own configuration folder), OpenCode (when its configuration "
+        "~/.claude/CLAUDE.md is shared: Grok Build (in its terminal app, while "
+        "[compat.claude] agents is true, the default), Muse Code (when "
+        "~/.config/muse/AGENTS.md does not exist), OpenCode (when its configuration "
         "folder holds no AGENTS.md), Windsurf also load it. "
         "Installing or uninstalling Claude Code changes what those tools load."
     )
@@ -615,7 +613,7 @@ def test_cli_reader_installs_name_the_grok_build_install_in_its_rules_file(
 def test_codebuddy_hook_registration_asks_for_a_restart_and_a_review(
     tmp_path: Path,
 ) -> None:
-    [advisory] = hook_review_advisories("codebuddy", project=tmp_path)
+    [advisory] = hook_review_advisories("codebuddy", home=tmp_path, project=tmp_path)
     assert advisory["harness"] == "codebuddy"
     assert advisory["outcome"] == "advisory"
     assert advisory["operation"] == "hook_review"
@@ -628,15 +626,34 @@ def test_codebuddy_hook_registration_asks_for_a_restart_and_a_review(
     assert "Git Bash" in message
 
 
+def test_codex_hooks_ask_for_trust_in_the_hooks_panel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("CODEX_HOME", raising=False)
+    [advisory] = hook_review_advisories("codex", home=tmp_path, project=None)
+    assert advisory["operation"] == "hook_review"
+    assert advisory["path"] == str(tmp_path / ".codex" / "hooks.json")
+    message = " ".join(str(advisory["message"]).split())
+    assert "open /hooks in Codex and trust the Apothem hooks" in message
+    assert "after an update" in message
+
+    moved = tmp_path / "moved"
+    monkeypatch.setenv("CODEX_HOME", str(moved))
+    [advisory] = hook_review_advisories("codex", home=tmp_path, project=None)
+    assert advisory["path"] == str(moved / "hooks.json")
+
+
 def test_a_harness_with_no_review_step_gets_no_hook_advisory(tmp_path: Path) -> None:
-    for harness in ("claude-code", "codex", "glm", "trae", "zed"):
-        assert hook_review_advisories(harness, project=tmp_path) == []
+    for harness in ("claude-code", "glm", "trae", "zed"):
+        assert hook_review_advisories(harness, home=tmp_path, project=tmp_path) == []
 
 
 def test_windsurf_hook_registration_names_restricted_mode_and_the_local_file(
     tmp_path: Path,
 ) -> None:
-    review, _import = hook_review_advisories("windsurf", project=tmp_path)
+    review, _import = hook_review_advisories(
+        "windsurf", home=tmp_path, project=tmp_path
+    )
     assert review["harness"] == "windsurf"
     assert review["operation"] == "hook_review"
     path = tmp_path / ".devin" / "config.local.json"
@@ -655,7 +672,9 @@ def test_windsurf_hook_registration_names_restricted_mode_and_the_local_file(
 def test_grok_build_hook_registration_names_the_committed_file_hazard(
     tmp_path: Path,
 ) -> None:
-    review, _import = hook_review_advisories("grok-build", project=tmp_path)
+    review, _import = hook_review_advisories(
+        "grok-build", home=tmp_path, project=tmp_path
+    )
     assert review["harness"] == "grok-build"
     assert review["operation"] == "hook_review"
     path = tmp_path / ".cursor" / "hooks.json"
@@ -671,7 +690,9 @@ def test_grok_build_hook_registration_names_the_committed_file_hazard(
 def test_windsurf_names_the_switch_that_stops_the_claude_code_hooks_running_too(
     tmp_path: Path,
 ) -> None:
-    _review, imported = hook_review_advisories("windsurf", project=tmp_path)
+    _review, imported = hook_review_advisories(
+        "windsurf", home=tmp_path, project=tmp_path
+    )
     assert imported["operation"] == "hook_import"
     assert imported["outcome"] == "advisory"
     message = " ".join(str(imported["message"]).split())
@@ -691,7 +712,9 @@ def test_windsurf_names_the_switch_that_stops_the_claude_code_hooks_running_too(
 def test_grok_build_names_the_switch_that_stops_the_claude_code_hooks_running_too(
     tmp_path: Path,
 ) -> None:
-    _review, imported = hook_review_advisories("grok-build", project=tmp_path)
+    _review, imported = hook_review_advisories(
+        "grok-build", home=tmp_path, project=tmp_path
+    )
     assert imported["operation"] == "hook_import"
     message = " ".join(str(imported["message"]).split())
     assert "Include Third-Party Plugins, Skills, and Other Configs" in message
@@ -708,13 +731,14 @@ def test_only_the_harnesses_that_import_claude_code_hooks_get_the_import_note(
 ) -> None:
     for harness in ("codebuddy", "kiro", "github-copilot"):
         operations = [
-            a["operation"] for a in hook_review_advisories(harness, project=tmp_path)
+            a["operation"]
+            for a in hook_review_advisories(harness, home=tmp_path, project=tmp_path)
         ]
         assert operations == ["hook_review"], harness
 
 
 def test_kiro_hook_registration_asks_for_the_workspace_trust(tmp_path: Path) -> None:
-    [advisory] = hook_review_advisories("kiro", project=tmp_path)
+    [advisory] = hook_review_advisories("kiro", home=tmp_path, project=tmp_path)
     assert advisory["harness"] == "kiro"
     assert advisory["operation"] == "hook_review"
     path = tmp_path / ".kiro" / "hooks" / "apothem.json"
@@ -733,23 +757,26 @@ def test_kiro_hook_registration_asks_for_the_workspace_trust(tmp_path: Path) -> 
 def test_copilot_hook_registration_names_the_committed_file_hazard(
     tmp_path: Path,
 ) -> None:
-    [advisory] = hook_review_advisories("github-copilot", project=tmp_path)
+    [advisory] = hook_review_advisories(
+        "github-copilot", home=tmp_path, project=tmp_path
+    )
     assert advisory["harness"] == "github-copilot"
     path = tmp_path / ".github" / "hooks" / "apothem.json"
     assert advisory["path"] == str(path)
     message = " ".join(str(advisory["message"]).split())
     assert str(path) in message
+    assert "Copilot runs them only in a folder you trust" in message
     assert "commit it only if your team shares that layout" in message
     assert "cloud agent" in message
     assert "bash command" in message
 
 
-def test_a_hook_advisory_needs_a_project() -> None:
-    assert hook_review_advisories("codebuddy", project=None) == []
-    assert hook_review_advisories("kiro", project=None) == []
-    assert hook_review_advisories("github-copilot", project=None) == []
-    assert hook_review_advisories("windsurf", project=None) == []
-    assert hook_review_advisories("grok-build", project=None) == []
+def test_a_project_hook_advisory_needs_a_project(tmp_path: Path) -> None:
+    assert hook_review_advisories("codebuddy", home=tmp_path, project=None) == []
+    assert hook_review_advisories("kiro", home=tmp_path, project=None) == []
+    assert hook_review_advisories("github-copilot", home=tmp_path, project=None) == []
+    assert hook_review_advisories("windsurf", home=tmp_path, project=None) == []
+    assert hook_review_advisories("grok-build", home=tmp_path, project=None) == []
 
 
 def test_cli_codebuddy_install_prints_the_hook_review_note(

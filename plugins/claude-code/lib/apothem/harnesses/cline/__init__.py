@@ -19,9 +19,8 @@ writes the user-level folders: the skills and the commands wrapped as skills in
 the cross-tool ``~/.agents/skills/``, which Cline reads, and the rules,
 templates and agent definitions they cite in ``~/.config/apothem/``. Cline
 documents no file format for ``.cline/agents/``, so the agent definitions stay
-reference files the rules file points at. Cline's hooks run as JavaScript or
-TypeScript plugin code, and its ``hooks/`` folder has no documented file
-format, so the adapter writes no hooks. ``global-settings.json`` and
+reference files the rules file points at. Cline runs hooks from plugins and
+from script files in its hooks folders, and the adapter writes neither. ``global-settings.json`` and
 ``cline_mcp_settings.json`` stay operator-owned.
 
 Delegates install logic to :mod:`apothem.harnesses.cline.install`, which

@@ -89,7 +89,7 @@ class TestProjectManagedBlock:
         assert "- **Name:** Ada Lovelace" in body
         assert "- **Email:** ada@example.invalid" in body
         assert "- **Website:** https://ada.example.invalid" in body
-        assert "- **GitHub:** @ada" in body
+        assert "- **GitHub:** https://github.com/ada" in body
         # Preferences — language is normalized to lowercase by the profile model.
         assert "- **Primary language:** python" in body
         assert "- **Response style:** concise" in body

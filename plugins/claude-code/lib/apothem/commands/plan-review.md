@@ -58,7 +58,7 @@ Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, in
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome (phase counts, dependency-graph hash, scorecard verdicts, spec-version pin) and the four-discipline attestation block from `/plan-spec`. `/plan-review` refuses to proceed when the upstream manifest's `refuses_to_proceed_if` preconditions fail.
+- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome (phase counts, dependency-graph hash, scorecard verdicts, spec-version pin) and the four-discipline attestation block from `/plan-spec`. `/plan-review` refuses to proceed when the upstream manifest's `refuses_to_proceed_if` preconditions fail.
 - **Emitted.** The same manifest path, augmented with the review outcome — Review Scorecards verdicts (Prose Fidelity, Internal Consistency, Completeness, Quality, Risk, Standards, Domain, Architecture, Creative Quality), per-finding severity counts, the Review Scope (which dimensions were audited; relevant when `--focus` is narrower than `all`), and the unaudited-dimensions list. Downstream `/plan-execute` reads the Review Scorecards to gate execution at SHARED+ seriousness.
 
 **Pre-flight inquiry set.** Step 7 (User Clarification Batches) emits the inquiry set as part of audit-finding disposition — every finding whose handling is genuinely uncertain surfaces via the structured-inquiry channel per `rules/interactive-questions.md`. The pre-flight surface is canonicalized here so review-time inquiries surface before the audit fires (Step 1, Load Plan Suite), not only after it completes; the upfront surface inventories authoritative-data gaps the audit would otherwise stall on. The post-audit batches in Step 7 retain their per-finding disposition role.
@@ -190,7 +190,7 @@ Run the passes in order. Each pass's detail lives in `plan-review-workflow.md`, 
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-03 %%
 %% provenance: commands/plan-review.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-review invoked/] --> Found{Any suite under .apothem/plans/?}
     Found -->|no| NoSuite[STOP — no suite yet · recommend /plan-spec]

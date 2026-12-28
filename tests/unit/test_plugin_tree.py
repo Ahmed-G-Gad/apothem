@@ -10,13 +10,13 @@ import jsonschema
 import pytest
 import yaml
 
-from apothem.harnesses._shared.install_driver_converters import (
-    claude_code_command_skill_files,
-    claude_code_skill_text,
-)
 from apothem.harnesses._shared.install_driver_layout import (
     harness_layout,
     reference_note,
+)
+from apothem.harnesses._shared.install_driver_skill_emission import (
+    claude_code_command_skill_files,
+    claude_code_skill_text,
 )
 from apothem.lib.plugin_tree import (
     PLUGIN_ICON_REL,

@@ -1,6 +1,6 @@
 # Expertise-Gap Log Template
 
-The Expertise-Gap Log is the deliverable of Discipline D4 (Extensive Expertise) inside `src/apothem/commands/plan-spec.md`. Every transformation in the prose-to-spec run records which of the seven expertise axes applied, which were not applicable (with rationale), and which surfaced an expertise-envelope limit needing routing.
+The Expertise-Gap Log is the deliverable of Discipline D4 (Extensive Expertise) inside `commands/plan-spec.md`. Every transformation in the prose-to-spec run records which of the seven expertise axes applied, which were not applicable (with rationale), and which surfaced an expertise-envelope limit needing routing.
 
 ## Purpose
 
@@ -52,5 +52,5 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## Cross-references
 
-- Discipline D4 Extensive Expertise definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 5.
+- Discipline D4 Extensive Expertise definition: `commands/plan-spec.md` §Workflow Phase 5.
 - Inline amendment markers: appear in the emitted `_spec/spec.md` as `**[Expertise amendment — axis: X — rationale: ...]**` annotations whose `axis` field joins to a row in this log.

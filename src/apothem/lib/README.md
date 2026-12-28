@@ -6,7 +6,7 @@
 
 | File | Purpose |
 |------|---------|
-| `agent_turns.py` | The profile's `agents.max_turns` limits, held in a context variable for one install pass; the Claude Code, CodeBuddy and Gemini CLI agent renderers read them. |
+| `agent_turns.py` | The profile's `agents.max_turns` limits, held in a context variable for one install pass; the Claude Code, CodeBuddy, Gemini CLI and Qwen Code agent renderers read them. |
 | `claude_agent_mcp.py` | Per-agent MCP grants for the Claude Code CLI install — validates the profile's `agent_mcp_servers` names and appends one `mcp__<server>__*` entry per named server to the listed agents' explicit `tools` line; every other agent renders as its source. |
 | `gemini_agent_mcp.py` | Per-agent MCP grants for the Gemini CLI install — reuses the Claude Code name checks and appends one `mcp_<server>_*` entry per addressable server (letters, digits and `-`) to the listed agents' explicit `tools` allowlist, through a context variable of its own; every other agent renders as the plain conversion. |
 | `claude_skill_frontmatter.py` | The Claude Code skill frontmatter fold — moves the Apothem-only top-level keys (`version`, `updated`, `archetype`, `portability`) under a trailing `metadata:` map of quoted strings in a fixed order; idempotent and line-based. |
@@ -17,7 +17,6 @@
 | `claude_config_dir.py` | The Claude Code folder (`$CLAUDE_CONFIG_DIR` or `~/.claude`) and what set it; the Claude Code adapter writes there. |
 | `user_settings.py` | The settings an install adds to a tool's own user settings file, and where that file is: the ones that turn off the credit lines CodeBuddy and Devin add to commits and pull requests. |
 | `tool_folder.py` | Checks `claude_config_dir.py` and `hermes_home.py` share: a full path for the value, the warning for a relative one, and the reason a folder as wide as the home or a drive is refused. |
-| `qwen_skill_frontmatter.py` | The Qwen Code skill frontmatter rewrite — turns a skill's comma-separated `allowed-tools` string into the `allowedTools` YAML list Qwen Code reads (a block list of quoted entries, commas inside `Bash(...)` kept in their entry); a value that is already a list keeps its form and only the key changes, and a block-scalar value is left as written. Idempotent and line-based, like `claude_skill_frontmatter.py`. |
 | `frontmatter.py` | YAML frontmatter field probing and value extraction for ecosystem files. |
 | `harness_builtin_names.py` | The command and skill names each harness uses for its own features, with the vendor pages each list was read from; every install of a command or skill under its bare name leaves these names out. |
 | `harness-presence.yaml` | Per harness, how `install` finds its tool on this machine: the commands it puts on `PATH`, any app paths, and its own configuration folders or files, each copied from the adapter's `STANDARD-CONVENTION-PIN.md`; a `clarify` note marks a tool found by its configuration folder only, and `gate: not-applicable` a harness with no tool to find. Keys equal the harness registry. |

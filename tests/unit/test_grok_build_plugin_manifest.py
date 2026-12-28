@@ -1,8 +1,10 @@
-"""The Grok Build marketplace file points at a plugin that exists.
+"""The Grok Build marketplace files point at a plugin that exists.
 
-Grok Build reads ``.cursor-plugin/marketplace.json`` at the repository root,
-then ``.cursor-plugin/plugin.json`` inside each plugin's folder. Names are
-lowercase kebab-case, and every path is relative with no ``..``.
+The desktop app reads ``.cursor-plugin/marketplace.json`` at the repository
+root, then ``.cursor-plugin/plugin.json`` inside each plugin's folder. The
+terminal app reads ``.grok-plugin/marketplace.json``, whose sources start with
+``./``, and falls back to the Claude Code marketplace file when there is none.
+Names are lowercase kebab-case, and every path is relative with no ``..``.
 """
 
 from __future__ import annotations
@@ -20,6 +22,15 @@ def _load(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
     return data
+
+
+def test_both_apps_are_offered_the_same_plugin() -> None:
+    desktop = _load(_REPO_ROOT / ".cursor-plugin" / "marketplace.json")
+    terminal = _load(_REPO_ROOT / ".grok-plugin" / "marketplace.json")
+    for entry in terminal["plugins"]:
+        assert entry["source"].startswith("./")
+        entry["source"] = entry["source"].removeprefix("./")
+    assert terminal == desktop
 
 
 def test_each_marketplace_entry_resolves_to_a_complete_plugin() -> None:

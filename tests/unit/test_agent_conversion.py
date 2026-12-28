@@ -127,7 +127,8 @@ def test_antigravity_agents_make_no_unenforced_read_only_claim(
     agents_dir = tmp_path / "config" / "plugins" / "apothem" / "agents"
     for source in _AGENTS:
         fields = _fm((agents_dir / source.name).read_text("utf-8"))
-        assert set(fields) == {"name", "description"}, source.stem
+        assert set(fields) == {"name", "description", "mainAgent"}, source.stem
+        assert fields["mainAgent"] is False, source.stem
         assert "read-only" not in str(fields["description"]).lower(), source.stem
 
 

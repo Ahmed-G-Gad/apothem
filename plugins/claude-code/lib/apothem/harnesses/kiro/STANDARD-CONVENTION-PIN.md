@@ -2,8 +2,10 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-26
+- Snapshot date: 2026-12-27
 - Snapshot note: every page under Vendor Sources was re-read on 2026-12-26 from the raw Markdown it serves (`<page>.md`), with the changelogs up to CLI 3.14.0 and IDE 1.7.76 (both 2026-12-22).
+- Snapshot note (2026-12-27): the pages were read again and `kiro-cli` 3.14.0 was run offline, without a sign-in. `kiro-cli powers install` accepted a copy of `plugins/apothem`; `agent list` and `agent validate` need a login, so the agent files were checked against the documented format only. The generated hook commands ran with Kiro's documented input and exited 0. Added sources: <https://kiro.dev/docs/extensions/vscode/>, <https://kiro.dev/docs/powers/create/>, <https://kiro.dev/changelog/cli/2-3/>, <https://kiro.dev/changelog/cli/2-7/>, <https://kiro.dev/changelog/cli/3-7/> and <https://kiro.dev/changelog/ide/1-0-182/>.
+- Kiro for VS Code (1.7.54, 2026-12-18) reads the workspace `.kiro` folder (steering, skills, MCP servers and hooks) with the same agent as the IDE, so the project files serve it too. Its page names no user folder.
 - Adapter source: `src/apothem/harnesses/kiro/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
 - Vendor doc URL: <https://kiro.dev/docs/steering/>
@@ -57,23 +59,25 @@
   <https://docs.devin.ai/cli/reference/configuration/read-config-from.md#kiro>,
   read 2026-12-26). The registry records `~/.kiro/skills/` as a shared root,
   owner Kiro, reader Windsurf, so the Kiro install note names Windsurf. Whether a custom
-  agent sees those skills is a conflict between vendor pages: the skills page says
+  agent sees those skills is stated differently on three vendor pages: the skills page says
   custom agents load skills only
   through a `skill://` resource, and the steering page says the same of
   steering files, while the configuration reference says custom agents inherit
   the default resources (steering files, skills and `AGENTS.md`) alongside their
   own, unless the CLI setting `chat.disableInheritingDefaultResources` is true
-  (default false). The adapter writes no `resources` key, so the agents it
-  installs see the skills and the `apothem-rules.md` steering file only if the
-  inheritance reading holds. The skills page also says `$ARGUMENTS`
+  (default false). The CLI release notes decide it for the CLI: from 2.7.0 custom agents
+  inherit steering files, skills and `AGENTS.md`, and the 2.10.0 notes repeat it. The
+  adapter writes no `resources` key, so the agents it installs see the skills and the
+  `apothem-rules.md` steering file on those releases. The skills page also says `$ARGUMENTS`
   substitution into a skill body is CLI-only; in the IDE, text after the slash
   command is passed as extra context.
-  TODO(clarify): which of the pages is current for custom agents.
-  TODO(clarify): the vendor docs do not say how Kiro treats a `SKILL.md`
-  frontmatter key it does not list. The shared emission sets `user-invocable`,
-  `disable-model-invocation`, `allowed-tools`, `argument-hint`, and a
-  `metadata` map; probe Kiro with the full set before a release and, if it
-  rejects extras, change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
+  TODO(clarify): whether custom agents inherit the same defaults in the IDE.
+  A `SKILL.md` with `argument-hint`, a key the skills page does not list, loads: the CLI
+  3.7 notes say that skills with an invalid YAML value there now load, and every value
+  Apothem writes is quoted and valid.
+  TODO(clarify): whether Kiro follows `disable-model-invocation` and `user-invocable`,
+  which the shared emission also writes, beside a `metadata` map, and whether the IDE
+  treats them the same.
 - Agents, locations: a custom agent is `.kiro/agents/<name>.md`
   or `.kiro/agents/<name>.json` in the workspace, or the same under
   `~/.kiro/agents/` for every project. Nested folders are allowed and the agent
@@ -83,7 +87,9 @@
   the CLI only; Kiro Web and Mobile load project agents for sub-agent delegation
   but cannot select one as the primary session agent. In V3, `KIRO_HOME` moves the global
   folder, and Kiro ignores a value that is relative, a filesystem root, the home
-  directory or one of its ancestors. The adapter writes the project folder only,
+  directory or one of its ancestors. It moves the global skills folder too (CLI 2.3.0
+  notes). The adapter does not follow it: the skills go to `~/.kiro/skills/`, and the
+  documentation page says so. The adapter writes the project folder only,
   one `<name>.md` per Apothem agent, and a same-named file you wrote there is
   backed up before it is replaced. It never writes `~/.kiro/agents/`.
 - Agents, format: the Markdown file carries the configuration in YAML frontmatter
@@ -187,8 +193,8 @@
   only that the Markdown format was added in V3. This matters only to an operator who stays on the V2 harness.
 - TODO(clarify): whether the global folder `~/.kiro/agents/` is gated by
   workspace trust; the docs describe only workspace configuration as gated.
-- TODO(clarify): the frontmatter keys the docs mark required beyond the optional
-  `name`, and how Kiro treats a key it does not list.
+- TODO(clarify): what Kiro does when an agent file has no `tools` key, and how it treats
+  a key it does not list. `name` is optional; the file name stands in for it.
 - The vendor also documents specs (`.kiro/specs/`) and Kiro powers. The adapter
   authors neither. It does author a hook (next section).
 
@@ -203,9 +209,8 @@ Markdown.
   filename works" and one file may hold several hooks. Hooks "activate
   automatically when a session starts", with no registration step. Kiro CLI V3
   also loads global hooks from `~/.kiro/hooks/`, and global and workspace hooks
-  run alongside each other; the hooks page names only CLI V3 for that folder,
-  while the configuration-scopes page lists `~/.kiro/hooks/` as the global hooks
-  path with no surface qualifier. An agent profile may also carry an inline
+  run alongside each other; the IDE reads that folder since 1.0.182
+  (2026-07-20, IDE changelog). An agent profile may also carry an inline
   `hooks` array (CLI V3). Kiro Web runs
   hooks, on the Prompt Submit, Agent Stop, Session Start, Pre Tool Use and Post
   Tool Use triggers, and Web and Mobile read the project's `.kiro/hooks/`;
@@ -268,11 +273,11 @@ Markdown.
   does deliver stdout, but Apothem has no handler for it that is worth a process
   start on every prompt. `PostCompact` carries the
   `postcompact` message (the read sequence that restores the working state from
-  files, about 1,200 characters, under the CLI's 3,000-character cap): the
+  files, about 1,400 characters, under the CLI's 3,000-character cap): the
   hook-types page (<https://kiro.dev/docs/hooks/types.md>)
   says "The Hook's output is added to the conversation, so the agent keeps
   details the summary left out", in the IDE from 1.4.121 and in CLI V3 from
-  3.1.0, and the trigger takes no matcher. The trigger name in the hook file is
+  3.1.0. The trigger name in the hook file is
   `PostCompact`, the PascalCase name the same page gives for CLI 3.1.0; the
   hooks page says a hook file's `trigger` takes the PascalCase names that page
   lists. `PreCompact` is not registered: at exit 0 "In the IDE, Kiro gives the
@@ -334,9 +339,7 @@ Markdown.
 - TODO(clarify): the Session Start section of the hook-types page gives no
   payload or output rule; the rule that stdout joins the context is from the
   actions page and the page's Agent Spawn section, which V3 maps to SessionStart.
-- TODO(clarify): whether the global `~/.kiro/hooks/` is gated by workspace trust,
-  and whether the IDE reads it (the hooks page and the configuration-scopes page
-  differ).
+- TODO(clarify): whether the global `~/.kiro/hooks/` is gated by workspace trust.
 - TODO(clarify): what a Web session shows when a SessionStart command fails; the
   exit-code rules on the actions page are given for the IDE and the CLI only.
 - TODO(clarify): the stdin fields of the file-change triggers are not documented
@@ -414,14 +417,16 @@ page URL with `.md` appended).
 
 ## Plugin-alone Persistence
 
-Kiro exposes **no vendor plugin or extension install surface** that Apothem
-ships. The adapter writes a merged steering file at
+Kiro installs **powers**: a folder with a `plugin.json` that holds `$schema`, `name`,
+`version`, `description`, `author` and `keywords`. `plugins/apothem/plugin.json` has them,
+and `kiro-cli powers install <path>` accepts that folder (CLI 3.14.0). The power holds one
+skill that runs `apothem install`, so the power alone brings none of the files below.
+The adapter writes a merged steering file at
 `<project>/.kiro/steering/apothem-rules.md` (`inclusion: always`), the agents at
 `<project>/.kiro/agents/`, the hook file at `<project>/.kiro/hooks/apothem.json`
 with its scripts under `<project>/.apothem/support/kiro/hooks/`, the skills at
 `~/.kiro/skills/`, and the rules and templates corpus at `~/.config/apothem/`, and
-authors no other cohort. There is no standalone-installable bundle; every
-artifact requires the full `apothem install --harness kiro --project <path>`
+authors no other cohort. Every artifact requires the full `apothem install --harness kiro --project <path>`
 engine run.
 
 | Artifact class | Persists standalone? | Mechanism / limit |
@@ -432,5 +437,5 @@ engine run.
 | Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/kiro/hooks/` and registers SessionStart and PostCompact in `<project>/.kiro/hooks/apothem.json`. Nothing persists before that run, and Kiro CLI V3 loads the hook only after the operator trusts the workspace. |
 | Specs / MCP / Settings | No — operator-owned | Kiro documents specs (`.kiro/specs/`); the adapter authors none. `.kiro/settings/mcp.json` (MCP) and the foundation steering files are operator-owned; the adapter authors no entries. |
 
-Kiro documents installable powers, but Apothem ships no Kiro power, so the
-files `apothem install` writes are the sole persistence surface.
+The files `apothem install` writes are the persistence surface; the power only starts
+that command.

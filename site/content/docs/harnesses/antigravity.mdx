@@ -61,10 +61,18 @@ turns the largest into pointers it reads on demand. Apothem's five take about 6,
 
 ### Helpers
 
-A helper file has a `name` and a `description` but no tool list, so the helper gets the
-parent's tools. Antigravity has its own tool names, and its docs warn that an unknown
-one can hang a subagent. Nothing there enforces a read-only limit either, so the
-descriptions do not say "read-only".
+A helper file has no tool list, so the helper gets the parent's tools, and the
+descriptions do not say "read-only". Antigravity can limit a helper to listed tools
+([subagents](https://antigravity.google/docs/subagents)), but a wrong name can hang it, and
+the docs do not name the tools for finding files and searching text, which Apothem's
+read-only helpers need. `mainAgent: false` keeps the helpers out of the menu where you
+pick what to chat with.
+
+### Long skills
+
+Antigravity loads the first 24,000 bytes of a skill
+([skills](https://antigravity.google/docs/skills)). The install moves the later parts of a
+longer command to files under `references/`, and `SKILL.md` says when to read each.
 
 ### Skill names
 
@@ -94,8 +102,8 @@ Antigravity:
     own away from there first.
 - **A link stops that removal.** A symbolic link or Windows junction at the old plugin
   path, above it or in it stays, with a warning that names it, and what it points to is
-  not touched. If it points to the current plugin, delete it yourself once nothing uses
-  the old path.
+  not touched. The CLI makes such a link itself, to the folder it
+  uses now, so leave it in place.
 - **An uninstall fails** if it cannot remove the old plugin folder.
 
 ### If App data went missing

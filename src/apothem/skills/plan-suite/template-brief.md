@@ -52,9 +52,9 @@ review before implementation. Create a draft plan, then iterate to refine:
 
 | Tier     | Phase count | Spec count | Required infrastructure |
 | -------- | ----------- | ---------- | ----------------------- |
-| `small`  | Fewer than `medium` | Fewer than `medium` | Narrative trace tables in `PLAN-NOTES.md` (substitute for `src/apothem/templates/trace-matrix-template.md`); no `MASTER-INDEX.md`; monolithic single suite. |
-| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | `MASTER-INDEX.md` per `src/apothem/templates/master-index-template.md` at suite root; `src/apothem/templates/trace-matrix-template.md` at suite root; phase-grouped decomposition (each group from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases). |
-| `large`  | From the `plan.phase_tiers.large` setting (default 500) | From the `plan.spec_tiers.large` setting (default 1000) | Sub-suite federation per `MASTER-INDEX.md` §5; per-child-suite `MASTER-INDEX.md` and `src/apothem/templates/trace-matrix-template.md`; suite-of-suites parent index. |
+| `small`  | Fewer than `medium` | Fewer than `medium` | Narrative trace tables in `PLAN-NOTES.md` (substitute for `templates/trace-matrix-template.md`); no `MASTER-INDEX.md`; monolithic single suite. |
+| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | `MASTER-INDEX.md` per `templates/master-index-template.md` at suite root; `templates/trace-matrix-template.md` at suite root; phase-grouped decomposition (each group from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases). |
+| `large`  | From the `plan.phase_tiers.large` setting (default 500) | From the `plan.spec_tiers.large` setting (default 1000) | Sub-suite federation per `MASTER-INDEX.md` §5; per-child-suite `MASTER-INDEX.md` and `templates/trace-matrix-template.md`; suite-of-suites parent index. |
 
 **Borderline declaration.** When the suite's phase count sits within ±10% of a tier boundary (at the defaults, 45–55 for small/medium and 450–550 for medium/large), `/plan-generate` and `/plan-review` MUST surface a tier-classification structured inquiry per `rules/authority-inquiry.md` instead of silent-pick. The `default-pointer:` is `no-default: user decision required` per `rules/canonical-layout-reporting-tiers.md` §7.3.
 

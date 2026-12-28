@@ -1225,7 +1225,7 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Role:** release engineer
 - **Email:** golden@corpus.invalid
 - **Website:** https://golden.corpus.invalid
-- **GitHub:** @golden-corpus-operator
+- **GitHub:** https://github.com/golden-corpus-operator
 
 ## Preferences
 
@@ -1247,6 +1247,8 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Blender:** on (pick a model tier and effort per task)
 - **Parallel agents:** as many as the task needs
 - **Routing:** composite, effort-first; no model set for fast, balanced, deep, peak (pass a family this tool offers for such work when it costs less than the model in use, else pass none)
+- **Effort control:** the reasoning effort of a custom model in the model menu, and in TRAE CN also that of a built-in one
+- **Planning mode:** Plan mode, `/plan`, and Spec mode, `/spec`
 - **Automatic or paired models:** Auto Mode in the model menu
 - **Subagent model and effort:** the agent file's `model`, one of Trae's built-in models, else the model in use
 - **Interactive planning:** on; **prompt refinement:** on; **skill building:** off

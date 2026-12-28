@@ -35,7 +35,7 @@ apothem install --harness github-copilot --project /path/to/project
   [another command-line tool](/docs/harnesses/gemini-cli). If one is there, the install names
   it. The [registry](/docs/reference/harness-registry#shared-roots) lists who reads each.
 
-**Browser and desktop:** browser control is built in to Copilot in VS Code, for pages you share with it; Copilot CLI has none. Desktop control comes from an MCP server you add.
+**Browser and desktop:** browser control is built in to Copilot in VS Code, for pages you share with it, and Copilot CLI has a browser plugin that is off until you enable it. Desktop control is built in to Copilot CLI and the Copilot app as a preview, off until you [turn it on](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use).
 
 ### Skills
 
@@ -46,7 +46,8 @@ apothem install --harness github-copilot --project /path/to/project
 - **Other keys.** Copilot CLI also reads `user-invocable`, `disable-model-invocation` and
   `argument-hint`
   ([CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)).
-  Apothem has not confirmed what Copilot does with the `metadata` key.
+  Copilot CLI loads skills that also have a `metadata` key (tried on 2026-12-27). Apothem has not
+  confirmed what VS Code does with it.
 - **Too many skills for the CLI?** Releases from 8 December 2026 warn when skill information is
   shortened or left out. Set `SKILL_CHAR_BUDGET` to change the limit
   ([changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)).
@@ -86,8 +87,9 @@ allowed one of its tools and denied none of them:
 
 **When two profiles share a name,** Copilot CLI uses `~/.copilot/agents/` first, then
 `.github/agents/`, then `.claude/agents/` (same CLI reference). Apothem has not confirmed the
-order in the cloud service and VS Code, or how they treat a key they do not list. Copilot's docs
-do not say what happens when a folder has both `<name>.md` and `<name>.agent.md`.
+order in the cloud service and VS Code, or how they treat a key they do not list. When a folder has
+both `<name>.md` and `<name>.agent.md`, Copilot CLI counts them as one profile and uses the first it
+finds. In a test on 2026-12-27 that was `<name>.agent.md`.
 
 ## Hooks
 
@@ -97,10 +99,14 @@ your own hooks. Copilot's format is in its
 
 | Event | What runs |
 | --- | --- |
-| `sessionStart` | Gives the model the session details, the skill index, a summary of memory and plans, and the standing rules |
+| `sessionStart` | Gives the model the session details, a summary of memory and plans, and the standing checks |
 | `postToolUse`, every tool | Counts activity and tells the model to save its state or compact, at most `context.advisory_limit` times (default 2) per compaction cycle |
 | `postToolUseFailure`, every tool | [Records the failure](/docs/reference/hooks#execution-signals), and gives one line of advice when a tool [keeps failing](/docs/reference/hooks#repeated-failures) |
 
+- **Trust the folder first.** Copilot CLI and VS Code run a repository's hooks only in a folder you
+  trust, and give no error when they skip them
+  ([hooks in VS Code](https://code.visualstudio.com/docs/agent-customization/hooks)). For a run
+  with `copilot -p` in a folder you have not trusted, add `--trust-folder`.
 - **None blocks anything.** If a hook fails, Copilot logs it and goes on.
 - **No guard runs before a tool.** For `preToolUse` Copilot reads only permissions and changed
   input, not text for the model, which is how Apothem's guards work. The checks on writes, edits,
@@ -114,7 +120,16 @@ your own hooks. Copilot's format is in its
   `apothem.json` stays. But if `apothem.json` is not valid JSON (a comment is enough), an install
   backs it up and replaces it.
 - **To skip this one file,** set `"disableAllHooks": true` in it.
-- **VS Code's older Local hooks** use another format. This file does not work there.
+- **Local, VS Code's older way to run Copilot,** runs the session-start and after-tool hooks but does not read
+  what they print, and it has no event for a failed tool. Microsoft removes Local in February 2027
+  ([Local hooks](https://code.visualstudio.com/docs/agents/reference/hooks-reference)).
+
+## The Claude Code plugin in Copilot CLI
+
+Copilot CLI can also read Apothem's Claude Code marketplace, and then installs the Claude Code
+edition ([plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)).
+Use `apothem install` instead. That edition's hooks are written for Claude Code, and with both
+installed Copilot has every skill and helper twice.
 
 ## Check, update and uninstall
 
@@ -127,7 +142,7 @@ install record.
 | What you see | What to do |
 | --- | --- |
 | Copilot lists no Apothem helpers | Check that `.github/agents/` has the `.agent.md` files on the branch you are using. `verify` passes even when they are missing, so run `apothem diff --harness github-copilot --project /path/to/project`. If it lists `.github/agents`, run `apothem update` with the same options |
-| The hooks do not run | Check that `.github/hooks/apothem.json` is on your branch and `.apothem/support/github-copilot/hooks/` is on this machine. The file works only on the machine that ran the install, so install on each one |
+| The hooks do not run | Trust the folder in Copilot first. Then check that `.github/hooks/apothem.json` is on your branch and `.apothem/support/github-copilot/hooks/` is on this machine. The file works only on the machine that ran the install, so install on each one |
 
 ## In a checkout of Apothem
 

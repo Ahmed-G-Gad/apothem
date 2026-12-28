@@ -2,7 +2,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-22
+- Snapshot date: 2026-12-27
+- Snapshot note (2026-12-27): OpenClaw 2026.12.22 was run offline on an installed home (`config validate`, `skills list`, `skills lint`), and the skills, slash-command, computer-use and ClawHub pages were read again. Corrected: the frontmatter keys OpenClaw reads, the built-in computer tool, the command name form and the size limit of the skill list.
 - Snapshot note (rules file content, 2026-12-25): the system prompt, bundled hooks and workspace pages were re-read. The six files, the hook, the `AGENTS.md` reach to sub-agents and the 20,000 / 60,000 limits hold. The rules file now also carries the shared disciplines section. The pages also document `agents.entries.*.sharedAgentsDir`, a folder whose `AGENTS.md` loads beside the workspace one, off by default; it "gets the space the workspace files leave", so the adapter does not count it (see Margin), and it does not write it.
 - Snapshot note (release check, 2026-12-22): the pages this pin cites and the source files behind its claims were compared between commit `a737f42590c1` and the v2026.12.17 tag (commit `db01929db97d`, released 2026-12-21; `latest` on npm). Every fact the adapter relies on holds; the source line numbers below are updated to that tag. New: the per-agent `subagents` block also accepts `delegateToolsWithoutOwnAllowlist` (2026.12.15); on the Codex runtime, nested `AGENTS.md` files that `bootstrap-extra-files` supplies now reach the turn (2026.12.15, see Rules File), and OpenClaw shows when an `AGENTS.override.md` replaces the workspace instructions there (<https://docs.openclaw.ai/plugins/codex-harness/configuration>); when two plugins declare the same skill name, the first in discovery order always wins (2026.12.6); a shared chat menu drops a skill shortcut that means different skills for different agents (2026.12.11). The seeded `AGENTS.md` template is shorter and still tells the agent to update that file or the relevant skill, and `openclaw mcp add` and `configure` gained options while the subcommand list is unchanged. The changelogs were searched by keyword, not read in full. Previous 2026-11-28.
 - Snapshot note (full re-read, 2026-11-28): every page under Vendor Sources was re-read on `docs.openclaw.ai` and in the docs and source of `openclaw/openclaw` at commit `a737f42590c1`. The skill, allowlist, MCP, hook, bootstrap-file, workspace, roster, id and limit facts hold; source line numbers below are updated to that commit. Corrections: (1) the system prompt page now says a session in another folder (a managed worktree or a `workspaceOnly` execution workspace) gets only that folder's `AGENTS.md`, after the agent's files; bootstrap files come from that root only when it is a checkout of the agent workspace's own Git repository (see Workspace Instruction Files). (2) Turn startup no longer re-creates `SOUL.md`, `IDENTITY.md` or `USER.md` once workspace setup is completed; only `AGENTS.md` is re-created then (source `src/agents/workspace.ts:690-711`). (3) A truncated file named `AGENTS.md` keeps its head, a digest of its policy lines and its tail (source `src/agents/embedded-agent-helpers/bootstrap.ts:135-210`). (4) The `openclaw mcp` page is now an index over six sub-pages; the subcommand list is unchanged. (5) `mcp.*` hot-applies except the MCP Apps listener settings, which need a restart (hot-reload page). (6) The per-agent key list on the entries page now also names `subagents.maxChildrenPerAgent`, `maxSpawnDepth` and `archiveAfterMinutes`, which the per-agent schema still rejects. New: OpenClaw's built-in `web_fetch` tool is on by default (`tools.web.fetch.enabled`), so `capabilities.yml` `web_fetch` is now `yes`. Previous 2026-11-08.
@@ -74,13 +75,19 @@
   Apothem skills in it. The two open questions the 2026-10-24 check left on the
   allowlist and on `OPENCLAW_STATE_DIR` are answered above: the skills page
   already held those passages, and that check missed them.
-- TODO(clarify): which Apothem `SKILL.md` frontmatter keys OpenClaw honors. The
-  skills page lists its optional keys (`#optional-frontmatter-keys`, read
-  2026-11-03, re-read 2026-11-28: `homepage`, `user-invocable`,
-  `disable-model-invocation`, `command-dispatch`, `command-tool`,
-  `command-arg-mode`), but `capabilities.yml` `conversion_losses` still keeps every key
-  as `ignored` until a change maps each Apothem key to what OpenClaw does with
-  it.
+- `SKILL.md` frontmatter keys (<https://docs.openclaw.ai/tools/skills>, read
+  2026-12-27): `name`, `description`, and the optional `homepage`,
+  `user-invocable` (default `true`), `disable-model-invocation`,
+  `command-dispatch`, `command-tool` and `command-arg-mode`. The emission writes
+  `userInvocable` as `user-invocable`.
+- Command names (<https://docs.openclaw.ai/tools/slash-commands>, read
+  2026-12-27): a skill's command uses `a-z0-9_`, so `plan-execute` is
+  `/plan_execute`; `/skill plan-execute` works too.
+- Skill list limit (<https://docs.openclaw.ai/tools/skills>, read 2026-12-27):
+  above `skills.limits.maxSkillsPromptChars` (18,000 by default) OpenClaw
+  shortens every description, then leaves skills out. With Apothem's skills and
+  its own 23 the list needs about 24,500 characters. The adapter does not set
+  the limit, because a longer list costs tokens in every session.
 - TODO(clarify): the adapter writes only `~/.openclaw/openclaw.json`, so it does
   not reach a config that `OPENCLAW_STATE_DIR`, a named profile or
   `OPENCLAW_CONFIG_PATH` moves elsewhere.
@@ -306,12 +313,12 @@ below still holds (line numbers updated to that commit).
 
 ## Browser and Computer Use
 
-- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+- Capability: `computer_use` = browser **built-in**, desktop **built-in**.
   The backing dimension for `rules/tool-use-discipline.md` §4 (the most
   direct tool first; desktop control only where nothing else reaches).
 - Browser, built-in: OpenClaw runs a dedicated Chrome, Brave, Edge or Chromium profile that the agent controls, separate from `web_fetch` and `web_search`; the adapter configures none of them.
-- Desktop, via MCP: no desktop-control tool is documented in the pages read; an MCP server added with `openclaw mcp` can add one.
-- Evidence: <https://docs.openclaw.ai/tools/browser> (living docs, no-immutable-source exception), read 2026-12-22.
+- Desktop, built-in: one `computer` tool sees and controls the Gateway's own desktop or a paired node's. It comes with the macOS app; on Windows and Linux it is the bundled `cua-computer` plugin, off until enabled.
+- Evidence: <https://docs.openclaw.ai/tools/browser> (living docs, no-immutable-source exception), read 2026-12-22, and <https://docs.openclaw.ai/nodes/computer-use>, read 2026-12-27.
 
 ## Vendor Sources
 

@@ -7,7 +7,7 @@ catalog in [`src/apothem/`](../src/apothem/). Edit the source, not these trees.
 | Directory | Host | Manifest | Assembly |
 |-----------|------|----------|----------|
 | [`apothem/`](apothem/) | Codex, Grok Build | `plugin.json` (root), with a `.codex-plugin/plugin.json` compatibility fallback; `.cursor-plugin/plugin.json` for Grok Build | Hand-authored. Codex plugins can bundle skills, an `mcp.json`, hooks, and assets, and Codex documents no custom-agents component for plugins; this directory is a thin bootstrap of one skill plus its manifests. |
-| [`claude-code/`](claude-code/) | Claude Code, Claude Cowork | `.claude-plugin/plugin.json` | **Generated.** Run `python scripts/dev/assemble_plugin_tree.py`; never edit by hand. |
+| [`claude-code/`](claude-code/) | Claude Code, Claude Cowork; Copilot CLI reads this format too, but `apothem install` is the route there | `.claude-plugin/plugin.json` | **Generated.** Run `python scripts/dev/assemble_plugin_tree.py`; never edit by hand. |
 | [`claude-directory/`](claude-directory/) | Claude's plugin directory | `.claude-plugin/plugin.json` | **Generated** by the same script, from the lists in [`scripts/dev/directory_edition.py`](../scripts/dev/directory_edition.py). |
 
 ## Why `claude-code/` is committed rather than built at release

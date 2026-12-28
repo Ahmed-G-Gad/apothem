@@ -221,6 +221,13 @@ def test_fallback_carries_a_display_interface() -> None:
         assert value.strip(), f"interface.{key} is empty"
     assert re.fullmatch(r"#[0-9a-fA-F]{6}", interface["brandColor"])
     assert interface["websiteURL"].startswith("https://")
+    # The limits of OpenAI's directory
+    # (https://developers.openai.com/plugins/deploy/submission-errors).
+    assert len(interface["shortDescription"]) <= 30
+    long_description = interface.get("longDescription")
+    assert isinstance(long_description, str)
+    assert 0 < len(long_description.strip()) <= 4000
+    assert interface.get("capabilities") == []
     for key in ("logo", "composerIcon"):
         path = interface.get(key)
         assert isinstance(path, str), f"interface.{key} is missing"
@@ -230,3 +237,12 @@ def test_fallback_carries_a_display_interface() -> None:
         assert target.is_relative_to(_PLUGIN_ROOT.resolve())
         assert target.is_file(), f"interface.{key} names a missing file: {path}"
         assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_fallback_says_the_plugin_needs_the_users_computer() -> None:
+    """The one skill runs a local command, so the plugin is desktop only.
+
+    In a ``.codex-plugin`` manifest the key sits at the top level
+    (https://developers.openai.com/plugins/deploy/desktop-only).
+    """
+    assert _load(_LEGACY_MANIFEST).get("requires_local_executor") is True

@@ -1,6 +1,6 @@
 # Preservation Audit Template
 
-The Preservation Audit is the deliverable of Discipline D3 (STRICT Preservation) inside `src/apothem/commands/plan-spec.md`. It records the per-clause verdicts at all three preservation levels — Level 1 syntactic · Level 2 semantic · Level 3 tonal — that gate emission of the spec.
+The Preservation Audit is the deliverable of Discipline D3 (STRICT Preservation) inside `commands/plan-spec.md`. It records the per-clause verdicts at all three preservation levels — Level 1 syntactic · Level 2 semantic · Level 3 tonal — that gate emission of the spec.
 
 ## Purpose
 
@@ -55,6 +55,6 @@ The summary is the inspection surface for the four-discipline operational invari
 
 ## Cross-references
 
-- Discipline D3 STRICT Preservation definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 4.
-- Source consideration item: `src/apothem/templates/consideration-log.md` (`item-id` ↔ `clause-id`).
-- Operational enforcement target: `src/apothem/templates/potency-map.md` (`PM-NNN` referenced in `l2-enforcement-anchor`).
+- Discipline D3 STRICT Preservation definition: `commands/plan-spec.md` §Workflow Phase 4.
+- Source consideration item: `templates/consideration-log.md` (`item-id` ↔ `clause-id`).
+- Operational enforcement target: `templates/potency-map.md` (`PM-NNN` referenced in `l2-enforcement-anchor`).

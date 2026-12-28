@@ -54,7 +54,7 @@ after entries of yours.
 - **MCP servers** are yours: use [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp).
   Apothem writes none.
 
-**Browser and desktop:** browser control is built in: OpenClaw runs a separate browser profile that it controls. Desktop control comes from an MCP server you add.
+**Browser and desktop:** browser control is built in: OpenClaw runs a separate browser profile that it controls. Desktop control is built in too, as the `computer` tool. On Windows and Linux, turn on its `cua-computer` plugin first ([computer use](https://docs.openclaw.ai/nodes/computer-use)).
 
 ### If `openclaw.json` has comments
 
@@ -162,10 +162,16 @@ read 2026-12-22.
 - **Names.** OpenClaw has its own `/goal` and would give a skill of that name a numbered
   one, so Apothem's is left out
   ([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Type a command with `_` for each `-`:** `/plan_execute`, or `/skill plan-execute`
+  ([slash commands](https://docs.openclaw.ai/tools/slash-commands)).
+- **The skill list has a limit.** OpenClaw puts at most 18,000 characters of it in the prompt.
+  With Apothem's skills it is longer, so OpenClaw shortens every description, its own included.
+  To show it whole, set `skills.limits.maxSkillsPromptChars` to `26000`. That costs more tokens
+  in every session, so the install does not set it.
 
 From OpenClaw's pages on [skills](https://docs.openclaw.ai/tools/skills),
 [skills config](https://docs.openclaw.ai/tools/skills-config) and
-[config extensions](https://docs.openclaw.ai/gateway/config-extensions), read 2026-12-22.
+[config extensions](https://docs.openclaw.ai/gateway/config-extensions), read 2026-12-27.
 
 ## Check, update and uninstall [#uninstalling]
 

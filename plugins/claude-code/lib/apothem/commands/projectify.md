@@ -2,7 +2,7 @@
 name: "projectify"
 version: "0.2.0"
 updated: "2026-12-25"
-description: "Moves knowledge between a chat-app Project and your tools: imports a Project's instructions and files as skills, agents or prompts, or exports a repo's knowledge as a Project. Use for 'projectify this'."
+description: "Moves knowledge between a chat-app Project and your tools: imports a Project as skills, agents or prompts, or exports a repo's knowledge as a Project. Use for 'projectify this'."
 argument-hint: "[import|export] [export folder | subject] [--platform NAME] [--autonomous]"
 disable-model-invocation: false
 portability: "universal"

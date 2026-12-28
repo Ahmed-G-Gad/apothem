@@ -27,13 +27,15 @@ It leaves these alone:
 - **The project's `AGENTS.md` and `CLAUDE.md`.** Other tools share them, and the
   [Kimi Code](/docs/harnesses/kimi-code) install writes its own block to `AGENTS.md`.
 - **Your `settings.json`,** MCP servers included.
-- **Helpers** (`.agents/agents/`, `~/.config/muse/agents/`). Muse Code's documentation
-  lists no tool names for a helper's `tools` list, so Apothem's helpers could not keep
-  their tool limits.
-- **Hooks** (`.muse/hooks.json`, or `hooks` in the settings). Muse Code documents where
-  they go but not their format.
+- **Helpers** (`.agents/agents/`, `~/.config/muse/agents/`). A helper keeps its limits
+  only with Muse Code's own tool names, which its documentation does not list.
+- **Hooks** (`.muse/hooks.json`, or `hooks` in the settings). The documentation says where
+  they go and not their format.
 
-**Browser and desktop:** Muse Code has no browser or desktop tool of its own; both come from an MCP server you add.
+**Apothem's Claude Code plugin does not install in Muse Code.** Muse Code 1.5 refuses a
+key its hooks need on Windows. Use the command above.
+
+**Browser and desktop:** desktop control is built in and starts with `/computer-use on`. Its setup text covers macOS, and no page names the other platforms. A browser comes from an MCP server you add.
 
 ## Which instruction file Muse Code reads
 
@@ -65,8 +67,8 @@ Two more things to know:
 - **Antigravity reads `.agents/AGENTS.md` too,** so it gets the block in this project.
   The install says so.
 - **An Apothem install for Claude Code reaches Muse Code.** Muse Code reads user rules
-  from `~/.claude/CLAUDE.md`, or from its own configuration folder if you keep them
-  there, so it loads the block in that file as well
+  from `~/.config/muse/AGENTS.md`, and from `~/.claude/CLAUDE.md` when that file does not
+  exist, so it can load the block in the second as well
   ([who reads it](/docs/reference/harness-registry#shared-roots)).
 
 ## Names Muse Code already uses
@@ -75,8 +77,8 @@ Muse Code has its own `/plan` skill and `/goal` command. The install leaves out 
 `plan` and `research`, because tools that share the skills folder use them
 ([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-Muse Code's documentation names a skill by its folder and lists no `SKILL.md` header
-keys. Apothem has not confirmed how it treats the keys its skills carry.
+**Skill keys.** Muse Code 1.5 reads the keys Apothem's skills carry. A skill marked as
+manual starts only when you type its name. `allowed-tools` grants and limits nothing.
 
 ## Problems and fixes
 
@@ -84,6 +86,8 @@ keys. Apothem has not confirmed how it treats the keys its skills carry.
 | --- | --- |
 | Muse Code does not follow the Apothem rules | Look for an `AGENTS.md` or `CLAUDE.md` in the project. [Muse Code reads that first](#which-instruction-file-muse-code-reads) |
 | Muse Code reads no project instructions | Trust the workspace in Muse Code |
+| The start says "`skills_catalog` was trimmed to fit its size limit" | Nothing. Muse Code gives its list of skills 32 KB and shows a shorter description for some. Apothem's keep the request each skill is for |
+| `apothem install`, `update` or `profile set` fails with "Read-only file system" | Run it in your own terminal. Commands that Muse Code runs can't write to `.agents` or to your home |
 
 The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
 [conformity gate](/docs/harnesses#conformity-gate) and

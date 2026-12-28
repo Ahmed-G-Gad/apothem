@@ -4,7 +4,9 @@ description: "What Apothem sets up for Kiro: a steering file, custom agent files
 ---
 
 AWS's Kiro gets one steering file, Apothem's helpers as custom agent files, two hooks and
-Apothem's skills. Its adapter is generally available (GA).
+Apothem's skills. The project files serve the Kiro IDE, Kiro CLI and
+[Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/), which read the same `.kiro/`
+folder. The adapter is generally available (GA).
 
 ## Install
 
@@ -16,6 +18,23 @@ apothem install --harness kiro --project /path/to/project
 file, custom agent files or hooks. Kiro CLI 2.33 and later asks "Trust this workspace?"
 the first time you start an interactive V3 session in a folder. V3 is the default from
 Kiro CLI 3.0. On an older one, start `kiro-cli --v3`.
+
+**Optional: let Kiro read the full rules without asking.** Kiro reads files in the workspace
+without a prompt and asks for anything else, so it asks before it opens a rule in
+`~/.config/apothem/`. A run without a terminal counts that as a refusal
+([permissions](https://kiro.dev/docs/permissions/)). To allow it, add this rule to
+`~/.kiro/settings/permissions.yaml`:
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**Or add only the installer.** `kiro-cli powers install <path to plugins/apothem>` in a
+checkout of this repository adds one skill that runs the install command for you. It brings
+none of the files below by itself.
 
 ## What it writes
 
@@ -72,12 +91,12 @@ Kiro has one tool list, so the allowed and denied tools become categories:
   `read` also includes `introspect`, which answers questions about Kiro.
 - **Model.** No `model` key is written, so a helper runs on the model Kiro selects. No
   `permissions`, `excludedTools`, `resources`, `mcpServers` or `hooks` are written either.
-- **Skills and steering in a helper.** Kiro's pages disagree. The skills page says a
-  custom agent needs a `skill://` resource, and the steering page says it does not load
-  steering files by itself. The configuration reference says it inherits both. Apothem
-  adds no `resources`, so a helper sees them only if the reference is right.
-- **Not confirmed:** what Kiro does when `tools` is missing, and which keys it requires
-  besides `name`.
+- **Skills and steering in a helper.** From Kiro CLI 2.7 a helper gets your steering files,
+  skills and `AGENTS.md` by itself, unless the setting
+  `chat.disableInheritingDefaultResources` is on
+  ([release notes](https://kiro.dev/changelog/cli/2-7/)). Kiro's skills and steering pages
+  still say otherwise, and no page says which holds in the IDE.
+- **Not confirmed:** what Kiro does when `tools` is missing.
 
 ## Hooks
 
@@ -87,7 +106,7 @@ call, a compaction or a session.
 
 | Trigger | What it adds |
 | --- | --- |
-| `SessionStart` | The session's details, the skill index, and summaries of memory and plans |
+| `SessionStart` | A summary of plans, and of memory when there is one, and the standing checks |
 | `PostCompact` | The steps that restore the working state from files. Needs the IDE, or Kiro CLI 3.1 or later |
 
 - **This file can be committed, but do so with care.** It
@@ -122,19 +141,23 @@ The commands, with your own two paths:
   releases from late November 2026 also read the shared `~/.agents/skills/`. When both
   hold a skill of the same name, the one in `~/.kiro/skills/` wins. A workspace skill
   wins over both.
+- **`KIRO_HOME` is not followed.** Kiro CLI looks for skills in that folder when you set it,
+  and the install still writes `~/.kiro/skills/`. Link the one to the other, or leave the
+  variable unset.
 - **One other editor reads this folder too,** while its `read_config_from.kiro` setting is
   on, which is the default
   ([registry](/docs/reference/harness-registry#skills-listed-twice)).
 - **Names.** Kiro CLI has its own `/plan`, `/goal` and `/workflow`, and Kiro does not say
   which runs when a skill has the same name. The install leaves out `plan` and `goal`
   ([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Not confirmed:** how Kiro treats a `SKILL.md` header key it does not list.
+- **Not confirmed:** whether Kiro follows `disable-model-invocation`, which marks a skill
+  that only you start. Kiro's page does not list that key.
 
 ## Problems and fixes
 
 | What you see | What to do |
 | --- | --- |
-| Kiro does not follow the rules, lists none of the Apothem helpers, or runs no hook | Trust the workspace, start a new session, and use the IDE or `kiro-cli --v3` |
+| Kiro does not follow the rules, lists none of the Apothem helpers, or runs no hook | Trust the workspace, start a new session, and use the IDE, Kiro for VS Code or `kiro-cli --v3` |
 | A warning about the hook command when a session starts | Python or the `.apothem/support/kiro/hooks/` folder is missing on this machine. Run the install here. On Kiro Web it always fails |
 
 The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),

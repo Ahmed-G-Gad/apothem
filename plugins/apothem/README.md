@@ -12,9 +12,10 @@ The two `--sparse` paths fetch only the marketplace listing and the plugin,
 not the whole repository; a full clone can run past Codex's 30-second clone
 limit on a slow disk, such as a Windows drive under WSL.
 
-Grok Build reads the same folder through
+Grok Build reads the same folder. Its desktop app finds it through
 [`.cursor-plugin/marketplace.json`](../../.cursor-plugin/marketplace.json) at the
-repository root. The plugin needs no settings. Ask the agent to install, check,
+repository root, and its terminal app through
+[`.grok-plugin/marketplace.json`](../../.grok-plugin/marketplace.json). The plugin needs no settings. Ask the agent to install, check,
 update or remove Apothem, and its skill runs the matching command.
 
 It is a hand-authored bootstrap, not authoritative source. What lives here:
@@ -53,7 +54,11 @@ The marketplace entry that points Codex at this directory is
   `AVAILABLE` and `ON_INSTALL`.
 - The fallback's `interface` block MUST name `Apothem` as its display name,
   and its `logo` and `composerIcon` paths MUST start with `./` and resolve to a
-  PNG inside this directory.
+  PNG inside this directory. Its `shortDescription` MUST stay within 30
+  characters and its `longDescription` within 4,000, and `capabilities` MUST be
+  present, `[]` when there is none: OpenAI's directory asks for all three.
+- The fallback MUST set `requires_local_executor` to `true` at the top level,
+  because the skill runs a command on the user's computer.
 - This bundle ships a skill and its logo and nothing else. Codex plugins can
   also carry an `mcp.json` and hooks; a plugin that carries lifecycle hooks is not
   eligible for the public plugin directory, and installing it does not trust its

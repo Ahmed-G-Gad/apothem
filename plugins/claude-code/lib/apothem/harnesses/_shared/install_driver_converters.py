@@ -8,26 +8,12 @@ from pathlib import Path
 from typing import Final
 
 from apothem.lib.agent_turns import turn_limit
-from apothem.lib.claude_skill_frontmatter import (
-    drop_apothem_keys,
-    fold_apothem_metadata,
-)
-from apothem.lib.claude_skill_split import split_command_skill, without_bindings
+from apothem.lib.claude_skill_split import without_bindings
 from apothem.lib.frontmatter import (
     field_value,
-    field_value_in_text,
     split_frontmatter,
 )
 from apothem.lib.gemini_agent_mcp import denied_servers, with_mcp_entries
-from apothem.lib.propagation import SHARED_EMISSION
-from apothem.lib.qwen_skill_frontmatter import translate_allowed_tools
-
-from .install_driver_layout import (
-    REFERENCE_NOTE_HEADING,
-    harness_layout,
-    reference_note,
-    shared_reference_note,
-)
 
 
 def _strip_markdown_frontmatter(text: str) -> str:
@@ -70,176 +56,6 @@ def _toml_multiline_string(value: str) -> str:
     """
     escaped = value.replace("\\", "\\\\").replace('"""', '\\"\\"\\"')
     return f'"""\n{escaped.rstrip()}\n"""'
-
-
-def _installed_reference_note(harness_name: str, install_root: Path) -> str:
-    """Return the generated skill note for installed reference paths.
-
-    The note names, for each cited corpus directory the harness installs
-    (``rules/``, ``templates/``, ``schemas/``, ``hooks/``, ``conformity/``),
-    the directory its manifest entry targets under *install_root*, so every
-    path it names is one the install writes. The shared emission
-    (:data:`SHARED_EMISSION`) names the user-level corpus folders instead, the
-    same text for every writer (:func:`shared_reference_note`).
-    """
-    if harness_name == SHARED_EMISSION:
-        return shared_reference_note()
-    return reference_note(harness_layout(harness_name, install_root))
-
-
-def _generated_skill_text(
-    source_path: Path,
-    *,
-    harness_name: str,
-    install_root: Path,
-) -> str:
-    """Render a command Markdown file as a native skill entrypoint."""
-    text = source_path.read_text(encoding="utf-8")
-    if REFERENCE_NOTE_HEADING in text:
-        return text
-    reference_note_text = _installed_reference_note(harness_name, install_root)
-    return text.rstrip() + "\n" + reference_note_text
-
-
-#: Codex policy file written beside a user-only skill's ``SKILL.md``. Codex
-#: ignores ``disable-model-invocation``; it reads
-#: ``policy.allow_implicit_invocation`` (default ``true``) from
-#: ``agents/openai.yaml``, and ``false`` still allows explicit ``$skill``
-#: invocation (https://learn.chatgpt.com/docs/build-skills, retrieved 2026-10-02).
-_CODEX_POLICY_PATH: Final[str] = "agents/openai.yaml"
-_CODEX_USER_ONLY_POLICY: Final[str] = (
-    "# Written by Apothem: the skill sets disable-model-invocation: true.\n"
-    "policy:\n"
-    "  allow_implicit_invocation: false\n"
-)
-
-
-#: Source skill keys renamed to the spelling Claude Code reads. Claude Code
-#: reads ``user-invocable`` and silently ignores unknown keys such as the
-#: source corpus's ``userInvocable`` (https://code.claude.com/docs/en/skills,
-#: retrieved 2026-10-02). Only key names are translated; values are kept.
-CLAUDE_CODE_SKILL_KEY_RENAMES: Final[dict[str, str]] = {
-    "userInvocable": "user-invocable",
-}
-
-
-def _rename_frontmatter_keys(text: str, renames: dict[str, str]) -> str:
-    """Return *text* with top-level frontmatter keys renamed per *renames*.
-
-    Only unindented ``key:`` lines inside the byte-0 frontmatter block change;
-    the body, nested keys and values are untouched.
-    """
-    parts = split_frontmatter(text)
-    if parts is None:
-        return text
-    block, rest = parts
-    lines = block.split("\n")
-    for index, line in enumerate(lines):
-        key, sep, value = line.partition(":")
-        if sep and key in renames:
-            lines[index] = f"{renames[key]}{sep}{value}"
-    return "\n".join(lines) + rest
-
-
-def _source_disables_model_invocation(skill_text: str) -> bool:
-    """Return True when *skill_text* sets ``disable-model-invocation: true``."""
-    value = field_value_in_text(skill_text, "disable-model-invocation") or ""
-    return value.strip().lower() == "true"
-
-
-def _native_skill_emission(
-    harness_name: str, skill_text: str
-) -> tuple[str, dict[str, str]]:
-    """Return a harness's ``SKILL.md`` text and its sidecar files.
-
-    Sidecars map a skill-directory-relative POSIX path to file text. Harnesses
-    without a skill-level translation get the text unchanged and no sidecars:
-
-    - ``claude_code``: source key names renamed to Claude Code's spelling
-      (:data:`CLAUDE_CODE_SKILL_KEY_RENAMES`), then the Apothem-only keys
-      left out (:func:`drop_apothem_keys`), so each header is plain fields.
-    - ``codex``: ``agents/openai.yaml`` disabling implicit invocation for a
-      skill whose source sets ``disable-model-invocation: true``.
-    - ``qwen_code``: the ``allowed-tools`` string as Qwen Code's ``allowedTools``
-      list (:func:`translate_allowed_tools`).
-    - :data:`SHARED_EMISSION`, for the skill folders in the user home that
-      several installs write: the Claude Code key names, then the Apothem-only
-      keys folded under ``metadata`` (:func:`fold_apothem_metadata`; the
-      standard ``metadata`` map keeps the Apothem-only keys), and the Codex
-      policy sidecar for a skill that disables model invocation, because Codex
-      reads the folder whether or not the Codex adapter is installed. The
-      sidecar is inert for every other reader. The text is the same whichever
-      harness writes it (``SHARED_TOPLEVEL_KEYS`` lists the keys it leaves).
-    """
-    if harness_name == SHARED_EMISSION:
-        renamed = _rename_frontmatter_keys(skill_text, CLAUDE_CODE_SKILL_KEY_RENAMES)
-        sidecars = (
-            {_CODEX_POLICY_PATH: _CODEX_USER_ONLY_POLICY}
-            if _source_disables_model_invocation(skill_text)
-            else {}
-        )
-        return fold_apothem_metadata(renamed), sidecars
-    if harness_name == "claude_code":
-        renamed = _rename_frontmatter_keys(skill_text, CLAUDE_CODE_SKILL_KEY_RENAMES)
-        return drop_apothem_keys(renamed), {}
-    if harness_name == "codex" and _source_disables_model_invocation(skill_text):
-        return skill_text, {_CODEX_POLICY_PATH: _CODEX_USER_ONLY_POLICY}
-    if harness_name == "qwen_code":
-        return translate_allowed_tools(skill_text), {}
-    return skill_text, {}
-
-
-def claude_code_skill_text(skill_text: str) -> str:
-    """Return a source ``SKILL.md`` in the form the Claude Code plugin ships."""
-    return _native_skill_emission("claude_code", skill_text)[0]
-
-
-def claude_code_command_skill_files(
-    source_text: str, *, note: str = ""
-) -> dict[str, str]:
-    """Return the files of the skill that a command becomes in Claude Code.
-
-    ``SKILL.md`` keeps the procedure and points to files under ``references/``
-    for the rest (see :func:`split_command_skill`). When nothing can move there,
-    it differs from the source only in its frontmatter.
-
-    Args:
-        source_text: The command file's text.
-        note: The ``## Installed Reference Paths`` note of the install root, which goes
-            last. The plugin has none.
-
-    Returns:
-        Each file's path below the skill folder mapped to its text; ``SKILL.md`` is
-        always there.
-    """
-    split = split_command_skill(claude_code_skill_text(source_text))
-    return {"SKILL.md": split.skill.rstrip() + "\n" + note, **split.references}
-
-
-def _command_skill_files(
-    source_path: Path, *, harness_name: str, install_root: Path
-) -> dict[str, bytes]:
-    """Return the files of a command rendered as a native skill directory."""
-    if harness_name == "claude_code":
-        source = source_path.read_text(encoding="utf-8")
-        note = (
-            ""
-            if REFERENCE_NOTE_HEADING in source
-            else _installed_reference_note(harness_name, install_root)
-        )
-        return {
-            name: body.encode("utf-8")
-            for name, body in claude_code_command_skill_files(source, note=note).items()
-        }
-    text, sidecars = _native_skill_emission(
-        harness_name,
-        _generated_skill_text(
-            source_path, harness_name=harness_name, install_root=install_root
-        ),
-    )
-    files = {name: body.encode("utf-8") for name, body in sidecars.items()}
-    files["SKILL.md"] = text.encode("utf-8")
-    return files
 
 
 def _agent_body(source_path: Path) -> str:
@@ -454,11 +270,14 @@ def _drop_read_only_claim(description: str) -> str:
 def _antigravity_agent_text(source_path: Path) -> str:
     """Normalize a Markdown agent definition for Antigravity subagents.
 
-    Antigravity subagents require ``name`` and ``description``
-    (https://antigravity.google/docs/subagents, retrieved 2026-10-02). Their
-    ``tools`` list takes Antigravity tool names, and an unmapped name can hang
-    the subagent, so no list is emitted; without a native restriction the
-    description drops its read-only claim.
+    Antigravity subagents require ``name`` and ``description``, and
+    ``mainAgent: false`` keeps a helper out of the menu of agents to chat with.
+    Their ``tools`` list is an allowlist of Antigravity's own names, and a wrong
+    name can hang the subagent. The docs name no tool for finding files or searching
+    text, which every read-only helper needs, so no list is emitted and the
+    description drops its read-only claim
+    (https://antigravity.google/docs/subagents and
+    https://antigravity.google/docs/hooks, retrieved 2026-12-27).
     """
     name = (field_value(source_path, "name") or source_path.stem).strip().lower()
     description = _agent_description(source_path)
@@ -467,7 +286,8 @@ def _antigravity_agent_text(source_path: Path) -> str:
     body = _agent_body(source_path).strip()
     return (
         f"---\nname: {_yaml_scalar(name)}\n"
-        f"description: {_yaml_scalar(description)}\n---\n\n{body}\n"
+        f"description: {_yaml_scalar(description)}\n"
+        f"mainAgent: false\n---\n\n{body}\n"
     )
 
 
@@ -485,6 +305,8 @@ _QWEN_TOOL_MAP: dict[str, str] = {
     "monitor": "monitor",
     "read": "read_file",
     "todowrite": "todo_write",
+    "webfetch": "web_fetch",
+    "websearch": "web_search",
     "write": "write_file",
 }
 
@@ -516,9 +338,10 @@ def _qwen_agent_text(source_path: Path) -> str:
     A source with no ``tools`` grant emits no ``tools`` key, so the subagent
     inherits the parent session's tools, MCP servers included, and the
     ``disallowedTools`` list removes the denied ones. An explicit list would
-    cut MCP off: Qwen admits only MCP tools named in it
+    cut MCP off: Qwen admits only MCP tools named in it. ``maxTurns`` caps the
+    turns, as in the source
     (https://qwenlm.github.io/qwen-code-docs/en/users/features/sub-agents/,
-    retrieved 2026-10-25).
+    retrieved 2026-12-27).
     """
     name = (field_value(source_path, "name") or source_path.stem).strip().lower()
     description = _agent_description(source_path)
@@ -534,6 +357,9 @@ def _qwen_agent_text(source_path: Path) -> str:
     )
     if approval_mode:
         frontmatter += f"approvalMode: {_yaml_scalar(approval_mode)}\n"
+    max_turns = turn_limit(source_path)
+    if max_turns is not None:
+        frontmatter += f"maxTurns: {max_turns}\n"
     frontmatter += _yaml_list("tools", tools)
     frontmatter += _yaml_list("disallowedTools", disallowed)
     return f"{frontmatter}---\n\n{body}\n"

@@ -18,6 +18,10 @@ The pipeline is fold, split, then append the note:
    budget leaves :data:`NOTE_RESERVE_BYTES` for it, so the structure of the
    split never depends on the install root.
 
+The same split serves another harness that reads only the first part of a long
+``SKILL.md``: it passes its own size and :data:`PLAIN_LEGEND`, which names no
+Claude Code variable.
+
 Everything here is a pure function of the source text. The pointer grammar is
 regular and reversible: :func:`restore_command_skill` rebuilds the source minus
 Bindings from ``SKILL.md`` plus the reference files, and the splitter refuses a
@@ -146,15 +150,22 @@ _TRIGGERS: Final[Mapping[str, str]] = {
     "step": "MUST read it in full before executing this step.",
 }
 
-#: Inserted after the preamble when at least one reference file exists.
-LEGEND: Final[str] = (
+_LEGEND_PLACE: Final[str] = (
     "> **Reference files.** This skill's reference files sit in the "
-    "`references/` directory next to this SKILL.md "
-    "(`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names "
+    "`references/` directory next to this SKILL.md"
+)
+_LEGEND_USE: Final[str] = (
+    ". Each *Moved to* pointer below names "
     "one of them and says when to read it. A context compaction discards file "
     "content you read earlier: after one, you MUST re-read the reference files "
     "that govern your current step."
 )
+#: Inserted after the preamble when at least one reference file exists.
+LEGEND: Final[str] = (
+    f"{_LEGEND_PLACE} (`${{CLAUDE_SKILL_DIR}}/references/`){_LEGEND_USE}"
+)
+#: The same text for a harness without Claude Code's skill-folder variable.
+PLAIN_LEGEND: Final[str] = _LEGEND_PLACE + _LEGEND_USE
 
 #: The two pointer grammars. A source line matching either is refused, so a
 #: pointer in the output is always one the splitter wrote.
@@ -512,7 +523,11 @@ class _Plan:
 
 
 def _render(
-    frontmatter: str, pre: str, sections: list[_Section], plan: _Plan
+    frontmatter: str,
+    pre: str,
+    sections: list[_Section],
+    plan: _Plan,
+    legend_text: str = LEGEND,
 ) -> tuple[str, dict[str, str], list[str], list[str]]:
     """Write the slim file and the reference files that *plan* asks for.
 
@@ -568,7 +583,7 @@ def _render(
     if refs:
         if not (frontmatter + pre).endswith("\n\n"):
             raise SkillSplitError("expected a blank line before the first H2")
-        legend = LEGEND + "\n\n"
+        legend = legend_text + "\n\n"
     return frontmatter + pre + legend + "".join(parts), refs, section_kinds, step_paths
 
 
@@ -580,7 +595,9 @@ def _normalize(text: str) -> str:
     return text
 
 
-def split_command_skill(text: str, *, budget: int = SPLIT_BUDGET_BYTES) -> SplitSkill:
+def split_command_skill(
+    text: str, *, budget: int = SPLIT_BUDGET_BYTES, legend: str = LEGEND
+) -> SplitSkill:
     """Split a folded command into ``SKILL.md`` text and reference files.
 
     Args:
@@ -589,6 +606,8 @@ def split_command_skill(text: str, *, budget: int = SPLIT_BUDGET_BYTES) -> Split
             largest first, one at a time, until the file fits; then the
             last-resort kinds move in :data:`LAST_RESORT` order. The split
             never raises on size; the tests enforce the cap.
+        legend: The paragraph that explains the pointers: :data:`LEGEND`, or
+            :data:`PLAIN_LEGEND` outside Claude Code.
 
     Returns:
         The ``SKILL.md`` text, the reference files by name, and which sections and steps
@@ -613,7 +632,8 @@ def split_command_skill(text: str, *, budget: int = SPLIT_BUDGET_BYTES) -> Split
     )
 
     def size() -> int:
-        return len(_render(frontmatter, pre, sections, plan)[0].encode("utf-8"))
+        rendered = _render(frontmatter, pre, sections, plan, legend)[0]
+        return len(rendered.encode("utf-8"))
 
     workflows = [s for s in sections if s.kind == "Workflow" and s.units]
     if len(workflows) > 1:
@@ -635,7 +655,7 @@ def split_command_skill(text: str, *, budget: int = SPLIT_BUDGET_BYTES) -> Split
             if section.kind == kind and index not in plan.moved_sections:
                 plan.moved_sections.add(index)
                 break
-    skill, refs, kinds, steps = _render(frontmatter, pre, sections, plan)
+    skill, refs, kinds, steps = _render(frontmatter, pre, sections, plan, legend)
     return SplitSkill(
         skill=skill,
         references=refs,

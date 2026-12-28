@@ -1,6 +1,6 @@
 # Potency Map Template
 
-The Potency Map is the deliverable of Discipline D2 (EXTREME Potency) inside `src/apothem/commands/plan-spec.md`. Every preserved prose element pairs with its potent operational form here; missing pairings raise a `**P1**` block at emission.
+The Potency Map is the deliverable of Discipline D2 (EXTREME Potency) inside `commands/plan-spec.md`. Every preserved prose element pairs with its potent operational form here; missing pairings raise a `**P1**` block at emission.
 
 ## Purpose
 
@@ -50,6 +50,6 @@ A row missing its `paired-potent-form` raises a `**P1**` block at emission. A ro
 
 ## Cross-references
 
-- Discipline D2 EXTREME Potency definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 3.
-- Source consideration item: `src/apothem/templates/consideration-log.md` (row's `item-id` is the upstream join key).
-- Preservation Audit's verdict for the same clause: `src/apothem/templates/preservation-audit.md`.
+- Discipline D2 EXTREME Potency definition: `commands/plan-spec.md` §Workflow Phase 3.
+- Source consideration item: `templates/consideration-log.md` (row's `item-id` is the upstream join key).
+- Preservation Audit's verdict for the same clause: `templates/preservation-audit.md`.

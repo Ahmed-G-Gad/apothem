@@ -18,8 +18,10 @@ import pytest
 import yaml
 
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver_converters import _native_skill_emission
 from apothem.harnesses._shared.install_driver_shared import SHARED_EMISSION
+from apothem.harnesses._shared.install_driver_skill_emission import (
+    _native_skill_emission,
+)
 from apothem.lib import propagation
 from apothem.lib.frontmatter import field_value
 from apothem.lib.harness_builtin_names import reserved_names

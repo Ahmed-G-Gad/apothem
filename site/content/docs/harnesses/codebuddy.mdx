@@ -3,7 +3,7 @@ title: "CodeBuddy"
 description: "What Apothem sets up for Tencent CodeBuddy in a project: a rules file, subagents, two hooks to review, and shared skills, with where each goes and what can go wrong."
 ---
 
-Tencent's CodeBuddy gets a rules file, subagents and two hooks in your project, plus
+Tencent's CodeBuddy, whose IDE is named WorkBuddy Code from release 5.1, gets a rules file, subagents and two hooks in your project, plus
 Apothem's skills in your home. CodeBuddy Code (the command-line tool) and the CodeBuddy
 IDE read the same rules and subagent folders. The adapter is generally available (GA).
 
@@ -25,7 +25,7 @@ review them there.
 | `<project>/.codebuddy/agents/` | [Subagents](#subagents), one file per helper |
 | `<project>/.codebuddy/settings.local.json` | Two [hooks](#hooks), added to yours |
 | `<project>/.apothem/` | The hook scripts, in `support/hooks/`, and the project's data |
-| `~/.codebuddy/skills/` | [Skills, and commands as skills](/docs/harnesses#skills-in-your-user-home). Only CodeBuddy reads this folder |
+| `~/.codebuddy/skills/` | [Skills, and commands as skills](/docs/harnesses#skills-in-your-user-home). Only CodeBuddy reads this folder. From CodeBuddy Code 2.192 it also reads `~/.agents/skills/`, and this folder wins for the same name |
 | `~/.config/apothem/rules/`, `templates/` | The full rules and templates the skills cite |
 
 - **The rules file loads in every session** (`alwaysApply: true`). CodeBuddy Code reads
@@ -48,7 +48,7 @@ review them there.
   the last uninstall takes Apothem's out. If the file has comments, the install leaves it
   as it is and shows the line to add.
 
-**Browser and desktop:** CodeBuddy has no browser or desktop tool of its own; both come from an MCP server you add.
+**Browser and desktop:** the IDE has a browser built in from release 5.0, once its `codingcopilot.browserAutomation` setting is on ([preview](https://www.codebuddy.cn/docs/ide/User-guide/preview)). In CodeBuddy Code a browser comes from an MCP server you add, and so does desktop control in both.
 
 ## Subagents
 
@@ -66,8 +66,11 @@ new session to load the files ([CodeBuddy Code](https://www.codebuddy.ai/docs/cl
 
 - **A helper that cannot edit files stays that way:** `Write` and `Edit` are missing from
   `tools` and listed in `disallowedTools`.
-- **Only tool names CodeBuddy documents are written.** Others, such as `PowerShell` and
-  `TodoWrite`, are left out of both lists.
+- **Only tool names CodeBuddy documents are written.** Others, such as `TodoWrite`, are left
+  out of both lists.
+- **`PowerShell` goes with `Bash`.** On Windows without Git Bash, `PowerShell` is CodeBuddy's
+  only shell ([tools](https://www.codebuddy.cn/docs/cli/tools-reference)), so a helper may
+  use both or neither.
 - **Patterns do not fit in the list.** An allowed `Bash(git status)` is left out. A denied
   `Bash(rm *)` denies all of `Bash`.
 - **No `model`, `permissionMode` or `hooks` key** is written, so CodeBuddy picks the model.
@@ -80,7 +83,7 @@ hooks and how to turn Apothem's off. CodeBuddy marks hooks as Beta
 
 | Event | What runs |
 | --- | --- |
-| `SessionStart` | Gives the model the session details, the skill index, a summary of memory and plans, and the standing rules |
+| `SessionStart` | Gives the model the session details, a summary of memory and plans, and the standing checks |
 | `PostToolUse`, every tool | Counts activity and tells the model to save its state or compact, at most `context.advisory_limit` times (default 2) per compaction cycle |
 
 - **Neither blocks anything.**

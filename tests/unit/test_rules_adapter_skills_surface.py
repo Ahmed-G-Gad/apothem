@@ -21,7 +21,7 @@ import pytest
 import yaml
 
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared import install_driver_converters as conv
+from apothem.harnesses._shared import install_driver_skill_emission as emission
 from apothem.harnesses._shared.install_driver_agent_emitters import AGENT_EMITTERS
 from apothem.harnesses._shared.install_driver_shared import SHARED_EMISSION
 from apothem.lib.harness_registry import HARNESS_REGISTRY, get_harness_entry
@@ -48,6 +48,14 @@ _IDS = sorted(_RULES_ADAPTERS)
 _WITH_AGENTS = frozenset(
     {"codebuddy", "grok-build", "github-copilot", "kiro", "trae", "windsurf"}
 )
+
+#: The adapters whose tool starts subagents. Zed does it with a tool of its own and
+#: documents no agent file, so its adapter writes none.
+_DISPATCHES = _WITH_AGENTS | {"zed"}
+
+#: The adapters whose pin settles, from the tool's source, what it does with a
+#: frontmatter key it does not list. The others leave that open.
+_KEYS_SETTLED = frozenset({"zed"})
 
 #: The adapters that also register hooks natively, and the manifest modes of the
 #: project entries that carry them (the dispatcher's support tree and the
@@ -151,7 +159,7 @@ def test_capability_dossier_declares_skills_and_converted_commands(
     entry = get_harness_entry(public_id)
     caps = yaml.safe_load((_REPO / entry.capabilities_path).read_text("utf-8"))
     assert caps["custom_command_support"] == "skills"
-    assert caps["sub_agent_dispatch"] is (public_id in _WITH_AGENTS)
+    assert caps["sub_agent_dispatch"] is (public_id in _DISPATCHES)
     assert "skills" in caps["layered_context_surface"]
     assert "~/.config/apothem" in caps["layered_context_surface"]
     losses = caps["conversion_losses"]["commands"]
@@ -190,7 +198,9 @@ def test_convention_pin_records_the_skills_surface_and_the_open_probe(
     assert f"~/{folder}/" in flat
     assert "rules-only posture" not in flat
     assert "deliberate rules-only" not in flat
-    # The reader's treatment of the extra frontmatter keys is not documented.
+    if public_id in _KEYS_SETTLED:
+        assert "ignores every other key" in flat
+        return
     assert "TODO(clarify)" in pin
     assert "SHARED_TOPLEVEL_KEYS" in flat or "metadata" in flat
 
@@ -252,11 +262,12 @@ def test_agents_skills_writers_are_the_registered_co_installers() -> None:
     assert root.co_installers == tuple(
         sorted(("deepseek-harness", *_SHARED_AGENTS_SKILLS))
     )
-    # CodeBuddy and Trae document their own folders and not this one. Kiro's CLI
-    # reads it, but its install writes the Kiro folder that its IDE reads too.
-    assert {"codebuddy", "trae"}.isdisjoint({*root.readers, *root.co_installers})
-    assert "kiro" in root.readers
-    assert "kiro" not in root.co_installers
+    # Trae documents its own folder and not this one. The CLIs of CodeBuddy and Kiro
+    # read it, but their installs write each tool's own folder, which wins there and
+    # which Kiro's IDE reads too.
+    assert "trae" not in {*root.readers, *root.co_installers}
+    assert {"codebuddy", "kiro"} <= set(root.readers)
+    assert {"codebuddy", "kiro"}.isdisjoint(root.co_installers)
 
 
 def test_the_shared_emission_fits_a_catalog_of_fifty_thousand_bytes() -> None:
@@ -267,13 +278,15 @@ def test_the_shared_emission_fits_a_catalog_of_fifty_thousand_bytes() -> None:
     src = install_driver.APOTHEM_SRC
     sizes: list[int] = []
     for skill in sorted((src / "skills").glob("*/SKILL.md")):
-        text = conv._native_skill_emission(SHARED_EMISSION, skill.read_text("utf-8"))[0]
+        text = emission._native_skill_emission(
+            SHARED_EMISSION, skill.read_text("utf-8")
+        )[0]
         sizes.append(_catalog_bytes(skill.parent.name, text))
     skill_names = {skill.parent.name for skill in (src / "skills").glob("*/SKILL.md")}
     for command in sorted((src / "commands").glob("*.md")):
         if command.stem in skill_names or command.name in {"README.md", "AGENTS.md"}:
             continue
-        files = conv._command_skill_files(
+        files = emission._command_skill_files(
             command, harness_name=SHARED_EMISSION, install_root=Path("/unused")
         )
         sizes.append(_catalog_bytes(command.stem, files["SKILL.md"].decode("utf-8")))

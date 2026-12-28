@@ -63,6 +63,7 @@ JSON_ANCHORS: list[tuple[str, tuple[str, ...]]] = [
     ("plugins/apothem/plugin.json", ()),
     ("plugins/apothem/.codex-plugin/plugin.json", ()),
     (".cursor-plugin/marketplace.json", ("metadata",)),
+    (".grok-plugin/marketplace.json", ("metadata",)),
     ("plugins/apothem/.cursor-plugin/plugin.json", ()),
     ("src/apothem/harnesses/antigravity/templates/plugin.json", ()),
     ("package.json", ()),

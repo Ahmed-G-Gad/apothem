@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "apothem-session-start",
-      "description": "Apothem session bootstrap: adds the skill index and session notes to the context when a session starts.",
+      "description": "Apothem session bootstrap: adds a summary of plans and memory, and the standing checks, to the context when a session starts.",
       "trigger": "SessionStart",
       "action": {
         "type": "command",

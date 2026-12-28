@@ -52,12 +52,12 @@ from typing import Any, Final, Literal
 
 import apothem
 from apothem.harnesses._shared.install_driver_backup import backup_existing
-from apothem.harnesses._shared.install_driver_converters import (
-    _installed_reference_note,
-)
 from apothem.harnesses._shared.install_driver_datahome import _data_home_for
 from apothem.harnesses._shared.install_driver_jsonmerge import in_own_newlines
 from apothem.harnesses._shared.install_driver_layout import REFERENCE_NOTE_HEADING
+from apothem.harnesses._shared.install_driver_skill_emission import (
+    _installed_reference_note,
+)
 from apothem.harnesses._shared.install_driver_types import (
     NOTICE,
     MaterializationResult,

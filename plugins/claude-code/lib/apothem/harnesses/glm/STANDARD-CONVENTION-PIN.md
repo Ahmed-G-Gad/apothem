@@ -2,7 +2,9 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-26
+- Snapshot date: 2026-12-27
+- Snapshot note (2026-12-27): the Z.ai and ZCode pages were read again; no endpoint was called. Added pages: <https://docs.z.ai/devpack/notice/api-key-management>, <https://docs.z.ai/devpack/tool/codex> and <https://docs.z.ai/devpack/tool/others>.
+- Keys (key guide of October 16, 2026): standard keys and Coding Plan keys are separate, and the kind of key decides the billing, not the address. Plan quota needs a key from Personal Coding Plan or Team Coding Plan and a tool the plan supports; a standard key is billed per use; keys made earlier keep their old rules.
 - Snapshot note: every source under Vendor Sources was re-read on 2026-12-26, except the `zai-org/ZCode` repository, last read on 2026-11-28. Every claim below holds as written, and the ZCode documentation site now answers where ZCode keeps its own configuration (see Official Surface Refresh).
 - Adapter source: `src/apothem/harnesses/glm/`
 - Evidence level: adapter-local projection; no vendor-native coding-tool UI claim is made here. The adapter configures GLM as a model backend. ZCode, Z.ai's first-party coding tool, is recorded as vendor context only and is not an adapter target.
@@ -39,7 +41,10 @@
   - Hooks: `~/.zcode/cli/config.json`, and `.zcode/config.json` or `zcode.json` in
     the project, plus a plugin's `hooks/hooks.json`. Hooks in
     `.claude/settings.json` are shown and not run. MCP servers sit under
-    `mcp.servers` in the same configuration files.
+    `mcp.servers` in the same configuration files; `~/.agents/mcp.json` and the
+    project's `.agents/mcp.json` are read only while the `.zcode` file of the same
+    scope names no server, and a project's servers need to be trusted
+    (<https://zcode.z.ai/en/docs/mcp-services>, read 2026-12-27).
   - Plugins: `.zcode-plugin/plugin.json`, then `.claude-plugin/plugin.json`.
     Memory: `~/.zcode/cli/memories/projects/<project>/memory/`, off by default.
 - TODO(clarify): whether Apothem should have a ZCode adapter. The surfaces above
@@ -69,7 +74,8 @@
   endpoint and the key under these names, which are Apothem's choice. Z.ai's
   quick-start, model-switching and other-tools pages (read 2026-12-24) give the
   URLs and ask for a Z.ai API key but name no variable, so whether a tool reads
-  these two depends on the tool.
+  these two depends on the tool. Codex does not: Z.ai's Codex guide (read 2026-12-27)
+  sets a `ZAI` model provider in `~/.codex/config.toml` and a `~/.codex/models.json`.
 - Canonical filename: `.apothem/providers/glm.toml`. The adapter is
   project-scope and writes only `<project>/.apothem/providers/glm.toml`, an
   Apothem-owned TOML provider file recording the three endpoints, an

@@ -74,6 +74,7 @@ sources:
     - source-accessibility.md
   schemas:
     - authorship-header.txt
+    - handoff-manifest.yaml
     - header-exceptions.txt
     - header-visibility.yaml
   skills:

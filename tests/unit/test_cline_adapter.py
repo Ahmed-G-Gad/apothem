@@ -159,8 +159,8 @@ def test_install_places_skills_agents_and_corpus_in_user_folders(
 def test_install_writes_no_hooks_and_no_cline_settings(
     adapter: ClineAdapter, rules_file: Path
 ) -> None:
-    # Cline documents hooks only as plugin code, and its settings and MCP
-    # files are operator-owned.
+    # Apothem registers no Cline hook, and Cline's settings and MCP files are
+    # the user's.
     adapter.install({})
 
     cline_root = rules_file.parent.parent

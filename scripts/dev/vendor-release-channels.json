@@ -25,10 +25,10 @@
           "name": "cline",
           "tag": "latest",
           "reviewed": "3.0.77",
-          "reviewed_on": "2026-12-22",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "the CLI installs with `npm install -g cline`",
-          "note": "The Cline CLI. The pin names cli-v3.0.77 as current on 2026-12-16, and the npm registry still served it as latest on 2026-12-22."
+          "note": "The Cline CLI. The pin's 2026-12-27 snapshot note names CLI 3.0.77, which was run offline on an installed home; the npm registry served it as latest that day."
         }
       ]
     },
@@ -38,11 +38,11 @@
           "registry": "npm",
           "name": "@tencent-ai/codebuddy-code",
           "tag": "latest",
-          "reviewed": "2.191.3",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "2.192.0",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "the npm package `@tencent-ai/codebuddy-code`",
-          "note": "CodeBuddy Code, the CLI the pin's CLI pages describe. The pin names 2.191.3 (2026-12-15) as current on 2026-12-22 and read the changelog by keyword. The npm registry answers GitHub's runners, which the CodeBuddy docs host does not."
+          "note": "CodeBuddy Code, the CLI the pin's CLI pages describe. The pin's 2026-12-27 snapshot note names 2.192.0 (2026-12-25) and read the changelog. The npm registry answers GitHub's runners, which the CodeBuddy docs host does not."
         }
       ]
     },
@@ -51,11 +51,11 @@
         {
           "registry": "github",
           "name": "openai/codex",
-          "reviewed": "0.179.0",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "0.180.0",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "github.com/openai/codex/releases",
-          "note": "Release tags read rust-v followed by the version. The pin's 2026-12-22 snapshot note covers the releases through rust-v0.179.0 (published 2026-12-17); its codex plugin marketplace add --help text is from codex-cli 0.163.0, read 2026-10-26."
+          "note": "Release tags read rust-v followed by the version. The pin's 2026-12-27 snapshot note names 0.180.0 (published 2026-12-23), which was run offline on an installed home."
         }
       ]
     },
@@ -66,11 +66,11 @@
           "name": "@deepseek-ai/dsh",
           "tag": "latest",
           "watch": "minor",
-          "reviewed": "0.3.0",
-          "reviewed_on": "2026-12-21",
+          "reviewed": "0.4.0",
+          "reviewed_on": "2026-12-28",
           "reviewed_from": "registry",
           "evidence": "the npm package `@deepseek-ai/dsh`",
-          "note": "DeepSeek Harness is a developer preview whose README promises compatibility-breaking changes, so a new minor fails the check. Its latest dist-tag named 0.3.0-rc.4 (published 2026-12-17) on 2026-12-21, the release the pin reads its docs at. The check reads only the numbers before a prerelease suffix, so a later 0.3.0 release candidate reads as the reviewed version; re-check the pin against each new tag on the GitHub releases page the pin names."
+          "note": "DeepSeek Harness is a developer preview whose README promises compatibility-breaking changes, so a new minor fails the check. Its latest dist-tag named 0.4.0-rc.1 (published 2026-12-26) on 2026-12-27, the release the pin reads its docs at. The check reads only the numbers before a prerelease suffix, so a later 0.4.0 release candidate reads as the reviewed version; re-check the pin against each new tag on the GitHub releases page the pin names."
         }
       ]
     },
@@ -80,10 +80,10 @@
           "registry": "github",
           "name": "google-gemini/gemini-cli",
           "reviewed": "0.74.1",
-          "reviewed_on": "2026-12-22",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "github.com/google-gemini/gemini-cli/releases",
-          "note": "The pin's Lifecycle entry names v0.74.1 (published 2026-12-17) as the latest release on 2026-12-22; the pin reads the docs at a commit."
+          "note": "The pin's Lifecycle entry names v0.74.1 (published 2026-12-17) as the latest release; it was run offline on 2026-12-27. The pin reads the docs at a commit."
         }
       ]
     },
@@ -93,10 +93,10 @@
           "registry": "github",
           "name": "github/copilot-cli",
           "reviewed": "1.0.129",
-          "reviewed_on": "2026-12-22",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "raw.githubusercontent.com/github/copilot-cli/main/changelog.md",
-          "note": "The Copilot CLI, whose changelog the pin read whole on 2026-10-27 and searched from 1.0.118 to 1.0.129 (published 2026-12-18) on 2026-12-22."
+          "note": "The Copilot CLI. The pin's 2026-12-27 snapshot note names 1.0.129 (published 2026-12-18), which was run without an account on what the adapter writes."
         }
       ]
     },
@@ -122,11 +122,11 @@
         {
           "registry": "github",
           "name": "NousResearch/hermes-agent",
-          "reviewed": "1.0.8",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "1.1.1",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "github.com/NousResearch/hermes-agent/releases",
-          "note": "The pin was re-read for v1.0.8, published 2026-12-20 UTC, against the live docs and the source at that tag."
+          "note": "The pin's 2026-12-27 snapshot note names v1.1.1 (2026-12-24), which was run offline on an installed home. Its source readings are at the v1.0.8 tag."
         }
       ]
     },
@@ -136,11 +136,11 @@
           "registry": "npm",
           "name": "@moonshot-ai/kimi-code",
           "tag": "latest",
-          "reviewed": "2.10.2",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "2.11.1",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
-          "evidence": "latest `@moonshot-ai/kimi-code@2.10.2`, 2026-12-21",
-          "note": "The pin read the changelog and the source through release 2.10.2 on 2026-12-22."
+          "evidence": "latest `@moonshot-ai/kimi-code@2.11.1`, 2026-12-27",
+          "note": "The pin's 2026-12-27 snapshot note names 2.11.1, which was run on an installed home. Its source readings are at the 2.10.2 tag."
         }
       ]
     },
@@ -157,11 +157,11 @@
           "name": "openclaw",
           "tag": "latest",
           "versioning": "calendar",
-          "reviewed": "2026.12.17",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "2026.12.22",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "the npm package `openclaw`",
-          "note": "OpenClaw numbers its releases by date (year, month, release), so the first number is a year, not a major, and every newer release is reported as information. The pin compared the docs and the source with v2026.12.17 (released 2026-12-21) on 2026-12-22."
+          "note": "OpenClaw numbers its releases by date (year, month, release), so the first number is a year, not a major, and every newer release is reported as information. The pin's 2026-12-27 snapshot note names 2026.12.22, which was run offline on an installed home. Its source readings are at the v2026.12.17 tag."
         }
       ]
     },
@@ -172,7 +172,7 @@
           "name": "opencode-ai",
           "tag": "latest",
           "reviewed": "1.19.6",
-          "reviewed_on": "2026-12-22",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "`opencode-ai` npm package still installs OpenCode 1",
           "trigger": {
@@ -185,18 +185,18 @@
           "registry": "npm",
           "name": "@opencode/cli",
           "tag": "latest",
-          "reviewed": "2.6.6",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "2.6.7",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "npm `@opencode/cli` `latest` is 2.6.6",
-          "note": "OpenCode 2, which opencode.ai/install installs. The pin compared the v2.6.6 source with v2.4.2 on 2026-12-22."
+          "note": "OpenCode 2, which opencode.ai/install installs. The pin's 2026-12-27 snapshot note names 2.6.7, which was run offline on an installed folder; it compared the v2.6.6 source with v2.4.2 on 2026-12-22."
         },
         {
           "registry": "github",
           "name": "anomalyco/opencode",
           "tag_pattern": "v[0-9]+[.][0-9]+[.][0-9]+",
-          "reviewed": "2.6.6",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "2.6.7",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "<https://github.com/anomalyco/opencode/tree/v2.6.6>",
           "note": "The repository publishes the releases of both lines, so a new major line shows here whatever npm package it ships as: OpenCode 2 first appeared here as v2.2.0 on 2026-10-27, while its npm package is @opencode/cli, not opencode-ai. Only stable releases tagged v followed by the version count, which skips the repository's process-daemon and pull-request releases. The pin compared the v2.6.6 source with v2.4.2 on 2026-12-22."
@@ -221,11 +221,11 @@
           "registry": "github",
           "name": "QwenLM/qwen-code",
           "tag_pattern": "v[0-9]+[.][0-9]+[.][0-9]+",
-          "reviewed": "0.30.9",
-          "reviewed_on": "2026-12-22",
+          "reviewed": "0.32.0",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
-          "evidence": "raw.githubusercontent.com/QwenLM/qwen-code/v0.30.9",
-          "note": "The repository also publishes SDK, desktop and nightly releases, so only stable releases tagged v followed by the version count: on 2026-11-03 its latest release was sdk-typescript-v0.1.27 and its newest CLI release v0.26.6. The pin reads the v0.30.9 source (read 2026-12-22; first pinned to v0.26.0 on 2026-10-24)."
+          "evidence": "github.com/QwenLM/qwen-code/blob/v0.32.0",
+          "note": "The repository also publishes SDK, desktop and nightly releases, so only stable releases tagged v followed by the version count: on 2026-11-03 its latest release was sdk-typescript-v0.1.27 and its newest CLI release v0.26.6. The pin's 2026-12-27 snapshot note reads the docs at v0.32.0 (published 2026-12-26)."
         }
       ]
     },
@@ -241,10 +241,10 @@
           "registry": "github",
           "name": "zed-industries/zed",
           "reviewed": "1.33.0",
-          "reviewed_on": "2026-12-22",
+          "reviewed_on": "2026-12-27",
           "reviewed_from": "pin",
           "evidence": "github.com/zed-industries/zed/releases",
-          "note": "The repository the zed.dev home page links to. The pin names v1.33.0 (published 2026-12-16) as the latest stable release on 2026-12-22."
+          "note": "The repository the zed.dev home page links to. The pin names v1.33.0 (published 2026-12-16) as the latest stable release and read its source on 2026-12-27."
         }
       ]
     }

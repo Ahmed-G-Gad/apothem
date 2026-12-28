@@ -1,7 +1,7 @@
 {
   "changed": true,
   "counts": {
-    "created": 207,
+    "created": 208,
     "error": 0,
     "skipped": 0,
     "unchanged": 2,
@@ -30,6 +30,7 @@
     "<ROOT>/config/plugins/apothem/.apothem/support/templates/concept-brief.md",
     "<ROOT>/config/plugins/apothem/.apothem/support/templates/consideration-log.md",
     "<ROOT>/config/plugins/apothem/.apothem/support/templates/expertise-gap-log.md",
+    "<ROOT>/config/plugins/apothem/.apothem/support/templates/handoff-manifest.yaml",
     "<ROOT>/config/plugins/apothem/.apothem/support/templates/master-index-template.md",
     "<ROOT>/config/plugins/apothem/.apothem/support/templates/potency-map.md",
     "<ROOT>/config/plugins/apothem/.apothem/support/templates/preservation-audit.md",

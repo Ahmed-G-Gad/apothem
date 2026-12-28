@@ -5,14 +5,16 @@
 # (~/.cline/rules/, moved by CLINE_DIR), installs skills and command skills in
 # the cross-tool ~/.agents/skills/ that Cline reads, and installs the rules,
 # templates and agent definitions as reference files in ~/.config/apothem/.
-# Cline documents no file format for .cline/agents/ and runs hooks only as
-# JavaScript or TypeScript plugin code, so the agents stay reference files and
-# the adapter authors no hook cohort.
+# Cline documents no file format for .cline/agents/, so the agents stay reference
+# files. It runs hooks from plugins and from script files in its hooks folders;
+# the adapter authors neither.
 
 mcp_servers:
   - user-scope-~/.cline/data/settings/cline_mcp_settings.json#mcpServers
 # Operator-owned MCP surface: the adapter recognizes it but authors no entries.
 mcp_servers_authored: false
+# Only the CLI and Cline Desktop have subagents; the VS Code and JetBrains
+# extensions have none.
 sub_agent_dispatch: true
 custom_command_support: "skills"
 recommended_postfix_rendering: "plain-text"
@@ -55,9 +57,9 @@ conversion_losses:
     updated: "native:metadata.updated"
     portability: "native:metadata.portability"
 # Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
-# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
-# up by the user), via-mcp (no native tool; an MCP server the user adds can
-# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server or
+# plugin, set up by the user), via-mcp (no native tool; an MCP server the user
+# adds can supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
 # "Browser and Computer Use".
 computer_use:
   browser: "via-mcp"

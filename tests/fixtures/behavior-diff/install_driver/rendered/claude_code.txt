@@ -34860,7 +34860,8 @@ or message file changes per vendor:
    with no entry passes through unchanged.
 3. **Payload keys.** Vendor key spellings (``sessionId``, ``conversation_id``,
    ``toolName``, ``toolArgs``, ``workspace_roots``) fill the Claude keys the
-   handlers read.
+   handlers read. A shell result that states its exit code only in its text
+   gets the code as a field.
 4. **Output shape.** The handler's envelope is rewritten to the shape the
    vendor reads: the envelope itself (``envelope``), the bare context text
    (``plain``), ``{"additionalContext": ...}`` (``flat``) or
@@ -34948,6 +34949,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import time
 from collections.abc import Callable, Mapping
@@ -35008,6 +35010,8 @@ class Contract:
             Claude Code setting, so that only the first is answered.
         project_dir_env: The variable that names the project when the payload has no
             working folder.
+        exit_code_text: Finds the exit code in the text a shell result ends with,
+            for a vendor that states it nowhere else.
     """
 
     contract_id: str
@@ -35017,6 +35021,7 @@ class Contract:
     tools: Mapping[str, str] = field(default_factory=dict)
     dedupe_session_start: bool = False
     project_dir_env: str = ""
+    exit_code_text: re.Pattern[str] | None = None
 
     def canonical_event(self, name: str) -> str:
         """Return the canonical spelling of the vendor event *name*."""
@@ -35055,6 +35060,13 @@ _COPILOT_TOOLS: Final[dict[str, str]] = {
     "glob": "Glob",
     "grep": "Grep",
 }
+
+#: The last line of a Copilot CLI shell result. A command that exits with another
+#: code than 0 is a successful tool call there (``postToolUse``, ``resultType``
+#: ``success``), and only this line names the code (seen with 1.0.129, 2026-12-27).
+_COPILOT_EXIT_CODE: Final[re.Pattern[str]] = re.compile(
+    r"<shellId: [^\n<>]+ completed with exit code (-?\d+)>\s*\Z"
+)
 
 #: Kiro tool ids (kiro.dev hooks and tool-matcher docs).
 _KIRO_TOOLS: Final[dict[str, str]] = {
@@ -35141,6 +35153,7 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
         ),
         events=_COPILOT_EVENTS,
         tools=_COPILOT_TOOLS,
+        exit_code_text=_COPILOT_EXIT_CODE,
     ),
     "kiro": Contract(
         "kiro",
@@ -35206,6 +35219,15 @@ def _tool_args(value: object) -> object:
     return value
 
 
+def _with_exit_code(contract: Contract, response: object) -> object:
+    """Return *response* with the exit code that its text ends with as a field."""
+    if contract.exit_code_text is None or not isinstance(response, dict):
+        return response
+    text = response.get("textResultForLlm") or response.get("text_result_for_llm")
+    found = contract.exit_code_text.search(text) if isinstance(text, str) else None
+    return {**response, "exit_code": int(found[1])} if found else response
+
+
 def normalise_payload(
     contract: Contract, payload: Mapping[str, object], event: str
 ) -> dict[str, object]:
@@ -35241,7 +35263,7 @@ def normalise_payload(
     if "tool_response" not in out:
         for key in ("toolResult", "tool_result", "tool_output"):
             if key in payload:
-                out["tool_response"] = payload[key]
+                out["tool_response"] = _with_exit_code(contract, payload[key])
                 break
     return out
 
@@ -40252,7 +40274,6 @@ from typing import Final
 _PACKAGE: Final[str] = __name__
 
 _COMPATIBILITY_MATRIX_NAME: Final[str] = "compatibility-matrix.yaml"
-_HANDOFF_MANIFEST_NAME: Final[str] = "handoff-manifest.yaml"
 _PROFILE_EXAMPLE_NAME: Final[str] = "profile.example.yaml"
 _PROFILE_MINIMAL_NAME: Final[str] = "profile.minimal.yaml"
 
@@ -40292,11 +40313,6 @@ def resource_path(name: str) -> Path:
 def compatibility_matrix_path() -> Path:
     """Path to the harness compatibility matrix."""
     return resource_path(_COMPATIBILITY_MATRIX_NAME)
-
-
-def handoff_manifest_schema_path() -> Path:
-    """Path to the plan-pipeline handoff-manifest schema."""
-    return resource_path(_HANDOFF_MANIFEST_NAME)
 
 
 def profile_example_path() -> Path:
@@ -40365,7 +40381,6 @@ __all__ = [
     "command_schema_path",
     "compatibility_matrix_path",
     "context_fragment_schema_path",
-    "handoff_manifest_schema_path",
     "learning_signal_schema_path",
     "memory_record_schema_path",
     "output_style_schema_path",
@@ -40867,19 +40882,19 @@ status_vocabulary:
     scope: the `status` field of a plan suite's frontmatter
   review_verdict:
     values: [pass, fail, not-run]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the `plan_review.verdict` field of the handoff manifest
   plan_design_applicability:
     values: [architecture-bearing, non-architecture-bearing]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the `plan_design.applicability` field of the handoff manifest
   plan_verify_mode:
     values: [readiness, conformance]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the `plan_verify` entry keys of the handoff manifest (one entry per mode)
   plan_verify_verdict:
     values: [READY, CONFORMS, DIVERGES, BLOCKED]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the union of the `plan_verify.readiness.verdict` and `plan_verify.conformance.verdict` enums of the handoff manifest
   materialization_outcome:
     values: [created, updated, unchanged, skipped, warning, error]
@@ -40897,7 +40912,7 @@ status_vocabulary:
 severity_vocabulary:
   questionable_priority:
     values: [p0, p1, p2]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: priority tier of an unresolved questionable in the handoff manifest
   gate_finding_severity:
     values: [error, warning]
@@ -40961,8 +40976,8 @@ frontmatter:
             version,
           ]
         # Exactly one key of each group is required (the schema's oneOf): the
-        # source corpus spells the flag userInvocable; the Claude Code emission
-        # renames it to user-invocable.
+        # source corpus spells the flag userInvocable; the installed copies spell
+        # it user-invocable.
         one_of_keys: [[user-invocable, userInvocable]]
       output-styles:
         controlled_by: src/apothem/schemas/output-style.schema.json
@@ -41247,7 +41262,8 @@ harnesses:
       operator-owned. Skills and commands (as skills) go to the shared
       user-level ~/.agents/skills/, the rules and templates corpus to
       ~/.config/apothem/, and agents to ~/.config/apothem/agents/ as reference
-      files. Cline runs hooks as plugin code, so no hooks are installed.
+      files. Cline runs hooks from plugins and from script files in its hooks
+      folders; none are installed.
   - name: gemini-cli
     display: Gemini CLI
     config_format: markdown
@@ -41468,7 +41484,7 @@ harnesses:
       which Muse Code reads when the project folder holds no AGENTS.md or
       CLAUDE.md. Skills and commands (as skills) go to the shared user-level
       ~/.agents/skills/, and the rules and templates corpus to
-      ~/.config/apothem/. The mcp_servers block of the user settings.json is
+      ~/.config/apothem/. The mcpServers block of the user settings.json is
       operator-owned; no agents or hooks are written.
 
   - name: codebuddy
@@ -41527,8 +41543,8 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Project rules via <project>/.trae/rules/apothem-rules.md, alongside the
-      operator-owned project_rules.md and user_rules.md anchors. The
+      Project rules via <project>/.trae/rules/apothem-rules.md. The other files
+      in that folder and the global rules in ~/.trae/user_rules are the user's. The
       project .trae/mcp.json and .trae/skills/ surfaces are operator-owned.
       Skills and commands (as skills) go to the user-level ~/.trae/skills/,
       and the rules and templates corpus to ~/.config/apothem/. Agents are
@@ -41563,7 +41579,7 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Developer preview, pinned at dsh-v0.3.0-rc.4. User-global instructions
+      Developer preview, pinned at dsh-v0.4.0-rc.1. User-global instructions
       via $DSH_HOME/AGENTS.md (default ~/.dsh/AGENTS.md) managed block. Skills
       and commands (as skills) go to the shared user-level ~/.agents/skills/,
       and the rules and templates corpus to ~/.config/apothem/. Subagents and
@@ -41950,526 +41966,6 @@ stay tuned
 # Deferred-to-the-future narrative.
 in a future release
 in a future version
-==== file: .apothem/support/schemas/handoff-manifest.yaml ====
-# Handoff Manifest Schema
-#
-# YAML-fronted schema specification for the Handoff Manifest carried through
-# the `/plan-*` pipeline, and through the `/research-*` pipeline with the
-# optional `research` block. `plan-spec` creates the manifest; `plan-generate`,
-# `plan-review`, `plan-design`, `plan-verify`, `plan-execute`, and `plan-doc`
-# augment it as they add validated artifacts; `plan-amend` records the time of
-# its last amendment. Downstream commands refuse to proceed if the manifest is
-# missing, malformed, or violates the `p0-unresolved: 0` / `p1-unresolved: 0`
-# invariant.
-#
-# Manifest instances land at `{suite}/_inputs/handoff-manifest.yml` per the
-# command's Output table. Standalone invocations still emit the manifest with
-# `downstream: "none (standalone invocation)"` — terminal-ness is never silent.
-
-# Field-level schema
-
-command:
-  type: string
-  required: true
-  enum:
-    - plan-spec
-    - plan-generate
-    - plan-review
-    - plan-design
-    - plan-verify
-    - plan-execute
-    - plan-doc
-    - plan-amend
-    - plan-status
-  description: |
-    The most recent command that emitted or augmented this manifest. The
-    canonical sequence is `plan-spec` → `plan-generate` → `plan-review` →
-    `plan-design` (conditional for architecture-bearing suites) →
-    `plan-verify` (readiness) → `plan-execute` → `plan-verify` (conformance) →
-    `plan-doc`; `plan-amend` writes the manifest when it changes a suite at
-    any point; `plan-status` is read-only but may report against the same
-    manifest shape.
-
-repository:
-  type: string
-  required: true
-  pattern: '^[a-z0-9][a-z0-9-]*$'
-  description: |
-    Repo-bound identifier per the work-root naming convention. Kebab-case,
-    starts with a letter or digit. Non-empty.
-
-mission:
-  type: string
-  required: true
-  pattern: '^[a-z0-9][a-z0-9-]*$'
-  description: |
-    Mission-bearing identifier per the work-root naming convention. Kebab-case,
-    starts with a letter or digit. Distinct from `repository`. Non-empty.
-
-created_at:
-  type: string
-  required: true
-  format: iso8601
-  description: |
-    Timestamp at G5 emission. ISO-8601 UTC with `Z` suffix. Example:
-    `<TIMESTAMP>`.
-
-invocation_sequence:
-  type: integer
-  required: true
-  minimum: 1
-  description: |
-    Monotonically increasing per-suite invocation counter. Initial run = 1;
-    each `--refine-existing` run increments by 1. Lets downstream commands
-    detect spec drift between consecutive Forge runs.
-
-downstream:
-  type: string
-  required: true
-  description: |
-    The downstream consumer. One of the canonical command paths
-    (`/plan-generate`, `/plan-review`, `/plan-design`, `/plan-verify`,
-    `/plan-execute`, `/plan-doc`, `/plan-status`) OR the literal string `none (standalone invocation)` per
-    the standalone-invocation discipline.
-
-p0-unresolved:
-  type: integer
-  required: true
-  enum: [0]
-  description: |
-    Count of P0-severity questionables that did not resolve at their gate and
-    do not carry a deferred-with-placeholder routing. The four-discipline
-    operational invariant requires this field to read `0`. A non-zero value is
-    a P0 integrity failure; downstream refuses to proceed.
-
-p1-unresolved:
-  type: integer
-  required: true
-  enum: [0]
-  description: |
-    Count of P1-severity questionables that did not resolve at their gate and
-    do not carry a deferred-with-placeholder routing. Required to read `0` per
-    the operational invariant. Non-zero = downstream refuses to proceed.
-
-placeholders:
-  type: array
-  required: true
-  items:
-    type: object
-    properties:
-      kind:
-        type: string
-        required: true
-        description: |
-          The questionable's kind tag (e.g., `identity`, `workroot-scheme`,
-          `ops-verification`). Joins to the Question-Resolution Audit row's
-          `trigger-category` and to the spec's inline placeholder.
-      defer-reason:
-        type: string
-        required: true
-        description: |
-          One sentence; cites the concrete reason deferral was selected over
-          inline resolution.
-      defer-timestamp:
-        type: string
-        required: true
-        format: iso8601
-        description: |
-          ISO-8601 UTC timestamp at deferral.
-      deferred-by-command:
-        type: string
-        required: true
-        enum:
-          - plan-spec
-          - plan-generate
-          - plan-review
-          - plan-design
-          - plan-verify
-          - plan-execute
-          - plan-doc
-        description: |
-          The command that surfaced and deferred the question.
-      resolve-by-gate:
-        type: string
-        required: true
-        description: |
-          The downstream gate at which resolution is expected. Either a named
-          gate of a downstream command (`/plan-generate G1` etc.) or the
-          literal `next-Forge-iteration` for refinement-loop deferrals.
-  description: |
-    Empty array `[]` is admissible when no questionable was deferred.
-    Otherwise carries one row per `<USER-CONFIRM:...>` placeholder embedded in
-    the emitted spec.
-
-appendices:
-  type: object
-  required: true
-  properties:
-    consideration_log:
-      type: object
-      properties:
-        path:
-          type: string
-          required: true
-          description: Path to the Consideration Log file (e.g., `_spec/consideration-log.md`).
-        row_count:
-          type: integer
-          required: true
-          minimum: 1
-    potency_map:
-      type: object
-      properties:
-        path:
-          type: string
-          required: true
-        row_count:
-          type: integer
-          required: true
-          minimum: 1
-    preservation_audit:
-      type: object
-      properties:
-        path:
-          type: string
-          required: true
-        l1_pass:
-          type: integer
-          required: true
-        l1_fail:
-          type: integer
-          required: true
-          enum: [0]
-        l2_pass:
-          type: integer
-          required: true
-        l2_fail:
-          type: integer
-          required: true
-          enum: [0]
-        l3_pass:
-          type: integer
-          required: true
-        l3_partial:
-          type: integer
-          required: true
-        l3_fail:
-          type: integer
-          required: true
-          enum: [0]
-    expertise_gap_log:
-      type: object
-      properties:
-        path:
-          type: string
-          required: true
-        applied_axes_count:
-          type: integer
-          required: true
-          minimum: 0
-          maximum: 7
-        not_applicable_axes_count:
-          type: integer
-          required: true
-          minimum: 0
-          maximum: 7
-        envelope_limited_axes_count:
-          type: integer
-          required: true
-          minimum: 0
-          maximum: 7
-    question_resolution_audit:
-      type: object
-      properties:
-        path:
-          type: string
-          required: true
-        row_count:
-          type: integer
-          required: true
-          minimum: 0
-        p0_count:
-          type: integer
-          required: true
-        p1_count:
-          type: integer
-          required: true
-        p2_count:
-          type: integer
-          required: true
-  description: |
-    Each of the five mandatory appendices reports its anchor + summary
-    statistics so downstream commands can verify the spec's appendix integrity
-    without re-parsing the spec body.
-
-plan_review:
-  type: object
-  required: false
-  properties:
-    scorecards_path:
-      type: string
-      required: false
-    verdict:
-      type: string
-      required: false
-      enum:
-        - pass
-        - fail
-        - not-run
-  description: |
-    Optional augmentation emitted by `/plan-review`. `/plan-design` consumes
-    this block at SHARED+ seriousness and refuses to author a design when the
-    review verdict is missing or failing.
-
-plan_design:
-  type: object
-  required: false
-  properties:
-    applicability:
-      type: string
-      required: false
-      enum:
-        - architecture-bearing
-        - non-architecture-bearing
-      description: |
-        Classification emitted by `/plan-design` or by the upstream review
-        handoff. `architecture-bearing` requires `artifact_path`;
-        `non-architecture-bearing` records an explicit skip and allows
-        `/plan-execute` to proceed without `_inputs/design.md`.
-    skipped_reason:
-      type: string
-      required: false
-      description: |
-        One-sentence rationale when `applicability` is
-        `non-architecture-bearing`; omitted for architecture-bearing suites.
-    artifact_path:
-      type: string
-      required: false
-      description: |
-        Path to the design artifact, normally `_inputs/design.md`.
-    design_gate:
-      type: object
-      required: false
-      description: |
-        Fifteen-bar validation-gate attestation emitted by `/plan-design`.
-    seven_axis_attestation:
-      type: object
-      required: false
-      description: |
-        Per-axis coverage against Architecture, Concurrency, Performance,
-        Security, Testing, Tooling, and Observability.
-    binding_matrix_summary:
-      type: object
-      required: false
-      description: |
-        Bidirectional Binding Matrix summary emitted when the design triggers
-        the matrix threshold.
-  description: |
-    Optional architecture-bearing augmentation emitted by `/plan-design`.
-    `/plan-execute` consumes this block for phases whose PHASE.md declares
-    architecture-bearing outputs; `/architecture-review` consumes the same
-    design artifact during the Audit Review Sequence.
-
-plan_verify:
-  type: object
-  required: false
-  properties:
-    readiness:
-      type: object
-      required: false
-      properties:
-        verdict:
-          type: string
-          required: true
-          enum:
-            - READY
-            - DIVERGES
-            - BLOCKED
-        verdict_path:
-          type: string
-          required: true
-          description: |
-            Path to the readiness verdict file, normally
-            `_outputs/verify/readiness.md`.
-        checked_at:
-          type: string
-          required: true
-          format: iso8601
-          description: |
-            ISO-8601 UTC timestamp of the readiness run, the same value as the
-            verdict file's `checked_at:` line.
-      description: |
-        Written by `/plan-verify --mode readiness` (and by a `both` run).
-        `/plan-execute` gates on this entry only: it refuses on `DIVERGES` or
-        `BLOCKED`, and treats the entry as absent when `checked_at` is older
-        than `plan_amend.amended_at`.
-    conformance:
-      type: object
-      required: false
-      properties:
-        verdict:
-          type: string
-          required: true
-          enum:
-            - CONFORMS
-            - DIVERGES
-            - BLOCKED
-        verdict_path:
-          type: string
-          required: true
-          description: |
-            Path to the conformance verdict file, normally
-            `_outputs/verify/conformance.md`.
-        checked_at:
-          type: string
-          required: true
-          format: iso8601
-          description: |
-            ISO-8601 UTC timestamp of the conformance run.
-        phases:
-          type: array
-          required: true
-          items:
-            type: string
-          description: |
-            The executed phases the run checked (for example `["03"]`).
-      description: |
-        Written by `/plan-verify --mode conformance` (and by a `both` run),
-        which checks every executed phase, and by `/plan-execute` for the one
-        phase it just built or, at its Sequence Gate, for the completed phase
-        immediately before the one it starts. `/plan-execute` starts a phase
-        only after a current `CONFORMS` verdict for that previous phase; a
-        phase's own verdict never stops it from being re-run. `/plan-doc`
-        reads a `CONFORMS` verdict here as the signal that the built work
-        matches the spec only when `phases` names every executed phase (every
-        phase the PROGRESS.md Phase Tracker marks COMPLETE) and `checked_at`
-        is newer than each of those phases' finish times and
-        `plan_amend.amended_at`. This entry never stands in for `readiness`.
-    findings_path:
-      type: string
-      required: false
-      description: |
-        Path to the findings registry shared by every mode, normally
-        `_outputs/verify/findings.md`; each row records its mode.
-  description: |
-    Optional augmentation emitted by `/plan-verify`. Readiness and conformance
-    keep separate entries and separate verdict files, so a run in one mode
-    never overwrites the other mode's verdict. A closing run writes only its
-    own verdict file (`_outputs/verify/closing.md`) and adds no entry here.
-
-plan_amend:
-  type: object
-  required: false
-  properties:
-    amended_at:
-      type: string
-      required: true
-      format: iso8601
-      description: |
-        ISO-8601 UTC timestamp of the most recent `/plan-amend` run, the same
-        value as its PLAN-NOTES.md decision-ledger entry.
-  description: |
-    Optional augmentation emitted by `/plan-amend`, which also sets
-    `command: plan-amend`. A readiness or conformance verdict whose
-    `checked_at` is older than `amended_at` is stale, and `/plan-execute`,
-    `/plan-status` and `/plan-doc` treat it as absent.
-
-research:
-  type: object
-  required: false
-  properties:
-    contribution-type:
-      type: string
-      required: false
-      enum:
-        - method
-        - mechanism
-        - empirical-finding
-        - dataset-or-resource
-        - design
-        - proof
-        - interpretation
-        - position
-        - synthesis
-        - replication
-      description: |
-        The contribution type `/research-spec` records from the discipline
-        profile, using the values of the contribution-type table in
-        `skills/research-suite/references/discipline-profile.md`. It sets the
-        evidence the advancement gate expects.
-    discipline-profile:
-      type: string
-      required: false
-      description: |
-        Path to the discipline profile, normally
-        `_inputs/discipline-profile.md`. Every research stage reads it.
-    skipped-stages:
-      type: array
-      required: false
-      items:
-        type: object
-        properties:
-          stage:
-            type: string
-            required: true
-          reason:
-            type: string
-            required: true
-      description: |
-        Each research stage skipped for this suite, with the recorded reason.
-        Only stages the discipline profile marks skippable may appear; review
-        is never skipped. A successor stage's Sequence Gate accepts a
-        predecessor listed here.
-    loop-round:
-      type: integer
-      required: false
-      minimum: 0
-      description: |
-        The `/research` improvement-loop round that produced this manifest;
-        0 before the first loop round. The round count never exceeds the
-        `research.max_rounds` setting.
-  description: |
-    Optional augmentation carried by the `/research-*` stages. The research
-    stages reuse the manifest's common fields with their own stage names; this
-    block holds what is specific to a research suite.
-
-# Worked example
-#
-# command: plan-spec
-# repository: apothem
-# mission: database-migration-v2
-# created_at: <TIMESTAMP>
-# invocation_sequence: 1
-# downstream: /plan-generate
-# p0-unresolved: 0
-# p1-unresolved: 0
-# placeholders: []
-# appendices:
-#   consideration_log:
-#     path: _spec/consideration-log.md
-#     row_count: 38
-#   potency_map:
-#     path: _spec/potency-map.md
-#     row_count: 47
-#   preservation_audit:
-#     path: _spec/preservation-audit.md
-#     l1_pass: 124
-#     l1_fail: 0
-#     l2_pass: 47
-#     l2_fail: 0
-#     l3_pass: 12
-#     l3_partial: 0
-#     l3_fail: 0
-#   expertise_gap_log:
-#     path: _spec/expertise-gap-log.md
-#     applied_axes_count: 5
-#     not_applicable_axes_count: 2
-#     envelope_limited_axes_count: 0
-#   question_resolution_audit:
-#     path: _spec/question-resolution-audit.md
-#     row_count: 6
-#     p0_count: 0
-#     p1_count: 4
-#     p2_count: 2
 ==== file: .apothem/support/schemas/learning-signal.schema.json ====
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -43643,7 +43139,7 @@ identity:
         },
         "max_turns": {
           "type": "object",
-          "description": "Most turns an agent may take in one run, keyed by agent name (the file stem under agents/). An agent not listed keeps the maxTurns its own file states. Applied by apothem install and update on Claude Code, CodeBuddy and Gemini CLI, whose agent files have a turn limit.",
+          "description": "Most turns an agent may take in one run, keyed by agent name (the file stem under agents/). An agent not listed keeps the maxTurns its own file states. Applied by apothem install and update on Claude Code, CodeBuddy, Gemini CLI and Qwen Code, whose agent files have a turn limit.",
           "propertyNames": {
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
           },
@@ -45334,7 +44830,7 @@ steps).>
 ==== file: .apothem/support/templates/concept-brief.md ====
 # Concept Brief Template
 
-The concept brief is the output of the Concept Brief step that `src/apothem/commands/plan-spec.md` runs before Phase 1, and that `/plan` runs through it. It records what the user wants, the approaches considered, the quick test of the chosen one, and the decision, so the spec starts from a settled direction. It lands at `{suite}/_inputs/concept-brief.md`. `--no-brief`, `--refine-existing` and `--quick` skip it. `/plan-design` can also start from a brief alone, before any suite exists.
+The concept brief is the output of the Concept Brief step that `commands/plan-spec.md` runs before Phase 1, and that `/plan` runs through it. It records what the user wants, the approaches considered, the quick test of the chosen one, and the decision, so the spec starts from a settled direction. It lands at `{suite}/_inputs/concept-brief.md`. `--no-brief`, `--refine-existing` and `--quick` skip it. `/plan-design` can also start from a brief alone, before any suite exists.
 
 ## Purpose
 
@@ -45418,7 +44914,7 @@ Copy the block below into `{suite}/_inputs/concept-brief.md` and fill every plac
 ==== file: .apothem/support/templates/consideration-log.md ====
 # Consideration Log Template
 
-The Consideration Log is the deliverable of Discipline D1 (Meticulous Consideration) inside `src/apothem/commands/plan-spec.md`. Every transformation choice the Forge makes traces back to one row in this log; an empty / skeletal / sham log fires the D1 ◇ Gate at P0 severity and blocks emission.
+The Consideration Log is the deliverable of Discipline D1 (Meticulous Consideration) inside `commands/plan-spec.md`. Every transformation choice the Forge makes traces back to one row in this log; an empty / skeletal / sham log fires the D1 ◇ Gate at P0 severity and blocks emission.
 
 ## Purpose
 
@@ -45451,14 +44947,14 @@ The D1 ◇ Gate fires at G0 (Consideration-Log-Complete standing). An empty log,
 
 ## Cross-references
 
-- Discipline D1 Meticulous Consideration definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 2.
-- Pairing into the Potency Map: `src/apothem/templates/potency-map.md`.
-- Preservation Audit's verdict per row: `src/apothem/templates/preservation-audit.md` (the Preservation Audit's `clause-id` shares the namespace with this log's `item-id` for traceability).
-- Question-Resolution Audit's row when a consideration surfaced via the structured-inquiry channel: `src/apothem/templates/question-resolution-audit.md`.
+- Discipline D1 Meticulous Consideration definition: `commands/plan-spec.md` §Workflow Phase 2.
+- Pairing into the Potency Map: `templates/potency-map.md`.
+- Preservation Audit's verdict per row: `templates/preservation-audit.md` (the Preservation Audit's `clause-id` shares the namespace with this log's `item-id` for traceability).
+- Question-Resolution Audit's row when a consideration surfaced via the structured-inquiry channel: `templates/question-resolution-audit.md`.
 ==== file: .apothem/support/templates/expertise-gap-log.md ====
 # Expertise-Gap Log Template
 
-The Expertise-Gap Log is the deliverable of Discipline D4 (Extensive Expertise) inside `src/apothem/commands/plan-spec.md`. Every transformation in the prose-to-spec run records which of the seven expertise axes applied, which were not applicable (with rationale), and which surfaced an expertise-envelope limit needing routing.
+The Expertise-Gap Log is the deliverable of Discipline D4 (Extensive Expertise) inside `commands/plan-spec.md`. Every transformation in the prose-to-spec run records which of the seven expertise axes applied, which were not applicable (with rationale), and which surfaced an expertise-envelope limit needing routing.
 
 ## Purpose
 
@@ -45510,12 +45006,532 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## Cross-references
 
-- Discipline D4 Extensive Expertise definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 5.
+- Discipline D4 Extensive Expertise definition: `commands/plan-spec.md` §Workflow Phase 5.
 - Inline amendment markers: appear in the emitted `_spec/spec.md` as `**[Expertise amendment — axis: X — rationale: ...]**` annotations whose `axis` field joins to a row in this log.
+==== file: .apothem/support/templates/handoff-manifest.yaml ====
+# Handoff Manifest Schema
+#
+# YAML-fronted schema specification for the Handoff Manifest carried through
+# the `/plan-*` pipeline, and through the `/research-*` pipeline with the
+# optional `research` block. `plan-spec` creates the manifest; `plan-generate`,
+# `plan-review`, `plan-design`, `plan-verify`, `plan-execute`, and `plan-doc`
+# augment it as they add validated artifacts; `plan-amend` records the time of
+# its last amendment. Downstream commands refuse to proceed if the manifest is
+# missing, malformed, or violates the `p0-unresolved: 0` / `p1-unresolved: 0`
+# invariant.
+#
+# Manifest instances land at `{suite}/_inputs/handoff-manifest.yml` per the
+# command's Output table. Standalone invocations still emit the manifest with
+# `downstream: "none (standalone invocation)"` — terminal-ness is never silent.
+
+# Field-level schema
+
+command:
+  type: string
+  required: true
+  enum:
+    - plan-spec
+    - plan-generate
+    - plan-review
+    - plan-design
+    - plan-verify
+    - plan-execute
+    - plan-doc
+    - plan-amend
+    - plan-status
+  description: |
+    The most recent command that emitted or augmented this manifest. The
+    canonical sequence is `plan-spec` → `plan-generate` → `plan-review` →
+    `plan-design` (conditional for architecture-bearing suites) →
+    `plan-verify` (readiness) → `plan-execute` → `plan-verify` (conformance) →
+    `plan-doc`; `plan-amend` writes the manifest when it changes a suite at
+    any point; `plan-status` is read-only but may report against the same
+    manifest shape.
+
+repository:
+  type: string
+  required: true
+  pattern: '^[a-z0-9][a-z0-9-]*$'
+  description: |
+    Repo-bound identifier per the work-root naming convention. Kebab-case,
+    starts with a letter or digit. Non-empty.
+
+mission:
+  type: string
+  required: true
+  pattern: '^[a-z0-9][a-z0-9-]*$'
+  description: |
+    Mission-bearing identifier per the work-root naming convention. Kebab-case,
+    starts with a letter or digit. Distinct from `repository`. Non-empty.
+
+created_at:
+  type: string
+  required: true
+  format: iso8601
+  description: |
+    Timestamp at G5 emission. ISO-8601 UTC with `Z` suffix. Example:
+    `<TIMESTAMP>`.
+
+invocation_sequence:
+  type: integer
+  required: true
+  minimum: 1
+  description: |
+    Monotonically increasing per-suite invocation counter. Initial run = 1;
+    each `--refine-existing` run increments by 1. Lets downstream commands
+    detect spec drift between consecutive Forge runs.
+
+downstream:
+  type: string
+  required: true
+  description: |
+    The downstream consumer. One of the canonical command paths
+    (`/plan-generate`, `/plan-review`, `/plan-design`, `/plan-verify`,
+    `/plan-execute`, `/plan-doc`, `/plan-status`) OR the literal string `none (standalone invocation)` per
+    the standalone-invocation discipline.
+
+p0-unresolved:
+  type: integer
+  required: true
+  enum: [0]
+  description: |
+    Count of P0-severity questionables that did not resolve at their gate and
+    do not carry a deferred-with-placeholder routing. The four-discipline
+    operational invariant requires this field to read `0`. A non-zero value is
+    a P0 integrity failure; downstream refuses to proceed.
+
+p1-unresolved:
+  type: integer
+  required: true
+  enum: [0]
+  description: |
+    Count of P1-severity questionables that did not resolve at their gate and
+    do not carry a deferred-with-placeholder routing. Required to read `0` per
+    the operational invariant. Non-zero = downstream refuses to proceed.
+
+placeholders:
+  type: array
+  required: true
+  items:
+    type: object
+    properties:
+      kind:
+        type: string
+        required: true
+        description: |
+          The questionable's kind tag (e.g., `identity`, `workroot-scheme`,
+          `ops-verification`). Joins to the Question-Resolution Audit row's
+          `trigger-category` and to the spec's inline placeholder.
+      defer-reason:
+        type: string
+        required: true
+        description: |
+          One sentence; cites the concrete reason deferral was selected over
+          inline resolution.
+      defer-timestamp:
+        type: string
+        required: true
+        format: iso8601
+        description: |
+          ISO-8601 UTC timestamp at deferral.
+      deferred-by-command:
+        type: string
+        required: true
+        enum:
+          - plan-spec
+          - plan-generate
+          - plan-review
+          - plan-design
+          - plan-verify
+          - plan-execute
+          - plan-doc
+        description: |
+          The command that surfaced and deferred the question.
+      resolve-by-gate:
+        type: string
+        required: true
+        description: |
+          The downstream gate at which resolution is expected. Either a named
+          gate of a downstream command (`/plan-generate G1` etc.) or the
+          literal `next-Forge-iteration` for refinement-loop deferrals.
+  description: |
+    Empty array `[]` is admissible when no questionable was deferred.
+    Otherwise carries one row per `<USER-CONFIRM:...>` placeholder embedded in
+    the emitted spec.
+
+appendices:
+  type: object
+  required: true
+  properties:
+    consideration_log:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+          description: Path to the Consideration Log file (e.g., `_spec/consideration-log.md`).
+        row_count:
+          type: integer
+          required: true
+          minimum: 1
+    potency_map:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        row_count:
+          type: integer
+          required: true
+          minimum: 1
+    preservation_audit:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        l1_pass:
+          type: integer
+          required: true
+        l1_fail:
+          type: integer
+          required: true
+          enum: [0]
+        l2_pass:
+          type: integer
+          required: true
+        l2_fail:
+          type: integer
+          required: true
+          enum: [0]
+        l3_pass:
+          type: integer
+          required: true
+        l3_partial:
+          type: integer
+          required: true
+        l3_fail:
+          type: integer
+          required: true
+          enum: [0]
+    expertise_gap_log:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        applied_axes_count:
+          type: integer
+          required: true
+          minimum: 0
+          maximum: 7
+        not_applicable_axes_count:
+          type: integer
+          required: true
+          minimum: 0
+          maximum: 7
+        envelope_limited_axes_count:
+          type: integer
+          required: true
+          minimum: 0
+          maximum: 7
+    question_resolution_audit:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        row_count:
+          type: integer
+          required: true
+          minimum: 0
+        p0_count:
+          type: integer
+          required: true
+        p1_count:
+          type: integer
+          required: true
+        p2_count:
+          type: integer
+          required: true
+  description: |
+    Each of the five mandatory appendices reports its anchor + summary
+    statistics so downstream commands can verify the spec's appendix integrity
+    without re-parsing the spec body.
+
+plan_review:
+  type: object
+  required: false
+  properties:
+    scorecards_path:
+      type: string
+      required: false
+    verdict:
+      type: string
+      required: false
+      enum:
+        - pass
+        - fail
+        - not-run
+  description: |
+    Optional augmentation emitted by `/plan-review`. `/plan-design` consumes
+    this block at SHARED+ seriousness and refuses to author a design when the
+    review verdict is missing or failing.
+
+plan_design:
+  type: object
+  required: false
+  properties:
+    applicability:
+      type: string
+      required: false
+      enum:
+        - architecture-bearing
+        - non-architecture-bearing
+      description: |
+        Classification emitted by `/plan-design` or by the upstream review
+        handoff. `architecture-bearing` requires `artifact_path`;
+        `non-architecture-bearing` records an explicit skip and allows
+        `/plan-execute` to proceed without `_inputs/design.md`.
+    skipped_reason:
+      type: string
+      required: false
+      description: |
+        One-sentence rationale when `applicability` is
+        `non-architecture-bearing`; omitted for architecture-bearing suites.
+    artifact_path:
+      type: string
+      required: false
+      description: |
+        Path to the design artifact, normally `_inputs/design.md`.
+    design_gate:
+      type: object
+      required: false
+      description: |
+        Fifteen-bar validation-gate attestation emitted by `/plan-design`.
+    seven_axis_attestation:
+      type: object
+      required: false
+      description: |
+        Per-axis coverage against Architecture, Concurrency, Performance,
+        Security, Testing, Tooling, and Observability.
+    binding_matrix_summary:
+      type: object
+      required: false
+      description: |
+        Bidirectional Binding Matrix summary emitted when the design triggers
+        the matrix threshold.
+  description: |
+    Optional architecture-bearing augmentation emitted by `/plan-design`.
+    `/plan-execute` consumes this block for phases whose PHASE.md declares
+    architecture-bearing outputs; `/architecture-review` consumes the same
+    design artifact during the Audit Review Sequence.
+
+plan_verify:
+  type: object
+  required: false
+  properties:
+    readiness:
+      type: object
+      required: false
+      properties:
+        verdict:
+          type: string
+          required: true
+          enum:
+            - READY
+            - DIVERGES
+            - BLOCKED
+        verdict_path:
+          type: string
+          required: true
+          description: |
+            Path to the readiness verdict file, normally
+            `_outputs/verify/readiness.md`.
+        checked_at:
+          type: string
+          required: true
+          format: iso8601
+          description: |
+            ISO-8601 UTC timestamp of the readiness run, the same value as the
+            verdict file's `checked_at:` line.
+      description: |
+        Written by `/plan-verify --mode readiness` (and by a `both` run).
+        `/plan-execute` gates on this entry only: it refuses on `DIVERGES` or
+        `BLOCKED`, and treats the entry as absent when `checked_at` is older
+        than `plan_amend.amended_at`.
+    conformance:
+      type: object
+      required: false
+      properties:
+        verdict:
+          type: string
+          required: true
+          enum:
+            - CONFORMS
+            - DIVERGES
+            - BLOCKED
+        verdict_path:
+          type: string
+          required: true
+          description: |
+            Path to the conformance verdict file, normally
+            `_outputs/verify/conformance.md`.
+        checked_at:
+          type: string
+          required: true
+          format: iso8601
+          description: |
+            ISO-8601 UTC timestamp of the conformance run.
+        phases:
+          type: array
+          required: true
+          items:
+            type: string
+          description: |
+            The executed phases the run checked (for example `["03"]`).
+      description: |
+        Written by `/plan-verify --mode conformance` (and by a `both` run),
+        which checks every executed phase, and by `/plan-execute` for the one
+        phase it just built or, at its Sequence Gate, for the completed phase
+        immediately before the one it starts. `/plan-execute` starts a phase
+        only after a current `CONFORMS` verdict for that previous phase; a
+        phase's own verdict never stops it from being re-run. `/plan-doc`
+        reads a `CONFORMS` verdict here as the signal that the built work
+        matches the spec only when `phases` names every executed phase (every
+        phase the PROGRESS.md Phase Tracker marks COMPLETE) and `checked_at`
+        is newer than each of those phases' finish times and
+        `plan_amend.amended_at`. This entry never stands in for `readiness`.
+    findings_path:
+      type: string
+      required: false
+      description: |
+        Path to the findings registry shared by every mode, normally
+        `_outputs/verify/findings.md`; each row records its mode.
+  description: |
+    Optional augmentation emitted by `/plan-verify`. Readiness and conformance
+    keep separate entries and separate verdict files, so a run in one mode
+    never overwrites the other mode's verdict. A closing run writes only its
+    own verdict file (`_outputs/verify/closing.md`) and adds no entry here.
+
+plan_amend:
+  type: object
+  required: false
+  properties:
+    amended_at:
+      type: string
+      required: true
+      format: iso8601
+      description: |
+        ISO-8601 UTC timestamp of the most recent `/plan-amend` run, the same
+        value as its PLAN-NOTES.md decision-ledger entry.
+  description: |
+    Optional augmentation emitted by `/plan-amend`, which also sets
+    `command: plan-amend`. A readiness or conformance verdict whose
+    `checked_at` is older than `amended_at` is stale, and `/plan-execute`,
+    `/plan-status` and `/plan-doc` treat it as absent.
+
+research:
+  type: object
+  required: false
+  properties:
+    contribution-type:
+      type: string
+      required: false
+      enum:
+        - method
+        - mechanism
+        - empirical-finding
+        - dataset-or-resource
+        - design
+        - proof
+        - interpretation
+        - position
+        - synthesis
+        - replication
+      description: |
+        The contribution type `/research-spec` records from the discipline
+        profile, using the values of the contribution-type table in
+        `skills/research-suite/references/discipline-profile.md`. It sets the
+        evidence the advancement gate expects.
+    discipline-profile:
+      type: string
+      required: false
+      description: |
+        Path to the discipline profile, normally
+        `_inputs/discipline-profile.md`. Every research stage reads it.
+    skipped-stages:
+      type: array
+      required: false
+      items:
+        type: object
+        properties:
+          stage:
+            type: string
+            required: true
+          reason:
+            type: string
+            required: true
+      description: |
+        Each research stage skipped for this suite, with the recorded reason.
+        Only stages the discipline profile marks skippable may appear; review
+        is never skipped. A successor stage's Sequence Gate accepts a
+        predecessor listed here.
+    loop-round:
+      type: integer
+      required: false
+      minimum: 0
+      description: |
+        The `/research` improvement-loop round that produced this manifest;
+        0 before the first loop round. The round count never exceeds the
+        `research.max_rounds` setting.
+  description: |
+    Optional augmentation carried by the `/research-*` stages. The research
+    stages reuse the manifest's common fields with their own stage names; this
+    block holds what is specific to a research suite.
+
+# Worked example
+#
+# command: plan-spec
+# repository: apothem
+# mission: database-migration-v2
+# created_at: <TIMESTAMP>
+# invocation_sequence: 1
+# downstream: /plan-generate
+# p0-unresolved: 0
+# p1-unresolved: 0
+# placeholders: []
+# appendices:
+#   consideration_log:
+#     path: _spec/consideration-log.md
+#     row_count: 38
+#   potency_map:
+#     path: _spec/potency-map.md
+#     row_count: 47
+#   preservation_audit:
+#     path: _spec/preservation-audit.md
+#     l1_pass: 124
+#     l1_fail: 0
+#     l2_pass: 47
+#     l2_fail: 0
+#     l3_pass: 12
+#     l3_partial: 0
+#     l3_fail: 0
+#   expertise_gap_log:
+#     path: _spec/expertise-gap-log.md
+#     applied_axes_count: 5
+#     not_applicable_axes_count: 2
+#     envelope_limited_axes_count: 0
+#   question_resolution_audit:
+#     path: _spec/question-resolution-audit.md
+#     row_count: 6
+#     p0_count: 0
+#     p1_count: 4
+#     p2_count: 2
 ==== file: .apothem/support/templates/master-index-template.md ====
 # MASTER-INDEX — `[SUITE_NAME]`
 
-> **Purpose.** Suite-root index for **medium+ tier** plan suites (by default 50 or more phases, or 100 or more spec sections, per `src/apothem/rules/canonical-layout.md` §7 Three-Tier Scalability). The index is the queryable surface a fresh session, a `/plan-review` cycle, or a sub-suite-federation parent reads to navigate the suite without scanning every PHASE.md or spec section linearly.
+> **Purpose.** Suite-root index for **medium+ tier** plan suites (by default 50 or more phases, or 100 or more spec sections, per `rules/canonical-layout.md` §7 Three-Tier Scalability). The index is the queryable surface a fresh session, a `/plan-review` cycle, or a sub-suite-federation parent reads to navigate the suite without scanning every PHASE.md or spec section linearly.
 >
 > **When required.** Mandatory at medium and large tier; absent at small tier (in-line refs in `PLAN-NOTES.md` substitute). A small-tier suite that reaches the `plan.phase_tiers.medium` (default 50 phases) or `plan.spec_tiers.medium` (default 100 spec sections) setting materializes this index in the same change-set per the §7.5 tier-transition rule.
 >
@@ -45554,7 +45570,7 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 | Stable ID | Constraint name | Source citation | Affected phases | Notes |
 |---|---|---|---|---|
-| `C-01` | `[constraint name]` | `_spec/spec.md §M.N` or `src/apothem/rules/<rule>.md §X` | `P-NN`, `P-NN` | `[mitigation / verification surface]` |
+| `C-01` | `[constraint name]` | `_spec/spec.md §M.N` or `rules/<rule>.md §X` | `P-NN`, `P-NN` | `[mitigation / verification surface]` |
 
 ---
 
@@ -45570,7 +45586,7 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## 5. Cross-Suite Federation (Large Tier Only)
 
-> **Schema.** Large-tier suites decompose into multiple child suites with parent-child relationship per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.1 Decomposition. The parent's MASTER-INDEX.md carries this section listing every child suite plus its own MASTER-INDEX.md path. Child suites omit this section (they are small or medium per §7.1).
+> **Schema.** Large-tier suites decompose into multiple child suites with parent-child relationship per `rules/canonical-layout-reporting-tiers.md` §7.1 Decomposition. The parent's MASTER-INDEX.md carries this section listing every child suite plus its own MASTER-INDEX.md path. Child suites omit this section (they are small or medium per §7.1).
 
 | Child suite | Path | Tier | Phase count | Spec count | MASTER-INDEX path | Last rollup |
 |---|---|---|---|---|---|---|
@@ -45599,15 +45615,15 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## 7. Bindings
 
-- **Drives →** Every fresh-session navigation of this suite (the index is the first read after PROGRESS.md per `src/apothem/rules/context-management.md` §6 Blind Bootstrap at medium+ tier); every `/plan-review` cycle's audit-coverage decision (the §6 cadence table records what was last audited and what is due); every cross-suite federation parent's child-suite enumeration at large tier.
-- **Satisfies →** `src/apothem/rules/canonical-layout.md` §7 Three-Tier Scalability (medium+ tier indexing requirement); the §7.2 drift-prevention `MASTER-INDEX.md` mechanism; the §7.5 tier-transition emission contract.
-- **Established by ↑** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the medium-tier transition decision recorded in PLAN-NOTES.md when the suite reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100).
+- **Drives →** Every fresh-session navigation of this suite (the index is the first read after PROGRESS.md per `rules/context-management.md` §6 Blind Bootstrap at medium+ tier); every `/plan-review` cycle's audit-coverage decision (the §6 cadence table records what was last audited and what is due); every cross-suite federation parent's child-suite enumeration at large tier.
+- **Satisfies →** `rules/canonical-layout.md` §7 Three-Tier Scalability (medium+ tier indexing requirement); the §7.2 drift-prevention `MASTER-INDEX.md` mechanism; the §7.5 tier-transition emission contract.
+- **Established by ↑** `rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the medium-tier transition decision recorded in PLAN-NOTES.md when the suite reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100).
 - **Gated by ←** Tier classification (small-tier suites omit this index); operator's borderline-tier structured inquiry resolution per §7.3 of the canonical-layout companion when phase count sits within ±10% of a boundary.
-- **Cross-bound with ↔** `src/apothem/templates/trace-matrix-template.md` (sibling drift-prevention surface; the trace matrix's row × column shape and this index's anchor tables together close the bidirectional traceability invariant); `PROGRESS.md` (per-phase status mirrors the §2 Phase Anchor Table's Status column); `_spec/spec.md` (every §1 row maps back to a spec section); `PLAN-NOTES.md` (every §4 row maps back to a Q-NNN resolution); every `phases/NN-kebab-topic/PHASE.md` (every §2 row resolves to a PHASE.md file).
+- **Cross-bound with ↔** `templates/trace-matrix-template.md` (sibling drift-prevention surface; the trace matrix's row × column shape and this index's anchor tables together close the bidirectional traceability invariant); `PROGRESS.md` (per-phase status mirrors the §2 Phase Anchor Table's Status column); `_spec/spec.md` (every §1 row maps back to a spec section); `PLAN-NOTES.md` (every §4 row maps back to a Q-NNN resolution); every `phases/NN-kebab-topic/PHASE.md` (every §2 row resolves to a PHASE.md file).
 ==== file: .apothem/support/templates/potency-map.md ====
 # Potency Map Template
 
-The Potency Map is the deliverable of Discipline D2 (EXTREME Potency) inside `src/apothem/commands/plan-spec.md`. Every preserved prose element pairs with its potent operational form here; missing pairings raise a `**P1**` block at emission.
+The Potency Map is the deliverable of Discipline D2 (EXTREME Potency) inside `commands/plan-spec.md`. Every preserved prose element pairs with its potent operational form here; missing pairings raise a `**P1**` block at emission.
 
 ## Purpose
 
@@ -45657,13 +45673,13 @@ A row missing its `paired-potent-form` raises a `**P1**` block at emission. A ro
 
 ## Cross-references
 
-- Discipline D2 EXTREME Potency definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 3.
-- Source consideration item: `src/apothem/templates/consideration-log.md` (row's `item-id` is the upstream join key).
-- Preservation Audit's verdict for the same clause: `src/apothem/templates/preservation-audit.md`.
+- Discipline D2 EXTREME Potency definition: `commands/plan-spec.md` §Workflow Phase 3.
+- Source consideration item: `templates/consideration-log.md` (row's `item-id` is the upstream join key).
+- Preservation Audit's verdict for the same clause: `templates/preservation-audit.md`.
 ==== file: .apothem/support/templates/preservation-audit.md ====
 # Preservation Audit Template
 
-The Preservation Audit is the deliverable of Discipline D3 (STRICT Preservation) inside `src/apothem/commands/plan-spec.md`. It records the per-clause verdicts at all three preservation levels — Level 1 syntactic · Level 2 semantic · Level 3 tonal — that gate emission of the spec.
+The Preservation Audit is the deliverable of Discipline D3 (STRICT Preservation) inside `commands/plan-spec.md`. It records the per-clause verdicts at all three preservation levels — Level 1 syntactic · Level 2 semantic · Level 3 tonal — that gate emission of the spec.
 
 ## Purpose
 
@@ -45718,17 +45734,17 @@ The summary is the inspection surface for the four-discipline operational invari
 
 ## Cross-references
 
-- Discipline D3 STRICT Preservation definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 4.
-- Source consideration item: `src/apothem/templates/consideration-log.md` (`item-id` ↔ `clause-id`).
-- Operational enforcement target: `src/apothem/templates/potency-map.md` (`PM-NNN` referenced in `l2-enforcement-anchor`).
+- Discipline D3 STRICT Preservation definition: `commands/plan-spec.md` §Workflow Phase 4.
+- Source consideration item: `templates/consideration-log.md` (`item-id` ↔ `clause-id`).
+- Operational enforcement target: `templates/potency-map.md` (`PM-NNN` referenced in `l2-enforcement-anchor`).
 ==== file: .apothem/support/templates/question-resolution-audit.md ====
 # Question-Resolution Audit Template
 
-The Question-Resolution Audit is the deliverable of Discipline D5 (Question-Resolution Audit) inside `src/apothem/commands/plan-spec.md` Phase 6. Every structured-inquiry invocation across the six mandatory gate points G0–G5, and every open point decided from evidence without asking, lands one row here; silent-defaulted rows are forbidden by the D8 anti-pattern set.
+The Question-Resolution Audit is the deliverable of Discipline D5 (Question-Resolution Audit) inside `commands/plan-spec.md` Phase 6. Every structured-inquiry invocation across the six mandatory gate points G0–G5, and every open point decided from evidence without asking, lands one row here; silent-defaulted rows are forbidden by the D8 anti-pattern set.
 
 ## Purpose
 
-Realize the operational audit surface for the standard-channel obligation of `src/apothem/rules/interactive-questions.md`. Every questionable identified by the ten D1 trigger categories produces a row; every row corresponds to an actual structured inquiry call or to a decision whose evidence the row names; every P0/P1-severity row resolves at its gate or carries a `<USER-CONFIRM:kind=...; defer-reason=...; defer-timestamp=...; deferred-by-command=plan-spec/>` placeholder routed downstream via the Handoff Manifest. The audit is the proof that no question was suppressed, no default was silent, no fabrication occurred.
+Realize the operational audit surface for the standard-channel obligation of `rules/interactive-questions.md`. Every questionable identified by the ten D1 trigger categories produces a row; every row corresponds to an actual structured inquiry call or to a decision whose evidence the row names; every P0/P1-severity row resolves at its gate or carries a `<USER-CONFIRM:kind=...; defer-reason=...; defer-timestamp=...; deferred-by-command=plan-spec/>` placeholder routed downstream via the Handoff Manifest. The audit is the proof that no question was suppressed, no default was silent, no fabrication occurred.
 
 ## Schema
 
@@ -45770,14 +45786,14 @@ The audit is checked at G4 (Pre-emission). Required invariants:
 
 ## Cross-references
 
-- Discipline D5 Question-Resolution Audit definition: `src/apothem/commands/plan-spec.md` Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10).
-- Standard channel obligation: `src/apothem/rules/interactive-questions.md`.
-- Handoff Manifest target: `src/apothem/schemas/handoff-manifest.yaml`.
-- Trigger-category D1 enumeration source: `src/apothem/commands/plan-spec.md` §Workflow Phase 6 D1.
+- Discipline D5 Question-Resolution Audit definition: `commands/plan-spec.md` Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10).
+- Standard channel obligation: `rules/interactive-questions.md`.
+- Handoff Manifest target: `templates/handoff-manifest.yaml`.
+- Trigger-category D1 enumeration source: `commands/plan-spec.md` §Workflow Phase 6 D1.
 ==== file: .apothem/support/templates/trace-matrix-template.md ====
 # TRACE-MATRIX — `[SUITE_NAME]`
 
-> **Purpose.** Bidirectional traceability surface mapping every spec requirement to the phase(s) that satisfy it, and every phase to the requirement(s) it covers. Closes the **all-tier** drift-prevention invariant per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.2: at small tier a narrative trace table inside `PLAN-NOTES.md` substitutes for this formal file; at medium and large tier the formal matrix is materialized at the suite root.
+> **Purpose.** Bidirectional traceability surface mapping every spec requirement to the phase(s) that satisfy it, and every phase to the requirement(s) it covers. Closes the **all-tier** drift-prevention invariant per `rules/canonical-layout-reporting-tiers.md` §7.2: at small tier a narrative trace table inside `PLAN-NOTES.md` substitutes for this formal file; at medium and large tier the formal matrix is materialized at the suite root.
 >
 > **Stable-ID convention** (medium+ tier per §7.2). Every prose directive line in `_spec/spec.md` becomes `R-NNNN` (zero-padded sequential within the suite). Every phase number becomes `P-NN` (matching `phases/NN-kebab-topic/`). Sub-phases use `P-NN.L` (matching `phases/NN-topic/NNL-subtopic/`). The matrix's row × column cells record presence / absence of mapping with the cell legend at §1.
 >
@@ -45839,17 +45855,17 @@ The audit is checked at G4 (Pre-emission). Required invariants:
 
 ## 5. Small-Tier Substitution
 
-At small tier (per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.1), the formal matrix file is replaced by a narrative trace table inside the plan suite's notes file. The narrative form preserves the bidirectional invariant — every requirement names the phase(s) that satisfy it; every phase names the requirement(s) it covers — without the per-cell two-dimensional grid. A small-tier suite that reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100) materializes this formal matrix in the same change-set as the medium-tier transition (per §7.5 of the canonical-layout companion).
+At small tier (per `rules/canonical-layout-reporting-tiers.md` §7.1), the formal matrix file is replaced by a narrative trace table inside the plan suite's notes file. The narrative form preserves the bidirectional invariant — every requirement names the phase(s) that satisfy it; every phase names the requirement(s) it covers — without the per-cell two-dimensional grid. A small-tier suite that reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100) materializes this formal matrix in the same change-set as the medium-tier transition (per §7.5 of the canonical-layout companion).
 
 ---
 
 ## 6. Bindings
 
 - **Drives →** Every `/plan-review` cycle's drift audit (the §4 orphan tables produce review findings); every medium-to-large tier transition's matrix-decomposition step (the matrix splits along the sub-suite federation seam at large tier per `MASTER-INDEX.md` §5); every fresh-session understanding of "what spec coverage looks like" without re-reading every PHASE.md.
-- **Satisfies →** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.2 drift-prevention trace-matrix mechanism (all-tier obligation); the §7.5 tier-transition emission contract for the small→medium boundary.
-- **Established by ↑** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the §7.2 drift-prevention mechanisms there (the trace-matrix row of which this template is the materialization).
+- **Satisfies →** `rules/canonical-layout-reporting-tiers.md` §7.2 drift-prevention trace-matrix mechanism (all-tier obligation); the §7.5 tier-transition emission contract for the small→medium boundary.
+- **Established by ↑** `rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the §7.2 drift-prevention mechanisms there (the trace-matrix row of which this template is the materialization).
 - **Gated by ←** Tier classification (small-tier suites substitute the §5 narrative form); the assignment of stable IDs (`R-NNNN`, `P-NN`) at `/plan-generate` time gates this template's authorability — without IDs the matrix has no row / column keys.
-- **Cross-bound with ↔** `src/apothem/templates/master-index-template.md` (sibling drift-prevention surface — its §1 spec-section anchor table and §2 phase anchor table together provide the row / column legends this matrix consumes); `PLAN-NOTES.md` (small-tier substitute lives there per §5; deferred-orphan rationales recorded there); every `phases/NN-kebab-topic/REPORT.md` (the verification-surface column resolves to a REPORT.md path); `_spec/spec.md` (the Source column anchors every row to a spec section).
+- **Cross-bound with ↔** `templates/master-index-template.md` (sibling drift-prevention surface — its §1 spec-section anchor table and §2 phase anchor table together provide the row / column legends this matrix consumes); `PLAN-NOTES.md` (small-tier substitute lives there per §5; deferred-orphan rationales recorded there); every `phases/NN-kebab-topic/REPORT.md` (the verification-surface column resolves to a REPORT.md path); `_spec/spec.md` (the Source column anchors every row to a spec section).
 ==== file: rules/agent-capability-discipline-matrix.md ====
 ---
 name: "agent-capability-discipline-matrix"
@@ -47659,16 +47675,16 @@ The two-tier reporting discipline at §1 governs intra-phase / intra-suite repor
 | Tier | Phase count | Spec count | Validation cadence | Indexing | Decomposition |
 |---|---|---|---|---|---|
 | `small` | Fewer than `medium` | Fewer than `medium` | Full-suite each pass — `/plan-review` audits every phase, every spec section, every constraint per cycle | In-line refs (PLAN-NOTES.md narrative trace tables) | Monolithic — single suite at `<project-root>/.apothem/plans/{suite}/` |
-| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | Incremental + sampled-rollup — per-phase validation continues, plus phase-group rollups sampled per cycle | Suite-root `MASTER-INDEX.md` per `src/apothem/templates/master-index-template.md` | Phase-grouped — `phases/NN-group/NNL-phase/` two-level shape, each group holds from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases |
+| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | Incremental + sampled-rollup — per-phase validation continues, plus phase-group rollups sampled per cycle | Suite-root `MASTER-INDEX.md` per `templates/master-index-template.md` | Phase-grouped — `phases/NN-group/NNL-phase/` two-level shape, each group holds from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases |
 | `large` | From the `plan.phase_tiers.large` setting (default 500) | From the `plan.spec_tiers.large` setting (default 1000) | Index-driven + on-demand drilldown — `MASTER-INDEX.md` is queried first, sub-suite REPORTs read on demand | `MASTER-INDEX.md` per sub-suite + suite-of-suites parent index | Sub-suite federation — multiple plan suites with parent-child relationship; each child suite is small or medium |
 
 #### 7.2 Drift-Prevention Mechanisms
 
 | Mechanism | Tier applicability | Description |
 |---|---|---|
-| Trace matrix | All tiers | Every spec requirement maps to one or more phases; every phase maps to one or more spec requirements. Bidirectional. At small tier, narrative trace tables inside the plan suite's notes file substitute for the formal trace-matrix file; at medium+ tier, `src/apothem/templates/trace-matrix-template.md` is materialized at the suite root. |
+| Trace matrix | All tiers | Every spec requirement maps to one or more phases; every phase maps to one or more spec requirements. Bidirectional. At small tier, narrative trace tables inside the plan suite's notes file substitute for the formal trace-matrix file; at medium+ tier, `templates/trace-matrix-template.md` is materialized at the suite root. |
 | Stable IDs | medium+ | Cross-references use stable IDs (`R-NNNN` for requirements; `P-NN` for phases) so renames do not break refs. |
-| `MASTER-INDEX.md` | medium+ | Suite-root index of every phase + every spec section + every constraint + every named decision per `src/apothem/templates/master-index-template.md`. |
+| `MASTER-INDEX.md` | medium+ | Suite-root index of every phase + every spec section + every constraint + every named decision per `templates/master-index-template.md`. |
 | Sub-suite federation | large | Plan decomposes into multiple plan suites with parent-child relationship; each child suite is small or medium; the parent index aggregates. |
 | Per-phase verification | All tiers | Every phase emits a per-phase REPORT.md per §1.1. |
 | Phase-rollup verification | medium+ | Every phase group (§7.1) emits a rollup REPORT per §1.2. |
@@ -47684,7 +47700,7 @@ A plan suite with 24 PHASE.md files, well under the default 50-phase boundary, i
 
 #### 7.5 Tier Transition
 
-When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier suite the `large` one), the transition is a deliberate user decision routed through `/plan-review` plus a tier-classification structured inquiry. The transition emits the medium-tier (or large-tier) infrastructure in the same change-set: `MASTER-INDEX.md` materialized, stable IDs assigned to existing phases / requirements, trace-matrix file produced per `src/apothem/templates/trace-matrix-template.md`, sub-suite federation laid out (large only). Silent transitions are non-conformant — a suite past the boundary with no `MASTER-INDEX.md` is a structural failure on the same axis as a missing per-phase REPORT.md.
+When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier suite the `large` one), the transition is a deliberate user decision routed through `/plan-review` plus a tier-classification structured inquiry. The transition emits the medium-tier (or large-tier) infrastructure in the same change-set: `MASTER-INDEX.md` materialized, stable IDs assigned to existing phases / requirements, trace-matrix file produced per `templates/trace-matrix-template.md`, sub-suite federation laid out (large only). Silent transitions are non-conformant — a suite past the boundary with no `MASTER-INDEX.md` is a structural failure on the same axis as a missing per-phase REPORT.md.
 
 ## Enforcement
 
@@ -47743,7 +47759,7 @@ Operational bodies live at the (Companion Sub-Rule Anchor) sibling rule, demand-
 
 (Companion Sub-Rule Anchor) **§6 — M11 ↔ M12 correspondence.** Sprint apparatus per `rules/agile-sprints.md` and layout / reporting discipline are mutually reinforcing — Goal / Backlog / DoR / DoD / Review / Retrospective / Velocity each ↔ a layout-tier surface. See `rules/canonical-layout-reporting-tiers.md` §6 for the full table.
 
-(Companion Sub-Rule Anchor) **§7 — three-tier scalability (D7).** The size bands and the group size are settings, stated in §7.1 of the companion with their defaults. `small` — full-suite validation each pass, in-line refs, monolithic single suite. `medium` — incremental + sampled-rollup validation, suite-root `MASTER-INDEX.md`, phase-grouped decomposition (groups sized by the `plan.group_phases` setting). `large` — index-driven + on-demand drilldown validation, queryable index, sub-suite federation. Drift-prevention mechanisms (trace matrix all-tier; stable IDs / MASTER-INDEX.md / phase-rollup verification at medium+; sub-suite federation / suite-rollup at large) per the templates at `src/apothem/templates/master-index-template.md` and `src/apothem/templates/trace-matrix-template.md`. Borderline-tier (±10% of a boundary) routes through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silent-pick. See `rules/canonical-layout-reporting-tiers.md` §7 for tier table, drift-prevention table, and small-tier worked example.
+(Companion Sub-Rule Anchor) **§7 — three-tier scalability (D7).** The size bands and the group size are settings, stated in §7.1 of the companion with their defaults. `small` — full-suite validation each pass, in-line refs, monolithic single suite. `medium` — incremental + sampled-rollup validation, suite-root `MASTER-INDEX.md`, phase-grouped decomposition (groups sized by the `plan.group_phases` setting). `large` — index-driven + on-demand drilldown validation, queryable index, sub-suite federation. Drift-prevention mechanisms (trace matrix all-tier; stable IDs / MASTER-INDEX.md / phase-rollup verification at medium+; sub-suite federation / suite-rollup at large) per the templates at `templates/master-index-template.md` and `templates/trace-matrix-template.md`. Borderline-tier (±10% of a boundary) routes through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silent-pick. See `rules/canonical-layout-reporting-tiers.md` §7 for tier table, drift-prevention table, and small-tier worked example.
 
 ### §8 — the `.apothem/` workspace
 
@@ -50358,9 +50374,9 @@ Discovery walks read the harness's vendor-pinned schema (per the STANDARD CONVEN
 | qwen_code | Materializes `settings.json` plus `QWEN.md` and writes native command, skill, and agent cohorts under `~/.qwen/` |
 | windsurf | No materializer; project-scope adapter writes `<project>/.devin/rules/apothem-rules.md` (the preferred Devin Desktop surface; `.windsurf/rules/` is the backward-compat fallback) via one `sentinel_merge`, writes nine of the agents as Devin Local subagents in `<project>/.devin/agents/`, registers the SessionStart and PostToolUse hooks in `<project>/.devin/config.local.json` with the dispatcher under `<project>/.apothem/support/windsurf/hooks/`, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | codebuddy | No materializer; project-scope adapter writes `<project>/.codebuddy/rules/apothem-rules.md`, writes the agents as CodeBuddy subagents in `<project>/.codebuddy/agents/`, registers the SessionStart and PostToolUse hooks in the uncommitted `<project>/.codebuddy/settings.local.json` with the dispatcher under `<project>/.apothem/support/hooks/`, installs skills and command skills in the user-level `~/.codebuddy/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
-| kiro | No materializer; project-scope adapter writes `<project>/.kiro/steering/apothem-rules.md`, writes the agents as Kiro custom agents in `<project>/.kiro/agents/`, registers the SessionStart hook in the Apothem-owned `<project>/.kiro/hooks/apothem.json` with the dispatcher under `<project>/.apothem/support/kiro/hooks/`, installs skills and command skills in the user-level `~/.kiro/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
+| kiro | No materializer; project-scope adapter writes `<project>/.kiro/steering/apothem-rules.md`, writes the agents as Kiro custom agents in `<project>/.kiro/agents/`, registers the SessionStart and PostCompact hooks in the Apothem-owned `<project>/.kiro/hooks/apothem.json` with the dispatcher under `<project>/.apothem/support/kiro/hooks/`, installs skills and command skills in the user-level `~/.kiro/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | muse_code | No materializer; project-scope adapter writes one `sentinel_merge` managed block in `<project>/.agents/AGENTS.md`, installs skills and command skills in the shared `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
-| trae | No materializer; project-scope adapter writes `<project>/.trae/rules/apothem-rules.md` alongside the vendor `project_rules.md` / `user_rules.md` anchors without clobbering them, writes the agents as Trae subagents in `<project>/.trae/agents/`, and installs skills and command skills in the user-level `~/.trae/skills/` and the rules and templates corpus in `~/.config/apothem/` |
+| trae | No materializer; project-scope adapter writes `<project>/.trae/rules/apothem-rules.md` and leaves the other files of that folder and the global rules in `~/.trae/user_rules` alone, writes the agents as Trae subagents in `<project>/.trae/agents/`, and installs skills and command skills in the user-level `~/.trae/skills/` and the rules and templates corpus in `~/.config/apothem/` |
 | zed | No materializer; project-scope adapter writes the project-root `<project>/.rules` file, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | glm | No rules/skills/commands cohort; backend-provider adapter writes a single `<project>/.apothem/providers/glm.toml` configuring GLM (Z.ai) as an Anthropic/OpenAI-compatible model backend, and authors no governance surface |
 

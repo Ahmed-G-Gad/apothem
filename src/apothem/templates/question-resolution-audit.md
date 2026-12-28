@@ -1,10 +1,10 @@
 # Question-Resolution Audit Template
 
-The Question-Resolution Audit is the deliverable of Discipline D5 (Question-Resolution Audit) inside `src/apothem/commands/plan-spec.md` Phase 6. Every structured-inquiry invocation across the six mandatory gate points G0–G5, and every open point decided from evidence without asking, lands one row here; silent-defaulted rows are forbidden by the D8 anti-pattern set.
+The Question-Resolution Audit is the deliverable of Discipline D5 (Question-Resolution Audit) inside `commands/plan-spec.md` Phase 6. Every structured-inquiry invocation across the six mandatory gate points G0–G5, and every open point decided from evidence without asking, lands one row here; silent-defaulted rows are forbidden by the D8 anti-pattern set.
 
 ## Purpose
 
-Realize the operational audit surface for the standard-channel obligation of `src/apothem/rules/interactive-questions.md`. Every questionable identified by the ten D1 trigger categories produces a row; every row corresponds to an actual structured inquiry call or to a decision whose evidence the row names; every P0/P1-severity row resolves at its gate or carries a `<USER-CONFIRM:kind=...; defer-reason=...; defer-timestamp=...; deferred-by-command=plan-spec/>` placeholder routed downstream via the Handoff Manifest. The audit is the proof that no question was suppressed, no default was silent, no fabrication occurred.
+Realize the operational audit surface for the standard-channel obligation of `rules/interactive-questions.md`. Every questionable identified by the ten D1 trigger categories produces a row; every row corresponds to an actual structured inquiry call or to a decision whose evidence the row names; every P0/P1-severity row resolves at its gate or carries a `<USER-CONFIRM:kind=...; defer-reason=...; defer-timestamp=...; deferred-by-command=plan-spec/>` placeholder routed downstream via the Handoff Manifest. The audit is the proof that no question was suppressed, no default was silent, no fabrication occurred.
 
 ## Schema
 
@@ -46,7 +46,7 @@ The audit is checked at G4 (Pre-emission). Required invariants:
 
 ## Cross-references
 
-- Discipline D5 Question-Resolution Audit definition: `src/apothem/commands/plan-spec.md` Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10).
-- Standard channel obligation: `src/apothem/rules/interactive-questions.md`.
-- Handoff Manifest target: `src/apothem/schemas/handoff-manifest.yaml`.
-- Trigger-category D1 enumeration source: `src/apothem/commands/plan-spec.md` §Workflow Phase 6 D1.
+- Discipline D5 Question-Resolution Audit definition: `commands/plan-spec.md` Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10).
+- Standard channel obligation: `rules/interactive-questions.md`.
+- Handoff Manifest target: `templates/handoff-manifest.yaml`.
+- Trigger-category D1 enumeration source: `commands/plan-spec.md` §Workflow Phase 6 D1.

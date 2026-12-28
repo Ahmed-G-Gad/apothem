@@ -748,7 +748,7 @@ def _translate_catalog_skills(skills_dir: Path) -> None:
     import time). Files are rewritten with ``\\n`` newlines so the committed
     tree stays byte-identical across platforms.
     """
-    from apothem.harnesses._shared.install_driver_converters import (
+    from apothem.harnesses._shared.install_driver_skill_emission import (
         claude_code_skill_text,
     )
 
@@ -788,7 +788,7 @@ def _emit_command_skills(commands_dir: Path, skills_dir: Path) -> None:
     Files are written with ``\\n`` newlines so the committed tree stays
     byte-identical across platforms.
     """
-    from apothem.harnesses._shared.install_driver_converters import (
+    from apothem.harnesses._shared.install_driver_skill_emission import (
         claude_code_command_skill_files,
     )
 

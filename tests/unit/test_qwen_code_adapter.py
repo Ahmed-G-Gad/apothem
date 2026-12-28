@@ -313,7 +313,7 @@ def test_qwen_extension_ships_a_markdown_bootstrap_command() -> None:
     assert isinstance(meta, dict)
     assert meta.get("description")
     # The engine call is pinned to the extension's own version.
-    assert re.search(r"!\{npx @ahmed-g-gad/apothem@\d+\.\d+\.\d+ \{\{args\}\}\}", body)
+    assert re.search(r"npx @ahmed-g-gad/apothem@\d+\.\d+\.\d+ \{\{args\}\}", body)
     # The Gemini extension keeps its TOML command in the shared directory.
     assert (_REPO_ROOT / "commands" / "apothem.toml").is_file()
 

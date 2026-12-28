@@ -41,7 +41,8 @@ harnesses:
       operator-owned. Skills and commands (as skills) go to the shared
       user-level ~/.agents/skills/, the rules and templates corpus to
       ~/.config/apothem/, and agents to ~/.config/apothem/agents/ as reference
-      files. Cline runs hooks as plugin code, so no hooks are installed.
+      files. Cline runs hooks from plugins and from script files in its hooks
+      folders; none are installed.
   - name: gemini-cli
     display: Gemini CLI
     config_format: markdown
@@ -262,7 +263,7 @@ harnesses:
       which Muse Code reads when the project folder holds no AGENTS.md or
       CLAUDE.md. Skills and commands (as skills) go to the shared user-level
       ~/.agents/skills/, and the rules and templates corpus to
-      ~/.config/apothem/. The mcp_servers block of the user settings.json is
+      ~/.config/apothem/. The mcpServers block of the user settings.json is
       operator-owned; no agents or hooks are written.
 
   - name: codebuddy
@@ -321,8 +322,8 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Project rules via <project>/.trae/rules/apothem-rules.md, alongside the
-      operator-owned project_rules.md and user_rules.md anchors. The
+      Project rules via <project>/.trae/rules/apothem-rules.md. The other files
+      in that folder and the global rules in ~/.trae/user_rules are the user's. The
       project .trae/mcp.json and .trae/skills/ surfaces are operator-owned.
       Skills and commands (as skills) go to the user-level ~/.trae/skills/,
       and the rules and templates corpus to ~/.config/apothem/. Agents are
@@ -357,7 +358,7 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Developer preview, pinned at dsh-v0.3.0-rc.4. User-global instructions
+      Developer preview, pinned at dsh-v0.4.0-rc.1. User-global instructions
       via $DSH_HOME/AGENTS.md (default ~/.dsh/AGENTS.md) managed block. Skills
       and commands (as skills) go to the shared user-level ~/.agents/skills/,
       and the rules and templates corpus to ~/.config/apothem/. Subagents and

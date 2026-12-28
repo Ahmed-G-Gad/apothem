@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared import install_driver_converters as conv
+from apothem.harnesses._shared import install_driver_skill_emission as emission
 from apothem.harnesses.claude_code import plugin as claude_plugin
 from apothem.lib import claude_skill_split as split_mod
 from apothem.lib.claude_skill_split import (
@@ -26,15 +26,14 @@ _EMITTED = [p for p in _COMMANDS if p.stem not in _NATIVE]
 _LONG_ROOT_LIMIT = 140
 
 
-def _old_command_skill_files(
+def _whole_command_skill_files(
     source_path: Path, *, harness_name: str, install_root: Path
 ) -> dict[str, bytes]:
-    """A local copy of ``_command_skill_files`` as it was before the split."""
-    text, sidecars = conv._native_skill_emission(
-        harness_name,
-        conv._generated_skill_text(
-            source_path, harness_name=harness_name, install_root=install_root
-        ),
+    """Return the files of a command written as one ``SKILL.md``, not split."""
+    note = emission._installed_reference_note(harness_name, install_root)
+    source = source_path.read_text(encoding="utf-8")
+    text, sidecars = emission._native_skill_emission(
+        harness_name, source.rstrip() + "\n" + note
     )
     files = {name: body.encode("utf-8") for name, body in sidecars.items()}
     files["SKILL.md"] = text.encode("utf-8")
@@ -42,7 +41,7 @@ def _old_command_skill_files(
 
 
 def _note(root: Path) -> str:
-    return conv._installed_reference_note("claude_code", root)
+    return emission._installed_reference_note("claude_code", root)
 
 
 def _skills(root: Path) -> Path:
@@ -78,8 +77,8 @@ def test_the_corpus_has_42_emitted_command_skills() -> None:
 def test_engine_variant_is_the_plugin_variant_plus_the_note(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
     note = _note(Path("/home/user/.claude"))
-    plugin = conv.claude_code_command_skill_files(source)
-    engine = conv.claude_code_command_skill_files(source, note=note)
+    plugin = emission.claude_code_command_skill_files(source)
+    engine = emission.claude_code_command_skill_files(source, note=note)
     assert engine.pop("SKILL.md") == plugin["SKILL.md"] + note
     assert engine == {k: v for k, v in plugin.items() if k != "SKILL.md"}
     assert plugin["SKILL.md"].endswith("\n")
@@ -88,11 +87,11 @@ def test_engine_variant_is_the_plugin_variant_plus_the_note(path: Path) -> None:
 
 def test_the_skill_dir_variable_survives_emission() -> None:
     source = (_PKG / "commands" / "plan-execute.md").read_text(encoding="utf-8")
-    skill = conv.claude_code_command_skill_files(source)["SKILL.md"]
+    skill = emission.claude_code_command_skill_files(source)["SKILL.md"]
     assert "`${CLAUDE_SKILL_DIR}/references/`" in skill
 
 
-def test_a_minimal_command_is_byte_identical_to_the_old_emission(
+def test_a_minimal_command_is_one_file(
     tmp_path: Path,
 ) -> None:
     source = tmp_path / "sample.md"
@@ -101,27 +100,27 @@ def test_a_minimal_command_is_byte_identical_to_the_old_emission(
         encoding="utf-8",
     )
     root = Path("/home/user/.claude")
-    new = conv._command_skill_files(
+    new = emission._command_skill_files(
         source, harness_name="claude_code", install_root=root
     )
-    old = _old_command_skill_files(
+    assert new == _whole_command_skill_files(
         source, harness_name="claude_code", install_root=root
     )
-    assert new == old
     assert set(new) == {"SKILL.md"}
     assert b"version" not in new["SKILL.md"]
 
 
-@pytest.mark.parametrize(
-    "harness", ["codex", "hermes", "kimi_code", "open_claw", "antigravity"]
-)
+@pytest.mark.parametrize("harness", ["codex", "hermes", "kimi_code", "open_claw"])
 @pytest.mark.parametrize("name", ["plan-execute", "a11y-audit", "elevate"])
-def test_other_harnesses_emit_what_they_always_did(harness: str, name: str) -> None:
+def test_a_harness_without_a_size_limit_gets_the_whole_command(
+    harness: str, name: str
+) -> None:
     path = _PKG / "commands" / f"{name}.md"
     root = Path("/home/user/.config")
-    new = conv._command_skill_files(path, harness_name=harness, install_root=root)
-    old = _old_command_skill_files(path, harness_name=harness, install_root=root)
-    assert new == old
+    new = emission._command_skill_files(path, harness_name=harness, install_root=root)
+    assert new == _whole_command_skill_files(
+        path, harness_name=harness, install_root=root
+    )
     assert "SKILL.md" in new
     assert b"## Bindings" in new["SKILL.md"]
     assert not any(name.startswith("references/") for name in new)
@@ -132,12 +131,30 @@ def test_other_harnesses_emit_what_they_always_did(harness: str, name: str) -> N
         assert ("agents/openai.yaml" in new) is manual
 
 
+def test_antigravity_gets_every_command_within_its_size_limit() -> None:
+    """Antigravity cuts a longer ``SKILL.md`` off, so the rest is in references/."""
+    root = Path("/" + "r" * 139)
+    split = 0
+    for path in _EMITTED:
+        files = emission._command_skill_files(
+            path, harness_name="antigravity", install_root=root
+        )
+        skill = files["SKILL.md"]
+        assert len(skill) <= emission.ANTIGRAVITY_SKILL_BYTES, path.stem
+        # Claude Code's variable for the skill folder means nothing here.
+        assert b"CLAUDE_SKILL_DIR" not in skill, path.stem
+        for name in files.keys() - {"SKILL.md"}:
+            assert f"`{name}`".encode() in skill, (path.stem, name)
+            split += 1
+    assert split
+
+
 def test_the_cap_holds_for_every_command_with_a_120_character_note() -> None:
     root = Path("/" + "r" * 119)
     note = _note(root)
     assert len(str(root)) == 120
     for path in _EMITTED:
-        skill = conv.claude_code_command_skill_files(
+        skill = emission.claude_code_command_skill_files(
             path.read_text(encoding="utf-8"), note=note
         )["SKILL.md"]
         assert len(skill.encode("utf-8")) <= SKILL_MD_CAP_BYTES, path.stem
@@ -206,17 +223,17 @@ def test_a_smaller_budget_adds_references_and_reinstall_removes_them(
     _stage(root)
     default_files = {p.name for p in references.iterdir()}
 
-    original = conv.split_command_skill
+    original = emission.split_command_skill
 
     def tight(text: str) -> SplitSkill:
         return original(text, budget=0)
 
-    monkeypatch.setattr(conv, "split_command_skill", tight)
+    monkeypatch.setattr(emission, "split_command_skill", tight)
     _stage(root)
     tight_files = {p.name for p in references.iterdir()}
     assert default_files < tight_files
 
-    monkeypatch.setattr(conv, "split_command_skill", original)
+    monkeypatch.setattr(emission, "split_command_skill", original)
     outcome, _ = _stage(root)
     assert {p.name for p in references.iterdir()} == default_files
     assert outcome == "updated"

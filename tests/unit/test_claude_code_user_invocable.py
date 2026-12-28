@@ -1,10 +1,11 @@
-"""Claude Code receives the skill user-invocability key it reads.
+"""Every harness receives the skill user-invocability key it reads.
 
-Claude Code reads ``user-invocable`` (``false`` hides a skill from the ``/``
-menu; default ``true``) and silently ignores unknown keys such as the source
-corpus's camelCase ``userInvocable``, per https://code.claude.com/docs/en/skills
-(retrieved 2026-10-02). The claude_code install and the plugin assembler
-translate the key name; the source corpus keeps ``userInvocable``.
+Claude Code and the other harnesses with such a key read ``user-invocable``
+(``false`` hides a skill from the ``/`` menu; default ``true``) and ignore the
+source corpus's camelCase ``userInvocable`` without a word, per
+https://code.claude.com/docs/en/skills (retrieved 2026-10-02). Every install and
+the plugin assembler translate the key name; Antigravity has a key of the
+opposite sense.
 """
 
 from __future__ import annotations
@@ -84,10 +85,23 @@ def test_plugin_tree_translates_user_invocable(tmp_path: Path) -> None:
     assert _CAMEL.search(engine_copy.read_text(encoding="utf-8"))
 
 
-def test_other_harnesses_keep_the_source_spelling(tmp_path: Path) -> None:
+def test_an_install_of_another_harness_translates_user_invocable(
+    tmp_path: Path,
+) -> None:
     install_driver.run_install("opencode", harness_root=tmp_path)
-    text = (tmp_path / "skills" / "plan-suite" / "SKILL.md").read_text("utf-8")
-    assert _CAMEL.search(text)
+    fields = _fm(tmp_path / "skills" / "plan-suite" / "SKILL.md")
+    assert fields["user-invocable"] is False
+    assert "userInvocable" not in fields
+
+
+def test_antigravity_hides_a_reference_skill_with_its_own_key(tmp_path: Path) -> None:
+    install_driver.run_install("antigravity", harness_root=tmp_path)
+    skills = tmp_path / "config" / "plugins" / "apothem" / "skills"
+    for skill in sorted(skills.glob("*/SKILL.md")):
+        fields = _fm(skill)
+        assert not {"userInvocable", "user-invocable"} & fields.keys(), skill
+        hidden = skill.parent.name in _NOT_USER_INVOCABLE
+        assert fields.get("disable-slash-command", False) is hidden, skill
 
 
 @pytest.mark.parametrize("key", ["userInvocable", "user-invocable"])

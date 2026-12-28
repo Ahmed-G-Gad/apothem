@@ -14,6 +14,7 @@ Plan-suite and ledger templates — the canonical starting shapes the planning p
 | Template | Purpose |
 |----------|---------|
 | [`concept-brief.md`](concept-brief.md) | Shape of `{suite}/_inputs/concept-brief.md`, written by the optional Concept Brief step of [`../commands/plan-spec.md`](../commands/plan-spec.md): the user interview, two or three approaches with their trade-offs, the recommended one and its reason, and the user's decision. |
+| [`handoff-manifest.yaml`](handoff-manifest.yaml) | The fields of `{suite}/_inputs/handoff-manifest.yml`, the file each `/plan-<stage>` and `/research-<stage>` command reads and adds to. |
 
 ## Per-folder documentation
 

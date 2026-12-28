@@ -10,13 +10,14 @@ the one extra key CodeBuddy documents:
   ``description``, ``tools``, ``disallowedTools`` and ``maxTurns`` among its
   keys, so the source turn limit carries over natively
   (https://www.codebuddy.ai/docs/cli/sub-agents, retrieved 2026-10-27). Its
-  sub-agents page points to the Settings page for the complete tool list, and
-  that page's "Tools Available to CodeBuddy Code" table names AskUserQuestion,
-  Bash, Edit, ExitPlanMode, Glob, Grep, LSP, MultiEdit, NotebookEdit, Read, Skill,
-  SlashCommand, Task, TaskCreate, TaskGet, TaskList, TaskOutput, TaskStop,
-  TaskUpdate, WebFetch, WebSearch and Write
-  (https://www.codebuddy.ai/docs/cli/settings, retrieved 2026-10-28). The
-  sub-agents page also names an ``Agent`` tool.
+  tool names are those of the Settings page's "Tools Available to CodeBuddy Code"
+  table (https://www.codebuddy.ai/docs/cli/settings, retrieved 2026-10-28) and of
+  the tools reference, which adds Agent, Artifact and PowerShell and says that
+  agent tool lists use its names
+  (https://www.codebuddy.cn/docs/cli/tools-reference, retrieved 2026-12-27). On
+  Windows without Git Bash that page turns ``Bash`` off and leaves ``PowerShell`` as
+  the only shell, so an agent that may use one may use both, and one denied
+  ``Bash`` is denied both.
 - Trae (``<project>/.trae/agents/<name>.md``) documents ``name``,
   ``description``, ``model``, ``tools``, ``disallowedTools`` and ``mcpServers``,
   with a ``disallowedTools`` that wins over ``tools``, and no turn limit
@@ -58,9 +59,8 @@ from .install_driver_converters import (
     _yaml_scalar,
 )
 
-#: CodeBuddy tool names as its Settings page spells them (the "Tools Available
-#: to CodeBuddy" table), plus ``Agent``, which its sub-agents page names. A source
-#: name outside this set (PowerShell, Monitor, Artifact, TodoWrite) is left out.
+#: CodeBuddy tool names as its Settings page and its tools reference spell them. A
+#: source name outside this set (Monitor, TodoWrite) is left out.
 _CODEBUDDY_TOOLS: Final[tuple[str, ...]] = (
     "Read",
     "Grep",
@@ -71,11 +71,13 @@ _CODEBUDDY_TOOLS: Final[tuple[str, ...]] = (
     "WebFetch",
     "WebSearch",
     "Agent",
+    "Artifact",
     "AskUserQuestion",
     "ExitPlanMode",
     "LSP",
     "MultiEdit",
     "NotebookEdit",
+    "PowerShell",
     "Skill",
     "SlashCommand",
     "Task",
@@ -115,7 +117,17 @@ _CODEBUDDY_TOOL_MAP: Final[dict[str, str]] = _vocabulary_map(_CODEBUDDY_TOOLS)
 _TRAE_TOOL_MAP: Final[dict[str, str]] = _vocabulary_map(_TRAE_TOOLS)
 
 
-def _tool_lines(source_path: Path, vocabulary: dict[str, str]) -> str:
+def _with_powershell(names: list[str]) -> list[str]:
+    """Return *names* with ``PowerShell`` right after ``Bash``, once."""
+    if "Bash" not in names or "PowerShell" in names:
+        return names
+    at = names.index("Bash") + 1
+    return [*names[:at], "PowerShell", *names[at:]]
+
+
+def _tool_lines(
+    source_path: Path, vocabulary: dict[str, str], *, shells: bool = False
+) -> str:
     """Return the ``tools`` and ``disallowedTools`` lines for one agent.
 
     Each is a double-quoted comma-separated string in the source order, holding
@@ -124,14 +136,21 @@ def _tool_lines(source_path: Path, vocabulary: dict[str, str]) -> str:
     denial (``Bash(rm *)``) denies the whole tool. A field with nothing left is
     omitted, except a grant that had names but lost them all, which stays as an
     empty string so the agent is not handed every tool.
+
+    With *shells*, ``PowerShell`` follows ``Bash`` in both fields: the harness's
+    second shell gets the same answer as the first.
     """
     lines = ""
     granted = _agent_tool_names(source_path, "tools", vocabulary)
+    if shells:
+        granted = _with_powershell(granted)
     if granted:
         lines += f"tools: {_yaml_scalar(', '.join(granted))}\n"
     elif _agent_scalar_list(source_path, "tools"):
         lines += 'tools: ""\n'
     denied = _denied_names(source_path, vocabulary)
+    if shells:
+        denied = _with_powershell(denied)
     if denied:
         lines += f"disallowedTools: {_yaml_scalar(', '.join(denied))}\n"
     return lines
@@ -159,7 +178,9 @@ def codebuddy_agent_text(source_path: Path) -> str:
     Returns:
         The definition file's text: frontmatter, a blank line, then the agent's body.
     """
-    frontmatter = _head(source_path) + _tool_lines(source_path, _CODEBUDDY_TOOL_MAP)
+    frontmatter = _head(source_path) + _tool_lines(
+        source_path, _CODEBUDDY_TOOL_MAP, shells=True
+    )
     max_turns = turn_limit(source_path)
     if max_turns is not None:
         frontmatter += f"maxTurns: {max_turns}\n"

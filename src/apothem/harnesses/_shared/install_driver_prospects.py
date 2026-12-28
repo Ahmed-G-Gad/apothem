@@ -23,7 +23,6 @@ from apothem.lib.propagation import (
 from .install_driver_agent_emitters import AGENT_EMITTERS, AgentEmitter
 from .install_driver_apply import RULE_RENDERERS, _cohort_members
 from .install_driver_converters import (
-    _command_skill_files,
     _gemini_command_text,
     _native_markdown_command_text,
 )
@@ -38,6 +37,9 @@ from .install_driver_preview import (
 )
 from .install_driver_shared import (
     emission_name,
+)
+from .install_driver_skill_emission import (
+    _command_skill_files,
 )
 from .install_driver_treeops import (
     SkillFolderGuard,

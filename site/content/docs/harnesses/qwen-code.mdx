@@ -52,12 +52,15 @@ apothem install --harness qwen-code
 
 ## Skills and commands
 
-- **Tool lists.** Qwen Code reads a skill's allowed tools from `allowedTools`, as a YAML
-  list, and ignores `allowed-tools`. The install rewrites that key and keeps each entry
-  as it is, patterns such as `Bash(git status *)` included. Apothem has not confirmed how
-  Qwen Code reads a pattern. All other keys stay the same.
-- **Two extra entries in the `/` menu.** `plan-suite` and `research-suite` are template
-  folders, not skills to run. Qwen Code does not read the key that hides them.
+- **No tool lists.** In Qwen Code, a skill's `allowedTools` lets those tools run without
+  asking for the rest of the session
+  ([skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)), and a one-shot
+  `qwen -p` run can't load a skill that has the list
+  ([one-shot runs](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  The install leaves it out, so Qwen Code asks before a web search as usual.
+- **Rules.** Qwen Code loads rules from `~/.qwen/rules/`
+  ([rules](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). Apothem does
+  not write there. Its rules are reference files that the block in `QWEN.md` names.
 - **Same name in two folders.** Qwen Code also reads `~/.agents/skills/` and, in a
   project, `.qwen/skills/` and `.agents/skills/`. A skill under `.qwen` wins over one
   under `.agents`, so Apothem's in `~/.qwen/skills/` wins over a copy another install

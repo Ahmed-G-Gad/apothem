@@ -75,10 +75,6 @@ from .install_driver_converters import _agent_tool_names as _agent_tool_names
 from .install_driver_converters import _codex_agent_text as _codex_agent_text
 from .install_driver_converters import _gemini_agent_text as _gemini_agent_text
 from .install_driver_converters import _gemini_command_text as _gemini_command_text
-from .install_driver_converters import _generated_skill_text as _generated_skill_text
-from .install_driver_converters import (
-    _installed_reference_note as _installed_reference_note,
-)
 from .install_driver_converters import (
     _native_markdown_command_text as _native_markdown_command_text,
 )
@@ -212,6 +208,9 @@ from .install_driver_retention import prune_history as prune_history
 from .install_driver_reversal import capture_missing_dirs as capture_missing_dirs
 from .install_driver_reversal import rollback_install as rollback_install
 from .install_driver_shared import _protected_targets as _protected_targets
+from .install_driver_skill_emission import (
+    _installed_reference_note as _installed_reference_note,
+)
 from .install_driver_sweep import sweep_stale as sweep_stale
 from .install_driver_treeops import (
     _directory_contents_equal as _directory_contents_equal,

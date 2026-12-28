@@ -4,7 +4,7 @@
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-23 %%
 %% provenance: commands/plan-generate.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-generate invoked/] --> Spec{Prose spec exists?}
     Spec -->|no| Recommend[STOP — recommend /plan-spec]

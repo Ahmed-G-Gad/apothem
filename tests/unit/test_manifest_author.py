@@ -29,6 +29,7 @@ _FIELDS = (
     ("plugins/apothem/.codex-plugin/plugin.json", ("author", "name")),
     ("plugins/apothem/.codex-plugin/plugin.json", ("interface", "developerName")),
     (".cursor-plugin/marketplace.json", ("owner", "name")),
+    (".grok-plugin/marketplace.json", ("owner", "name")),
     ("plugins/apothem/.cursor-plugin/plugin.json", ("author", "name")),
     ("gemini-extension.json", ("author", "name")),
     ("qwen-extension.json", ("author", "name")),

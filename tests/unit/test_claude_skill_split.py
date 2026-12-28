@@ -10,7 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from apothem.harnesses._shared.install_driver_converters import claude_code_skill_text
+from apothem.harnesses._shared.install_driver_skill_emission import (
+    claude_code_skill_text,
+)
 from apothem.lib import claude_skill_split as split_mod
 from apothem.lib.claude_skill_split import (
     ALWAYS_MOVE,

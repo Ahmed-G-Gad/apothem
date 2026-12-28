@@ -22,17 +22,28 @@ apothem install --harness glm --project /path/to/project
 variables it lists for your tool. Apothem never writes a real key. Your profile adds nothing
 to this file.
 
+**Pick the right key.** The kind of key decides how use is billed, whatever the address
+([key guide](https://docs.z.ai/devpack/notice/api-key-management)):
+
+- To use the quota of a Coding Plan, take a key from Personal Coding Plan or Team Coding
+  Plan, and use it only in a [tool the plan supports](https://docs.z.ai/devpack/tool/others).
+- A standard key is billed per use.
+- A key made before October 16, 2026 keeps its old rules.
+
 The install also creates the project's data folder, `.apothem/`.
 
 ## Endpoints
 
 | Your tool speaks | Base URL | Variables |
 | --- | --- | --- |
-| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` and, if you want, `API_TIMEOUT_MS`, plus the [three model roles](#choose-the-models) |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` and, if you want, `API_TIMEOUT_MS`, plus the [three model roles](#choose-the-models). `CLAUDE_CODE_AUTO_COMPACT_WINDOW` goes with model names that end in `[1m]` |
 | OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 | OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 
-Z.ai lists them in its [quick-start](https://docs.z.ai/devpack/quick-start). For a tool that
+Z.ai lists the addresses in its [quick-start](https://docs.z.ai/devpack/quick-start). Its
+guides name no `OPENAI_` variable. Common OpenAI client libraries read these two, so check
+whether your tool does. A tool that takes its model provider from `config.toml` does not
+([Z.ai's guide](https://docs.z.ai/devpack/tool/codex)). For a tool that
 takes a model id directly, the file also has a `[models]` table with `default`, `fast` and
 `reasoning`.
 
@@ -42,7 +53,7 @@ takes a model id directly, the file also has a `[models]` table with `default`, 
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` and
 `ANTHROPIC_DEFAULT_HAIKU_MODEL` say which GLM model fills each role. Z.ai's own statements
-disagree (read 2026-12-26), so Apothem does not choose between them and the file holds
+disagree (read 2026-12-27), so Apothem does not choose between them and the file holds
 placeholders:
 
 | Source | Opus and sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

@@ -27,7 +27,7 @@ inside `.apothem/plans/`.
 | Call-requirement matrix | `{suite}/_inputs/call-requirements.md` | Optional: each requirement of a supplied funder call mapped to the proposal section that answers it, its draft location, and its status (`/research-proposal --call`) |
 | Study design | `{suite}/_inputs/study-design.md` | Operationalized predictions, variables, control conditions, experimental unit, allocation and masking, sample, instruments, power analysis, threats-to-validity |
 | Preregistration | `{suite}/_inputs/preregistration.md` | The frozen plan, fixed before the evidence is seen, in the form the method family calls for (R5) |
-| Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Stage-to-stage chain per `src/apothem/schemas/handoff-manifest.yaml` |
+| Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Stage-to-stage chain per `templates/handoff-manifest.yaml` |
 | Model | `{suite}/_outputs/model.md` | The model stage of `rules/stage-files.md` §1: a small working model of the riskiest part of the plan (a pilot run, screening slice, simulation or worked example), what it showed, and what the frozen plan changed because of it; written by `/research-design` before the freeze, or skipped with its reason recorded |
 | Discovery record | `{suite}/_outputs/discovery-record.md` | Target, sets, baseline, rounds against the `eval.discovery_budget` setting, the winner and its held-out result, per [`test-time-discovery.md`](test-time-discovery.md) |
 | Experiment log | `{suite}/_outputs/experiment-log.md` + `{suite}/_outputs/reproducibility-manifest.md` | Run log + env/seed/protocol/version pins (R2) |

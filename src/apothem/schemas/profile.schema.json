@@ -673,7 +673,7 @@
         },
         "max_turns": {
           "type": "object",
-          "description": "Most turns an agent may take in one run, keyed by agent name (the file stem under agents/). An agent not listed keeps the maxTurns its own file states. Applied by apothem install and update on Claude Code, CodeBuddy and Gemini CLI, whose agent files have a turn limit.",
+          "description": "Most turns an agent may take in one run, keyed by agent name (the file stem under agents/). An agent not listed keeps the maxTurns its own file states. Applied by apothem install and update on Claude Code, CodeBuddy, Gemini CLI and Qwen Code, whose agent files have a turn limit.",
           "propertyNames": {
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
           },

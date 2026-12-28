@@ -35,7 +35,7 @@ Execute the `/plan-generate` skill. Ingest prose, generate a complete plan suite
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest is the source of truth for the spec path, the five-appendix attestations, the Question-Resolution Audit's open / resolved counts, and the four-discipline attestation block. `/plan-generate` refuses to proceed when the manifest's `refuses_to_proceed_if` preconditions fail.
+- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. The upstream manifest is the source of truth for the spec path, the five-appendix attestations, the Question-Resolution Audit's open / resolved counts, and the four-discipline attestation block. `/plan-generate` refuses to proceed when the manifest's `refuses_to_proceed_if` preconditions fail.
 - **Emitted.** An updated Manifest at the same path, augmented with the suite-generation outcome — phase count, sub-phase count, dependency-graph hash, decision-log entries, scorecard verdicts, and the spec-version pin propagated from the upstream manifest. Downstream commands (`/plan-review`, `/plan-execute`) consume this updated manifest as their authoritative input.
 
 **Pre-flight inquiry set.** Step 3 (Discovery & User Clarification) emits the typed inquiry set as an upfront workflow operation per `rules/interactive-questions.md`. Every authoritative-data gap surfaces as a structured-inquiry invocation with the three-segment annotation; placeholders that would otherwise carry a fabricated default route to the inquiry surface. The inquiry set's resolution is recorded in PLAN-NOTES.md and the answers feed downstream Steps 4–8.
@@ -167,7 +167,7 @@ Confirm discovery is externalized. Create the plan suite folder `<project-root>/
 
 Deploy a parallel Generation Team (CM-25A — one agent per file; return contract: confirmation + path, the `generation` entry of the `agents.return_contract_tokens` setting, default 1000). Assess file size before generation (CM-23A) — if any infrastructure file is expected to exceed the `files.large_output_lines` setting (default 500 lines), use the incremental generation protocol (CM-23B). After generation, summarize-and-release (CM-24B).
 
-**Scale-tier classification.** Before laying the infrastructure, classify the suite's scale tier (small / medium / large) with the executable classifier [`src/apothem/lib/plan_tiers.py`](../lib/plan_tiers.py) (`classify_tier(phase_count, spec_count) -> Tier`; pass the `plan.phase_tiers` and `plan.spec_tiers` settings when the profile sets them); the prose framework it mirrors is `rules/canonical-layout-reporting-tiers.md` §7. The governing tier is the higher of the phase-dimension and spec-dimension tiers, and it drives the validation cadence, indexing (`MASTER-INDEX.md` at medium+), and decomposition (phase-grouped at medium, sub-suite federation at large) the infrastructure files below must reflect. When either count sits within ±10% of a boundary, route the classification through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silently picking.
+**Scale-tier classification.** Before laying the infrastructure, classify the suite's scale tier (small / medium / large) by the tier table in `rules/canonical-layout-reporting-tiers.md` §7.1, with the `plan.phase_tiers` and `plan.spec_tiers` settings when the profile sets them. The governing tier is the higher of the phase-dimension and spec-dimension tiers, and it drives the validation cadence, indexing (`MASTER-INDEX.md` at medium+), and decomposition (phase-grouped at medium, sub-suite federation at large) the infrastructure files below must reflect. When either count sits within ±10% of a boundary, route the classification through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silently picking.
 
 - **`PREAMBLE.md`** — context, standards, architecture, naming, workflow mandates (referencing TM-N by number), checklists, session protocols, problem-solving protocol.
 - **`MASTER-PLAN.md`** — title, versioning, decisions, phase index, dependency graph, roadmap, risks, future extensions.
@@ -311,7 +311,7 @@ Plan suite in `<project-root>/.apothem/plans/<YYYY-MM-DD>-<slug>/`:
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-23 %%
 %% provenance: commands/plan-generate.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-generate invoked/] --> Spec{Prose spec exists?}
     Spec -->|no| Recommend[STOP — recommend /plan-spec]

@@ -8,7 +8,7 @@ invocation.
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-20 %%
 %% provenance: commands/plan-execute.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-execute invoked/] --> Found{Any suite under .apothem/plans/?}
     Found -->|no| NoSuite[STOP — no suite yet · recommend /plan-spec]

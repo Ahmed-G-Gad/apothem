@@ -309,6 +309,7 @@
   ".config/apothem/templates/concept-brief.md",
   ".config/apothem/templates/consideration-log.md",
   ".config/apothem/templates/expertise-gap-log.md",
+  ".config/apothem/templates/handoff-manifest.yaml",
   ".config/apothem/templates/master-index-template.md",
   ".config/apothem/templates/potency-map.md",
   ".config/apothem/templates/preservation-audit.md",
