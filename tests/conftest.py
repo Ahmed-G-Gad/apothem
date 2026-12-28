@@ -571,6 +571,13 @@ def _isolate_session_home(tmp_path_factory: pytest.TempPathFactory) -> Iterator[
         monkeypatch.setenv(
             "APOTHEM_HOOK_STATE_DIR", str(tmp_path_factory.mktemp("session-hook-state"))
         )
+        # PowerShell keeps its module cache in the user's local application data.
+        # Windows finds no such folder in a temporary home, and PowerShell then
+        # writes the cache below the working folder.
+        monkeypatch.setenv(
+            "PSModuleAnalysisCachePath",
+            str(tmp_path_factory.mktemp("session-powershell") / "ModuleAnalysisCache"),
+        )
         # APOTHEM_CLAUDE_CLI=none runs no `claude` command: a Claude Code
         # install writes the plugin settings entries instead, so no test
         # starts the developer's own Claude Code.
