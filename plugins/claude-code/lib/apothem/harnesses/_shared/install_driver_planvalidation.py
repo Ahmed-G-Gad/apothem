@@ -25,12 +25,9 @@ from .install_driver_hookfile import (
 )
 from .install_driver_jsonmerge import CONFIG_UNPARSEABLE_CODE
 from .install_driver_merge import (
-    PROFILE_DOCUMENT_RELATIVE,
     _operator_owned_preview,
 )
 from .install_driver_pathsafety import (
-    _allowed_write_root,
-    _normalized,
     _validate_target_path,
 )
 from .install_driver_preview import (
@@ -43,12 +40,10 @@ from .install_driver_prospects import (
 )
 from .install_driver_shared import (
     SKILL_MODES,
-    _protected_targets,
     check_resolved_target,
     entry_write_root,
 )
 from .install_driver_skillguard import SkillGuard, user_level_folders_ok
-from .install_driver_sweep import preview_stale_sweep, stale_blocker
 from .install_driver_types import (
     _INSTALL_ENTRY_MODES,
     _REFUSED_OWNERSHIP_CLASSES,
@@ -219,16 +214,6 @@ def _validate_install_plan(
 ) -> list[MaterializationResult]:
     """Validate all sources and targets before the first write starts."""
     errors: list[MaterializationResult] = []
-    allowed_root = _allowed_write_root(harness_root, project_root)
-    protect = _protected_targets(
-        rules, harness_root=harness_root, project_root=project_root
-    )
-    for legacy in rules.stale_sweep:
-        # The sweep's own check: a stale path that names a live target or is a
-        # link is kept, not refused, so a real run and a dry run agree.
-        blocker = stale_blocker(root / legacy, protect, allowed_root)
-        if blocker is not None and blocker.outcome == "error":
-            errors.append(blocker)
     for entry in rules.install:
         target = resolve_target(
             entry.target, harness_root=harness_root, project_root=project_root
@@ -388,21 +373,6 @@ def _dry_run_results(
     )
     if record is not None:
         return [record]
-    preserve = _preserved_paths(root)
-    protect = _protected_targets(
-        rules, harness_root=harness_root, project_root=project_root
-    )
-    boundary = _allowed_write_root(harness_root, project_root)
-    for legacy in rules.stale_sweep:
-        results.extend(
-            preview_stale_sweep(
-                root / legacy,
-                preserve=preserve,
-                protect=protect,
-                allowed_root=boundary,
-                message=_DRY_RUN_MESSAGE,
-            )
-        )
     for entry in rules.install:
         target = resolve_target(
             entry.target,
@@ -481,12 +451,3 @@ def _dry_run_results(
         results.extend(conflicts)
     results.extend(preview_data_surfaces(root, profile=profile))
     return results
-
-
-def _preserved_paths(root: Path) -> frozenset[Path]:
-    """Return the current files a stale-sweep entry must not remove.
-
-    The single-file-config adapters project the profile document into
-    ``apothem/rules/``, a directory earlier layouts used for copied rules.
-    """
-    return frozenset({_normalized(root / PROFILE_DOCUMENT_RELATIVE)})

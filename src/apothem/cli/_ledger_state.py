@@ -26,8 +26,7 @@ def ledger_error(
 
     A damaged ledger has to be moved away before an install can be recorded
     again. One the system will not open is not damaged: another program holds
-    it, or a permission is missing. The error names the file, which may be the
-    one an earlier release kept under another name.
+    it, or a permission is missing. The error names the file.
 
     Args:
         harness_id: The harness, as the user types it.

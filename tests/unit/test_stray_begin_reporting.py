@@ -925,9 +925,8 @@ def test_a_write_that_leaves_a_split_pair_names_it_and_the_rule(
 ) -> None:
     """No stray-marker text, whose fix deletes the block just written.
 
-    The block is one an earlier release wrote for a rule that opens a code
-    block and never closes it; this release closes such a code block in the
-    block it writes (see the next test).
+    The rule in the block opens a code block whose closing line is gone; the
+    block Apothem writes closes it (see the next test).
     """
     written = f"{B}\nRule one.\n{_OPEN_RULE}\n{E}\n{_QUOTED_BELOW}"
     target = tmp_path / "CLAUDE.md"
@@ -1085,12 +1084,11 @@ def test_an_update_below_an_old_block_whose_rule_left_a_code_block_open(
 ) -> None:
     """The line that opens the code block can be part of the old Apothem text.
 
-    An earlier release's block, whose rule opened a code block it never
-    closed, lost its END marker; the update writes its block below, where
-    the closing line of a rule's code block closes that code block. The fix
-    that changes every BEGIN marker line, followed step by step, changes the
-    old BEGIN marker too, and the next update then writes a whole block at
-    the end of the file.
+    The first block lost its END marker and the closing line of the code block
+    its rule opens; the update writes its block below, where the closing line
+    of a rule's code block closes that code block. The fix that changes every
+    BEGIN marker line, followed step by step, changes the old BEGIN marker too,
+    and the next update then writes a whole block at the end of the file.
     """
     box = sandbox_factory(harness_id)
     old = _profile(tmp_path, "old.yaml", ["Rule one.", _OPEN_RULE])
@@ -1100,8 +1098,8 @@ def test_an_update_below_an_old_block_whose_rule_left_a_code_block_open(
     anchor = _anchor(box)
     lines = anchor.read_bytes().decode("utf-8").split("\n")
     [(_, end)] = whole_blocks("\n".join(lines))
-    # An earlier release wrote no closing line for the rule's code block: drop
-    # this release's closing line and the END marker, and add a line of yours.
+    # Drop the closing line of the rule's code block and the END marker, and add
+    # a line of yours.
     assert lines[end - 2] == "```", lines[end - 3 : end]
     anchor.write_bytes(
         "\n".join([*lines[: end - 2], "", "my own line", *lines[end:]]).encode()

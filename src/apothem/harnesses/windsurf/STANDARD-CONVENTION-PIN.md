@@ -187,8 +187,7 @@
   without `allowed-tools` would give them every tool. The hold is the `exclude`
   set of the `devin_agents` row in `AGENT_EMITTERS`, and a file you wrote in
   `.devin/agents/` under one of those names is never read, replaced or removed.
-  An agent added to that set after a
-  release shipped it needs a `stale-sweep` entry in the same change. The adapter
+  The adapter
   never writes `model` (the default subagent model is router-selected and is not
   the parent's), `max-nesting`, `maxTurns`, `version`, `updated` or
   `portability`, nor `.agents/agents/` (shared with Kimi Code, whose tool names

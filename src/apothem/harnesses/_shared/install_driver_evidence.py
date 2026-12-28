@@ -5,7 +5,7 @@ a manifest entry's target hold something only Apothem produces
 (:func:`_entry_proves_install`), and did an uninstall stop with Apothem's
 files still in place (:func:`_unfinished_here`)? An install or update asks a
 third before it merges Apothem's block into a file: does an install record
-list that file (:func:`entry_prior`)? All three read the record the same way.
+list that file (:func:`listed_in_record`)? All three read the record the same way.
 A verify or detect also asks whether a native config still parses
 (:func:`_native_config_parses`): one that does not reads as not installed.
 """
@@ -30,7 +30,6 @@ from apothem.lib.propagation import InstallEntry, resolve_target
 from .install_driver_blocks import markers_left
 from .install_driver_keys import one_install, recorded_files
 from .install_driver_outcome import end_other_spellings, last_uninstall_finished
-from .install_driver_ownership import LEGACY_OWNERSHIP, PriorOwnership, prior_ownership
 from .install_driver_pathsafety import _APOTHEM_SUBTREE, _holds_content
 from .install_driver_written import still_written
 
@@ -71,6 +70,12 @@ def listed_in_record(harness_name: str, root: Path, target: Path) -> bool:
     record of an install in place, because a later install can leave out a file
     that still holds Apothem's block.
 
+    A merge of Apothem's block asks this (see
+    :func:`install_driver_ownership.fold_block`), as detection and the uninstall
+    do. Otherwise an install could read a marker pair in code as text of the
+    user's and add a second block, while the uninstall takes that pair for
+    Apothem's block.
+
     Args:
         harness_name: The adapter's folder name.
         root: The folder the harness is installed in.
@@ -86,44 +91,6 @@ def listed_in_record(harness_name: str, root: Path, target: Path) -> bool:
         return str(target) in recorded_files(harness_name, root)
     except (install_ledger.LedgerError, OSError):
         return True
-
-
-def block_prior(harness_name: str, root: Path, target: Path) -> PriorOwnership:
-    """Return what a merge of Apothem's block into *target* reads of its record.
-
-    A managed-block file carries no owned entries: what the merge reads (see
-    :func:`install_driver_ownership.fold_block`) is whether an install
-    record lists the file, and it reads that as detection and the uninstall
-    do (:func:`listed_in_record`): under every spelling of the folder, an
-    unreadable ledger counting as a record. Otherwise an install that no
-    record at *root* precedes, or whose newest record leaves the file out,
-    would read a marker pair in code there as text of the user's and add a
-    second block, while the uninstall takes that pair for Apothem's block.
-    :data:`LEGACY_OWNERSHIP` stands for a record that lists the file.
-    """
-    return LEGACY_OWNERSHIP if listed_in_record(harness_name, root, target) else ()
-
-
-def entry_prior(
-    mode: str, harness_name: str, root: Path, target: Path
-) -> PriorOwnership:
-    """Return what Apothem already owned in a file that an install writes.
-
-    Args:
-        mode: The install mode. ``sentinel_merge``, a managed-block file, reads
-            :func:`block_prior`; any other reads
-            :func:`install_driver_prior.prior_ownership`.
-        harness_name: The adapter's folder name.
-        root: The folder the harness is installed in.
-        target: The file.
-
-    Returns:
-        The entries Apothem owned there, or the value that marks a record from before
-        entries were recorded.
-    """
-    if mode == "sentinel_merge":
-        return block_prior(harness_name, root, target)
-    return prior_ownership(harness_name, root, target)
 
 
 def _carries_managed_block(

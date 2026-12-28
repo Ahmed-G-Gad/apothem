@@ -18,22 +18,21 @@ _HARNESS_NAME: str = "open_claw"
 
 # The native ``openclaw.json`` is rendered by the materializer rather than the
 # manifest, so it is cleaned surgically: only the entries the install ledger
-# records as Apothem's (the skills directory it added to ``skills.load.extraDirs``
-# and any ``skills`` / ``load`` / ``extraDirs`` container it created) are
-# stripped from the parsed user JSON — user-added keys and the
-# user's own ``extraDirs`` entries survive — and the file is deleted only
-# when Apothem created it and nothing user-authored remains. The
+# records as Apothem's (the skills directory it added to
+# ``skills.load.extraDirs`` and any ``skills`` / ``load`` / ``extraDirs``
+# container it created) are stripped from the parsed user JSON — user-added
+# keys and the user's own ``extraDirs`` entries survive — and the file is
+# deleted only when Apothem created it and nothing user-authored remains. The
 # pre-mutation file is copied into the Apothem backup root; no whole-file
-# ``.bak`` sibling is left beside the user's file. The manifest support
-# subtree is then cleaned child-by-child by the shared driver. No profile-derived
-# namespace is owned wholesale here, so ``apothem_keys`` stays at the driver
-# default (empty). Before that, every workspace rules file an install still in
-# effect wrote loses its managed block (rules_file.retire_all); a file reached
-# through a link leaves the uninstall recorded unfinished, so the install stays
-# active, and a block the strip could not take out stops the uninstall before
-# openclaw.json changes; an openclaw.json with comments that still holds
-# Apothem's entries stops the uninstall first, since the shared strip cannot
-# rewrite it (the error names what to remove by hand).
+# ``.bak`` sibling is left beside the user's file. The manifest support subtree
+# is then cleaned child-by-child by the shared driver. Before that, every
+# workspace rules file an install still in effect wrote loses its managed block
+# (rules_file.retire_all); a file reached through a link leaves the uninstall
+# recorded unfinished, so the install stays active, and a block the strip could
+# not take out stops the uninstall before openclaw.json changes; an
+# openclaw.json with comments that still holds Apothem's entries stops the
+# uninstall first, since the shared strip cannot rewrite it (the error names
+# what to remove by hand).
 _remove = make_native_config_uninstall(
     _HARNESS_NAME,
     materialize_native_config,

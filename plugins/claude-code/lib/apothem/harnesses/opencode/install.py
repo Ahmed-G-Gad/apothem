@@ -16,7 +16,6 @@ from apothem.harnesses.opencode.materializer import (
     install_notes,
     materialize_native_config,
     relocated_entries,
-    retired_entries,
 )
 
 _HARNESS_NAME: str = "opencode"
@@ -26,7 +25,6 @@ _install = make_native_config_install(
     _HARNESS_NAME,
     materialize_native_config,
     harness_id=_HARNESS_ID,
-    retired_fn=retired_entries,
     relocated_fn=relocated_entries,
 )
 

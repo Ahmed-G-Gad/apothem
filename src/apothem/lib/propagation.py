@@ -1,11 +1,10 @@
 """Propagation-manifest loader for harness adapters.
 
 The manifest at ``src/apothem/lib/propagation-manifest.yaml`` declares
-per-harness install rules — ordered ``(source, target, mode)`` tuples,
-exclude globs, stale-sweep entries, and per-directory filename filters.
-This module loads the manifest and exposes typed accessors so adapter
-modules consume the manifest declaratively instead of hardcoding the
-rules as Python constants.
+per-harness install rules — ordered ``(source, target, mode)`` tuples, exclude
+globs, and per-directory filename filters. This module loads the manifest and
+exposes typed accessors so adapter modules consume the manifest declaratively
+instead of hardcoding the rules as Python constants.
 
 Status: manifest-driven. The canonical claude-code adapter at
 ``src/apothem/harnesses/claude_code/install.py`` consumes its
@@ -18,7 +17,6 @@ the adapter agree on the install layout.
 
 from __future__ import annotations
 
-import hashlib
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -136,12 +134,6 @@ class InstallEntry:
     #: Where the rendered profile goes in the anchor: before the template or
     #: after.
     profile_position: str = _DEFAULT_PROFILE_POSITION
-    #: SHA-256 digests (see :func:`text_digest`) of earlier shipped renderings
-    #: of this entry's template. An uninstall treats a file Apothem created
-    #: whose content matches one of them as an unedited template copy, the same
-    #: as a match with the current template. Only a ``write_text`` entry
-    #: carries them.
-    earlier_digests: tuple[str, ...] = ()
 
     @property
     def user_level(self) -> bool:
@@ -162,15 +154,8 @@ class HarnessRules:
     install: list[InstallEntry]
     #: Glob patterns of file and folder names left out of every directory copy.
     exclude: list[str]
-    #: Harness-root-relative paths every install backs up and removes.
-    stale_sweep: list[str]
     #: Source folder -> the file names left out of its copy.
     per_directory_filters: dict[str, list[str]] = field(default_factory=dict)
-    #: Install entries earlier releases applied and this one no longer does.
-    #: An install removes what such an entry wrote, member by member, only as
-    #: far as the install record shows Apothem wrote it, and an uninstall walks
-    #: them as it walks :attr:`install`.
-    retired: list[InstallEntry] = field(default_factory=list)
     #: Source folders delivered through a plugin the install writes and
     #: registers rather than through an install entry (the manifest ``plugin``
     #: key).
@@ -178,53 +163,6 @@ class HarnessRules:
 
 
 _MANIFEST_FILENAME: Final[str] = "propagation-manifest.yaml"
-
-_DIGEST_PATTERN: Final = re.compile(r"[0-9a-f]{64}")
-
-
-def text_digest(text: str) -> str:
-    """Return the SHA-256 digest of *text* as ``earlier_digests`` records it.
-
-    The digest covers the UTF-8 bytes of the text with every line ending
-    folded to LF, so a copy a checkout or an editor re-wrapped to CRLF hashes
-    the same as the template that was shipped.
-
-    Args:
-        text: The whole file, decoded.
-
-    Returns:
-        64 lowercase hexadecimal digits.
-    """
-    folded = text.replace("\r\n", "\n").replace("\r", "\n")
-    return hashlib.sha256(folded.encode("utf-8")).hexdigest()
-
-
-def _parse_earlier_digests(
-    name: str, entry: dict[object, object], *, mode: str, ownership_class: str
-) -> tuple[str, ...]:
-    """Validate an install entry's ``earlier_digests`` list and return it."""
-    raw = entry.get("earlier_digests")
-    if raw is None:
-        return ()
-    where = f"harness '{name}' install entry '{entry['target']}'"
-    if mode != "write_text" or ownership_class != "operator-owned":
-        raise ValueError(
-            f"{where} declares earlier_digests; only an operator-owned "
-            "write_text entry may"
-        )
-    if not isinstance(raw, list):
-        raise ValueError(f"{where}: earlier_digests must be a list of SHA-256 digests")
-    digests: list[str] = []
-    for item in raw:
-        if not isinstance(item, str) or _DIGEST_PATTERN.fullmatch(item) is None:
-            raise ValueError(
-                f"{where}: earlier_digests entry {item!r} is not a lowercase "
-                "64-character SHA-256 hex digest"
-            )
-        if item in digests:
-            raise ValueError(f"{where}: earlier_digests lists {item} twice")
-        digests.append(item)
-    return tuple(digests)
 
 
 def load_manifest() -> dict[str, HarnessRules]:
@@ -292,56 +230,20 @@ def _parse_manifest_text(text: str) -> dict[str, HarnessRules]:
             raise ValueError(f"harness '{name}' entry must be a mapping")
         install = [_parse_entry(name, entry) for entry in body.get("install") or []]
         _validate_user_level_block(name, install)
-        retired = [_parse_entry(name, entry) for entry in body.get("retired") or []]
-        for entry in retired:
-            _validate_retired_entry(name, entry)
         rules[name] = HarnessRules(
             install=install,
             exclude=list(body.get("exclude") or []),
-            stale_sweep=list(body.get("stale-sweep") or []),
             per_directory_filters={
                 k: list(v or [])
                 for k, v in (body.get("per-directory-filters") or {}).items()
             },
-            retired=retired,
             plugin=[str(source) for source in body.get("plugin") or []],
         )
     return rules
 
 
-#: The modes a ``retired`` entry may name: each writes one file or folder per
-#: source member, so what it wrote can be found again member by member.
-RETIRABLE_MODES: Final[frozenset[str]] = frozenset(
-    {
-        "native_skills",
-        "command_skills",
-        "merge_tree_entries",
-        "claude_agents",
-        "markdown_commands",
-        "gemini_commands",
-    }
-)
-
-
-def _validate_retired_entry(name: str, entry: InstallEntry) -> None:
-    """Reject a ``retired`` entry that cannot be walked member by member."""
-    where = f"harness '{name}' retired entry '{entry.target}'"
-    if entry.user_level:
-        raise ValueError(
-            f"{where} names a user-level folder; other installs share it, so "
-            "it cannot be retired for one harness"
-        )
-    if entry.mode not in RETIRABLE_MODES:
-        raise ValueError(
-            f"{where} uses mode '{entry.mode}'; a retired entry must use one of "
-            f"{', '.join(sorted(RETIRABLE_MODES))}"
-        )
-    if entry.ownership_class != "apothem-owned":
-        raise ValueError(f"{where} must be apothem-owned")
-
-
 def _parse_entry(name: str, entry: object) -> InstallEntry:
-    """Parse and validate one ``install`` or ``retired`` entry of *name*."""
+    """Parse and validate one ``install`` entry of *name*."""
     if not isinstance(entry, dict):
         raise ValueError(f"harness '{name}' install entry must be a mapping")
     # Surface a missing required key as the documented ValueError with
@@ -372,9 +274,6 @@ def _parse_entry(name: str, entry: object) -> InstallEntry:
         mode=mode,
         ownership_class=ownership_class,
         profile_position=profile_position,
-        earlier_digests=_parse_earlier_digests(
-            name, entry, mode=mode, ownership_class=ownership_class
-        ),
     )
     _validate_user_level_entry(name, parsed)
     return parsed
@@ -518,7 +417,6 @@ __all__ = [
     "InstallEntry",
     "load_manifest",
     "resolve_target",
-    "text_digest",
     "user_home",
     "user_level_prefix",
 ]

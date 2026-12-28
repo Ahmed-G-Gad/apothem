@@ -1,7 +1,7 @@
-"""A retired entry's removal takes the folders it emptied, up to the support folder.
+"""A removal takes the support folders it emptied, up to the support folder itself.
 
 :func:`remove_emptied_support_folders` runs after an install or update removes
-what a retired manifest entry wrote under ``<root>/.apothem/support/``.
+a file or folder below ``<root>/.apothem/support/`` that it no longer writes.
 """
 
 from __future__ import annotations

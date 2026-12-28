@@ -242,25 +242,26 @@ def test_a_folder_swapped_below_library_is_seen_at_once(
 def test_a_protected_file_swapped_for_a_link_is_seen_at_once(
     fake_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """``.antigravity/profile.yaml`` swapped for a link: its folder is read.
+    """``.config/devin/config.json`` swapped for a link: its folder is read.
 
-    Only ``.antigravity`` changes, so with no settling time only a layout
+    Only ``.config/devin`` changes, so with no settling time only a layout
     that reads the folder above a protected path sees the swap.
     """
     monkeypatch.setattr(home_write_guard, "_SETTLE_NS", 0)
-    profile = fake_home / ".antigravity" / "profile.yaml"
-    profile.parent.mkdir()
-    profile.write_bytes(b"kept\n")
-    target = tmp_path / "elsewhere" / "profile.yaml"
+    config = fake_home / ".config" / "devin" / "config.json"
+    config.parent.mkdir(parents=True)
+    config.write_bytes(b"kept\n")
+    target = tmp_path / "elsewhere" / "config.json"
     target.parent.mkdir()
     target.write_bytes(b"theirs\n")
-    _settled(profile.parent)
+    _settled(config.parent)
+    _settled(config.parent.parent)
     _settled(fake_home)
-    assert home_write_guard.would_refuse(profile)
+    assert home_write_guard.would_refuse(config)
     assert not home_write_guard.would_refuse(target)
-    profile.unlink()
+    config.unlink()
     try:
-        profile.symlink_to(target)
+        config.symlink_to(target)
     except OSError:
         pytest.skip("this host cannot create a file link")
     try:
@@ -268,7 +269,7 @@ def test_a_protected_file_swapped_for_a_link_is_seen_at_once(
         with pytest.raises(home_write_guard.RealHomeWriteError):
             atomic_io.write_bytes_atomically(target, b"data")
     finally:
-        profile.unlink()
+        config.unlink()
     assert target.read_bytes() == b"theirs\n"
 
 

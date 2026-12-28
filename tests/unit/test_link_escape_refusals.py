@@ -27,7 +27,6 @@ from apothem.harnesses._shared.install_driver_backup import _replace_path
 from apothem.harnesses._shared.install_driver_homelink import (
     link_refusal_reason_and_fix,
 )
-from apothem.harnesses._shared.install_driver_sweep import stale_blocker
 from apothem.harnesses._shared.install_driver_written import remove_written
 from tests._shared.case_sensitive import case_sensitive_folder
 
@@ -119,12 +118,12 @@ def test_an_escape_spelled_with_another_case_names_no_link(tmp_path: Path) -> No
     assert "symlink" not in error.detail
 
 
-def test_the_sweep_and_the_removals_still_refuse_an_escape_through_a_link(
+def test_the_removals_still_refuse_an_escape_through_a_link(
     tmp_path: Path,
 ) -> None:
-    # The stale sweep and both removal paths decide on the link check, not on
-    # the link the refusal names: a path behind a user-level link that leads
-    # out of the home is still refused with an error, now naming the link.
+    # Both removal paths decide on the link check, not on the link the refusal
+    # names: a path behind a user-level link that leads out of the home is
+    # still refused with an error, now naming the link.
     home = Path.home()
     outside = tmp_path / "outside" / "skills"
     _link(home / ".agents" / "skills", outside)
@@ -133,7 +132,6 @@ def test_the_sweep_and_the_removals_still_refuse_an_escape_through_a_link(
     target = home / ".agents" / "skills" / "x" / "SKILL.md"
 
     results = [
-        stale_blocker(target, frozenset(), home),
         _replace_path(target, install_root=home, harness_name="t", allowed_root=home),
         remove_written(
             target,

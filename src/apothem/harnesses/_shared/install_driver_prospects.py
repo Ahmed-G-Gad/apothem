@@ -108,20 +108,10 @@ def _prospective_agent_outcome(
     emitter: AgentEmitter, source_path: Path, *, dst: Path
 ) -> MaterializationOutcome:
     """Classify one agent source against the file its emission would write."""
-    outcome = _prospective_file_outcome(
+    return _prospective_file_outcome(
         dst / emitter.target_name(source_path),
         emitter.renderer(source_path).encode("utf-8"),
     )
-    # A stale ``.md`` from a prior layout is removed before the renamed target
-    # is written, so its presence makes the child a change even when the
-    # rendered target already matches.
-    if (
-        outcome == "unchanged"
-        and emitter.remove_stale_markdown
-        and (dst / source_path.name).exists()
-    ):
-        outcome = "updated"
-    return outcome
 
 
 def _prospective_markdown_child_outcome(

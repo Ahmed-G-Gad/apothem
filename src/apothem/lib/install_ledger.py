@@ -24,36 +24,23 @@ Durability model (mirrors :mod:`apothem.lib.atomic_io`):
   than being silently skipped. A torn line that is the only one raises too: the
   install it records would otherwise read as no install.
 
-Earlier names. An earlier release may have recorded a harness's installs under
-another name. The ``harnesses`` table of ``retired-names.yaml`` lists those
-names per harness (see :func:`earlier_names`). :func:`read_records` reads the
-ledgers kept under them first, as the oldest records of the harness, so an
-update, uninstall, rollback or status check finds such an install, and
-:func:`compact_records` folds them into the harness's own ledger and removes
-them.
-
-This module depends only on :mod:`apothem.lib.atomic_io` and that data file;
-the projection from a materialization pass to :class:`LedgerRecord` lives in the
-install driver to keep the ledger free of an import cycle.
+This module depends only on :mod:`apothem.lib.atomic_io`; the projection from a
+materialization pass to :class:`LedgerRecord` lives in the install driver to
+keep the ledger free of an import cycle.
 """
 
 from __future__ import annotations
 
 import ctypes
-import functools
 import json
 import os
 import stat
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from importlib.resources import as_file, files
 from pathlib import Path
-from types import MappingProxyType
 from typing import Literal, cast
-
-import yaml
 
 from apothem.lib import atomic_io
 
@@ -65,10 +52,6 @@ LEDGER_FILENAME = "ledger.jsonl"
 
 #: Suffix for the sibling advisory-lock file serializing concurrent appends.
 _LOCK_SUFFIX = ".lock"
-
-#: The data file, in ``apothem.lib``, whose ``harnesses`` table lists the names
-#: an earlier release recorded each harness's installs under.
-EARLIER_NAMES_FILENAME = "retired-names.yaml"
 
 #: Crockford base32 alphabet (excludes ``I``, ``L``, ``O``, ``U``). Its symbols
 #: are in ascending ASCII order, so a ULID's lexical string order matches its
@@ -510,79 +493,6 @@ def _targets_from(value: object) -> tuple[LedgerTarget, ...]:
     )
 
 
-def _is_plain_name(value: object) -> bool:
-    """Return True when *value* is a name that can be a ledger folder."""
-    return (
-        isinstance(value, str)
-        and value not in {"", ".", ".."}
-        and "/" not in value
-        and "\\" not in value
-    )
-
-
-def parse_earlier_names(text: str) -> Mapping[str, tuple[str, ...]]:
-    """Parse the ``harnesses`` table of ``retired-names.yaml``.
-
-    Returns harness name -> the names an earlier release recorded its installs
-    under, oldest first; an absent table is empty.
-
-    Args:
-        text: The YAML text of the file.
-
-    Returns:
-        A read-only mapping, empty when the text has no ``harnesses`` table.
-
-    Raises:
-        ValueError: When the table does not have the documented shape: a name
-            that is not a plain folder name, a name listed twice, or an earlier
-            name that is also a harness of the table.
-
-    Example:
-        >>> dict(parse_earlier_names("harnesses:\\n  new-tool: [old-tool]\\n"))
-        {'new-tool': ('old-tool',)}
-    """
-    raw = yaml.safe_load(text)
-    table = raw.get("harnesses") if isinstance(raw, dict) else None
-    if table is None:
-        return MappingProxyType({})
-    if not isinstance(table, dict):
-        raise ValueError(f"{EARLIER_NAMES_FILENAME}: 'harnesses' must be a mapping")
-    parsed: dict[str, tuple[str, ...]] = {}
-    seen: set[str] = set()
-    for harness, names in table.items():
-        if not _is_plain_name(harness):
-            raise ValueError(f"{EARLIER_NAMES_FILENAME}: bad harness {harness!r}")
-        if not isinstance(names, list) or not all(map(_is_plain_name, names)):
-            raise ValueError(
-                f"{EARLIER_NAMES_FILENAME}: '{harness}' must list plain names"
-            )
-        for name in names:
-            if name in seen or name in table:
-                raise ValueError(f"{EARLIER_NAMES_FILENAME}: '{name}' is listed twice")
-            seen.add(name)
-        parsed[harness] = tuple(names)
-    return MappingProxyType(parsed)
-
-
-@functools.cache
-def _earlier_names_table() -> Mapping[str, tuple[str, ...]]:
-    """Return the parsed ``harnesses`` table of the packaged data file."""
-    traversable = files("apothem.lib") / EARLIER_NAMES_FILENAME
-    with as_file(traversable) as concrete:
-        text = Path(concrete).read_text(encoding="utf-8")
-    return parse_earlier_names(text)
-
-
-def earlier_names(harness: str) -> tuple[str, ...]:
-    """Return the names an earlier release recorded *harness*'s installs under.
-
-    Raises:
-        FileNotFoundError: When the data file is missing from the package.
-        ValueError: When the data file is malformed.
-    """
-    return _earlier_names_table().get(harness, ())
-
-
 def ledger_path(harness: str, *, state_root: Path | None = None) -> Path:
     """Return the ledger path for *harness* under *state_root*.
 
@@ -630,10 +540,6 @@ def append_record(record: LedgerRecord, *, state_root: Path | None = None) -> Pa
 def read_records(harness: str, *, state_root: Path | None = None) -> list[LedgerRecord]:
     """Return every complete record for *harness*, oldest first.
 
-    The records of the ledgers kept under the names an earlier release used for
-    *harness* (see :func:`earlier_names`) come first, each read as a record of
-    *harness*.
-
     Torn-line policy: under the ``O_APPEND`` + ``fsync`` durability model a
     crash mid-append can tear at most the FINAL line, so an unparseable final
     line is tolerated and dropped — every prior complete record is still
@@ -660,14 +566,7 @@ def read_records(harness: str, *, state_root: Path | None = None) -> list[Ledger
             record field.
         OSError: When the system will not open the file.
     """
-    records: list[LedgerRecord] = []
-    for name in earlier_names(harness):
-        records.extend(
-            replace(record, harness=harness)
-            for record in _read_ledger(ledger_path(name, state_root=state_root))
-        )
-    records.extend(_read_ledger(ledger_path(harness, state_root=state_root)))
-    return records
+    return _read_ledger(ledger_path(harness, state_root=state_root))
 
 
 def require_writable(harness: str, *, state_root: Path | None = None) -> None:
@@ -976,10 +875,9 @@ def recorded_root(harness: str, root: Path, *, state_root: Path | None = None) -
     Rule 3 cannot always tell two installs apart. When two installs were
     made through two links to two different folders, and one link was later
     pointed at the other folder, it takes the install with more of its files
-    in that folder. If both wrote the same file names (the same release), or
-    an earlier release recorded them (it did not list its files), it takes
-    the newer one, whose files may be in the folder the link used to lead
-    to.
+    in that folder. If both wrote the same file names (the same release), it
+    takes the newer one, whose files may be in the folder the link used to
+    lead to.
 
     A ledger that cannot be read gives *root* resolved, without raising: the
     caller that reads the ledger next reports the error itself. A *root* that
@@ -1042,15 +940,15 @@ def install_spelling(
     *moving* is the spelling whose active install :func:`move_install` must
     move to *spelling* before the install writes anything, or ``None``. It is
     ``None`` when nothing is active under another spelling, and when
-    *spelling* already has an active install of its own (a duplicate an
-    earlier release left, or a link pointed at another installed folder):
-    moving would put the older records after the newer ones, and could
-    merge two folders' installs. Reads only; nothing is written.
+    *spelling* already has an active install of its own (a link pointed at
+    another installed folder, say): moving would put the older records after
+    the newer ones, and could merge two folders' installs. Reads only; nothing
+    is written.
 
     A relative or ``~`` recorded root with an active install (an earlier
     Python call from some folder) is kept as given, as are a *root* that
     cannot be resolved and a ledger that cannot be read: the install then
-    writes under the spelling its record has, as it did before.
+    writes under the spelling its record has.
 
     Args:
         harness: The harness being installed.
@@ -1262,8 +1160,7 @@ def _file_counts(spelling: str, install: LedgerRecord, folder: Path) -> tuple[in
     its file list) under its root *spelling* is counted and looked for at
     the same place under *folder*; *missing* is how many *folder* lacks.
     Targets outside the root (shared folders in the home) and targets
-    without that proof (every target an earlier release recorded) are not
-    counted.
+    recorded without that proof are not counted.
     """
     base = Path(spelling)
     missing = counted = 0
@@ -1676,9 +1573,8 @@ def compact_records(
     are still in place and every record after the oldest of them (see
     :func:`_retained`). Older installs can no longer be rolled back by id. The
     ledger is rewritten atomically under its lock, and only when something is
-    dropped or a ledger is kept under an earlier name of *harness*, which the
-    rewrite takes in and then removes. With *dry_run* the ledger is left untouched and the records a
-    real compaction would keep are returned.
+    dropped. With *dry_run* the ledger is left untouched and the records a real
+    compaction would keep are returned.
 
     Args:
         harness: The harness whose ledger to compact.
@@ -1708,18 +1604,9 @@ def compact_records(
     with atomic_io.advisory_lock(lock):
         records = read_records(harness, state_root=state_root)
         kept = _retained(records, max(1, keep_installs), still_there, replaced)
-        earlier = [
-            old
-            for name in earlier_names(harness)
-            if (old := ledger_path(name, state_root=state_root)).is_file()
-        ]
-        if kept != records or earlier:
+        if kept != records:
             text = "".join(record.to_json_line() + "\n" for record in kept)
             atomic_io.write_bytes_atomically(path, text.encode("utf-8"))
-        # The kept records are in this harness's own ledger now, so the ledgers
-        # kept under its earlier names go; read again, they would repeat them.
-        for old in earlier:
-            old.unlink(missing_ok=True)
     return kept
 
 
@@ -1766,7 +1653,6 @@ def find_record(
 
 
 __all__ = [
-    "EARLIER_NAMES_FILENAME",
     "LEDGER_FILENAME",
     "OWNED_KINDS",
     "PUT_BACK_MODES",
@@ -1784,7 +1670,6 @@ __all__ = [
     "compact_records",
     "created_here",
     "current_install_record",
-    "earlier_names",
     "find_record",
     "generate_ulid",
     "install_spelling",
@@ -1792,7 +1677,6 @@ __all__ = [
     "latest_record",
     "ledger_path",
     "move_install",
-    "parse_earlier_names",
     "read_records",
     "recorded_root",
     "require_writable",

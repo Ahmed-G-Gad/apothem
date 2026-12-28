@@ -2,24 +2,12 @@
 title: "编写新的工具适配器"
 description: "编写并发布新的 Apothem 工具适配器的运行手册。"
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 适配器能工作之后，新工具的拉取请求还需要以下内容。先按[编写工具适配器](/docs/examples/authoring-a-harness-adapter)写好适配器。
 
-## 1. 记录早先的模板文本
-
-仅当适配器以 `mode: write_text` 和 `ownership_class: operator-owned` 安装纯文本模板（不是 JSON 或 YAML）时适用。只有当这样的文件仍是 Apothem 随附模板的未经编辑的副本时，`uninstall` 才会删除它。
-
-在某个发布版本之后更改模板时，要在同一次改动中把旧文本的 SHA-256 摘要添加到清单条目的 `earlier_digests` 列表。否则 `uninstall` 会保留早先版本写入的每一份未经编辑的副本。
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-模板不得包含任何 `${...}` 路径记号。当某个随附模板未被登记时，`tests/unit/test_template_digests.py` 会失败。
-
-## 2. 编写工具页面
+## 1. 编写工具页面
 
 创建 `site/content/docs/harnesses/<slug>.mdx`。以现有页面为范本，涵盖：
 
@@ -29,7 +17,7 @@ git show <latest release tag>:<template path> | sha256sum
 - 合规闸门检查什么
 - 一张故障排查表
 
-## 3. 测试
+## 2. 测试
 
 在 `tests/unit/test_<slug>_adapter.py` 中，至少检查：安装会创建预期的文件，安装后 `verify` 通过，卸载会移除这些文件并保留用户自己的文本。`tests/integration/` 中的生命周期测试会从注册表中自动纳入该适配器。
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. 提交拉取请求
+## 3. 提交拉取请求
 
 - [ ] [开发者指南表格](/docs/developer-guide#add-or-change-a-harness-adapter)中的每个文件，其中包括 `HARNESS_REGISTRY` 行、加一的 `SUPPORTED_HARNESS_COUNT`、存在性条目和 `harnessId` 值
 - [ ] `pyproject.toml` 中的入口点

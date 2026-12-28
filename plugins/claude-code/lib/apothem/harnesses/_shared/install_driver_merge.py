@@ -10,11 +10,10 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Final
 
-from apothem.lib.install_ledger import OwnedEntry
 from apothem.lib.propagation import InstallEntry, resolve_target
 
 from .install_driver_backup import write_bytes_safely
-from .install_driver_evidence import block_prior, entry_prior
+from .install_driver_evidence import listed_in_record
 from .install_driver_jsonmerge import (
     _LossyRewriteError,
     _merge_json_settings,
@@ -43,7 +42,6 @@ from .install_driver_pathsafety import (
     _write_boundary,
 )
 from .install_driver_preview import prospective_result
-from .install_driver_prior import _LegacyOwnership
 from .install_driver_tokens import content_token_values as content_token_values
 from .install_driver_tokens import content_tokens as content_tokens
 from .install_driver_tokens import render_content_tokens as render_content_tokens
@@ -101,7 +99,9 @@ def apply_managed_block_anchor(
         before = _read_existing(target)
     except _LossyRewriteError as refusal:
         return _refused_result("sentinel_merge", target, refusal, {})
-    merged = fold_block(before, body, block_prior(harness_name, install_root, target))
+    merged = fold_block(
+        before, body, listed=listed_in_record(harness_name, install_root, target)
+    )
     if dry_run:
         return prospective_result(
             target, before=before, after=merged, operation="sentinel_merge"
@@ -255,7 +255,6 @@ def apply_operator_owned_content(
     ownership_class: str = "operator-owned",
     allowed_root: Path | None = None,
     authorize: AuthorizeFn | None = None,
-    retired: tuple[OwnedEntry, ...] = (),
     relocated: RelocatedFn | None = None,
     dry_run: bool = False,
 ) -> MaterializationResult:
@@ -276,9 +275,6 @@ def apply_operator_owned_content(
         allowed_root: The folder no write may leave; None takes it from *install_root*.
         authorize: Asked before a change that replaces something of the user's; False
             leaves the file as it is.
-        retired: Entries an earlier release wrote at a place the adapter does not use
-            now. When the file's install record says nothing about entries, they are
-            removed while they still hold that release's value.
         relocated: Tells where the harness may have moved the entries Apothem owns (see
             :func:`adjust_prior`).
         dry_run: True for a preview, which returns the result or the refusal a write
@@ -304,7 +300,6 @@ def apply_operator_owned_content(
             harness_root=install_root,
             prior=adjust_prior(
                 prior_ownership(harness_name, install_root, target),
-                retired=retired,
                 relocated=relocated,
                 current=existing_text,
             ),
@@ -425,8 +420,9 @@ def _operator_owned_merge_text(
     content: str,
     *,
     before: str | None,
+    harness_name: str,
+    root: Path,
     hook_root: Path | None = None,
-    prior: tuple[OwnedEntry, ...] | _LegacyOwnership = (),
     project_scope: bool = False,
 ) -> MergeOutcome:
     """Return the prospective merged text (and ownership) for a target.
@@ -448,7 +444,8 @@ def _operator_owned_merge_text(
             losslessly (see :func:`_merge_native_content`).
     """
     if entry.mode == "sentinel_merge":
-        return MergeOutcome(fold_block(before, content, prior), None)
+        listed = listed_in_record(harness_name, root, target)
+        return MergeOutcome(fold_block(before, content, listed=listed), None)
     if target.suffix.lower() != ".json":
         # A format Apothem cannot merge into (the GLM provider TOML): write the
         # template only when the file is absent; the user owns it after.
@@ -458,7 +455,7 @@ def _operator_owned_merge_text(
         content,
         before=before,
         harness_root=hook_root,
-        prior=prior,
+        prior=prior_ownership(harness_name, root, target),
         project_scope=project_scope,
     )
 
@@ -537,10 +534,9 @@ def _operator_owned_preview(
             target,
             content,
             before=existing_text,
+            harness_name=harness_name,
+            root=_root_for(harness_root, project_root),
             hook_root=harness_root or project_root,
-            prior=entry_prior(
-                entry.mode, harness_name, _root_for(harness_root, project_root), target
-            ),
             project_scope=harness_root is None,
         ).text
     except _LossyRewriteError as refusal:
@@ -598,8 +594,9 @@ def _apply_operator_owned_file(
             target,
             content,
             before=existing_text,
+            harness_name=harness_name,
+            root=root,
             hook_root=harness_root or project_root,
-            prior=entry_prior(entry.mode, harness_name, root, target),
             project_scope=harness_root is None,
         )
     except _LossyRewriteError as refusal:

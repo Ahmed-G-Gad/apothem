@@ -95,9 +95,7 @@ def test_record_on_install_single_file_adapter(
     # to non-data-surface files: the per-surface data-home files (memory /
     # contexts / learning) and the advisory capability-projection note are
     # excluded — the same boundary the ledger applies. Strict equality (not a
-    # subset) guards against over-recording: the stale-sweep pass emits an
-    # ``unchanged`` result for every absent legacy path, and those phantom paths
-    # must never reach the ledger.
+    # subset) guards against over-recording.
     non_ledger_ops = {"data_surface", "capability_projection"}
     written_recordable = {
         result.path
@@ -108,7 +106,7 @@ def test_record_on_install_single_file_adapter(
     assert written_recordable, "expected at least one recordable created/updated file"
     assert written_recordable == recorded_paths
     # Every recorded target is a file that actually exists on disk — no phantom
-    # paths (e.g. stale-sweep absent-path results) leak into the ledger.
+    # paths leak into the ledger.
     assert all(Path(path).exists() for path in recorded_paths)
     # The excluded data-surface files are among the written files, so the
     # restriction leaves something out.
@@ -218,7 +216,6 @@ def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
             )
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "load_rules", lambda name: drifted_rules)
 

@@ -123,7 +123,7 @@ under the same `apothem:` names (`src/apothem/harnesses/claude_code/plugin.py`):
   command fails, it writes the `extraKnownMarketplaces` (a `directory` source)
   and `enabledPlugins` entries to `~/.claude/settings.json`, and Claude Code
   turns the plugin on at its next start.
-- It still writes `settings.json` (hooks and permissions), `rules/`, the
+- It writes `settings.json` (hooks and permissions), `rules/`, the
   `CLAUDE.md` block and the support trees: a plugin cannot carry rules, and the
   settings hooks run with the interpreter the install found, so the plugin copy
   registers no hooks of its own and, with this install alone, no hook runs
@@ -135,9 +135,8 @@ under the same `apothem:` names (`src/apothem/harnesses/claude_code/plugin.py`):
   plugins share a name", retrieved 2026-12-20), and nothing stops a
   `settings.json` hook when a plugin hook is present. The install warns when
   it finds the other copy turned on.
-- It no longer writes `~/.claude/skills/`, `~/.claude/agents/` or
-  `~/.claude/output-styles/`, and removes the copies earlier releases wrote
-  there (the manifest's `retired` entries), keeping any file a user changed.
+- It writes nothing in `~/.claude/skills/`, `~/.claude/agents/` or
+  `~/.claude/output-styles/`: the plugin brings those files.
 - An uninstall runs `claude plugin uninstall` and `claude plugin marketplace
   remove` for whichever of the plugin and the marketplace Claude Code's own
   records still list (`installed_plugins.json` under `plugins`, keyed by

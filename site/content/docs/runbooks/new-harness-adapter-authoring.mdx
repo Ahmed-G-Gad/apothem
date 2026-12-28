@@ -5,19 +5,7 @@ description: "Runbook for authoring and publishing a new Apothem harness adapter
 
 What a pull request for a new harness needs, once the adapter works. Write the adapter first with [Authoring a harness adapter](/docs/examples/authoring-a-harness-adapter).
 
-## 1. Record earlier template text
-
-This applies only when the adapter installs a plain-text template (not JSON or YAML) with `mode: write_text` and `ownership_class: operator-owned`. `uninstall` deletes such a file only while it is an unedited copy of a template Apothem shipped.
-
-When you change the template after a release, add the SHA-256 digest of the previous text to the manifest entry's `earlier_digests` list in the same change. Otherwise `uninstall` leaves every unedited copy that the earlier release wrote.
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-The template must hold no `${...}` path token. `tests/unit/test_template_digests.py` fails when a shipped template is not accounted for.
-
-## 2. Write the harness page
+## 1. Write the harness page
 
 Create `site/content/docs/harnesses/<slug>.mdx`. Use an existing page as the model and cover:
 
@@ -27,7 +15,7 @@ Create `site/content/docs/harnesses/<slug>.mdx`. Use an existing page as the mod
 - what the conformity gate checks
 - a troubleshooting table
 
-## 3. Test it
+## 2. Test it
 
 In `tests/unit/test_<slug>_adapter.py`, check at least that an install creates the expected files, that `verify` passes after it, and that an uninstall removes them and keeps the user's own text. The lifecycle tests in `tests/integration/` pick the adapter up from the registry.
 
@@ -39,7 +27,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. Open the pull request
+## 3. Open the pull request
 
 - [ ] Every file in the [developer guide's table](/docs/developer-guide#add-or-change-a-harness-adapter), among them the `HARNESS_REGISTRY` row, `SUPPORTED_HARNESS_COUNT` raised by one, the presence entry and the `harnessId` value
 - [ ] The entry point in `pyproject.toml`

@@ -50,7 +50,6 @@ from .install_driver_hookfile import (
 from .install_driver_layout import _load_rules
 from .install_driver_pathsafety import (
     _root_for,
-    _stale_path_proves_install,
 )
 from .install_driver_planvalidation import (
     _projected_profile_body,
@@ -157,11 +156,9 @@ def detect_install(
     ``installed=True`` + ``verified=False`` — real drift — while an untouched
     harness home reports absent. See
     :func:`install_driver_evidence._entry_proves_install` for what counts as
-    evidence and why the weaker signals are excluded. A stale-sweep path of an
-    earlier layout that still holds Apothem's files counts too (see
-    :func:`_stale_path_proves_install`). So does an uninstall that did not
-    finish (see :func:`install_driver_evidence._unfinished_here`), so a second
-    run can complete it.
+    evidence and why the weaker signals are excluded. An uninstall that did not
+    finish counts too (see :func:`install_driver_evidence._unfinished_here`),
+    so a second run can complete it.
 
     Args:
         harness_name: The harness's package name.
@@ -184,7 +181,7 @@ def detect_install(
             listed=listed,
         )
         for entry in rules.install
-    ) or any(_stale_path_proves_install(root / legacy) for legacy in rules.stale_sweep):
+    ):
         return True
     return _unfinished_here(harness_name, root)
 

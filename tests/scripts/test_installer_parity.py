@@ -1247,26 +1247,16 @@ def test_the_installers_next_step_banners_do_not_suggest_dash_m_apothem() -> Non
 
 
 #: The shim releases 1.0.1 to 1.5.0 wrote; uninstall.ps1 still removes it.
-OLD_POWERSHELL_SHIM = (
-    "@echo off\nsetlocal\n"
-    'set "PYTHONPATH=C:\\h\\src\\apothem\\_vendor;C:\\h\\src;%PYTHONPATH%"\n'
-    '"C:\\Python\\python.exe" -m apothem %*\n'
-)
-OPERATOR_SHIM = "@echo off\nrem apothem launcher\nC:\\tools\\apothem.exe %*\n"
+OPERATOR_SHIM = '@echo off\nrem apothem launcher\n"C:\\py\\python.exe" -m apothem %*\n'
 
 
 @pytest.mark.parametrize("newline", ["\r\n", "\n"], ids=["crlf", "lf"])
 def test_the_uninstaller_recognises_the_shims_install_ps1_writes(newline: str) -> None:
     """uninstall.ps1 removes apothem.cmd only when it is Apothem's: its
-    patterns match the shim install.ps1 writes and the one older releases
-    wrote, and not a user's own apothem.cmd."""
+    pattern matches the shim install.ps1 writes, not a user's own
+    apothem.cmd."""
     uninstall = (INSTALLER / "uninstall.ps1").read_text(encoding="utf-8")
-    block = re.search(
-        r"\$ShimIsOurs = (.*?)\r?\n    if \(\$ShimIsOurs\)", uninstall, re.DOTALL
-    )
-    assert block, "uninstall.ps1 no longer decides through $ShimIsOurs"
-    patterns = re.findall(r"-match '([^']*)'", block.group(1))
-    assert len(patterns) == 2, patterns
+    [pattern] = re.findall(r"if \(\$ShimText -match '([^']*)'\)", uninstall)
     current = (
         _powershell_shim_body()
         .replace("$EnginePyPath", "C:\\h\\src\\apothem\\_vendor;C:\\h\\src")
@@ -1276,11 +1266,9 @@ def test_the_uninstaller_recognises_the_shims_install_ps1_writes(newline: str) -
     assert "$" not in current, current
 
     def ours(text: str) -> bool:
-        text = text.replace("\n", newline)
-        return any(re.search(pattern, text) for pattern in patterns)
+        return re.search(pattern, text.replace("\n", newline)) is not None
 
     assert ours(current), "uninstall.ps1 would leave the shim install.ps1 writes"
-    assert ours(OLD_POWERSHELL_SHIM), "uninstall.ps1 would leave a 1.5.0 shim"
     assert not ours(OPERATOR_SHIM), "uninstall.ps1 would remove an operator's command"
 
 
@@ -2047,15 +2035,11 @@ LEFTOVER_PHRASES = (
     ": the new source that was being installed, in ",
     ", with these entries moved into it from ",
     ": could not be read (check its owner and permissions)",
-    " (made by an earlier installer that did not record which home it was "
-    "for, so it may belong to any Apothem home in ",
-    ": check what it holds before you move or remove it)",
     ".apothem-carried-entries",
     ": files from that run (",
     ": empty",
     ": the earlier contents of ",
     ", moved aside, in ",
-    "the Apothem home it was made for",
     ": the earlier clone's tree, which that run was keeping, in ",
     ": move it to a folder of your own if you still need it",
     "Nothing was changed. If ",
@@ -2446,17 +2430,19 @@ LEFTOVER_LAYOUT: dict[str, str] = {
     ".apothem-old.apothem-home.Zz99Zz/B.txt": "B\n",
     ".apothem-old.apothem-home.Zz99Zz/_x": "x\n",
     ".apothem-old.apothem-home.Zz99Zz/.h": "h\n",
-    # Earlier names, with no home in them.
-    ".apothem-extract.Qr90St/apothem-v1.5.0/.apothem-source-entries": (
+    # No carry list: a kill before it was written.
+    ".apothem-extract.apothem-home.Qr90St/apothem-v9.9.9/.apothem-source-entries": (
         ".apothem-source-entries\nsrc\n"
     ),
-    ".apothem-extract.Qr90St/apothem-v1.5.0/src/": "",
-    ".apothem-extract.Qr90St/apothem-v1.5.0/plans/": "",
-    ".apothem-extract.Qr90St/apothem-v1.5.0/notes.txt": "n\n",
-    ".apothem-clone.Uv12Wx/apothem/state/": "",
-    ".apothem-clone.Uv12Wx/apothem/memory/": "",
-    ".apothem-old.Mn78Op/": "",
-    # Another home's, and a home whose name has a dot: never reported.
+    ".apothem-extract.apothem-home.Qr90St/apothem-v9.9.9/src/": "",
+    ".apothem-extract.apothem-home.Qr90St/apothem-v9.9.9/plans/": "",
+    ".apothem-extract.apothem-home.Qr90St/apothem-v9.9.9/notes.txt": "n\n",
+    ".apothem-clone.apothem-home.Uv12Wx/apothem/state/": "",
+    ".apothem-clone.apothem-home.Uv12Wx/apothem/memory/": "",
+    ".apothem-old.apothem-home.Mn78Op/": "",
+    # No home in the name, another home's, and a home whose name has a dot:
+    # never reported.
+    ".apothem-old.Kl56Mn/": "",
     ".apothem-extract.other-home.Ab12Cd/apothem-v9.9.9/backups/": "",
     ".apothem-old.apothem-home.x.Cd34Ef/home/": "",
     # The folders a missing home was set aside in.
@@ -2481,11 +2467,6 @@ def _expected_leftover_lines(parent: str, sep: str) -> list[str]:
     """The report for LEFTOVER_LAYOUT under PARENT, SEP joining a folder and
     an entry in it (each family writes its own separator there)."""
     home = f"{parent}/apothem-home"
-    note = (
-        " (made by an earlier installer that did not record which home it was "
-        f"for, so it may belong to any Apothem home in {parent}: check what it "
-        "holds before you move or remove it)"
-    )
 
     def at(name: str) -> str:
         return f"{parent}/{name}"
@@ -2494,27 +2475,27 @@ def _expected_leftover_lines(parent: str, sep: str) -> list[str]:
     extract = at(".apothem-extract.apothem-home.Ab12Cd")
     old = at(".apothem-old.apothem-home.Ef34Gh")
     other = at(".apothem-old.apothem-home.Zz99Zz")
-    older_clone = at(".apothem-clone.Uv12Wx")
-    older_extract = at(".apothem-extract.Qr90St")
-    older_old = at(".apothem-old.Mn78Op")
+    unlisted_clone = at(".apothem-clone.apothem-home.Uv12Wx")
+    unlisted_extract = at(".apothem-extract.apothem-home.Qr90St")
+    empty = at(".apothem-old.apothem-home.Mn78Op")
     flat = at("apothem-home.before-apothem-20261001120000-4242")
     nested = at("apothem-home.before-apothem-20261101000000")
     return [
         "  x An earlier run was stopped part-way and left these folders beside "
         f"{home}:",
         f"    {clone}: the new source that was being installed, in {clone}{sep}apothem",
+        f"    {unlisted_clone}: the new source that was being installed, in "
+        f"{unlisted_clone}{sep}apothem, with these entries moved into it from "
+        f"{home}: memory, state",
         f"    {extract}: the new source that was being installed, in "
         f"{extract}{sep}apothem-v9.9.9, with these entries moved into it from "
         f"{home}: .env, backups, my-notes, state",
+        f"    {unlisted_extract}: the new source that was being installed, in "
+        f"{unlisted_extract}{sep}apothem-v9.9.9, with these entries moved into it "
+        f"from {home}: notes.txt, plans",
         f"    {old}: the earlier install that was being replaced, in {old}{sep}home",
+        f"    {empty}: empty",
         f"    {other}: files from that run (.h, B.txt, _x, a.txt)",
-        f"    {older_clone}: the new source that was being installed, in "
-        f"{older_clone}{sep}apothem, with these entries moved into it from "
-        f"the Apothem home it was made for: memory, state{note}",
-        f"    {older_extract}: the new source that was being installed, in "
-        f"{older_extract}{sep}apothem-v1.5.0, with these entries moved into it "
-        f"from the Apothem home it was made for: notes.txt, plans{note}",
-        f"    {older_old}: empty{note}",
         f"    {flat}: the earlier contents of {home}, moved aside, in {flat}",
         f"    {nested}: the earlier contents of {home}, moved aside, in "
         f"{nested}{sep}apothem-home",
@@ -2662,9 +2643,9 @@ def _got_lines(result: subprocess.CompletedProcess[str]) -> list[str]:
 
 
 #: Folders made for the home "apothem-home" spelled "APOTHEM-Home", as a run
-#: given that spelling names them, and the home missing. The aside has the
-#: earlier layout (contents directly inside), so its line reads the same
-#: whether the file system ignores case or not.
+#: given that spelling names them, and the home missing. The aside holds the
+#: contents directly, so its line reads the same whether the file system
+#: ignores case or not.
 CASE_LAYOUT: dict[str, str] = {
     ".apothem-extract.APOTHEM-Home.Ab12Cd/apothem-v9.9.9/src/": "",
     "APOTHEM-Home.before-apothem-20261101000000/a.txt": "a\n",

@@ -514,10 +514,9 @@ def test_following_the_text_when_a_rule_leaves_a_code_block_open_keeps_your_line
 ) -> None:
     """Apothem's END marker reads as code too, so its pair is named apart.
 
-    The block is one an earlier release wrote: this release closes the code
-    block the rule opens before the END marker, so here that
-    closer is taken out again. No fix keeps that pair: the line of yours that
-    closes its code block would open one once the next update replaced it.
+    Apothem closes the code block the rule opens before the END marker; here
+    that closer is gone. No fix keeps that pair: the line of yours that closes
+    its code block would open one once the next update replaced it.
     The install text's last fix changes your BEGIN marker at line 1 with
     every other one, and so does the uninstall's, which closes the code
     block the file then ends in below its last line.

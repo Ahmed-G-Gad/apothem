@@ -1,4 +1,4 @@
-"""Directory tree replace / sweep / generated-directory write primitives.
+"""Directory tree replace / removal / generated-directory write primitives.
 
 Also holds the skill-directory emission helpers the ``native_skills`` install
 mode and its dry-run preview share.

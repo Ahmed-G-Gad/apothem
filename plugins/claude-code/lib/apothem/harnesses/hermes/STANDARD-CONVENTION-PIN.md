@@ -223,7 +223,7 @@ Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607f
 
 - None. No capability cell for this harness is discovery-pending.
 
-## MCP correction (2026-10-02)
+## MCP servers (read 2026-10-02)
 
 - Hermes reads MCP servers from the top-level `mcp_servers` map in
   `~/.hermes/config.yaml` (`mcp_servers: <name>: command / args / env` for a
@@ -236,12 +236,8 @@ Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607f
   <https://hermesagent.com/docs/user-guide/configuration>
   and the same file at the pinned commit
   <https://raw.githubusercontent.com/NousResearch/hermes-agent/355af2c20f495b97c22c9aeb4c227fb0ca010da7/website/docs/user-guide/configuration.md>.
-  The earlier pin read that block as the MCP server list.
-- The adapter therefore renders the profile's servers under `mcp_servers`. An
-  update over an install from an earlier release removes the server map that
-  release wrote under `auxiliary.mcp` (only while it still holds exactly that
-  value), and so does an uninstall over such an install with no update since.
-  Uninstall otherwise removes only the server entries the install ledger
+- The adapter therefore renders the profile's servers under `mcp_servers`.
+  Uninstall removes only the server entries the install ledger
   records as Apothem's, so the user's own `auxiliary` routing and
   `mcp_servers` entries survive.
 

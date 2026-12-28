@@ -8,8 +8,7 @@ first:
   rewritten, a directory is replaced wholesale, so files the install added
   inside it go too);
 * a target the pass created is removed;
-* a legacy layout the pass swept away is restored from its backup;
-* what the pass removed because its release no longer writes it is put back
+* what the pass removed because it no longer writes it is put back
   (see :mod:`~.install_driver_removed`);
 * the data stores the pass seeded are removed when no other harness uses them
   and they hold no entry of the user's;
@@ -55,7 +54,6 @@ from .install_driver_datahome import (
 from .install_driver_keys import made_dirs
 from .install_driver_pathsafety import (
     _allowed_write_root,
-    _is_lexically_within,
     _is_link,
     _normalized,
     _remove_tree_keeping_links,
@@ -70,7 +68,6 @@ from .install_driver_removed import LEFT_IN_PLACE as LEFT_IN_PLACE
 from .install_driver_removed import _restore_missing as _restore_missing
 from .install_driver_removed import (
     install_before,
-    removed_by,
     restore_removed,
     still_missing,
 )
@@ -366,23 +363,6 @@ def _remove_created(
     )
 
 
-def _still_swept(recorded_path: str, harness_name: str, *, root: Path) -> bool:
-    """Return True when a stale-sweep entry of *harness_name* still covers the path.
-
-    An install record lists the stale paths its pass swept. A release can drop
-    an entry because the path stopped being Apothem's: Antigravity keeps its own
-    data in ``~/.gemini/antigravity/``, which an early release listed. Restoring
-    such a record's backup would replace the live folder with a stale copy.
-    """
-    from apothem.harnesses._shared import install_driver
-
-    rules = install_driver.load_rules(harness_name)
-    return any(
-        _is_lexically_within(Path(recorded_path), root / legacy)
-        for legacy in rules.stale_sweep
-    )
-
-
 def _home_folders(gate: UserLevelGate) -> list[Path]:
     """Return the folders in the home a rollback may tidy last, as they are now.
 
@@ -463,14 +443,6 @@ def _reverse_target(
     Returns:
         One result per change; empty when the path stays with nothing to say.
     """
-    if recorded.mode == "sweep_stale" and not _still_swept(
-        recorded.path, harness_name, root=root
-    ):
-        # The path left the stale-sweep list, so it was the user's: put back
-        # what is missing, never over what is there now.
-        return _restore_missing(
-            recorded, root=root, harness_name=harness_name, allowed_root=allowed_root
-        )
     result: MaterializationResult | None = None
     shared = gate.covers(recorded.path)
     target_root = gate.boundary if shared else allowed_root
@@ -574,7 +546,7 @@ def rollback_install(
     if closed is not None:
         return [closed]
     prior = install_before(record)
-    removed = removed_by(record, prior, gate=gate, allowed_root=allowed_root)
+    removed = record.removed or ()
     blocked = gate.ledger_blocked(target.path for target in (*record.targets, *removed))
     if blocked is not None:
         return [blocked]

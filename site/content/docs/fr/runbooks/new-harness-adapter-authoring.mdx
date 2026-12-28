@@ -2,24 +2,12 @@
 title: "Création d'un nouvel adaptateur de harnais"
 description: "Procédure pour écrire et publier un nouvel adaptateur de harnais Apothem."
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 Ce dont a besoin une pull request pour un nouveau harnais, une fois que l'adaptateur fonctionne. Écrivez d'abord l'adaptateur avec [Créer un adaptateur de harnais](/docs/examples/authoring-a-harness-adapter).
 
-## 1. Noter le texte antérieur d'un modèle
-
-Cela ne s'applique que si l'adaptateur installe un modèle en texte brut (ni JSON ni YAML) avec `mode: write_text` et `ownership_class: operator-owned`. `uninstall` ne supprime un tel fichier que tant qu'il est une copie non modifiée d'un modèle qu'Apothem a fourni.
-
-Quand vous changez le modèle après la publication d'une version, ajoutez dans le même changement l'empreinte SHA-256 du texte précédent à la liste `earlier_digests` de l'entrée du manifeste. Sinon, `uninstall` laisse en place toutes les copies non modifiées écrites par la version antérieure.
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-Le modèle ne doit contenir aucun token de chemin `${...}`. `tests/unit/test_template_digests.py` échoue quand un modèle fourni n'est pas pris en compte.
-
-## 2. Écrire la page du harnais
+## 1. Écrire la page du harnais
 
 Créez `site/content/docs/harnesses/<slug>.mdx`. Prenez une page existante comme modèle et couvrez :
 
@@ -29,7 +17,7 @@ Créez `site/content/docs/harnesses/<slug>.mdx`. Prenez une page existante comme
 - ce que vérifie le contrôle de conformité
 - un tableau de dépannage
 
-## 3. Le tester
+## 2. Le tester
 
 Dans `tests/unit/test_<slug>_adapter.py`, vérifiez au moins qu'une installation crée les fichiers attendus, que `verify` réussit ensuite, et qu'une désinstallation les supprime en gardant le texte propre à l'utilisateur. Les tests de cycle de vie dans `tests/integration/` trouvent l'adaptateur dans le registre.
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. Ouvrir la pull request
+## 3. Ouvrir la pull request
 
 - [ ] Tous les fichiers du [tableau du guide du développeur](/docs/developer-guide#add-or-change-a-harness-adapter), dont la ligne `HARNESS_REGISTRY`, `SUPPORTED_HARNESS_COUNT` augmenté d'une unité, l'entrée de présence et la valeur `harnessId`
 - [ ] Le point d'entrée dans `pyproject.toml`

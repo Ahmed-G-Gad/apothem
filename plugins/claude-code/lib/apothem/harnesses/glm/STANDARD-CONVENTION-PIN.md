@@ -52,10 +52,7 @@
   for the maintainer.
 - Template text: the
   uninstall deletes an unedited file Apothem created when it equals the current
-  template or matches a digest in the manifest entry's `earlier_digests` list,
-  which holds the SHA-256 digest of each earlier shipped template (v1.0.1 to
-  v1.1.0, v1.2.0 to v1.2.2, and v1.3.0 to v1.6.0). A change to the template
-  adds the previous digest in the same change-set.
+  template or still has the SHA-256 the install record holds.
 - GLM (Z.ai) is configured here as a **model backend**. An
   Anthropic-compatible or OpenAI-compatible coding agent is pointed at GLM by
   setting backend environment variables.

@@ -61,9 +61,8 @@ Exit codes:
   2  Partial removal or an unfinished uninstall — files were removed before
      a failure, Apothem's files stay behind a link, a file holds two
      different blocks between Apothem's markers or marker lines Apothem
-     cannot tell from your text, an earlier release's files differ from this
-     release's, or the install has no record (for the last two, first fix
-     each file a warning names for an Apothem marker, then run
+     cannot tell from your text, or the install has no record (for the last,
+     first fix each file a warning names for an Apothem marker, then run
      apothem update --harness <name>, then uninstall again)
   64 Usage error: unknown option or command, or a missing or invalid value
 """

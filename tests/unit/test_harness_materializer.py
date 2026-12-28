@@ -1,7 +1,7 @@
 """Tests for the shared per-harness materializer helpers.
 
-Covers ``extract_markdown_fields`` and ``build_yaml_managed_config``, the
-shared helpers that keep adapter materialization behavior consolidated.
+Covers the managed block Apothem keeps in a file that is the user's, and
+``extract_markdown_fields``, which reads the profile for a Markdown body.
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from apothem.lib.harness_materializer import (
     APOTHEM_BLOCK_BEGIN,
     APOTHEM_BLOCK_END,
     MarkdownProfileFields,
-    build_yaml_managed_config,
     complete_managed_block,
     extract_managed_block,
     extract_markdown_fields,
@@ -406,68 +405,6 @@ class TestExtractMarkdownFields:
         raise AssertionError(msg)
 
 
-class TestBuildYamlManagedConfig:
-    """Rendering the managed YAML configuration.
-
-    Covers the header prefixing the body and the managed sentinel that marks
-    Apothem's block for surgical removal, plus the same default and round-trip
-    behavior as the Markdown projection.
-    """
-
-    def test_a_set_role_and_language_are_written(self):
-        profile = {
-            "identity": {"name": "Ada", "role": "biologist"},
-            "preferences": {"language": "R"},
-        }
-        parsed = yaml.safe_load(build_yaml_managed_config(profile, ""))
-        assert parsed["identity"]["role"] == "biologist"
-        assert parsed["preferences"] == {"language": "r", "style": "concise"}
-
-    def test_header_prefixes_yaml_body(self):
-        header = "# foo configuration — managed by Apothem\n"
-        out = build_yaml_managed_config({}, header)
-        assert out.startswith(header)
-
-    def test_yaml_body_has_apothem_managed_sentinel(self):
-        out = build_yaml_managed_config({}, "# header\n")
-        body = out[len("# header\n") :]
-        parsed = yaml.safe_load(body)
-        assert parsed["apothem_managed"] is True
-
-    def test_empty_profile_yields_canonical_defaults(self):
-        out = build_yaml_managed_config({}, "# header\n")
-        parsed = yaml.safe_load(out[len("# header\n") :])
-        assert parsed["identity"] == {"name": "", "email": ""}
-        assert parsed["preferences"] == {"style": "concise"}
-        assert parsed["seriousness"] == "PERSONAL_USE"
-        assert "rules" not in parsed  # absent when input rules is empty
-
-    def test_populated_profile_round_trips(self):
-        profile = {
-            "identity": {"name": "Dee", "role": "engineer", "email": "d@e.f"},
-            "preferences": {"language": "go", "style": "verbose"},
-            "rules": ["rule one", "rule two"],
-            "seriousness": "PUBLIC_LAUNCH",
-        }
-        out = build_yaml_managed_config(profile, "# h\n")
-        parsed = yaml.safe_load(out[len("# h\n") :])
-        assert parsed["identity"] == {
-            "name": "Dee",
-            "role": "engineer",
-            "email": "d@e.f",
-        }
-        assert parsed["preferences"] == {"language": "go", "style": "verbose"}
-        assert parsed["seriousness"] == "PUBLIC_LAUNCH"
-        assert parsed["rules"] == ["rule one", "rule two"]
-
-    def test_unicode_in_header_preserved(self):
-        header = "# 测试 — managed by Apothem\n"
-        out = build_yaml_managed_config({}, header)
-        assert out.startswith(header)
-        # YAML body emits with allow_unicode=True
-        assert isinstance(out, str)
-
-
 class TestCrossAdapterParity:
     """Smoke-verify every adapter materializer produces non-empty output.
 
@@ -478,10 +415,8 @@ class TestCrossAdapterParity:
     raw templates plus the convention dirs and render no file from the
     shared profile, so they carry no materializer module.
 
-    One adapter renders YAML (hermes); three render JSON
-    (opencode, open_claw, qwen_code) per the Class II-B single-surface pattern
-    at §2.2.b. Only shared tests use ``build_yaml_managed_config``, and
-    ``extract_markdown_fields`` has no consumer in the tree.
+    One adapter renders YAML (hermes); three render JSON (opencode, open_claw,
+    qwen_code) per the Class II-B single-surface pattern at §2.2.b.
     """
 
     @staticmethod

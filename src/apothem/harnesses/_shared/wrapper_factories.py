@@ -30,17 +30,13 @@ from apothem.lib.harness_registry import (
     public_id_for_package_key,
 )
 from apothem.lib.install_ledger import (
-    OwnedEntry,
     install_spelling,
     move_install,
     recorded_root,
     uninstall_spelling,
 )
 from apothem.lib.profile import (
-    ProfileValidationError,
     coerce_profile,
-    load_profile_file,
-    resolve_profile_path,
 )
 from apothem.lib.python_resolver import resolve_python_bin
 
@@ -79,7 +75,7 @@ _UserScopeVerify = Callable[[Path], bool]
 _ProjectScopeVerify = Callable[..., bool]
 _ProjectScopePlan = Callable[..., list[dict[str, str]]]
 _MaterializeFn = Callable[[dict[str, Any]], str]
-_RetiredFn = Callable[[dict[str, Any]], tuple[OwnedEntry, ...]]
+
 _MaterializeAtFn = Callable[[Path, dict[str, Any]], str]
 #: Maps a user-scope adapter's anchor path to its harness root.
 RootOf = Callable[[Path], Path]
@@ -792,26 +788,6 @@ def _native_allowed_root(output_path: Path) -> Path:
     return install_driver._allowed_write_root(output_path.parent, None)
 
 
-def _retired_at_uninstall(retired_fn: _RetiredFn | None) -> tuple[OwnedEntry, ...]:
-    """Return the retired entries an uninstall checks, from the shared profile.
-
-    Uninstall carries no profile, so the values an earlier release wrote are
-    rendered from the shared profile at its default path: the profile an
-    update without ``--profile`` migrates with. When that profile is absent or
-    invalid they are rendered from an empty profile, so only an entry that does
-    not depend on profile values (the opencode legacy rules glob) is checked;
-    a profile-derived entry (the hermes MCP map) renders as nothing and the
-    user's file keeps it.
-    """
-    if retired_fn is None:
-        return ()
-    try:
-        profile = load_profile_file(resolve_profile_path(None)).to_dict()
-    except ProfileValidationError:
-        profile = {}
-    return retired_fn(profile)
-
-
 def _record_stopped_prepass(
     harness_name: str, root: Path, done: tuple[MaterializationResult, ...]
 ) -> MaterializationRun | None:
@@ -859,8 +835,6 @@ def make_native_config_uninstall(
     harness_name: str,
     materialize_fn: _MaterializeFn,
     *,
-    apothem_keys: frozenset[str] = frozenset(),
-    retired_fn: _RetiredFn | None = None,
     relocated_fn: RelocatedFn | None = None,
     materialize_at: _MaterializeAtFn | None = None,
     before_fn: Callable[[Path], tuple[MaterializationResult, ...]] | None = None,
@@ -868,9 +842,9 @@ def make_native_config_uninstall(
     """Return the ``uninstall`` function of an adapter with a native configuration.
 
     The rendered configuration is no manifest entry, so Apothem's part is taken
-    out of it here. The ledger says which entries those are; for an install from
-    before it did, they are found by comparing with what the adapter renders
-    from an empty profile. The shared driver then removes the support files.
+    out of it here. The ledger says which entries those are; without an install
+    record, they are found by comparing with what the adapter renders from an
+    empty profile. The shared driver then removes the support files.
 
     The steps of *before_fn* come first and decide how the uninstall ends:
 
@@ -903,12 +877,6 @@ def make_native_config_uninstall(
     Args:
         harness_name: The adapter's folder name.
         materialize_fn: Renders the configuration from a profile.
-        apothem_keys: Top-level keys to remove whole from an install recorded before
-            owned entries were. Every current adapter leaves it empty.
-        retired_fn: Gives the entries an earlier release wrote that this one does not
-            render. They are removed under the rule of an update: only while they hold
-            the exact value (see :func:`_retired_at_uninstall` for the profile they are
-            rendered from).
         relocated_fn: Tells where the harness may have moved the entries that the record
             says Apothem owns.
         materialize_at: Renders the configuration from its path as well, for one that
@@ -958,8 +926,6 @@ def make_native_config_uninstall(
                 install_root=output_path.parent,
                 harness_name=harness_name,
                 allowed_root=_native_allowed_root(output_path),
-                apothem_keys=apothem_keys,
-                retired=_retired_at_uninstall(retired_fn),
                 relocated=relocated_fn,
             )
         except BaseException as exc:
@@ -998,7 +964,6 @@ def make_native_config_install(
     harness_id: str,
     render_tokens: bool = False,
     support_profile: bool = False,
-    retired_fn: _RetiredFn | None = None,
     relocated_fn: RelocatedFn | None = None,
     materialize_at: _MaterializeAtFn | None = None,
     extra_writes: ExtraWrites | None = None,
@@ -1020,8 +985,6 @@ def make_native_config_install(
         render_tokens: Whether to fill install-time tokens in the rendered text (see
             :func:`install_driver.render_content_tokens`).
         support_profile: Whether the install of the support files gets the profile.
-        retired_fn: Gives, for a profile, the entries an earlier release wrote that this
-            one does not, so that an update removes them.
         relocated_fn: Tells where the harness may have moved the entries Apothem owns,
             so that an update takes them out there before it writes them in place.
         materialize_at: Renders the configuration from its path as well, for one that
@@ -1070,7 +1033,6 @@ def make_native_config_install(
                     install_root=output_path.parent,
                     harness_name=harness_name,
                     allowed_root=_native_allowed_root(output_path),
-                    retired=retired_fn(profile) if retired_fn is not None else (),
                     relocated=relocated_fn,
                     dry_run=dry_run,
                 ),

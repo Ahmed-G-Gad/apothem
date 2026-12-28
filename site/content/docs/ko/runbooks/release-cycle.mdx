@@ -2,7 +2,7 @@
 title: "릴리스 주기 런북"
 description: "로컬 게이트부터 서명된 GitHub Release, npm 게시까지의 전체 릴리스 절차입니다."
 machineTranslated: true
-sourceHash: "448d36749f97194e"
+sourceHash: "35a7ca9821c86276"
 ---
 
 초록색(통과) 상태의 `main`에서 검증된 릴리스까지, `vX.Y.Z`를 만드는 방법입니다. 단계가 실패하면 [6절](#6-실패-복구)로 가세요.
@@ -235,17 +235,7 @@ Trusted Publishing을 사용할 수 없을 때에만 사용하세요. Entra 테�
 - 이 환경에는 브랜치나 태그 정책이 없으므로, 여러분이 승인하는 모든 ref가 그런 토큰을 얻을 수 있습니다. `v*.*.*` 태그로 제한하기 전에 `release.yml`과 `publish-npm.yml`이 무엇을 디스패치하는지 확인하세요.
 - 저장소 이름을 바꾸거나 옮기면 subject가 바뀌어 경고 없이 자격 증명이 깨집니다. `Azure/login` 로그에서 새 subject를 복사하세요.
 
-### 2.5 템플릿 다이제스트 고정값 갱신
-
-`main`에 대한 다음 변경에서 `tests/unit/test_template_digests.py`의 `_LATEST_RELEASE`와 `_LATEST_RELEASE_DIGESTS`를 새 릴리스와 그 릴리스가 배포한 각 일반 텍스트 템플릿의 다이제스트로 설정하세요.
-
-```bash
-git show vX.Y.Z:<template path> | sha256sum
-```
-
-템플릿이 바뀌었다면 이전 다이제스트도 매니페스트 항목의 `earlier_digests`에 추가하세요. 이 작업을 마칠 때까지 `release-preflight` CI 작업이 실패합니다.
-
-### 2.6 배지, 사이트, 채널 스모크 갱신
+### 2.5 배지, 사이트, 채널 스모크 갱신
 
 릴리스 커밋의 CI는 태그가 생기기 전에 실행되었으므로 릴리스 배지는 아직 이전 버전을 가리킵니다. npm과 Marketplace가 끝나면 다음을 순서대로 실행하세요. 각 단계가 성공해야 다음으로 넘어갑니다. 사이트가 배지를 복사하고, 스모크 테스트가 사이트와 레지스트리에서 설치하기 때문입니다.
 
@@ -261,7 +251,7 @@ curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 
 새 실행이 나타나기까지 몇 초 걸릴 수 있으므로, `gh run watch`가 방금 시작한 실행을 따라가는지 확인하세요. 마지막 명령은 `message`가 `vX.Y.Z`인 JSON을 출력합니다.
 
-### 2.7 릴리스가 고치는 보안 권고 게시
+### 2.6 릴리스가 고치는 보안 권고 게시
 
 `npm view @ahmed-g-gad/apothem version`이 `X.Y.Z`를 출력한 뒤에만 하세요. 초안을 나열합니다.
 

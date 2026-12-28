@@ -323,7 +323,7 @@ Markdown.
   update keeps an `enabled` flag the user set on Apothem's hook (Kiro's field
   table: "Set `false` to skip the hook without deleting it (default: `true`)",
   read 2026-12-26), matched by `name`; every other field, `timeout` included, is
-  refreshed because an edited value cannot be told from an earlier release's. An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. The
+  refreshed because an edited value cannot be told from one an earlier install wrote. An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. The
   tree is nested under `kiro/` so that another project-scope hook adapter's
   uninstall cannot remove this dispatcher.
 - Committed file: the command names an absolute interpreter and project path,

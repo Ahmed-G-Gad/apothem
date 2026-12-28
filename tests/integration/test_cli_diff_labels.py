@@ -18,9 +18,7 @@ from typing import Any
 from . import _cli_oracle as oracle
 
 _HARNESS = "claude-code"
-# Claude Code sweeps nothing; OpenCode still sweeps its own apothem/rules folder.
-_SWEEPING = "opencode"
-_RAW_KINDS = ("sweep_stale", "write_text", "merge_tree_entries", "claude_plugin")
+_RAW_KINDS = ("write_text", "merge_tree_entries", "claude_plugin")
 
 
 def _capture(tmp_path: Path, slug: str, argv: list[str]) -> dict[str, Any]:
@@ -50,24 +48,11 @@ def test_default_status_is_coherent_not_skipped(tmp_path: Path) -> None:
     assert "(unchanged)" not in out
 
 
-def test_default_hides_no_op_targets(tmp_path: Path) -> None:
-    out = _capture(tmp_path, "noop", ["diff", "--harness", _HARNESS])["stdout"]
-    # On a fresh install every stale-sweep target is a no-op; none should show.
-    assert "Prune stale files" not in out
-    assert "no change" not in out
-
-
 def test_verbose_restores_full_plan_and_raw_kinds(tmp_path: Path) -> None:
     out = _capture(tmp_path, "verbose", ["diff", "--harness", _HARNESS, "--verbose"])[
         "stdout"
     ]
     assert "[write_text/created]" in out
-    swept = _capture(
-        tmp_path, "verbose-sweep", ["diff", "--harness", _SWEEPING, "--verbose"]
-    )["stdout"]
-    assert "Prune stale files" in swept
-    assert "(no change)" in swept
-    assert "[sweep_stale/unchanged]" in swept
 
 
 def test_json_channel_keeps_raw_operation_and_outcome(tmp_path: Path) -> None:
@@ -76,8 +61,6 @@ def test_json_channel_keeps_raw_operation_and_outcome(tmp_path: Path) -> None:
     operations = {row["operation"] for row in results}
     outcomes = {row["outcome"] for row in results}
     assert "write_text" in operations
-    swept = _capture(tmp_path, "json-sweep", ["diff", "--harness", _SWEEPING, "--json"])
-    assert "sweep_stale" in {row["operation"] for row in swept["json"]["results"]}
     # An isolated home prospects every install entry as "created" (raw outcome
     # preserved in the contract); the renderer maps it to "would create".
     assert "created" in outcomes

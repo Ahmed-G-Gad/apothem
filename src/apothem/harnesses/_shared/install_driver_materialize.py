@@ -35,6 +35,7 @@ from .install_driver_backup import (
 from .install_driver_blocks import stray_begin_install_warnings
 from .install_driver_folders import ensure_directory
 from .install_driver_hookfile import HOOK_FILE_MODE, apply_native_hooks
+from .install_driver_keptlinks import kept_link_warnings
 from .install_driver_merge import (
     apply_sentinel_merge,
 )
@@ -44,15 +45,13 @@ from .install_driver_pathsafety import (
 )
 from .install_driver_planvalidation import (
     _dry_run_results,
-    _preserved_paths,
     _projected_profile_body,
     _validate_install_plan,
     make_ignore,
 )
 from .install_driver_replaced import ReplacedFiles
-from .install_driver_retire import retire_earlier_names
-from .install_driver_shared import UserLevelGate, _protected_targets, entry_scope
-from .install_driver_sweep import kept_link_warnings, sweep_stale
+from .install_driver_retire import retire_left_over
+from .install_driver_shared import UserLevelGate, entry_scope
 from .install_driver_types import (
     AuthorizeFn,
     IgnoreFn,
@@ -345,12 +344,10 @@ def run_install(
 ) -> MaterializationRun:
     """Install a harness's files.
 
-    What the manifest lists to sweep is removed first, then what an earlier
-    install wrote at a path this release does not write: a name the harness uses
-    for its own feature, a member of a ``retired`` entry, or one that no longer
-    ships (see :func:`~.install_driver_retire.retire_earlier_names`). Each
-    install entry is then applied in the manifest's order. A target is copied to
-    ``~/.apothem/backups/`` before it is replaced or swept.
+    What the last install wrote and this one does not is removed first (see
+    :func:`~.install_driver_retire.retire_left_over`). Each install entry is
+    then applied in the manifest's order. A target is copied to
+    ``~/.apothem/backups/`` before it is replaced or removed.
 
     The harness's ledger is opened for writing before the first write, so an
     install that could not be recorded stops with nothing written. While a test
@@ -477,19 +474,7 @@ def run_install(
                 raise_on_error(harness_name, results)
                 pending.clear()
             results.extend(
-                sweep_stale(
-                    rules.stale_sweep,
-                    root,
-                    harness_name=harness_name,
-                    allowed_root=write_root,
-                    preserve=_preserved_paths(root),
-                    protect=_protected_targets(
-                        rules, harness_root=harness_root, project_root=project_root
-                    ),
-                )
-            )
-            results.extend(
-                retire_earlier_names(
+                retire_left_over(
                     rules,
                     harness_name=harness_name,
                     harness_root=harness_root,

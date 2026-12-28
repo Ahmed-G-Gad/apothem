@@ -80,25 +80,24 @@ def test_every_registered_mode_is_installable_and_labelled() -> None:
 
 def test_rows_keep_the_renderers_and_target_names_they_always_had() -> None:
     expected = {
-        "codex_agents": (converters._codex_agent_text, "toml", True),
-        "gemini_agents": (converters._gemini_agent_text, None, False),
-        "opencode_agents": (converters._opencode_agent_text, None, False),
-        "qwen_agents": (converters._qwen_agent_text, None, False),
-        "antigravity_agents": (converters._antigravity_agent_text, None, False),
-        "claude_agents": (claude_agent_text, None, False),
-        "codebuddy_agents": (codebuddy_agent_text, None, False),
-        "trae_agents": (trae_agent_text, None, False),
-        "copilot_agents": (copilot_agent_text, "agent.md", False),
-        "grok_build_agents": (grok_build_agent_text, None, False),
-        "kimi_agents": (kimi_agent_text, None, False),
-        "devin_agents": (devin_agent_text, None, False),
-        "kiro_agents": (kiro_agent_text, None, False),
+        "codex_agents": (converters._codex_agent_text, "toml"),
+        "gemini_agents": (converters._gemini_agent_text, None),
+        "opencode_agents": (converters._opencode_agent_text, None),
+        "qwen_agents": (converters._qwen_agent_text, None),
+        "antigravity_agents": (converters._antigravity_agent_text, None),
+        "claude_agents": (claude_agent_text, None),
+        "codebuddy_agents": (codebuddy_agent_text, None),
+        "trae_agents": (trae_agent_text, None),
+        "copilot_agents": (copilot_agent_text, "agent.md"),
+        "grok_build_agents": (grok_build_agent_text, None),
+        "kimi_agents": (kimi_agent_text, None),
+        "devin_agents": (devin_agent_text, None),
+        "kiro_agents": (kiro_agent_text, None),
     }
-    for mode, (renderer, extension, stale) in expected.items():
+    for mode, (renderer, extension) in expected.items():
         emitter = AGENT_EMITTERS[mode]
         assert emitter.renderer is renderer, mode
         assert emitter.target_extension == extension, mode
-        assert emitter.remove_stale_markdown is stale, mode
         assert emitter.exclude == _HELD_BACK.get(mode, frozenset()), mode
 
 
@@ -128,7 +127,6 @@ def _register(
     monkeypatch: pytest.MonkeyPatch,
     *,
     target_extension: str | None = None,
-    remove_stale_markdown: bool = False,
     exclude: frozenset[str] = frozenset(),
 ) -> tuple[AgentEmitter, InstallEntry]:
     """Register an agent writer for the test; return it and an entry that uses it."""
@@ -136,7 +134,6 @@ def _register(
         "probe_agents",
         lambda path: f"native {path.stem}\n",
         target_extension=target_extension,
-        remove_stale_markdown=remove_stale_markdown,
         exclude=exclude,
     )
     monkeypatch.setitem(AGENT_EMITTERS, emitter.mode, emitter)
@@ -155,7 +152,7 @@ def test_a_registered_mode_installs_through_the_dispatcher(
 ) -> None:
     _, entry = _register(monkeypatch, target_extension="agent.md")
     cohort.mkdir()
-    rules = HarnessRules(install=[entry], exclude=[], stale_sweep=[])
+    rules = HarnessRules(install=[entry], exclude=[])
 
     results = install_driver._dispatch_install_entry(
         entry,
@@ -191,7 +188,7 @@ def test_exclude_holds_an_agent_back_everywhere_the_mode_is_read(
     )
     assert sorted(p.name for p in listed) == ["alpha.agent.md", "gamma.agent.md"]
 
-    rules = HarnessRules(install=[entry], exclude=[], stale_sweep=[])
+    rules = HarnessRules(install=[entry], exclude=[])
     preview = planvalidation._dry_run_results(
         rules,
         root=cohort,
@@ -202,40 +199,3 @@ def test_exclude_holds_an_agent_back_everywhere_the_mode_is_read(
     )
     entry_outcomes = [r.outcome for r in preview if r.operation == "probe_agents"]
     assert entry_outcomes == ["unchanged"], "the preview counted a held agent"
-
-
-def test_stale_markdown_is_retired_only_where_the_row_asks_for_it(
-    cohort: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    emitter, entry = _register(
-        monkeypatch, target_extension="toml", remove_stale_markdown=True
-    )
-    out = cohort / ".probe" / "agents"
-    out.mkdir(parents=True)
-    (out / "alpha.md").write_text("earlier layout\n", encoding="utf-8")
-
-    apply_agent_emitter(emitter, entry, project_root=cohort, harness_name="probe")
-    assert not (out / "alpha.md").exists()
-    assert (out / "alpha.toml").is_file()
-
-    # Nothing differs now, so the preview is quiet ...
-    rules = HarnessRules(install=[entry], exclude=[], stale_sweep=[])
-
-    def outcomes() -> list[str]:
-        return [
-            r.outcome
-            for r in planvalidation._dry_run_results(
-                rules,
-                root=cohort,
-                harness_root=None,
-                project_root=cohort,
-                harness_name="probe",
-                profile_body=None,
-            )
-            if r.operation == "probe_agents"
-        ]
-
-    assert outcomes() == ["unchanged"]
-    # ... until an earlier ``.md`` reappears: the install would remove it.
-    (out / "alpha.md").write_text("earlier layout\n", encoding="utf-8")
-    assert outcomes() == ["updated"]

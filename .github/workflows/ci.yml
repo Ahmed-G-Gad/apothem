@@ -756,15 +756,6 @@ jobs:
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-pip.txt
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-dev.txt
           python -m pip install --no-deps -e .
-      - name: Check template digests against every release tag
-        # An unedited copy of an earlier release's plain-text template is
-        # removed on uninstall only while the manifest lists its digest. The
-        # test job's checkout is shallow and has no tags, so only the pinned
-        # latest release is checked there; this job has every tag, so it
-        # verifies the pin against its tag and fails once a newer release
-        # exists, which is the cue to refresh the pin in
-        # tests/unit/test_template_digests.py.
-        run: python -m pytest tests/unit/test_template_digests.py -n 0 -p no:cacheprovider
       - name: Check pip-pin single-source coherence
         # The pip pin (CVE-2026-13346) is single-sourced in the hash-locked
         # scripts/ci/requirements-ci-pip.txt; this gate fails if that file

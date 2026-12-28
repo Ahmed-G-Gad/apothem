@@ -335,13 +335,6 @@
   `<project>/.kimi-code/.apothem/support/` subtree and are referenced from the
   `AGENTS.md` anchor. They are never written into `.agents/` or other
   vendor-read directories.
-- Migration: an install from before 2026-10-24 held skills at
-  `<project>/.kimi-code/.apothem/support/skills/`, and every release from v1.0.1
-  to v1.4.0 held the agents at `<project>/.kimi-code/.apothem/support/agents/`.
-  Both paths are in the manifest's `stale-sweep` list: an update removes them
-  (after a backup) and writes the native directories, and an uninstall removes
-  them too, so each skill and each agent is present once and no orphan copy of
-  the agents stays in the support tree.
 - Web fetch (`web_fetch` = **yes**): Kimi Code ships built-in `FetchURL`
   (returns a page's body text) and `WebSearch` tools, both auto-allowed, backed
   by the `moonshot_fetch` and `moonshot_search` services in `config.toml`

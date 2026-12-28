@@ -34,7 +34,7 @@ def test_every_install_entry_mode_has_an_explicit_label() -> None:
         ("command_skills", "Install skills"),
         ("codex_agents", "Install agents"),
         ("gemini_commands", "Install commands"),
-        ("sweep_stale", "Prune stale files"),
+        ("keep", "Leave in place"),
         ("capability_projection", "Not supported"),
     ],
 )
@@ -53,22 +53,18 @@ def test_operation_label_empty_is_safe() -> None:
 
 
 @pytest.mark.parametrize(
-    ("operation", "outcome", "expected"),
+    ("outcome", "expected"),
     [
-        ("write_text", "skipped", "would write"),
-        ("merge_tree_entries", "skipped", "would write"),
-        ("command_skills", "skipped", "would write"),
-        ("sweep_stale", "skipped", "would remove"),
-        ("sweep_stale", "unchanged", "no change"),
-        ("write_text", "unchanged", "no change"),
-        ("write_text", "created", "would create"),
-        ("write_text", "updated", "would update"),
-        ("write_text", "error", "error"),
-        ("capability_projection", "warning", "warning"),
+        ("skipped", "would write"),
+        ("unchanged", "no change"),
+        ("created", "would create"),
+        ("updated", "would update"),
+        ("error", "error"),
+        ("warning", "warning"),
     ],
 )
-def test_preview_status_dry_run(operation: str, outcome: str, expected: str) -> None:
-    assert preview_status(operation, outcome, dry_run=True) == expected
+def test_preview_status_dry_run(outcome: str, expected: str) -> None:
+    assert preview_status(outcome, dry_run=True) == expected
 
 
 @pytest.mark.parametrize(
@@ -76,4 +72,4 @@ def test_preview_status_dry_run(operation: str, outcome: str, expected: str) -> 
 )
 def test_preview_status_real_run_passes_outcome_through(outcome: str) -> None:
     """Outside a dry run the raw outcome is already coherent — return it verbatim."""
-    assert preview_status("write_text", outcome, dry_run=False) == outcome
+    assert preview_status(outcome, dry_run=False) == outcome

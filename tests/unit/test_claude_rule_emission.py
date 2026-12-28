@@ -3,8 +3,8 @@
 
 Two properties of the ``claude_rules`` emission are pinned here: the copy drops
 the closing ``## Bindings`` section (maintainer text that would otherwise load
-into every session) and keeps everything else, and a reinstall over the files
-an earlier release wrote leaves nothing stale. Platform-neutral on purpose: the
+into every session) and keeps everything else, and an install over the source
+files as they are leaves nothing of them behind. Platform-neutral on purpose: the
 end-to-end test in ``test_claude_rules_paths.py`` runs only on POSIX.
 """
 
@@ -278,26 +278,10 @@ def test_every_companion_is_still_named_in_its_parents_claude_copy() -> None:
     )
 
 
-# Migration: a reinstall over what an earlier release wrote
+# An install over the source files as they are
 
 
-def _earlier_release_text(source: Path) -> str:
-    """Render *source* as the release before this one did.
-
-    The whole file, Bindings included, with a ``paths:`` list added only for a
-    rule that had a ``pathFilter`` (the always-on rules were copied verbatim).
-    """
-    text = source.read_text(encoding="utf-8")
-    path_filter = (field_value(source, "pathFilter") or "").strip()
-    if not path_filter:
-        return text
-    end = text.index("\n---\n", 4)
-    globs = [item.strip() for item in path_filter.split(",") if item.strip()]
-    paths = "paths:\n" + "".join(f'  - "{glob}"\n' for glob in globs)
-    return text[: end + 1] + paths + text[end + 1 :]
-
-
-def test_a_reinstall_over_earlier_copies_leaves_nothing_stale(
+def test_an_install_over_the_source_files_leaves_nothing_of_them(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     backups = tmp_path / "backups"
@@ -307,7 +291,7 @@ def test_a_reinstall_over_earlier_copies_leaves_nothing_stale(
     rules.mkdir(parents=True)
     for source in _SHIPPED:
         (rules / source.name).write_text(
-            _earlier_release_text(source), encoding="utf-8", newline="\n"
+            source.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
         )
     operator = rules / "my-own-rule.md"
     operator.write_text("# Mine\n\nKeep me.\n", encoding="utf-8")
@@ -334,9 +318,8 @@ def test_a_reinstall_over_earlier_copies_leaves_nothing_stale(
     saved = {p.name: p for p in backups.rglob("*.md")}
     assert updated <= set(saved)
     for name in sorted(updated)[:5]:
-        assert saved[name].read_text(encoding="utf-8") == _earlier_release_text(
-            _RULES / name
-        )
+        source = _RULES / name
+        assert saved[name].read_text("utf-8") == source.read_text("utf-8")
 
 
 def test_a_second_install_changes_nothing(

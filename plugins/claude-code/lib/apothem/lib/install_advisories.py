@@ -1922,7 +1922,7 @@ def _written_variables(root: Path, target: Path) -> dict[str, list[str]]:
 
     owned = prior_ownership("opencode", root, target)
     found: dict[str, list[str]] = {}
-    for entry in owned if isinstance(owned, tuple) else ():
+    for entry in owned:
         where = entry.path
         if len(where) < 2 or where[0] != "mcp":
             continue

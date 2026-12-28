@@ -28,7 +28,7 @@ from tests._shared.claude_bare_layout import use_bare_claude_layout
 
 @pytest.fixture(autouse=True)
 def _bare_layout(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Bare skill and agent folders under ~/.claude, as earlier releases wrote.
+    # Bare skill and agent folders under ~/.claude, next to the user's own.
     use_bare_claude_layout(monkeypatch)
 
 

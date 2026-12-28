@@ -1,10 +1,8 @@
 """A rollback puts back what the update it reverses removed.
 
-An update takes out what an earlier release wrote and this one does not. The
+An update takes out what the last install wrote and this one does not. The
 install record lists each such path under ``removed`` with its backup, apart
-from ``targets`` (what is installed), and ``rollback_install`` restores it. A
-record from release 2.0.0 or earlier has no ``removed`` list, so the paths are
-worked out from the install before it and the backup set of the pass.
+from ``targets`` (what is installed), and ``rollback_install`` restores it.
 """
 
 from __future__ import annotations
@@ -13,14 +11,13 @@ import dataclasses
 import hashlib
 import json
 import shutil
-import time
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
 from apothem.cli import main
-from apothem.harnesses._shared import install_driver, install_driver_retire
+from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver_retention import apply_retention
 from apothem.harnesses._shared.install_driver_reversal import (
     LEFT_IN_PLACE,
@@ -30,19 +27,16 @@ from apothem.lib import install_ledger
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
 _HARNESS = "codex"
-_SKILL = "retired-skill"
-_AGENT = "retired-agent"
-_RULE = "retired-rule.md"
+_SKILL = "extra-skill"
+_AGENT = "extra-agent"
+_RULE = "extra-rule.md"
 
 
 @pytest.fixture
-def earlier_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Return an earlier release's source: it ships a skill, agent and rule more.
-
-    The list of retired names has the three, as the current release's would.
-    """
+def larger_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return a source tree with a skill, an agent and a rule more."""
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", tmp_path / "backups")
-    source = tmp_path / "earlier" / "apothem"
+    source = tmp_path / "larger" / "apothem"
     shutil.copytree(
         install_driver.APOTHEM_SRC,
         source,
@@ -51,29 +45,25 @@ def earlier_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     skill = source / "skills" / _SKILL
     (skill / "scripts").mkdir(parents=True)
     (skill / "SKILL.md").write_text(
-        f"---\nname: {_SKILL}\ndescription: Old skill.\n---\nold\n", encoding="utf-8"
+        f"---\nname: {_SKILL}\ndescription: Extra skill.\n---\nextra\n",
+        encoding="utf-8",
     )
     (skill / "scripts" / "run.sh").write_text("#!/bin/sh\n", encoding="utf-8")
     (source / "agents" / f"{_AGENT}.md").write_text(
-        f"---\nname: {_AGENT}\ndescription: Old agent.\n---\nold\n", encoding="utf-8"
+        f"---\nname: {_AGENT}\ndescription: Extra agent.\n---\nextra\n",
+        encoding="utf-8",
     )
     (source / "rules" / _RULE).write_text(
-        "---\ndescription: Old rule.\n---\nold\n", encoding="utf-8"
+        "---\ndescription: Extra rule.\n---\nextra\n", encoding="utf-8"
     )
-    retired = {
-        "skills": (_SKILL,),
-        "agents": (f"{_AGENT}.md",),
-        "rules": (_RULE,),
-    }
-    monkeypatch.setattr(install_driver_retire, "load_retired_names", lambda: retired)
     return source
 
 
 @pytest.fixture
-def root(earlier_source: Path) -> Path:
-    """Return a Codex root an earlier release installed, one update from now."""
+def root(larger_source: Path) -> Path:
+    """Return a Codex root installed from the larger tree, one update from now."""
     base = Path.home() / ".codex"
-    _install(base, source=earlier_source)
+    _install(base, source=larger_source)
     return base
 
 
@@ -120,27 +110,11 @@ def _current(base: Path) -> LedgerRecord:
     return record
 
 
-def _forget_removed(harness: str = _HARNESS) -> None:
-    """Rewrite the ledger as release 2.0.0 wrote it: no ``removed`` list."""
-    path = install_ledger.ledger_path(harness)
-    lines = [json.loads(line) for line in path.read_text("utf-8").splitlines()]
-    for line in lines:
-        line.pop("removed", None)
-    path.write_text(
-        "".join(json.dumps(line, sort_keys=True) + "\n" for line in lines), "utf-8"
-    )
-
-
-@pytest.mark.parametrize("recorded", [True, False], ids=["recorded", "from-2.0.0"])
-def test_a_rollback_restores_what_the_update_removed(
-    root: Path, recorded: bool
-) -> None:
+def test_a_rollback_restores_what_the_update_removed(root: Path) -> None:
     before = _snapshot()
     _install(root)
     for path in _removed_paths(root):
         assert not path.exists(), path
-    if not recorded:
-        _forget_removed()
 
     result = CliRunner().invoke(
         main, ["rollback", "--harness", "codex", "--yes", "--json"]
@@ -244,20 +218,6 @@ def test_a_skill_the_user_made_at_the_path_since_is_not_mixed(root: Path) -> Non
     assert [r.path for r in results if LEFT_IN_PLACE in r.detail] == [str(skill)]
 
 
-def test_a_2_0_0_record_with_no_backup_says_what_did_not_come_back(root: Path) -> None:
-    _install(root)
-    agent = _removed_paths(root)[1]
-    lost = next(t for t in _current(root).removed or () if t.path == str(agent))
-    Path(str(lost.backup_ref)).unlink()
-    _forget_removed()
-
-    result = CliRunner().invoke(main, ["rollback", "--harness", "codex", "--yes"])
-
-    assert result.exit_code == 0, result.output
-    assert "not restored" in result.output.replace("\n", " ")
-    assert agent.name in result.output.replace("\n", "")
-
-
 def test_retention_keeps_a_backup_set_only_a_removal_references(root: Path) -> None:
     _install(root)
     record = _current(root)
@@ -282,7 +242,7 @@ def test_the_removed_list_round_trips_and_moves_with_the_root(tmp_path: Path) ->
     old, new = tmp_path / "old", tmp_path / "new"
     gone = LedgerTarget(
         path=str(old / "agents" / "a.md"),
-        mode="retire_entry",
+        mode="retire_member",
         ownership_class="apothem-owned",
         backup_ref=str(tmp_path / "backups" / "a.md"),
     )
@@ -345,11 +305,11 @@ def _rollback(harness: str, project: Path) -> str:
 
 
 def test_a_skill_two_tools_share_comes_back_and_goes_with_the_last(
-    root: Path, earlier_source: Path, tmp_path: Path
+    root: Path, larger_source: Path, tmp_path: Path
 ) -> None:
     project = tmp_path / "project"
     project.mkdir()
-    _install(project, "windsurf", project=True, source=earlier_source)
+    _install(project, "windsurf", project=True, source=larger_source)
     skill = _removed_paths(root)[0]
     _install(root)
     assert skill.is_dir()  # the other tool still lists it
@@ -365,25 +325,3 @@ def test_a_skill_two_tools_share_comes_back_and_goes_with_the_last(
     assert skill.is_dir()
     _rollback("windsurf", project)
     assert not skill.exists()
-
-
-def test_an_old_record_does_not_take_another_projects_backup(
-    earlier_source: Path, tmp_path: Path
-) -> None:
-    first, second = tmp_path / "first", tmp_path / "second"
-    for project in (first, second):
-        project.mkdir()
-        _install(project, "github_copilot", project=True, source=earlier_source)
-    agent = first / ".github" / "agents" / f"{_AGENT}.agent.md"
-    agent.unlink()  # by hand, so the update of this project has no backup of it
-    # A backup folder is stamped to the second. The repeat pass, a second after
-    # the update of the other project, is what dates that project's backup.
-    for project in (second, second, first):
-        _install(project, "github_copilot", project=True)
-        time.sleep(1.1)
-    _forget_removed("github_copilot")
-
-    output = _rollback("github-copilot", first)
-
-    assert not agent.exists()
-    assert "not restored" in output

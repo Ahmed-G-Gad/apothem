@@ -2,24 +2,12 @@
 title: "नया हार्नेस अडैप्टर लिखना"
 description: "नया Apothem हार्नेस अडैप्टर लिखने और प्रकाशित करने की रनबुक।"
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 अडैप्टर काम करने लगे, तब नए हार्नेस के पुल रिक्वेस्ट में क्या होना चाहिए। पहले [हार्नेस अडैप्टर लिखना](/docs/examples/authoring-a-harness-adapter) के अनुसार अडैप्टर लिखें।
 
-## 1. पहले वाले टेम्पलेट का टेक्स्ट दर्ज करें
-
-यह सिर्फ़ तब लागू है जब अडैप्टर `mode: write_text` और `ownership_class: operator-owned` के साथ सादे टेक्स्ट का टेम्पलेट (JSON या YAML नहीं) इंस्टॉल करता है। `uninstall` ऐसी फ़ाइल सिर्फ़ तब हटाता है जब वह Apothem के भेजे किसी टेम्पलेट की बिना संपादन वाली प्रति हो।
-
-रिलीज़ के बाद टेम्पलेट बदलें, तो उसी बदलाव में पिछले टेक्स्ट का SHA-256 digest मैनिफ़ेस्ट प्रविष्टि की `earlier_digests` सूची में जोड़ें। वरना `uninstall` पिछली रिलीज़ की लिखी हर बिना संपादन वाली प्रति को छोड़ देता है।
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-टेम्पलेट में कोई `${...}` पाथ टोकन नहीं होना चाहिए। जब साथ आने वाले किसी टेम्पलेट का हिसाब न हो, तो `tests/unit/test_template_digests.py` विफल होता है।
-
-## 2. हार्नेस पेज लिखें
+## 1. हार्नेस पेज लिखें
 
 `site/content/docs/harnesses/<slug>.mdx` बनाएँ। किसी मौजूदा पेज को नमूना मानें और ये बातें बताएँ:
 
@@ -29,7 +17,7 @@ git show <latest release tag>:<template path> | sha256sum
 - अनुरूपता गेट क्या जाँचता है
 - समस्या निवारण की एक तालिका
 
-## 3. इसे परखें
+## 2. इसे परखें
 
 `tests/unit/test_<slug>_adapter.py` में कम से कम यह जाँचें कि इंस्टॉल अपेक्षित फ़ाइलें बनाता है, उसके बाद `verify` पास होता है, और अनइंस्टॉल उन्हें हटाता है और उपयोगकर्ता का अपना टेक्स्ट रखता है। `tests/integration/` के जीवन-चक्र टेस्ट अडैप्टर को रजिस्ट्री से खुद उठा लेते हैं।
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. Pull request खोलें
+## 3. Pull request खोलें
 
 - [ ] [डेवलपर गाइड की तालिका](/docs/developer-guide#add-or-change-a-harness-adapter) की हर फ़ाइल, जिनमें `HARNESS_REGISTRY` की पंक्ति, एक से बढ़ाया गया `SUPPORTED_HARNESS_COUNT`, presence प्रविष्टि और `harnessId` मान शामिल हैं
 - [ ] `pyproject.toml` में एंट्री पॉइंट

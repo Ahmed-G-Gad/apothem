@@ -14,11 +14,11 @@ from apothem.lib.harness_materializer import (
     split_bom,
 )
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget, OwnedEntry
-from apothem.lib.propagation import text_digest
 
 from .install_driver_backup import _guarded_unlink, backup_existing, write_bytes_safely
 from .install_driver_blockfiles import without_block
 from .install_driver_blocks import sentinel_refusal
+from .install_driver_digests import file_digest
 from .install_driver_jsonmerge import (
     _leading_comment_block,
     _LossyRewriteError,
@@ -207,48 +207,31 @@ def _remove_apothem_values(
     return result
 
 
-def _drop_owned_top_keys(
-    operator: dict[str, object], apothem_keys: frozenset[str]
-) -> dict[str, object]:
-    """Drop the *apothem_keys* top-level keys Apothem fully owns from *user*.
-
-    Profile-derived materializer keys (hermes ``auxiliary``, qwen ``mcpServers``)
-    carry user-data-shaped values the empty-profile template cannot
-    reproduce, so the structured value match never recognizes them. The adapter
-    declares the top-level namespaces it fully owns; those are removed wholesale
-    here, while every other user key flows on to the value-level recursion.
-    """
-    return {key: value for key, value in operator.items() if key not in apothem_keys}
-
-
 def _strip_apothem_json(
     operator_text: str,
     template_text: str,
     *,
-    apothem_keys: frozenset[str] = frozenset(),
     harness_root: Path | None = None,
-    retired: tuple[OwnedEntry, ...] = (),
+    moved: tuple[OwnedEntry, ...] = (),
     project_scope: bool = False,
 ) -> str | None:
     """Return *operator_text* JSON with Apothem's *template_text* keys removed.
 
-    Parses both documents, removes Apothem's recursive contribution (plus any
-    *apothem_keys* top-level namespaces Apothem fully owns, and any *retired*
-    entry an earlier release wrote, while it still holds that release's value),
-    and re-dumps the user remainder. Returns ``None`` when the remainder is
-    an empty object (the file became Apothem-only and the caller should delete
-    it). Returns the user text unchanged when either side is unparseable
-    JSON (never destroy content the merge inverse cannot reason about).
+    Parses both documents, removes the entries of Apothem's that were *moved*
+    elsewhere, while each still holds its value, then Apothem's recursive
+    contribution, and re-dumps the user remainder. Returns ``None`` when the
+    remainder is an empty object (the file became Apothem-only and the caller
+    should delete it). Returns the user text unchanged when either side is
+    unparseable JSON (never destroy content the merge inverse cannot reason
+    about).
     """
     try:
         operator = json.loads(operator_text)
         template = json.loads(template_text)
     except json.JSONDecodeError:
         return operator_text
-    if isinstance(operator, dict) and retired:
-        operator = strip_owned(operator, retired)
-    if isinstance(operator, dict) and apothem_keys:
-        operator = _drop_owned_top_keys(operator, apothem_keys)
+    if isinstance(operator, dict) and moved:
+        operator = strip_owned(operator, moved)
     reduced = _remove_apothem_values(
         operator, template, harness_root=harness_root, project_scope=project_scope
     )
@@ -263,23 +246,19 @@ def _strip_apothem_yaml(
     operator_text: str,
     template_text: str,
     *,
-    apothem_keys: frozenset[str] = frozenset(),
     harness_root: Path | None = None,
-    retired: tuple[OwnedEntry, ...] = (),
+    moved: tuple[OwnedEntry, ...] = (),
     project_scope: bool = False,
 ) -> str | None:
     """Return *operator_text* YAML with Apothem's *template_text* keys removed.
 
-    The YAML mirror of :func:`_strip_apothem_json`: parse both documents, remove
-    Apothem's recursive contribution (plus any *apothem_keys* top-level
-    namespaces Apothem fully owns, and any *retired* entry an earlier release
-    wrote, while it still holds that release's value), re-dump the user
-    remainder. Returns
-    ``None`` when the remainder is empty (delete) and the user text unchanged
-    when either side is unparseable (never destroy what the inverse cannot map).
-    PyYAML round-trips values, not comments, so a managed header comment is not
-    reproduced — user value keys are what survive. *retired* entries are
-    removed first, as in :func:`_strip_apothem_json`.
+    The YAML mirror of :func:`_strip_apothem_json`: parse both documents,
+    remove the *moved* entries, then Apothem's recursive contribution, re-dump
+    the user remainder. Returns ``None`` when the remainder is empty (delete)
+    and the user text unchanged when either side is unparseable (never destroy
+    what the inverse cannot map). PyYAML round-trips values, not comments, so a
+    managed header comment is not reproduced — user value keys are what
+    survive.
     """
     try:
         operator = yaml.safe_load(operator_text)
@@ -296,11 +275,9 @@ def _strip_apothem_yaml(
         return None if not operator_text.strip() else operator_text
     if not isinstance(operator, dict):
         return operator_text
-    if retired:
-        stripped = strip_owned(operator, retired)
+    if moved:
+        stripped = strip_owned(operator, moved)
         operator = stripped if isinstance(stripped, dict) else operator
-    if apothem_keys:
-        operator = _drop_owned_top_keys(operator, apothem_keys)
     template_dict = template if isinstance(template, dict) else {}
     reduced = _remove_apothem_values(
         operator, template_dict, harness_root=harness_root, project_scope=project_scope
@@ -313,32 +290,21 @@ def _strip_apothem_yaml(
 
 
 def _plain_file_remainder(
-    existing: str,
-    template_text: str,
-    *,
-    earlier_digests: tuple[str, ...],
-    recorded: LedgerTarget | None,
+    target: Path, existing: str, template_text: str, *, recorded: LedgerTarget | None
 ) -> str | None:
     """Return what stays of a plain operator-owned file: ``None`` deletes it.
 
-    Only a file Apothem created is deleted, and only while it is still an
-    unedited template: an exact copy of the rendered *template_text*, or a copy
-    whose digest (see :func:`apothem.lib.propagation.text_digest`) is one an
-    earlier release shipped (*earlier_digests*). Anything else is the
-    user's and stays whole.
-
-    An earlier release's copy needs an install record that does not say the
-    user placed it: with no record (never installed here, already
-    uninstalled, or a lost ledger) nothing shows Apothem wrote that copy, so it
-    stays. An exact copy of the current template is still deleted without a
-    record, as before.
+    Only a file Apothem created is deleted, and only while nobody edited it: it
+    is an exact copy of the rendered *template_text*, or it still has the
+    checksum the install recorded for it. Anything else is the user's and stays
+    whole. An exact copy of the template is deleted without a record too.
     """
     if recorded is not None and recorded.created is False:
         return existing
     if existing == template_text:
         return None
-    if recorded is not None and text_digest(existing) in earlier_digests:
-        return None
+    if recorded is not None and recorded.digest is not None:
+        return None if file_digest(target) == recorded.digest else existing
     return existing
 
 
@@ -350,10 +316,7 @@ def _surgical_remove_from_target(
     install_root: Path,
     harness_name: str,
     allowed_root: Path,
-    apothem_keys: frozenset[str] = frozenset(),
     recorded: LedgerTarget | None = None,
-    retired: tuple[OwnedEntry, ...] = (),
-    earlier_digests: tuple[str, ...] = (),
     project_scope: bool = False,
     unrecorded: tuple[OwnedEntry, ...] = (),
 ) -> MaterializationResult | None:
@@ -372,12 +335,10 @@ def _surgical_remove_from_target(
       another pair after it).
     - ``.json`` / ``.yaml`` / ``.yml`` targets: remove only Apothem's keys/hooks
       via the recursive structured stripper (user-added/overridden keys
-      survive), plus any *apothem_keys* top-level namespaces Apothem fully owns;
-      delete when the remainder is empty, else atomic-rewrite.
-    - Any other suffix: delete when Apothem created the file and its content
-      still equals the rendered template or a copy an earlier release shipped
-      (one of *earlier_digests*); otherwise leave it in place (never destroy
-      unrecognized user content) — the backup already captured it.
+      survive); delete when the remainder is empty, else atomic-rewrite.
+    - Any other suffix: delete when Apothem created the file and nobody edited
+      it (see :func:`_plain_file_remainder`); otherwise leave it in place (never
+      destroy unrecognized user content) — the backup already captured it.
 
     When *recorded* (the target's entry in the current install record) carries
     the entries Apothem owns in a JSON / YAML target, exactly those are removed
@@ -385,11 +346,9 @@ def _surgical_remove_from_target(
     template: a user entry that happens to equal one of Apothem's own
     survives. A file Apothem did not create is never deleted.
 
-    *retired* lists entries an earlier release wrote at a location the adapter
-    no longer uses. When *recorded* predates ownership recording, they are
-    removed while they still hold that release's value, under the same rule an
-    update over such an install applies (see :func:`strip_owned`).
-    *unrecorded* takes their place when there is no install record at all.
+    *unrecorded* lists, when there is no install record, the entries of
+    Apothem's that were moved elsewhere in the file. They are removed while they
+    still hold Apothem's value (see :func:`strip_owned`).
 
     Returns ``None`` when *target* does not exist (nothing to remove). The
     *template_text* is the rendered Apothem template (path tokens already
@@ -464,28 +423,23 @@ def _surgical_remove_from_target(
         remainder = _strip_apothem_json(
             existing,
             template_text,
-            apothem_keys=apothem_keys,
             harness_root=install_root,
-            retired=retired if recorded is not None else unrecorded,
+            moved=unrecorded,
             project_scope=project_scope,
         )
     elif suffix in {".yaml", ".yml"}:
         remainder = _strip_apothem_yaml(
             existing,
             template_text,
-            apothem_keys=apothem_keys,
             harness_root=install_root,
-            retired=retired if recorded is not None else unrecorded,
+            moved=unrecorded,
             project_scope=project_scope,
         )
     else:
         # Unrecognized user content: only delete an unedited template copy
         # Apothem itself created (a user's own copy is left alone).
         remainder = _plain_file_remainder(
-            existing,
-            template_text,
-            earlier_digests=earlier_digests,
-            recorded=recorded,
+            target, existing, template_text, recorded=recorded
         )
     if remainder is None and suffix == ".json" and not _is_plain_json(existing):
         # Only Apothem's keys were left, but the file still carries the
@@ -530,8 +484,6 @@ def surgically_remove_materialized_config(
     install_root: Path,
     harness_name: str,
     allowed_root: Path | None = None,
-    apothem_keys: frozenset[str] = frozenset(),
-    retired: tuple[OwnedEntry, ...] = (),
     relocated: RelocatedFn | None = None,
 ) -> MaterializationResult | None:
     """Take Apothem's keys out of a native configuration an adapter renders.
@@ -548,12 +500,6 @@ def surgically_remove_materialized_config(
         install_root: The folder the harness is installed in.
         harness_name: The harness the backups are filed under.
         allowed_root: The folder no write may leave; None takes it from *install_root*.
-        apothem_keys: Top-level keys that are Apothem's whole, such as Hermes
-            ``auxiliary`` or Qwen ``mcpServers``. Their values come from the profile,
-            which an empty one cannot reproduce, so they are removed whatever they hold.
-        retired: Entries an earlier release wrote at a place the adapter does not use
-            now. For an install recorded before owned entries were, they are removed
-            while they still hold that release's value.
         relocated: Tells where the harness may have moved the entries that the record
             says Apothem owns. Those are removed too, while they hold the recorded
             value. Without an install record at this root it is asked with no entries,
@@ -564,8 +510,7 @@ def surgically_remove_materialized_config(
     """
     recorded = current_target(harness_name, install_root, target)
     # An install that recorded owning nothing here (``owned == ()``) is asked
-    # too, as :func:`adjust_prior` asks for it; only a record from before
-    # ownership tracking (``owned is None``) is not.
+    # too, as :func:`adjust_prior` asks for it.
     if relocated is not None and recorded is not None and recorded.owned is not None:
         moved = relocated(recorded.owned, _current_text(target))
         recorded = replace(recorded, owned=(*recorded.owned, *moved))
@@ -579,9 +524,7 @@ def surgically_remove_materialized_config(
         install_root=install_root,
         harness_name=harness_name,
         allowed_root=_write_boundary(allowed_root, install_root),
-        apothem_keys=apothem_keys,
         recorded=recorded,
-        retired=retired,
         unrecorded=unrecorded,
     )
 

@@ -1,10 +1,10 @@
 """Unit tests for the shared harness install driver.
 
 The driver at ``apothem.harnesses._shared.install_driver`` carries the
-propagation recipe every harness adapter delegates to. These tests
-exercise it directly — user-scope and project-scope round-trips,
-plan materialization, the stale-sweep primitive, and the error paths —
-so the consolidated logic is covered independently of any single adapter.
+propagation recipe every harness adapter delegates to. These tests exercise it
+directly — user-scope and project-scope round-trips, plan materialization and
+the error paths — so the consolidated logic is covered independently of any
+single adapter.
 """
 
 from __future__ import annotations
@@ -174,7 +174,6 @@ def test_run_install_validates_all_sources_before_first_write(
             ),
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "APOTHEM_SRC", package_root)
     monkeypatch.setattr(install_driver, "load_rules", lambda name: rules)
@@ -204,7 +203,6 @@ def test_run_install_rejects_target_traversal_before_first_write(
             )
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "APOTHEM_SRC", package_root)
     monkeypatch.setattr(install_driver, "load_rules", lambda name: rules)
@@ -306,41 +304,6 @@ def test_run_install_requires_a_root() -> None:
     """An install with neither root raises rather than guessing one."""
     with pytest.raises(ValueError, match="harness_root or project_root"):
         install_driver.run_install("grok_build")
-
-
-def test_sweep_stale_removes_dir_and_file(tmp_path: Path) -> None:
-    """The sweep removes stale dirs and files, ignoring absent ones."""
-    stale_dir = tmp_path / "olddir"
-    stale_dir.mkdir()
-    (stale_dir / "child").write_text("x", encoding="utf-8")
-    stale_file = tmp_path / "oldfile"
-    stale_file.write_text("y", encoding="utf-8")
-
-    install_driver.sweep_stale(["olddir", "oldfile", "absent"], tmp_path)
-
-    assert not stale_dir.exists()
-    assert not stale_file.exists()
-
-
-def test_sweep_stale_backs_up_removed_targets(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A named harness backs up each swept target before removal."""
-    backup_root = tmp_path / "backups"
-    monkeypatch.setattr(install_driver, "BACKUP_ROOT", backup_root)
-    stale_dir = tmp_path / "olddir"
-    stale_dir.mkdir()
-    (stale_dir / "child").write_text("x", encoding="utf-8")
-    stale_file = tmp_path / "oldfile"
-    stale_file.write_text("y", encoding="utf-8")
-
-    install_driver.sweep_stale(
-        ["olddir", "oldfile"], tmp_path, harness_name="claude_code"
-    )
-
-    assert (backup_root / next(backup_root.iterdir()).name / "claude_code").exists()
-    assert next(iter(backup_root.rglob("child"))).read_text(encoding="utf-8") == "x"
-    assert next(iter(backup_root.rglob("oldfile"))).read_text(encoding="utf-8") == "y"
 
 
 def test_write_text_safely_backs_up_before_overwrite(
@@ -813,7 +776,6 @@ def test_run_install_rejects_unknown_mode(
             InstallEntry(source="rules", target="${HARNESS_ROOT}/x", mode="bogus")
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "load_rules", lambda name: bogus)
     with pytest.raises(ValueError, match="unknown install entry mode"):
@@ -1192,7 +1154,7 @@ def test_antigravity_command_skill_note_points_to_plugin_support_tree(
 def test_apply_codex_agents_converts_markdown_to_toml(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Agents convert to TOML and the stale markdown copy is removed."""
+    """Agents convert to TOML."""
     fake_package_root = tmp_path / "package"
     agents_src = fake_package_root / "agents"
     agents_src.mkdir(parents=True)
@@ -1201,9 +1163,6 @@ def test_apply_codex_agents_converts_markdown_to_toml(
         encoding="utf-8",
     )
     monkeypatch.setattr(install_driver, "APOTHEM_SRC", fake_package_root)
-    stale_markdown = tmp_path / "agents" / "sample-agent.md"
-    stale_markdown.parent.mkdir(parents=True)
-    stale_markdown.write_text("stale", encoding="utf-8")
 
     install_driver.apply_codex_agents(
         InstallEntry(
@@ -1216,7 +1175,6 @@ def test_apply_codex_agents_converts_markdown_to_toml(
     )
 
     target = tmp_path / "agents" / "sample-agent.toml"
-    assert not stale_markdown.exists()
     text = target.read_text(encoding="utf-8")
     assert 'name = "sample_agent"' in text
     assert 'description = "Sample agent."' in text
@@ -1561,7 +1519,6 @@ def test_run_install_refuses_vendor_reserved_entry(
             )
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "load_rules", lambda name: rules)
     harness = tmp_path / "harness"
@@ -1590,7 +1547,6 @@ def test_dry_run_renders_diff_and_gate_for_operator_anchor(
             )
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "load_rules", lambda name: rules)
     harness = tmp_path / "harness"
@@ -1612,8 +1568,7 @@ def _dry_run_entry_outcomes(run: install_driver.MaterializationRun) -> set[str]:
     return {
         result.outcome
         for result in run.results
-        if result.operation
-        not in {"capability_projection", "data_surface", "sweep_stale"}
+        if result.operation not in {"capability_projection", "data_surface"}
     }
 
 
@@ -1663,7 +1618,6 @@ def test_dry_run_prospects_created_unchanged_updated_per_target(
             )
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "load_rules", lambda name: rules)
     harness = tmp_path / "harness"
@@ -1704,7 +1658,6 @@ def test_dry_run_operator_anchor_created_without_gate_on_fresh_target(
             )
         ],
         exclude=[],
-        stale_sweep=[],
     )
     monkeypatch.setattr(install_driver, "load_rules", lambda name: rules)
     harness = tmp_path / "harness"
@@ -1894,7 +1847,6 @@ def test_run_uninstall_without_a_record_keeps_every_child(
             )
         ],
         exclude=[],
-        stale_sweep=[],
     )
     fake_package_root = tmp_path / "package"
     commands_src = fake_package_root / "commands"

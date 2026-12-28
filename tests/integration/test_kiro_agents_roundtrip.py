@@ -149,9 +149,8 @@ def test_the_plan_names_the_project_agents_folder_only(tmp_path: Path) -> None:
     ]
 
 
-def test_manifest_has_no_stale_sweep_because_no_release_shipped_kiro_agents() -> None:
+def test_the_manifest_installs_agents_into_the_project_only() -> None:
     rules = propagation.load_manifest()["kiro"]
-    assert not rules.stale_sweep
     agents = [e for e in rules.install if e.source == "agents/"]
     assert [(e.mode, e.target, e.ownership_class) for e in agents] == [
         (_MODE, "${PROJECT_ROOT}/.kiro/agents/", "apothem-owned")
@@ -167,7 +166,7 @@ def test_install_update_verify_and_uninstall_round_trip(tmp_path: Path) -> None:
     agents.mkdir(parents=True)
     (agents / "quality-gate.md").write_text("operator quality-gate\n", encoding="utf-8")
     (agents / "my-agent.md").write_text("operator my-agent\n", encoding="utf-8")
-    (agents / "legacy.json").write_text('{"name": "legacy"}\n', encoding="utf-8")
+    (agents / "mine.json").write_text('{"name": "mine"}\n', encoding="utf-8")
 
     first = adapter.install({}, project=project)
     assert adapter.is_installed(project=project) is True
@@ -180,9 +179,7 @@ def test_install_update_verify_and_uninstall_round_trip(tmp_path: Path) -> None:
     assert (agents / "my-agent.md").read_text(encoding="utf-8") == (
         "operator my-agent\n"
     )
-    assert (agents / "legacy.json").read_text(encoding="utf-8") == (
-        '{"name": "legacy"}\n'
-    )
+    assert (agents / "mine.json").read_text(encoding="utf-8") == ('{"name": "mine"}\n')
     assert "operator" not in (agents / "quality-gate.md").read_text(encoding="utf-8")
 
     # An update over an unchanged install rewrites nothing.

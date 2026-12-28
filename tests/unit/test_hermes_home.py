@@ -23,7 +23,6 @@ from apothem.lib.hermes_home import (
     hermes_home_note,
     hermes_home_problem,
     hermes_home_source,
-    unread_hermes_home,
 )
 
 
@@ -50,7 +49,6 @@ def test_an_unset_or_blank_variable_gives_the_platform_default(
     expected = tmp_path / "local" / "hermes" if windows else tmp_path / ".hermes"
     assert hermes_home(tmp_path) == expected
     assert "HERMES_HOME is not set" in hermes_home_source()
-    assert unread_hermes_home(tmp_path) == (tmp_path / ".hermes" if windows else None)
 
 
 @pytest.mark.parametrize("platform", ["win32"], indirect=True)
@@ -75,7 +73,6 @@ def test_a_set_variable_wins_on_every_platform(
 
     assert hermes_home(tmp_path) == tmp_path / "team"
     assert hermes_home_source() == "set by HERMES_HOME"
-    assert unread_hermes_home(tmp_path) is None
 
 
 def test_a_bare_tilde_is_the_home(
@@ -148,20 +145,15 @@ def test_the_adapter_writes_config_yaml_in_that_folder(
     assert HermesAdapter().output_path == tmp_path / "team" / "config.yaml"
 
 
-def test_the_uninstall_question_names_each_folder_it_cleans(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+def test_the_uninstall_question_names_the_file_it_cleans(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from apothem.cli import _cmd_uninstall
-    from apothem.harnesses.hermes import uninstall as hermes_uninstall
 
     home = Path.home() / "hermes-home"
-    old = Path.home() / ".hermes"
     monkeypatch.setenv("HERMES_HOME", str(home))
-    HermesAdapter().install({})
     adapter = HermesAdapter()
-    assert adapter.uninstall_paths() == [home / "config.yaml"]
-
-    monkeypatch.setattr(hermes_uninstall, "recorded_unread_install", lambda _root: old)
+    adapter.install({})
     questions: list[str] = []
 
     def decline(question: str, *, abort: bool) -> None:
@@ -174,8 +166,5 @@ def test_the_uninstall_question_names_each_folder_it_cleans(
             "hermes", adapter, adapter.output_path, yes=False
         )
 
-    assert questions == [
-        f"Remove hermes configuration at {home / 'config.yaml'} and "
-        f"{old / 'config.yaml'}?"
-    ]
+    assert questions == [f"Remove hermes configuration at {home / 'config.yaml'}?"]
     assert (home / "config.yaml").is_file()

@@ -36,7 +36,7 @@ from jsonschema.exceptions import ValidationError
 
 from apothem.lib.claude_agent_mcp import normalize_grants
 from apothem.lib.error_text import error_text
-from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, current_harness_id
+from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS
 from apothem.schemas import profile_schema_path
 
 DEFAULT_PROFILE_PATH = Path("~/.config/apothem/profile.yaml")
@@ -1135,82 +1135,6 @@ def _document_shape_problem(document: object) -> str | None:
     return None
 
 
-def _current_harness_names(profile: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Return *profile* with each earlier harness name read as its current id.
-
-    A ``harnesses`` key or an ``exclude_harnesses`` item that names a harness
-    by a name an earlier release used (see
-    :func:`apothem.lib.harness_registry.earlier_harness_ids`) is read as that
-    harness's public id. When the profile also holds the current id, its value
-    is kept and the earlier key's value is dropped; an excluded harness listed
-    under both names is listed once. Anything else, including a value of the
-    wrong type, is left for the schema to judge.
-    """
-    harnesses = profile.get("harnesses")
-    excluded = profile.get("exclude_harnesses")
-    renamed_harnesses = isinstance(harnesses, Mapping) and any(
-        isinstance(key, str) and current_harness_id(key) for key in harnesses
-    )
-    renamed_excluded = isinstance(excluded, list) and any(
-        isinstance(item, str) and current_harness_id(item) for item in excluded
-    )
-    if not renamed_harnesses and not renamed_excluded:
-        return profile
-    result = dict(profile)
-    if renamed_harnesses and isinstance(harnesses, Mapping):
-        current: dict[Any, Any] = {}
-        earlier: dict[str, Any] = {}
-        for key, value in harnesses.items():
-            target = current_harness_id(key) if isinstance(key, str) else None
-            if target is None:
-                current[key] = value
-            else:
-                earlier.setdefault(target, value)
-        for target, value in earlier.items():
-            current.setdefault(target, value)
-        result["harnesses"] = current
-    if renamed_excluded and isinstance(excluded, list):
-        items: list[object] = []
-        mapped: set[str] = set()
-        for item in excluded:
-            target = current_harness_id(item) if isinstance(item, str) else None
-            if target is None:
-                # The same id as an earlier name already gave: listed once.
-                if item not in mapped:
-                    items.append(item)
-            elif target not in items:
-                items.append(target)
-                mapped.add(target)
-        result["exclude_harnesses"] = items
-    return result
-
-
-def _current_assume_present(profile: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Return *profile* with ``install.assume_present`` read by current ids.
-
-    An item naming a harness by an earlier release's name is read as that
-    harness's public id, listed once; anything else is left for the schema.
-    """
-    install = profile.get("install")
-    items = install.get("assume_present") if isinstance(install, Mapping) else None
-    if not isinstance(items, list) or not any(
-        isinstance(item, str) and current_harness_id(item) for item in items
-    ):
-        return profile
-    renamed: list[object] = []
-    for item in items:
-        target = current_harness_id(item) if isinstance(item, str) else None
-        value = target if target is not None else item
-        if value not in renamed:
-            renamed.append(value)
-    result = dict(profile)
-    result["install"] = {
-        **cast("Mapping[str, Any]", install),
-        "assume_present": renamed,
-    }
-    return result
-
-
 def validate_profile(
     profile: Mapping[str, Any], *, profile_path: str | Path = "<memory>"
 ) -> CanonicalProfile:
@@ -1237,8 +1161,6 @@ def validate_profile(
         'Ada'
     """
     profile = migrate_profile(profile, profile_path=profile_path)
-    profile = _current_harness_names(profile)
-    profile = _current_assume_present(profile)
     schema = yaml.safe_load(profile_schema_path().read_text(encoding="utf-8"))
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     # Type-stable sort key: an error path mixes str mapping keys with int

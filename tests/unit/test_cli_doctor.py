@@ -865,8 +865,8 @@ def _fake_install(
     """Fake a GitHub Copilot project install whose hook file holds *entry*.
 
     *python_bin* is the interpreter the install record keeps; ``None`` is a
-    record from a release that kept none. *mode* is the hook file's install
-    mode: ``write_text`` for a settings file the hooks are merged into.
+    record that names none. *mode* is the hook file's install mode:
+    ``write_text`` for a settings file the hooks are merged into.
     """
     dispatcher = _dispatcher(tmp_path, "github-copilot")
     dispatcher.parent.mkdir(parents=True)
@@ -1079,8 +1079,8 @@ _GONE_PYTHON = '"{out}/removed/python" "{script}" --contract copilot'
             None,
             None,
             "unchecked",
-            "earlier Apothem that kept no interpreter",
-            id="a-record-that-kept-no-interpreter",
+            "the install record names no interpreter",
+            id="a-record-that-names-no-interpreter",
         ),
         pytest.param(
             _GONE_PYTHON,
@@ -1437,8 +1437,8 @@ def test_a_recorded_python_inside_the_project_names_itself_to_run_with(
 def test_doctor_names_an_install_recorded_without_checksums(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # A release before checksums recorded the hook files with none, and a hook
-    # subfolder as one folder; doctor says so instead of calling them foreign.
+    # A record can hold the hook files with no checksum, and a hook subfolder as
+    # one folder; doctor says so instead of calling them foreign.
     python = Path(sys.executable).as_posix()
     dispatcher = _dispatcher(tmp_path, "github-copilot")
     line = _DOUBLE.format(py=python, script=dispatcher.as_posix())
@@ -1459,7 +1459,7 @@ def test_doctor_names_an_install_recorded_without_checksums(
 
     assert hooks.argvs == []
     [unchecked] = hooks.unchecked
-    assert "installed by an earlier Apothem that kept no checksums" in unchecked
+    assert "have no checksum in the install record" in unchecked
 
 
 def test_the_summary_names_a_harness_with_unchecked_hooks_once() -> None:

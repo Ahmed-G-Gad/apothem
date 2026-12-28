@@ -22,10 +22,6 @@ from .install_driver_types import (
     MaterializationRun,
 )
 
-#: Operations whose result is not a file the pass left in place: a stale
-#: sweep records what it removed, so there is nothing to digest.
-_EDITED_MODES: frozenset[str] = frozenset({"sweep_stale"})
-
 
 def file_digest(path: Path) -> str | None:
     """Return the SHA-256 of a file's bytes.
@@ -96,8 +92,6 @@ def _written_digests(
     result: MaterializationResult, ignore: IgnoreFn | None
 ) -> tuple[str | None, dict[str, str] | None]:
     """Return the ``digest`` and ``files`` fields for one written target."""
-    if result.operation in _EDITED_MODES:
-        return None, None
     path = Path(result.path)
     if _is_link(path):
         return None, None
@@ -117,30 +111,19 @@ _LEDGER_OUTCOMES: frozenset[str] = frozenset({"created", "updated", "unchanged"}
 # Result operations that are NOT standalone installed ledger targets: the
 # per-surface data-home files (reversed wholesale by the data-home cleanup on
 # uninstall, not file-by-file) and the advisory capability-projection note. A
-# stale-sweep result is recorded only when it removed something (an ``updated``
-# result carrying its backup), so rollback can put the swept path back; the
-# ``unchanged`` result every absent legacy path emits is not a target. A
 # ``retire_anchor`` result reports a managed block an update took out of a file
 # an earlier install wrote (see ``strip_managed_anchor``): that file is no
 # longer installed, so the new record must not list it. A
-# ``retire_builtin_name`` result reports a command or skill an earlier install
-# wrote under a name the harness uses for its own feature, a ``retire_entry``
-# result a copy a manifest ``retired`` entry names, and a
-# ``retire_unshipped_name`` result one an earlier install wrote for a member
-# this release no longer ships, each removed or kept by the install (see
-# ``install_driver_retire``), and a ``retire_statusline_copy`` result a status
-# line file an earlier Claude Code install wrote: none of them is installed
-# either. What such a result took out is recorded apart, as ``removed`` (see
+# ``retire_member`` result reports a path the last install wrote and this one
+# does not, removed or kept by the install (see ``install_driver_retire``). What
+# such a result took out is recorded apart, as ``removed`` (see
 # ``install_driver_removed``), so rollback can put it back.
 _NON_LEDGER_OPERATIONS: frozenset[str] = frozenset(
     {
         "data_surface",
         "capability_projection",
         "retire_anchor",
-        "retire_builtin_name",
-        "retire_entry",
-        "retire_statusline_copy",
-        "retire_unshipped_name",
+        "retire_member",
     }
 )
 
@@ -150,6 +133,20 @@ _NON_LEDGER_OPERATIONS: frozenset[str] = frozenset(
 # restores it; ``settings.json`` is recorded once, by its own install entry,
 # whose backup holds the file as it was before the whole pass.
 _FOLDER_ONLY_OPERATIONS: frozenset[str] = frozenset({"claude_plugin"})
+
+
+def _left_as_it_was(result: MaterializationResult) -> bool:
+    """Tell whether *result* is a plain file of the user's that no pass rewrites.
+
+    Such a file, in a format Apothem cannot merge into, is written once. Its
+    checksum stays the one of that write, so a later edit still shows.
+    """
+    return (
+        result.operation == "write_text"
+        and result.outcome == "unchanged"
+        and result.owned is None
+        and result.detail.get("ownership_class") == "operator-owned"
+    )
 
 
 def _ledger_targets(
@@ -175,8 +172,6 @@ def _ledger_targets(
             continue
         if result.operation in _NON_LEDGER_OPERATIONS:
             continue
-        if result.operation == "sweep_stale" and result.outcome != "updated":
-            continue
         if (
             result.operation in _FOLDER_ONLY_OPERATIONS
             and not Path(result.path).is_dir()
@@ -193,7 +188,10 @@ def _ledger_targets(
             created = before.created
         else:
             created = False
-        digest, files = _written_digests(result, ignore)
+        if _left_as_it_was(result) and before is not None:
+            digest, files = before.digest, None
+        else:
+            digest, files = _written_digests(result, ignore)
         targets.append(
             LedgerTarget(
                 path=result.path,

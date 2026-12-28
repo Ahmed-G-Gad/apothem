@@ -10,13 +10,12 @@ This module is authoritative at runtime.
 
 from __future__ import annotations
 
-import functools
 import importlib
 import importlib.util
 import sys
 from collections.abc import Mapping
 from pathlib import Path
-from types import MappingProxyType, ModuleType
+from types import ModuleType
 
 from apothem.lib.harness_protocol import HarnessAdapter
 from apothem.lib.harness_registry_data import (
@@ -121,55 +120,11 @@ def iter_harness_entries() -> tuple[HarnessRegistryEntry, ...]:
     return HARNESS_REGISTRY
 
 
-@functools.cache
-def earlier_harness_ids() -> Mapping[str, str]:
-    """Return each name an earlier release used for a harness -> its public id.
-
-    Built from the ``harnesses`` table of ``lib/retired-names.yaml`` (see
-    :func:`apothem.lib.install_ledger.earlier_names`). Each earlier name maps
-    in its package-key spelling and its public-id spelling, so a profile or a
-    ``--harness`` value written for an earlier release keeps addressing the
-    same harness. A name that is itself a registered harness is left out.
-
-    Returns:
-        A read-only mapping from each normalized earlier name to a public id.
-
-    Raises:
-        FileNotFoundError: When the data file is missing from the package.
-        ValueError: When the data file is malformed.
-    """
-    # Imported here: the ledger module is heavier than this registry, and only
-    # a lookup of a name the registry does not hold needs it.
-    from apothem.lib import install_ledger
-
-    mapping: dict[str, str] = {}
-    for entry in HARNESS_REGISTRY:
-        names = (
-            *install_ledger.earlier_names(entry.package_key),
-            *install_ledger.earlier_names(entry.public_id),
-        )
-        for name in names:
-            for spelling in (name, name.replace("_", "-"), name.replace("-", "_")):
-                key = normalize_harness_reference(spelling)
-                if key not in _BY_PUBLIC_ID and key not in _BY_PACKAGE_KEY:
-                    mapping.setdefault(key, entry.public_id)
-    return MappingProxyType(mapping)
-
-
-def current_harness_id(value: object) -> str | None:
-    """Return the public id an earlier harness name now addresses, else None."""
-    return earlier_harness_ids().get(normalize_harness_reference(value))
-
-
 def get_harness_entry(value: object) -> HarnessRegistryEntry:
     """Return the registry entry addressed by public id or package key.
 
-    A name an earlier release used for a harness addresses that harness too
-    (see :func:`earlier_harness_ids`).
-
     Args:
-        value: A public id, a package key or an earlier name, in any case and with ``-``
-            or ``_``.
+        value: A public id or a package key, in any case.
 
     Returns:
         The registered entry.
@@ -187,9 +142,6 @@ def get_harness_entry(value: object) -> HarnessRegistryEntry:
         return _BY_PUBLIC_ID[key]
     if key in _BY_PACKAGE_KEY:
         return _BY_PACKAGE_KEY[key]
-    current = current_harness_id(key)
-    if current is not None:
-        return _BY_PUBLIC_ID[current]
     raise KeyError(key)
 
 
@@ -397,10 +349,8 @@ __all__ = [
     "HarnessRegistryEntry",
     "HarnessScope",
     "SharedRoot",
-    "current_harness_id",
     "discover_adapters",
     "discovered_adapter_map",
-    "earlier_harness_ids",
     "get_harness_entry",
     "iter_harness_entries",
     "lifecycle_errors",

@@ -81,7 +81,7 @@ def profile(tmp_path: Path) -> dict[str, Any]:
 
 
 def _as_typed(patch: pytest.MonkeyPatch) -> None:
-    """Make the install record the folder as typed, as an earlier release did."""
+    """Make the install record the folder as typed, not resolved."""
     patch.setattr(wrapper_factories, "recorded_root", lambda _h, root: root)
     patch.setattr(wrapper_factories, "install_spelling", lambda _h, root: (root, None))
 
@@ -89,7 +89,7 @@ def _as_typed(patch: pytest.MonkeyPatch) -> None:
 def _install_as_typed(
     monkeypatch: pytest.MonkeyPatch, project: Path, profile: dict[str, Any]
 ) -> None:
-    """Install through the API the way an earlier release did: as typed."""
+    """Install through the API with the folder recorded as typed."""
     with monkeypatch.context() as patch:
         _as_typed(patch)
         run = grok_build_install(project / ".cursor", profile, project=project)
@@ -380,8 +380,8 @@ def test_a_live_install_wins_over_an_uninstalled_spelling(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # The folder was installed and uninstalled from the command line, then
-    # an earlier release installed it again through a link, as typed. The
-    # live install is the one an uninstall must find, under either spelling.
+    # installed again through a link and recorded as typed. The live install is
+    # the one an uninstall must find, under either spelling.
     folder = (tmp_path / "outside" / "X").resolve()
     folder.mkdir(parents=True)
     _install_cli(folder, tmp_path)
@@ -757,9 +757,9 @@ def test_an_install_moves_a_record_kept_under_a_link_to_the_folder(
     profile: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # An earlier release recorded the install under the link. A command-line
-    # install records the folder resolved and moves that install there, so it
-    # is still found, and removed, once the link is gone.
+    # The install is recorded under the link. A command-line install records
+    # the folder resolved and moves that install there, so it is still found,
+    # and removed, once the link is gone.
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
 
@@ -858,11 +858,11 @@ def test_an_uninstall_through_the_folder_releases_the_shared_folders(
     monkeypatch: pytest.MonkeyPatch,
     both: bool,
 ) -> None:
-    # An earlier release recorded the install under the link. Uninstalling
-    # through the folder resolved moves that install there first, or, when the
-    # folder has an install of its own, ends both as one install; either way
-    # the shared folders in the home are released, and the notes and the
-    # holder count say so, as the uninstall does.
+    # The install is recorded under the link. Uninstalling through the folder
+    # resolved moves that install there first, or, when the folder has an
+    # install of its own, ends both as one install; either way the shared
+    # folders in the home are released, and the notes and the holder count say
+    # so, as the uninstall does.
     project, outside = linked
     if both:
         _install_cli(outside, tmp_path)
@@ -1000,12 +1000,12 @@ def test_an_unfinished_uninstall_finishes_once_the_link_is_removed(
     monkeypatch: pytest.MonkeyPatch,
     held: str,
 ) -> None:
-    # An earlier release recorded the install under the link. The uninstall
-    # moves that record to the folder resolved before it removes anything,
-    # so when another program holds a file (the project's rules file, or a
-    # skill file in the home) and the uninstall does not finish, it is
-    # recorded under the folder too. Once the link is removed, the next run
-    # still finds the install and finishes it.
+    # The install is recorded under the link. The uninstall moves that record
+    # to the folder resolved before it removes anything, so when another
+    # program holds a file (the project's rules file, or a skill file in the
+    # home) and the uninstall does not finish, it is recorded under the folder
+    # too. Once the link is removed, the next run still finds the install and
+    # finishes it.
     project, outside = linked
     _install_as_typed(monkeypatch, project, profile)
     installed = install_ledger.latest_record("grok_build")
@@ -1364,9 +1364,9 @@ def test_a_second_record_of_the_folder_does_not_keep_its_data_stores(
     profile: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # An earlier release recorded the folder twice: from the command line,
-    # and from Python through a link. The link's record is the same install
-    # in the same folder, so it does not keep the folder's data stores.
+    # The folder is recorded twice: from the command line, and from Python
+    # through a link. The link's record is the same install in the same folder,
+    # so it does not keep the folder's data stores.
     project, outside = linked
     _install_cli(outside, tmp_path)
     _install_as_typed(monkeypatch, project, profile)

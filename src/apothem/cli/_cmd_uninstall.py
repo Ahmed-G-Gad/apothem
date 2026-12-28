@@ -5,7 +5,6 @@ from __future__ import annotations
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import cast
 
 import click
 from rich.console import Console
@@ -59,7 +58,7 @@ from apothem.harnesses._shared.install_driver_blocks import (
     UNCLEAR_BLOCK,
 )
 from apothem.harnesses._shared.install_driver_types import KEPT_REASON
-from apothem.harnesses._shared.install_driver_written import UNPROVEN_REASONS
+from apothem.harnesses._shared.install_driver_written import NO_RECORD
 from apothem.lib import home_write_guard
 from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import package_key_for_public_id
@@ -120,24 +119,17 @@ def _refuse_or_confirm(
             uninstall=True,
         )
     if not yes:
-        paths = " and ".join(map(str, _paths_to_clean(adapter, output_path)))
-        click.confirm(f"Remove {harness_id} configuration at {paths}?", abort=True)
-
-
-def _paths_to_clean(adapter: object, output_path: Path) -> list[Path]:
-    """Return the configuration files the uninstall cleans, for the question.
-
-    An adapter whose uninstall can cover another folder than the one of
-    *output_path* lists its files with ``uninstall_paths()``.
-    """
-    listed = getattr(adapter, "uninstall_paths", None)
-    paths = cast("list[Path]", listed()) if callable(listed) else []
-    return paths or [output_path]
+        click.confirm(
+            f"Remove {harness_id} configuration at {output_path}?", abort=True
+        )
 
 
 #: The grouped line for paths an uninstall kept, by ``kept_reason``.
 _KEPT_GROUP_LINES = {
-    "unrecorded": "{count} paths were kept: the install record does not list them",
+    "unrecorded": (
+        "{count} paths were kept: the install record does not show that Apothem "
+        "wrote them"
+    ),
     "no-record": (
         "{count} paths were kept: no install record shows whether Apothem wrote them"
     ),
@@ -145,11 +137,6 @@ _KEPT_GROUP_LINES = {
         "{count} paths were kept: no install record lists them, and they do not "
         "match what this release writes; remove them by hand if you no longer "
         "want them"
-    ),
-    "no-digests": (
-        "{count} paths were kept: the install record (made by an earlier "
-        "release) cannot show they are Apothem's, and they differ from what "
-        "this release writes"
     ),
     "changed": (
         "{count} paths were kept: they are not what Apothem wrote (changed or yours)"
@@ -202,7 +189,7 @@ def _group(
         )
     elif count > 1 and kind == "kept":
         group["message"] = _KEPT_GROUP_LINES[value].format(count=count)
-    if kind == "kept" and value in UNPROVEN_REASONS:
+    if kind == "kept" and value == NO_RECORD:
         group["message"] = f"{group['message']}{fix}"
     group["count"] = count
     group["paths"] = [member.path for member in members]
@@ -301,18 +288,15 @@ def _unloaded_links(run: MaterializationRun) -> set[str]:
     return set(_blocked_by_link(run)) - loaded
 
 
-def _earlier_release_paths(run: MaterializationRun) -> int:
+def _unproven_paths(run: MaterializationRun) -> int:
     """Count the paths kept because no record shows whether Apothem wrote them.
 
-    The install was recorded by an earlier release without digests, or not
-    recorded at all; either leaves the uninstall unfinished, as its ledger
-    record says (the same kept reasons). Each kept path counts once, a folder
-    with its files listed under it included, as the grouped line counts them.
+    That leaves the uninstall unfinished, as its ledger record says (the same
+    kept reason). Each kept path counts once, a folder with its files listed
+    under it included, as the grouped line counts them.
     """
     return sum(
-        1
-        for warning in run.warnings
-        if warning.detail.get("kept_reason") in UNPROVEN_REASONS
+        1 for warning in run.warnings if warning.detail.get("kept_reason") == NO_RECORD
     )
 
 
@@ -367,13 +351,12 @@ def _one_named_link(run: MaterializationRun, blocked: Counter[str]) -> dict[str,
     }
 
 
-#: The failure line for the paths :func:`_earlier_release_paths` counts;
+#: The failure line for the paths :func:`_unproven_paths` counts;
 #: ``{fix}`` is ``", and "`` with :func:`_marker_fix` when a warning names a
 #: file with an Apothem marker the uninstall left, otherwise empty.
 _UNPROVEN_PATHS = (
-    "{count} path(s) stay because no record shows whether Apothem wrote them "
-    "(the install was recorded by an earlier release, or not at all). apothem "
-    "update writes this release's files over them and replaces each Apothem "
+    "{count} path(s) stay because no record shows whether Apothem wrote them. "
+    "apothem update writes this release's files over them and replaces each Apothem "
     "folder entry it writes whole (backing both up first), so first copy any "
     "listed file you edited or added{fix}; then run {update}, then {uninstall} "
     "again"
@@ -501,12 +484,12 @@ def _link_problems(
 
 
 def _kept_lines(
-    run: MaterializationRun, earlier: int, harness_id: str, project: Path | None
+    run: MaterializationRun, unproven: int, harness_id: str, project: Path | None
 ) -> list[str]:
     """Return the lines for kept paths that leave the uninstall unfinished.
 
-    First the *earlier* paths no record shows are Apothem's (see
-    :func:`_earlier_release_paths`), whose next step is to run apothem
+    First the *unproven* paths no record shows are Apothem's (see
+    :func:`_unproven_paths`), whose next step is to run apothem
     update; when a warning names a file with an Apothem marker the uninstall
     left, that step says to fix the file first (:func:`_marker_fix`). Then a
     line for the files with two different marked blocks, and one for the
@@ -516,12 +499,12 @@ def _kept_lines(
     update = inline_command("update", harness=harness_id, project=project)
     uninstall = inline_command("uninstall", harness=harness_id, project=project)
     lines: list[str] = []
-    if earlier:
+    if unproven:
         marker_fix = _marker_fix(run)
         fix = f", and {marker_fix}" if marker_fix else ""
         lines.append(
             _UNPROVEN_PATHS.format(
-                count=earlier, fix=fix, update=update, uninstall=uninstall
+                count=unproven, fix=fix, update=update, uninstall=uninstall
             )
         )
     another = _another_block_paths(run)
@@ -541,7 +524,7 @@ def _problems(
     harness_id: str,
     run: MaterializationRun,
     blocked: Counter[str],
-    earlier: int,
+    unproven: int,
     *,
     project: Path | None,
     said: str = "",
@@ -563,7 +546,7 @@ def _problems(
         problems[_error_line(first, len(members))] = [
             path for member in members for path in detail_paths(member, "stuck_files")
         ]
-    for line in _kept_lines(run, earlier, harness_id, project):
+    for line in _kept_lines(run, unproven, harness_id, project):
         problems[line] = []
     return problems
 
@@ -582,10 +565,6 @@ def _refused_step(exc: Exception, run: MaterializationRun) -> str:
     return message if str(exc).startswith(f"uninstall refused: {message}") else ""
 
 
-#: The ``detail`` keys that join the files a removal kept.
-_KEPT_KEYS = ("kept_files", "kept_differing")
-
-
 def _step_rows(
     harness_id: str, run: MaterializationRun | None
 ) -> list[dict[str, object]]:
@@ -600,9 +579,9 @@ def _step_rows(
         row: dict[str, object] = {"harness": harness_id, **error.to_dict()}
         detail = row.get("detail")
         if isinstance(detail, dict):
-            files = [path for key in _KEPT_KEYS for path in detail_paths(error, key)]
+            files = detail_paths(error, "kept_files")
             stuck = detail_paths(error, "stuck_files")
-            for key in (*_KEPT_KEYS, "stuck_files"):
+            for key in ("kept_files", "stuck_files"):
                 detail.pop(key, None)
             if files:
                 row["files"] = files
@@ -634,7 +613,7 @@ def _report_run(
     per failed step. The uninstall is partial when it removed files before the
     failure, when installed files stay because they are reached through a
     link (most tools still load them), when files stay that no record shows
-    are Apothem's (see :func:`_earlier_release_paths`), when a file holds two
+    are Apothem's (see :func:`_unproven_paths`), when a file holds two
     different marked blocks, or when a file holds marker pairs Apothem cannot
     place. For an install with no record, the error row carries
     ``kept_reason`` ``no-record``, and a ``Note:`` line says what was kept and
@@ -650,8 +629,8 @@ def _report_run(
         if not _is_blocked(group)
     )
     blocked = _blocked_by_link(run)
-    earlier = _earlier_release_paths(run)
-    problems = _problems(harness_id, run, blocked, earlier, project=project)
+    unproven = _unproven_paths(run)
+    problems = _problems(harness_id, run, blocked, unproven, project=project)
     if fmt != "json":
         # Under --quiet an unfinished uninstall prints the paths its advice is
         # about with the failure (see _print_warnings).
@@ -686,11 +665,11 @@ def _report_run(
     removed = any(result.outcome == "updated" for result in run.results)
     # Each of these stays until the user acts, so a retry that removes
     # nothing more is graded as the first run was.
-    waiting = _waiting(run, blocked, earlier)
+    waiting = _waiting(run, blocked, unproven)
     return [summary, *_step_rows(harness_id, run)], waiting or removed
 
 
-def _waiting(run: MaterializationRun, blocked: Counter[str], earlier: int) -> bool:
+def _waiting(run: MaterializationRun, blocked: Counter[str], unproven: int) -> bool:
     """Return True when *run* kept paths that stay until the user acts.
 
     A link that keeps installed paths in place, paths no record shows are
@@ -700,7 +679,7 @@ def _waiting(run: MaterializationRun, blocked: Counter[str], earlier: int) -> bo
     """
     return (
         bool(blocked)
-        or bool(earlier)
+        or bool(unproven)
         or bool(_another_block_paths(run))
         or bool(_kept_paths(run, UNCLEAR_BLOCK))
     )
@@ -790,13 +769,13 @@ def _failed_adapter(
             if not _is_blocked(group)
         )
         blocked = _blocked_by_link(run)
-        earlier = _earlier_release_paths(run)
+        unproven = _unproven_paths(run)
         said = _refused_step(exc, run)
         problems = _problems(
-            harness_id, run, blocked, earlier, project=project, said=said
+            harness_id, run, blocked, unproven, project=project, said=said
         )
         named = _one_named_link(run, blocked)
-        partial = partial or _waiting(run, blocked, earlier)
+        partial = partial or _waiting(run, blocked, unproven)
     if fmt != "json":
         err = get_error_console(no_color=no_color)
         if run is not None:

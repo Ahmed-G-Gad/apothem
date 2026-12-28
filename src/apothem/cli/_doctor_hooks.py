@@ -635,8 +635,8 @@ class _ProjectInstall:
         elif recorded is None:
             hooks.note(
                 f"{line} runs {interpreter}, which is not the Python Apothem runs "
-                f"under ({sys.executable}), and the install was recorded by an "
-                f"earlier Apothem that kept no interpreter, {_NOT_STARTED}"
+                f"under ({sys.executable}), and the install record names no "
+                f"interpreter, {_NOT_STARTED}"
             )
         else:
             hooks.note(
@@ -669,8 +669,7 @@ class _ProjectInstall:
         stop = "so no hook command that runs them was started"
         if any(digest is None for _, digest in recorded.values()):
             return (
-                f"{reason} were installed by an earlier Apothem that kept no "
-                f"checksums of them, {stop}",
+                f"{reason} have no checksum in the install record, {stop}",
                 None,
             )
         try:

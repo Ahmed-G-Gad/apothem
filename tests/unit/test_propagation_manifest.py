@@ -3,10 +3,8 @@
 The manifest at ``src/apothem/lib/propagation-manifest.yaml`` is the
 single source of truth for per-harness install rules. The canonical
 claude-code adapter at ``src/apothem/harnesses/claude_code/install.py``
-consumes the manifest at install time — the previous hardcoded constants
-(`_FLAT_CONVENTION_DIRS`, `_STALE_LEGACY_DIRS`, `_STATUSLINES_INTERNAL_FILES`)
-were retired in favor of manifest-driven dispatch. These tests verify
-the manifest loads cleanly, declares the expected install shape, and
+consumes the manifest at install time. These tests verify that the
+manifest loads cleanly and declares the expected install shape, and
 that the adapter's plan-only ``plan()`` accessor agrees with the
 manifest's install list against a synthetic harness root.
 """
@@ -128,16 +126,6 @@ def test_unknown_ownership_class_is_rejected() -> None:
     )
 
 
-def test_manifest_never_sweeps_claude_code_folders() -> None:
-    """Claude Code sweeps nothing under ~/.claude.
-
-    Releases 1.0.1 to 1.5.0 removed commands/, hooks/ and other folders there
-    whole, with the user's files, though no release installed into them.
-    """
-    rules = propagation.load_manifest()
-    assert rules["claude_code"].stale_sweep == []
-
-
 def test_manifest_statuslines_filter_ships_renderer_strips_init() -> None:
     """The statuslines filter ships the renderer surface, strips only __init__.
 
@@ -153,8 +141,6 @@ def test_manifest_statuslines_filter_ships_renderer_strips_init() -> None:
     assert "render.py" not in statuslines_filter
     assert "conformity.json" not in statuslines_filter
     assert "__init__.py" in statuslines_filter
-    for shipped in ("statuslines/render.py", "statuslines/conformity.json"):
-        assert shipped not in claude_code.stale_sweep
 
 
 def test_manifest_exclude_globs_include_cache_dirs() -> None:
@@ -218,11 +204,7 @@ def test_codex_manifest_uses_native_hooks_surface() -> None:
         "${HARNESS_ROOT}/hooks.json"
     )
     assert targets["hooks"] == "${HARNESS_ROOT}/hooks/"
-    old_support_target = "../.config/apothem/" + "hooks"
-    assert all(old_support_target not in target for target in targets.values())
-    # No release wrote the old support folder, and Codex keeps its own .rules
-    # in ~/.codex/rules, so Codex sweeps nothing.
-    assert codex.stale_sweep == []
+    assert all(".config/apothem/hooks" not in target for target in targets.values())
 
 
 def test_antigravity_manifest_uses_cli_plugin_surface() -> None:
@@ -260,47 +242,8 @@ def test_antigravity_manifest_uses_cli_plugin_surface() -> None:
         for target in targets.values()
     )
     # ~/.gemini/antigravity/ is Antigravity's own app-data folder (MCP OAuth
-    # tokens, session transcripts), so it is not swept.
-    assert "antigravity" not in antigravity.stale_sweep
-    assert "../.antigravity/profile.yaml" in antigravity.stale_sweep
+    # tokens, session transcripts).
     assert all("/antigravity/" not in target for target in targets.values())
-
-
-def test_antigravity_manifest_sweeps_the_old_plugin_folder() -> None:
-    """An install, update or uninstall removes the plugin folder of earlier releases.
-
-    Apothem releases before the move wrote the plugin to
-    ``~/.gemini/antigravity-cli/plugins/apothem/``; the Antigravity CLI docs
-    name only ``~/.gemini/config/plugins/`` for global plugins. The stale-sweep
-    list names the old folder whole, so it is backed up and removed together
-    with the doubled-segment ``apothem/templates`` and ``apothem/hooks`` folders
-    an older release left inside it.
-    """
-    antigravity = propagation.load_manifest()["antigravity"]
-
-    assert "antigravity-cli/plugins/apothem" in antigravity.stale_sweep
-    # ~/.gemini/antigravity/ holds Antigravity's MCP OAuth tokens and session
-    # transcripts, so no sweep entry may name it or a folder that holds it.
-    for legacy in antigravity.stale_sweep:
-        assert legacy.rstrip("/") not in {"antigravity", ".", ""}, legacy
-    # The sweep never names a live install target or a folder that holds one.
-    live = [
-        entry.target.removeprefix("${HARNESS_ROOT}/").rstrip("/")
-        for entry in antigravity.install
-    ]
-    for legacy in antigravity.stale_sweep:
-        for target in live:
-            assert target != legacy, legacy
-            assert not target.startswith(f"{legacy}/"), (legacy, target)
-
-
-def test_manifest_never_sweeps_config_files_no_release_wrote() -> None:
-    """No release wrote these files, so a file of that name is the user's."""
-    rules = propagation.load_manifest()
-
-    assert "cli-config.yaml" not in rules["hermes"].stale_sweep
-    assert "profile.yaml" not in rules["hermes"].stale_sweep
-    assert "../.open-claw/config.yaml" not in rules["open_claw"].stale_sweep
 
 
 def test_claude_code_settings_leave_the_users_folders_to_claude_code() -> None:

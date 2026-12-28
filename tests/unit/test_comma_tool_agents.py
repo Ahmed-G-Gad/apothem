@@ -353,7 +353,6 @@ def test_the_registry_rows_pair_each_mode_with_its_renderer() -> None:
         row = AGENT_EMITTERS[mode]
         assert row.target_extension is None
         assert row.exclude == frozenset()
-        assert row.remove_stale_markdown is False
 
 
 def test_a_patterned_denial_denies_the_whole_tool(tmp_path: Path) -> None:

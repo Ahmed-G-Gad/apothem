@@ -2,7 +2,7 @@
 title: "发布周期运行手册"
 description: "从本地检查，经已签名的 GitHub Release，到发布至 npm 的完整发布流程。"
 machineTranslated: true
-sourceHash: "448d36749f97194e"
+sourceHash: "35a7ca9821c86276"
 ---
 
 如何从检查全部通过的 `main` 发布 `vX.Y.Z`，直到发布版本经过核对。如果某一步失败，转到[第 6 节](#6-故障恢复)。
@@ -235,17 +235,7 @@ Marketplace 接受工作流自身的 GitHub 身份，因此没有密钥，也不
 - 该环境没有分支或标签策略，因此你批准的任何引用都能取得这样的令牌。在把它限定为 `v*.*.*` 标签之前，检查 `release.yml` 和 `publish-npm.yml` 是从什么引用上手动触发的。
 - 重命名或迁移仓库会改变主体，使凭据在没有任何警告的情况下失效。从 `Azure/login` 日志复制新的主体。
 
-### 2.5 刷新模板摘要固定值
-
-在向 `main` 提交的下一次改动中，把 `tests/unit/test_template_digests.py` 中的 `_LATEST_RELEASE` 和 `_LATEST_RELEASE_DIGESTS` 设为新的发布版本，以及它随附的每个纯文本模板的摘要：
-
-```bash
-git show vX.Y.Z:<template path> | sha256sum
-```
-
-如果某个模板有变化，还要把它之前的摘要添加到清单条目的 `earlier_digests`。在完成此步之前，`release-preflight` CI 作业会失败。
-
-### 2.6 刷新徽章、站点和渠道冒烟测试
+### 2.5 刷新徽章、站点和渠道冒烟测试
 
 发布提交上的 CI 运行时标签尚不存在，因此发布版本徽章仍显示上一个版本。npm 和 Marketplace 完成后，按顺序运行以下命令。每条都必须成功后才能运行下一条：站点会复制徽章，而冒烟测试从站点和注册表安装。
 
@@ -261,7 +251,7 @@ curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 
 新的运行可能要几秒后才出现，所以要确认 `gh run watch` 跟踪的是你刚启动的那个。最后一条命令打印的 JSON 中，`message` 为 `vX.Y.Z`。
 
-### 2.7 发布该版本所修复的安全公告
+### 2.6 发布该版本所修复的安全公告
 
 仅在 `npm view @ahmed-g-gad/apothem version` 打印 `X.Y.Z` 之后才做。列出草稿：
 

@@ -20,9 +20,8 @@ or inside one of these folders of the account's home:
   roots name (``.claude``, ``.codex``, ``.agents``, ``.config/opencode`` and
   the rest);
 - each path outside those folders that the propagation manifest's installs
-  and stale sweeps change in the home, by itself: the file an earlier release
-  wrote, ``.antigravity/profile.yaml``, which the Antigravity stale sweep
-  removes (:data:`FALLBACK_ROOTS` lists these and the tools' folders).
+  change in the home, by itself (:data:`FALLBACK_ROOTS` lists these and the
+  tools' folders).
 
 With ``tree=True`` (removing or moving a whole folder) a path that holds one of
 those folders is refused too. :func:`refuse_project_root_at_home` refuses a
@@ -162,7 +161,6 @@ APOTHEM_ROOTS: tuple[str, ...] = (".apothem", ".config/apothem")
 #: set.
 FALLBACK_ROOTS: tuple[str, ...] = (
     ".agents",
-    ".antigravity/profile.yaml",
     ".claude",
     ".cline",
     ".codebuddy",
@@ -1151,8 +1149,8 @@ def _watched(names: tuple[str, ...]) -> tuple[str, ...]:
     """Return the folders below a home that :func:`_layout` reads, home first.
 
     The home (``""``) and its ``.config`` always, and every folder above one
-    of *names*, the folder that holds it included: ``.antigravity`` for
-    ``.antigravity/profile.yaml``, and ``Library`` and
+    of *names*, the folder that holds it included: ``.config/devin`` for
+    ``.config/devin/config.json``, and ``Library`` and
     ``Library/Application Support`` for ``Library/Application Support/<tool>``.
     A protected folder itself is not read: swapping it changes the folder
     above it.
@@ -1286,14 +1284,13 @@ def manifest_paths(manifest: Mapping[str, Any], entries: Iterable[Any]) -> list[
     """Return the home paths (``~/...``) the propagation *manifest* changes.
 
     *manifest* maps a harness's package key to its rules (``install`` entries
-    with a ``target``, and ``stale_sweep``); *entries* are the registry's. A
-    ``${USER_HOME}`` target is a home path. A ``${HARNESS_ROOT}`` target and a
-    stale-sweep entry are joined to the harness root of a user-scope harness,
-    the folder of its first registry target (``~/.gemini`` for Antigravity),
-    so ``../.antigravity/profile.yaml`` names ``~/.antigravity/profile.yaml``.
-    A project-scope harness's paths are in the project, and a path that
-    leaves the home is not the home's: neither is returned. A path is cut
-    before its first part that holds a pattern or a placeholder.
+    with a ``target``); *entries* are the registry's. A ``${USER_HOME}`` target
+    is a home path. A ``${HARNESS_ROOT}`` target is joined to the harness root
+    of a user-scope harness, the folder of its first registry target
+    (``~/.gemini`` for Antigravity). A project-scope harness's paths are in the
+    project, and a path that leaves the home is not the home's: neither is
+    returned. A path is cut before its first part that holds a pattern or a
+    placeholder.
 
     Args:
         manifest: Package key to that harness's propagation rules.
@@ -1311,8 +1308,6 @@ def manifest_paths(manifest: Mapping[str, Any], entries: Iterable[Any]) -> list[
     for key, rules in manifest.items():
         root = roots.get(key)
         relative = [_relative_target(item.target, root) for item in rules.install]
-        if root is not None:
-            relative += [posixpath.join(root, item) for item in rules.stale_sweep]
         for path in relative:
             inside = _inside_home(path)
             if inside is not None:

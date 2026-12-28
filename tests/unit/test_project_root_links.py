@@ -27,7 +27,6 @@ from apothem.cli import main
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared import install_driver_pathsafety as pathsafety
 from apothem.harnesses._shared.install_driver import MaterializationResult
-from apothem.harnesses._shared.install_driver_sweep import stale_blocker
 from apothem.harnesses._shared.install_driver_written import remove_written
 
 
@@ -304,9 +303,9 @@ def test_a_boundary_without_a_kind_refuses_a_linked_project_root(
 def test_the_link_lookups_read_the_project_floor_they_are_given(
     home: Path, tmp_path: Path
 ) -> None:
-    # The checks that tell a link refusal from another one (uninstall, the
-    # stale sweep) pass the boundary object: they follow the folder the
-    # user named, as the write guard does, and still find a link inside.
+    # The checks that tell a link refusal from another one (uninstall) pass the
+    # boundary object: they follow the folder the user named, as the write
+    # guard does, and still find a link inside.
     _link(home / "proj", tmp_path / "outside" / "proj")
     project = home / "proj"
     floor = pathsafety._allowed_write_root(None, project)
@@ -336,21 +335,18 @@ def test_a_boundary_derived_from_the_floor_does_not_follow_the_named_link(
     assert pathsafety._unsafe_symlink(target, pathsafety._normalized(floor)) == project
 
 
-def test_the_sweep_and_uninstall_checks_follow_the_named_project_folder(
+def test_the_uninstall_check_follows_the_named_project_folder(
     home: Path, tmp_path: Path
 ) -> None:
-    # The stale sweep and the removal of written files each ask whether a
-    # link caused a refusal. With the folder the user named as a link,
-    # neither of them reports that link.
+    # The removal of written files asks whether a link caused a refusal. With
+    # the folder the user named as a link, it does not report that link.
     _link(home / "proj", tmp_path / "outside" / "proj")
     project = home / "proj"
     floor = pathsafety._allowed_write_root(None, project)
     rules = project / ".cursor" / "rules"
     rules.mkdir(parents=True)
     (rules / "a.md").write_text("x\n", encoding="utf-8")
-    live = frozenset({pathsafety._normalized(rules)})
 
-    kept = stale_blocker(project / ".cursor", live, floor)
     written = remove_written(
         rules / "a.md",
         recorded=None,
@@ -359,13 +355,11 @@ def test_the_sweep_and_uninstall_checks_follow_the_named_project_folder(
         allowed_root=floor,
     )
 
-    assert kept is not None
-    assert kept.outcome == "unchanged", kept.message
     assert written is not None
     assert "symlink" not in written.detail, written.message
 
 
-def test_the_sweep_and_uninstall_checks_name_a_link_inside_the_project(
+def test_the_uninstall_check_names_a_link_inside_the_project(
     home: Path, tmp_path: Path
 ) -> None:
     project = home / "proj"
@@ -375,9 +369,7 @@ def test_the_sweep_and_uninstall_checks_name_a_link_inside_the_project(
     rules = project / ".cursor" / "rules"
     rules.mkdir(parents=True)
     (rules / "a.md").write_text("x\n", encoding="utf-8")
-    live = frozenset({pathsafety._normalized(rules)})
 
-    kept = stale_blocker(project / ".cursor", live, floor)
     written = remove_written(
         rules / "a.md",
         recorded=None,
@@ -386,9 +378,6 @@ def test_the_sweep_and_uninstall_checks_name_a_link_inside_the_project(
         allowed_root=floor,
     )
 
-    assert kept is not None
-    assert kept.outcome == "warning", kept.message
-    assert str(project / ".cursor") in kept.message
     assert written is not None
     assert written.outcome == "warning", written.message
     assert written.detail["symlink"] == str(project / ".cursor")

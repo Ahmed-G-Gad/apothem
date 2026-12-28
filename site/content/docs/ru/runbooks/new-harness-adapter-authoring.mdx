@@ -2,24 +2,12 @@
 title: "Создание нового адаптера харнесса"
 description: "Инструкция по созданию и публикации нового адаптера харнесса Apothem."
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 Что нужно pull request с новым харнессом, когда адаптер уже работает. Сначала напишите адаптер по руководству [Создание адаптера харнесса](/docs/examples/authoring-a-harness-adapter).
 
-## 1. Запишите прежний текст шаблона
-
-Это нужно, только когда адаптер устанавливает шаблон из обычного текста (не JSON и не YAML) с `mode: write_text` и `ownership_class: operator-owned`. `uninstall` удаляет такой файл, только пока он остаётся неизменённой копией шаблона, поставленного Apothem.
-
-Когда вы меняете шаблон после релиза, тем же изменением добавьте SHA-256 прежнего текста в список `earlier_digests` записи манифеста. Иначе `uninstall` оставит все неизменённые копии, записанные прежним релизом.
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-В шаблоне не должно быть токенов путей `${...}`. `tests/unit/test_template_digests.py` не проходит, когда поставляемый шаблон не учтён.
-
-## 2. Напишите страницу харнесса
+## 1. Напишите страницу харнесса
 
 Создайте `site/content/docs/harnesses/<slug>.mdx`. Возьмите за образец существующую страницу и опишите:
 
@@ -29,7 +17,7 @@ git show <latest release tag>:<template path> | sha256sum
 - что проверяет шлюз соответствия
 - таблицу устранения неполадок
 
-## 3. Протестируйте
+## 2. Протестируйте
 
 В `tests/unit/test_<slug>_adapter.py` проверьте как минимум, что установка создаёт ожидаемые файлы, что после неё `verify` проходит и что удаление убирает их и сохраняет собственный текст пользователя. Тесты жизненного цикла в `tests/integration/` берут адаптер из реестра.
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. Откройте pull request
+## 3. Откройте pull request
 
 - [ ] Все файлы из [таблицы руководства разработчика](/docs/developer-guide#add-or-change-a-harness-adapter), в том числе строка в `HARNESS_REGISTRY`, `SUPPORTED_HARNESS_COUNT`, увеличенный на единицу, запись о присутствии и значение `harnessId`
 - [ ] Точка входа в `pyproject.toml`

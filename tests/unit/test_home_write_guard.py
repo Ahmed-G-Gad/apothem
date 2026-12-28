@@ -38,7 +38,6 @@ from apothem.lib.data_home import DataHome
 #: home.
 _ROOTS = (
     ".agents",
-    ".antigravity/profile.yaml",
     ".apothem",
     ".claude",
     ".cline",
@@ -618,12 +617,10 @@ def test_the_protected_folders_follow_the_registry_and_the_manifest() -> None:
     derived = home_write_guard.narrowest_roots(
         folders, [*paths, *user_settings.HOME_PATHS]
     )
-    # A new tool folder, or a manifest path outside every folder (an earlier
-    # release's file a stale sweep removes), fails here until it is listed in
-    # both places.
+    # A new tool folder, or a path outside every folder, fails here until it is
+    # listed in both places.
     assert set(derived) | set(home_write_guard.APOTHEM_ROOTS) == set(_ROOTS)
     assert derived == home_write_guard.FALLBACK_ROOTS
-    assert "~/.antigravity/profile.yaml" in paths
     home_write_guard._derived_roots.cache_clear()
     assert home_write_guard._registry_roots() == home_write_guard.FALLBACK_ROOTS
 
@@ -646,7 +643,7 @@ def test_a_shared_parent_folder_is_never_protected_whole() -> None:
 def test_the_root_of_a_user_scope_harness_is_its_first_target_folder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Stale-sweep entries are joined to this folder, the adapter's own root."""
+    """Manifest targets are joined to this folder, the adapter's own root."""
     for name in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path))
     for name in ("CODEX_HOME", "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME"):
@@ -685,33 +682,8 @@ def test_manifest_targets_name_home_paths_of_user_scope_harnesses(
             package_key="tool", scope="user", target_paths=("~/.tool/a.md",)
         )
     ]
-    rules = SimpleNamespace(install=[SimpleNamespace(target=target)], stale_sweep=[])
+    rules = SimpleNamespace(install=[SimpleNamespace(target=target)])
     assert home_write_guard.manifest_paths({"tool": rules}, entries) == expected
-
-
-def test_stale_sweep_entries_are_joined_to_the_harness_root() -> None:
-    entries = [
-        SimpleNamespace(
-            package_key="user_tool", scope="user", target_paths=("~/.gemini/G.md",)
-        ),
-        SimpleNamespace(
-            package_key="project_tool",
-            scope="project",
-            target_paths=("<project>/AGENTS.md", "~/.agents/skills/"),
-        ),
-    ]
-    stale = ["../.antigravity/profile.yaml", "old/plugins/apothem", "../../x", ".."]
-    manifest = {
-        "user_tool": SimpleNamespace(install=[], stale_sweep=stale),
-        "project_tool": SimpleNamespace(install=[], stale_sweep=[".kimi/old"]),
-        "unregistered": SimpleNamespace(install=[], stale_sweep=["../.other/x"]),
-    }
-    paths = home_write_guard.manifest_paths(manifest, entries)
-    assert paths == ["~/.antigravity/profile.yaml", "~/.gemini/old/plugins/apothem"]
-    assert home_write_guard.narrowest_roots((".gemini",), paths) == (
-        ".antigravity/profile.yaml",
-        ".gemini",
-    )
 
 
 def test_the_registry_fallback_is_used_when_the_registry_cannot_load(
@@ -749,18 +721,18 @@ def test_the_fallback_is_used_when_the_manifest_cannot_load(
 def test_a_protected_file_refuses_its_own_writes_and_removals_above_it(
     fake_home: Path, tmp_path: Path
 ) -> None:
-    """``.antigravity/profile.yaml`` is protected; the rest of its folder is not."""
-    profile = fake_home / ".antigravity" / "profile.yaml"
-    for path, tree in ((profile, False), (profile.parent, True)):
+    """``.config/devin/config.json`` is protected; the rest of its folder is not."""
+    config = fake_home / ".config" / "devin" / "config.json"
+    for path, tree in ((config, False), (config.parent, True)):
         with pytest.raises(home_write_guard.RealHomeWriteError) as caught:
             home_write_guard.refuse_real_home_write(path, operation="remove", tree=tree)
-        assert caught.value.protected_root == str(profile)
+        assert caught.value.protected_root == str(config)
         assert "a protected path in this account's real home" in str(caught.value)
-    sibling = fake_home / ".antigravity" / "extensions" / "x.json"
+    sibling = config.parent / "extensions" / "x.json"
     assert not home_write_guard.would_refuse(sibling)
-    assert not home_write_guard.would_refuse(profile.parent)
+    assert not home_write_guard.would_refuse(config.parent)
     _write(sibling)
-    _write(tmp_path / "elsewhere" / "profile.yaml")
+    _write(tmp_path / "elsewhere" / "config.json")
     assert sibling.read_bytes() == b"data"
 
 

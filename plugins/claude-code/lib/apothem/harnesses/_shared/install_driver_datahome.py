@@ -54,12 +54,11 @@ def _same_home(left: Path, right: Path) -> bool:
 def _same_root(recorded: str, root: Path) -> bool:
     """Return True when the recorded root *recorded* is the install root *root*.
 
-    The same text, or the same text once both are resolved (a link an
-    earlier release recorded beside the folder it leads to). Case is never
-    folded: in a case-sensitive folder ``Proj`` and ``proj`` resolve to two
-    texts, and a folder that no longer exists keeps its case as typed, so
-    any doubt counts the other root, which keeps a store rather than
-    removing it.
+    The same text, or the same text once both are resolved (a link recorded
+    beside the folder it leads to). Case is never folded: in a case-sensitive
+    folder ``Proj`` and ``proj`` resolve to two texts, and a folder that no
+    longer exists keeps its case as typed, so any doubt counts the other root,
+    which keeps a store rather than removing it.
     """
     if recorded == str(root):
         return True

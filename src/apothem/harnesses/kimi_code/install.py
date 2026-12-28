@@ -11,10 +11,7 @@ Skills and command skills install at the native project skills directory
 ``<project>/.kimi-code/skills/``, and agents at the native project agents
 directory ``<project>/.kimi-code/agents/`` (the ``kimi_agents`` mode); the other
 cohorts (rules, templates, hooks) stay under a single Apothem-owned support tree
-at ``<project>/.kimi-code/.apothem/support/`` — referenced from the anchor. An
-update over the earlier layout, which kept skills and agents in the support
-tree, sweeps those two directories (the manifest's ``stale-sweep`` list) so each
-skill and agent loads once.
+at ``<project>/.kimi-code/.apothem/support/`` — referenced from the anchor.
 
 The propagation contract is declared in the canonical manifest at
 ``src/apothem/lib/propagation-manifest.yaml`` under the ``kimi_code`` key

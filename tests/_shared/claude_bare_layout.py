@@ -1,12 +1,9 @@
-"""Install Claude Code with the bare layout earlier releases wrote.
+"""Install Claude Code with its skills, agents and output styles as plain folders.
 
-Earlier releases copied skills, agents and output styles straight into
-``~/.claude/skills/``, ``~/.claude/agents/`` and ``~/.claude/output-styles/``.
-The current install writes them in the Apothem plugin instead and lists those
-entries as ``retired`` in the propagation manifest. Tests of the uninstall
-record and its safety rules use the bare layout: it gives them plain folders
-of Apothem files under the harness root, and it is what a user upgrading from
-an earlier release has on disk.
+The Claude Code install puts them in the Apothem plugin. Tests of the uninstall
+record and its safety rules write them straight into ``~/.claude/skills/``,
+``~/.claude/agents/`` and ``~/.claude/output-styles/`` instead: that gives them
+folders of Apothem files under the harness root, next to the user's own.
 """
 
 from __future__ import annotations
@@ -17,34 +14,44 @@ import pytest
 
 from apothem.harnesses._shared import install_driver
 from apothem.lib import harness_builtin_names
-from apothem.lib.propagation import HarnessRules, load_manifest
+from apothem.lib.propagation import HarnessRules, InstallEntry, load_manifest
+
+_BARE_ENTRIES = tuple(
+    InstallEntry(source=source, target=f"${{HARNESS_ROOT}}/{folder}/", mode=mode)
+    for source, folder, mode in (
+        ("agents/", "agents", "claude_agents"),
+        ("commands/", "skills", "command_skills"),
+        ("skills/", "skills", "native_skills"),
+        ("output-styles/", "output-styles", "merge_tree_entries"),
+    )
+)
 
 
 def bare_claude_rules() -> HarnessRules:
-    """Return the Claude Code rules with the retired entries installed again.
+    """Return the Claude Code rules with the bare folders installed too.
 
-    They go back where earlier releases listed them, before the ``rules/``
-    entry, so an install and an uninstall walk the folders in that order.
+    Their entries come before the ``rules/`` entry, so an install and an
+    uninstall walk the folders in that order.
     """
     current = load_manifest()["claude_code"]
     install = list(current.install)
     at = next(i for i, entry in enumerate(install) if entry.source == "rules/")
-    install[at:at] = current.retired
-    return replace(current, install=install, retired=[])
+    install[at:at] = _BARE_ENTRIES
+    return replace(current, install=install)
 
 
 def use_bare_claude_layout(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make every Claude Code install and uninstall in this test use the bare layout.
 
-    The names Claude Code uses for its own commands are cleared too, as the
-    earlier releases did not leave them out.
+    The names Claude Code uses for its own commands are cleared too, so the
+    folders hold every command and skill.
     """
-    earlier = bare_claude_rules()
+    bare = bare_claude_rules()
     monkeypatch.setitem(
         harness_builtin_names._BUILTIN_NAMES, "claude_code", frozenset()
     )
     monkeypatch.setattr(
         install_driver,
         "load_rules",
-        lambda name: earlier if name == "claude_code" else load_manifest()[name],
+        lambda name: bare if name == "claude_code" else load_manifest()[name],
     )

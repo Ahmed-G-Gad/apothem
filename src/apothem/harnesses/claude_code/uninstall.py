@@ -27,9 +27,7 @@ def uninstall(output_path: Path) -> install_driver.MaterializationRun:
     permissions, keys, and non-Apothem hooks survive) and deletes the file only
     when nothing user-authored remains. The pre-mutation file is copied into
     the Apothem backup root — no whole-file ``.bak`` sibling is left beside it.
-    The bare skills, agents and output styles earlier releases wrote are
-    walked too, through the manifest's ``retired`` entries. Every backup the
-    pass takes shares one backup set, so retention keeps them together.
+    Every backup the pass takes shares one backup set, so retention keeps them together.
 
     Refused, before anything is removed, when ``CLAUDE_CONFIG_DIR`` is spelled
     inside the home and a link leads it out (see

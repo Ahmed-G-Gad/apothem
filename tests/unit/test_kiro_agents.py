@@ -115,7 +115,6 @@ def test_the_kiro_row_holds_back_no_agent_and_keeps_the_source_file_name() -> No
     assert row.renderer is kiro_agent_text
     assert row.exclude == frozenset()
     assert row.target_extension is None
-    assert row.remove_stale_markdown is False
     assert row.target_name(Path("quality-gate.md")) == "quality-gate.md"
 
 

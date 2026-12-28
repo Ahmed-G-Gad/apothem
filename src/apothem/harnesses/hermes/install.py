@@ -1,9 +1,7 @@
 """Install logic for the hermes harness adapter.
 
 The adapter is user-scope: it installs under the Hermes home, resolved as
-``output_path.parent`` (see :mod:`apothem.lib.hermes_home`). Where Hermes never
-reads ``~/.hermes``, an install recorded there is removed afterwards (see
-:mod:`apothem.harnesses.hermes.retire`).
+``output_path.parent`` (see :mod:`apothem.lib.hermes_home`).
 """
 
 from __future__ import annotations
@@ -23,9 +21,7 @@ from apothem.harnesses.hermes.materializer import (
     auto_load_left_to_operator,
     materialize_native_config,
     render_for_install,
-    retired_entries,
 )
-from apothem.harnesses.hermes.retire import retire_unread_install
 from apothem.lib.hermes_home import (
     hermes_home,
     hermes_home_note,
@@ -40,7 +36,6 @@ _base_install = make_native_config_install(
     _HARNESS_NAME,
     materialize_native_config,
     harness_id=_HARNESS_ID,
-    retired_fn=retired_entries,
     materialize_at=render_for_install,
 )
 
@@ -90,13 +85,8 @@ def install(
     above it or a whole drive, and a ``HERMES_HOME`` spelled inside the home
     that a link leads out of it (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
-    Once the install succeeded, one recorded in a ``~/.hermes`` that Hermes
-    never reads is removed, after its data is copied to the new one. A
-    configuration with comments that lacks only the ``skills.auto_load`` entry
-    stays as it is, with a warning that names the entry.
-
-    A folder that a caller names, which is not the Hermes home, gets the shared
-    install alone: nothing elsewhere is removed, and no line is added.
+    A configuration with comments that lacks only the ``skills.auto_load``
+    entry stays as it is, with a warning that names the entry.
 
     Args:
         output_path: ``config.yaml`` in the folder to install into.
@@ -104,8 +94,8 @@ def install(
         dry_run: True for a preview, which writes nothing.
 
     Returns:
-        The run. What was removed elsewhere, and a line that names the folder and what
-        set it, come last.
+        The run. A line that names the folder and what set it comes last, unless the
+        caller named a folder that is not the Hermes home.
     """
     root = output_path.parent
     install_driver_homelink.refuse_link_leaving_home(
@@ -122,8 +112,4 @@ def install(
         )
     run = _base_install(output_path, profile, dry_run=dry_run)
     run = run.extend(_auto_load_warning(output_path))
-    if not resolved:
-        return run
-    # After the record: neither is a file of this install.
-    retired = retire_unread_install(root, dry_run=dry_run)
-    return run.extend([*retired, *_folder_notice(root)])
+    return run.extend(_folder_notice(root)) if resolved else run

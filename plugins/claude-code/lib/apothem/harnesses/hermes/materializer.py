@@ -10,7 +10,6 @@ import yaml
 from apothem.harnesses._shared.install_driver_jsonmerge import (
     _yaml_has_operator_comments,
 )
-from apothem.lib.install_ledger import OwnedEntry
 from apothem.lib.profile import coerce_profile
 from apothem.lib.profile_projection import mcp_servers_for, render_mcp_standard
 
@@ -162,28 +161,3 @@ def _render(profile: dict[str, Any], skills: str, auto_load: list[Any] | None) -
     if mcp:
         config["mcp_servers"] = mcp
     return _HEADER + yaml.safe_dump(config, sort_keys=False, allow_unicode=True)
-
-
-def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
-    """Return what earlier releases wrote under ``auxiliary.mcp``.
-
-    They put the profile's MCP servers into the ``auxiliary.mcp`` model slot. An
-    update over such an install removes that value, only while it is exactly
-    what was written, and the ``auxiliary`` mapping when nothing of the user's
-    is left in it. The value has the shape those releases wrote, with a ``type``
-    key on every remote server.
-
-    Args:
-        profile: The shared profile.
-
-    Returns:
-        The two entries, or an empty tuple when the profile names no MCP server.
-    """
-    for_harness = coerce_profile(profile).for_harness("hermes")
-    mcp = render_mcp_standard(mcp_servers_for(for_harness))
-    if not mcp:
-        return ()
-    return (
-        OwnedEntry(("auxiliary", "mcp"), "key", mcp),
-        OwnedEntry(("auxiliary",), "container"),
-    )

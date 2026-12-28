@@ -6,11 +6,7 @@ loads plugins from ``~/.gemini/config/plugins/<name>/`` (current CLI
 releases do, and the Antigravity App and IDE load the same folder); the CLI
 keeps its own settings and cache under ``~/.gemini/antigravity-cli/``.
 Apothem installs a named plugin at ``~/.gemini/config/plugins/apothem/`` for
-cohorts that should not collide with Gemini CLI project-local files. An
-install or update over an earlier install backs up and removes the plugin's
-earlier folder, ``~/.gemini/antigravity-cli/plugins/apothem/``; an uninstall
-removes that earlier folder and Apothem's files from the current one. A link
-in the earlier folder, or at its path, is left in place with a warning.
+cohorts that should not collide with Gemini CLI project-local files.
 ``~/.gemini/antigravity/`` is the Antigravity App's data folder, so no
 install, update or uninstall touches it.
 

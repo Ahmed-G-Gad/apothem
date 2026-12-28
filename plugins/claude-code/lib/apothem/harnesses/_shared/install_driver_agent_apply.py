@@ -22,15 +22,14 @@ def apply_agent_emitter(
     """Install the source agents cohort in the form *emitter* declares.
 
     The one applier every agent emission goes through: the registry row names
-    the renderer, the target extension, the stale ``.md`` retirement and the
-    excluded agents, and :func:`_apply_rendered_cohort` does the writing.
+    the renderer, the target extension and the excluded agents, and
+    :func:`_apply_rendered_cohort` does the writing.
     """
     return _apply_rendered_cohort(
         entry,
         renderer=emitter.renderer,
         operation=emitter.mode,
         target_extension=emitter.target_extension,
-        remove_stale_markdown=emitter.remove_stale_markdown,
         exclude=emitter.exclude,
         harness_root=harness_root,
         project_root=project_root,

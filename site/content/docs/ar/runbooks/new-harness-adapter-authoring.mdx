@@ -2,24 +2,12 @@
 title: "تأليف محوِّل مساعد برمجي جديد"
 description: "دليل تشغيل لتأليف محوِّل مساعد برمجي جديد في Apothem ونشره."
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 ما يحتاج إليه طلب سحب لمساعد برمجي جديد، بعد أن يعمل المحوِّل. اكتب المحوِّل أولًا بالاستعانة بصفحة [تأليف محوِّل مساعد برمجي](/docs/examples/authoring-a-harness-adapter).
 
-## 1. سجِّل نص القالب السابق
-
-لا ينطبق هذا إلا حين يثبِّت المحوِّل قالبًا نصيًا عاديًا (ليس JSON ولا YAML) مع `mode: write_text` و`ownership_class: operator-owned`. لا يحذف `uninstall` مثل هذا الملف إلا ما دام نسخة غير معدَّلة من قالب شحنه Apothem.
-
-حين تغيّر القالب بعد إصدار، أضِف مجموع SHA-256 الاختباري للنص السابق إلى قائمة `earlier_digests` في مُدخَلة البيان ضمن التغيير نفسه. وإلا ترك `uninstall` كل نسخة غير معدَّلة كتبها الإصدار السابق.
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-يجب ألا يحوي القالب أي رمز مسار بصيغة `${...}`. ويفشل `tests/unit/test_template_digests.py` حين لا يكون قالب مشحون محسوبًا.
-
-## 2. اكتب صفحة المساعد البرمجي
+## 1. اكتب صفحة المساعد البرمجي
 
 أنشئ `site/content/docs/harnesses/<slug>.mdx`. اتخذ صفحة موجودة نموذجًا وغطِّ:
 
@@ -29,7 +17,7 @@ git show <latest release tag>:<template path> | sha256sum
 - ما تفحصه بوابة المطابقة
 - جدولًا لحل المشكلات
 
-## 3. اختبره
+## 2. اختبره
 
 في `tests/unit/test_<slug>_adapter.py`، افحص على الأقل أن التثبيت ينشئ الملفات المتوقّعة، وأن `verify` ينجح بعده، وأن إلغاء التثبيت يُزيلها ويُبقي نص المستخدم. وتلتقط اختبارات دورة الحياة في `tests/integration/` المحوِّل من السجلّ.
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. افتح طلب السحب
+## 3. افتح طلب السحب
 
 - [ ] كل ملف في [جدول دليل المطوِّر](/docs/developer-guide#add-or-change-a-harness-adapter)، ومنها صف `HARNESS_REGISTRY`، ورفع `SUPPORTED_HARNESS_COUNT` بواحد، ومُدخَلة الوجود، وقيمة `harnessId`
 - [ ] نقطة الدخول في `pyproject.toml`

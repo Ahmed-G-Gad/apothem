@@ -3,21 +3,20 @@
 install.sh builds the new source in a folder beside APOTHEM_HOME
 (``.apothem-extract.<leaf>.*`` for a release archive,
 ``.apothem-clone.<leaf>.*`` for a clone, ``<leaf>`` being APOTHEM_HOME's own
-folder name) and moves the earlier tree to ``.apothem-old.<leaf>.*/home``
-while it swaps them. Before its first move, a swap that keeps entries of the
-earlier install writes their names to ``.apothem-carried-entries`` beside the
-new tree. Every way out of a run puts things back and removes those folders,
-except a forced kill or a power loss, which give it no chance to. The next
-fetched install into the same APOTHEM_HOME, before it downloads, fetches or
-swaps anything, stops on such folders: it names each one, says what it holds
-(the earlier install, the new source and every entry already moved into it
-from APOTHEM_HOME, the user's own files included), says how to put things
-back, and changes nothing. Folders made for another APOTHEM_HOME in the same
-folder are left alone (a run on that home may be using them); folders with
-the earlier names, which say nothing about their home, are reported with a
-note. When APOTHEM_HOME itself is missing, the folders it may have been set
-aside in are named too. A local tree (``APOTHEM_SOURCE``) is run where it is,
-leaves APOTHEM_HOME alone, and is not stopped.
+folder name) and moves the earlier tree to ``.apothem-old.<leaf>.*/home`` while
+it swaps them. Before its first move, a swap that keeps entries of the earlier
+install writes their names to ``.apothem-carried-entries`` beside the new tree.
+Every way out of a run puts things back and removes those folders, except a
+forced kill or a power loss, which give it no chance to. The next fetched
+install into the same APOTHEM_HOME, before it downloads, fetches or swaps
+anything, stops on such folders: it names each one, says what it holds (the
+earlier install, the new source and every entry already moved into it from
+APOTHEM_HOME, the user's own files included), says how to put things back, and
+changes nothing. Folders made for another APOTHEM_HOME in the same folder are
+left alone (a run on that home may be using them). When APOTHEM_HOME itself is
+missing, the folders it may have been set aside in are named too. A local tree
+(``APOTHEM_SOURCE``) is run where it is, leaves APOTHEM_HOME alone, and is not
+stopped.
 """
 
 from __future__ import annotations
@@ -37,7 +36,6 @@ from tests.integration.test_installer_cwd_isolation import (
 from tests.integration.test_installer_cwd_isolation import _run as _run_local
 from tests.integration.test_installer_release_mode import (
     ARCHIVE_ROOT,
-    SOURCE_MANIFEST,
     _clone_into,
     _cosign_args,
     _release,
@@ -87,15 +85,6 @@ def _report(home: Path, *lines: str) -> str:
             "moved into a new source back into the Apothem folder it came from, remove "
             "the folders listed above, and re-run.",
         ]
-    )
-
-
-def _older(line: str, parent: Path) -> str:
-    """LINE with the note an earlier-name folder gets."""
-    return (
-        f"{line} (made by an earlier installer that did not record which home "
-        f"it was for, so it may belong to any Apothem home in {parent}: check "
-        "what it holds before you move or remove it)"
     )
 
 
@@ -154,67 +143,6 @@ def test_folders_left_by_a_stopped_run_stop_the_next_install(
     assert not (tmp_path / f"{LEAF}.lock").exists(), combined
 
 
-def test_folders_with_the_earlier_names_are_reported_with_a_note(
-    tmp_path: Path,
-) -> None:
-    """Folders an earlier installer made (no home name in them, no carry
-    list) are reported after this home's own, with a note that they may
-    belong to any Apothem home there. An archive staging tree's carried
-    entries are those its source manifest does not name, user files
-    included; a clone staging tree names the engine data it holds."""
-    home = tmp_path / LEAF
-    _seed_earlier_install(home)
-    extract = _plant(
-        tmp_path / ".apothem-extract.Qr90St",
-        {
-            f"{ARCHIVE_ROOT}/{SOURCE_MANIFEST}": (
-                f"{SOURCE_MANIFEST}\npyproject.toml\nsrc\n"
-            ),
-            f"{ARCHIVE_ROOT}/pyproject.toml": "[project]\n",
-            f"{ARCHIVE_ROOT}/src/apothem/__init__.py": "",
-            f"{ARCHIVE_ROOT}/backups/set.json": "{}\n",
-            f"{ARCHIVE_ROOT}/.env": "KEY=1\n",
-            f"{ARCHIVE_ROOT}/my-notes/todo.txt": "todo\n",
-        },
-    )
-    clone = _plant(
-        tmp_path / ".apothem-clone.Uv12Wx",
-        {
-            "apothem/src/apothem/__init__.py": "",
-            "apothem/state/ledger.json": "{}\n",
-            "apothem/plans/plan.md": "# plan\n",
-        },
-    )
-    mine = _plant(tmp_path / f".apothem-old.{LEAF}.Zz00Zz", {})
-    before = _tree(home, extract, clone, mine)
-    base = _release(tmp_path)
-
-    result = _run(tmp_path, base, cosign_dir=_stub_cosign(tmp_path), yes=True)
-
-    combined = result.stdout + result.stderr
-    assert result.returncode != 0, combined
-    assert (
-        _report(
-            home,
-            f"{mine}: empty",
-            _older(
-                f"{clone}: the new source that was being installed, in "
-                f"{clone}/apothem, with these entries moved into it from the "
-                "Apothem home it was made for: plans, state",
-                tmp_path,
-            ),
-            _older(
-                f"{extract}: the new source that was being installed, in "
-                f"{extract}/{ARCHIVE_ROOT}, with these entries moved into it "
-                "from the Apothem home it was made for: .env, backups, my-notes",
-                tmp_path,
-            ),
-        )
-        in result.stderr
-    ), combined
-    assert _tree(home, extract, clone, mine) == before, combined
-
-
 def test_another_homes_folders_and_non_folders_do_not_stop_the_install(
     tmp_path: Path,
 ) -> None:
@@ -256,8 +184,8 @@ def test_a_missing_apothem_home_also_names_where_it_was_set_aside(
     """When APOTHEM_HOME itself is missing (the run was stopped between
     moving it aside and moving the new tree in), the message also names the
     folders it may have been set aside in: <aside>/<leaf> when the earlier
-    folder sits inside one, <aside> itself for the earlier layout that held
-    its contents directly. A folder whose name only starts the same way is
+    folder sits inside one, <aside> itself when it holds the contents
+    directly. A folder whose name only starts the same way is
     not one of them."""
     home = tmp_path / LEAF
     old = _plant(
