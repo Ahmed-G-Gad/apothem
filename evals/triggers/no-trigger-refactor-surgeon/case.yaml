@@ -1,0 +1,19 @@
+schema_version: '1.1'
+name: no-trigger-refactor-surgeon
+description: A near-miss request that should not be delegated to refactor-surgeon.
+tags: [no-trigger, 'class:agent', 'component:refactor-surgeon']
+expected_outcome: Claude does not delegate to refactor-surgeon.
+execution:
+  prompt: |-
+    What is the difference between refactoring and rewriting?
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: not-fired
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?refactor-surgeon"'
+    min: 0
+    max: 0
+    arm: both

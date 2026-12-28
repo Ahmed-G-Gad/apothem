@@ -95,15 +95,16 @@ class Case:
 
     Attributes:
         path: The directory.
-        frontmatter: The fields at the top of the prompt file.
-        body: The prompt, or an empty string when the case has no prompt file.
+        fields: The case and run fields, from the prompt file's frontmatter or,
+            when the whole case is one ``case.yaml``, from there.
+        body: The prompt.
         case_yaml: The content of ``case.yaml``, or None when the case has none.
         graders: Each grader's fields, by name.
         grader_bodies: The text of each grader that has a file of its own, by name.
     """
 
     path: Path
-    frontmatter: dict[str, Any]
+    fields: dict[str, Any]
     body: str
     case_yaml: dict[str, Any] | None
     graders: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -111,12 +112,12 @@ class Case:
 
     @property
     def name(self) -> str:
-        declared = self.frontmatter.get("name") or (self.case_yaml or {}).get("name")
+        declared = self.fields.get("name") or (self.case_yaml or {}).get("name")
         return str(declared or self.path.name)
 
     @property
     def tags(self) -> list[str]:
-        return [str(tag) for tag in self.frontmatter.get("tags", [])]
+        return [str(tag) for tag in self.fields.get("tags", [])]
 
     def tag_values(self, prefix: str) -> list[str]:
         return [
@@ -138,16 +139,18 @@ def _load_cases() -> list[Case]:
         | {p.parent for p in _EVALS.rglob("case.yaml")}
     ):
         prompt = directory / "prompt.md"
-        frontmatter, body = (
-            rule_sync.split_markdown(prompt) if prompt.is_file() else ({}, "")
-        )
         case_file = directory / "case.yaml"
         case_yaml = (
             yaml.safe_load(case_file.read_text(encoding="utf-8"))
             if case_file.is_file()
             else None
         )
-        case = Case(directory, frontmatter, body, case_yaml)
+        if prompt.is_file():
+            fields, body = rule_sync.split_markdown(prompt)
+        else:
+            execution = case_yaml.get("execution", {})
+            fields, body = {**case_yaml, **execution}, str(execution.get("prompt", ""))
+        case = Case(directory, fields, body, case_yaml)
         for grader in sorted((directory / "graders").glob("*.md")):
             fields, grader_body = rule_sync.split_markdown(grader)
             case.graders[grader.stem] = fields
@@ -224,7 +227,9 @@ def test_every_case_validates_against_the_schema() -> None:
 
     errors = []
     for case in _CASES:
-        checks = [("promptFrontmatter", case.frontmatter)]
+        checks = []
+        if (case.path / "prompt.md").is_file():
+            checks.append(("promptFrontmatter", case.fields))
         if case.case_yaml is not None:
             checks.append(("caseYaml", case.case_yaml))
         checks.extend(("grader", grader) for grader in case.graders.values())
@@ -240,9 +245,7 @@ def test_every_case_has_a_grader_a_prompt_and_a_unique_name() -> None:
     seen: dict[str, Path] = {}
     for case in _CASES:
         assert case.graders, f"{case.path}: a case without a grader fails to load"
-        assert case.body.strip() or (case.case_yaml or {}).get("execution", {}).get(
-            "prompt"
-        ), case.path
+        assert case.body.strip(), f"{case.path}: no prompt"
         assert case.name == case.path.name, (
             f"{case.path}: keep the case name equal to its directory"
         )
@@ -397,15 +400,15 @@ def test_rule_effect_cases_are_paired() -> None:
         assert source.get("alwaysApply") is True or f"`{rule}`" in index, (
             f"{rule}: a sampled rule is always-on or named in the rule index"
         )
-        assert on.frontmatter.get("append_system_prompt"), on.path
-        assert "append_system_prompt" not in off.frontmatter, off.path
+        assert on.fields.get("append_system_prompt"), on.path
+        assert "append_system_prompt" not in off.fields, off.path
         assert on.body == off.body, (
             f"{rule}: the pair differs only by append_system_prompt"
         )
         assert on.graders == off.graders, f"{rule}: the pair is graded the same way"
         strip = {"append_system_prompt", "tags", "description"}
-        assert {k: v for k, v in on.frontmatter.items() if k not in strip} == {
-            k: v for k, v in off.frontmatter.items() if k not in strip
+        assert {k: v for k, v in on.fields.items() if k not in strip} == {
+            k: v for k, v in off.fields.items() if k not in strip
         }, f"{rule}: run limits and tools match across the pair"
 
 
@@ -515,7 +518,7 @@ def test_every_output_style_has_a_case_that_carries_its_text(style: str) -> None
         if c.tag_values("component") == [f"output-style-{style}"]
     ]
     source = _CORPUS / "output-styles" / f"{style}.md"
-    carried = str(case.frontmatter.get("append_system_prompt", ""))
+    carried = str(case.fields.get("append_system_prompt", ""))
     assert carried.strip() == rule_sync.runtime_rule_text(source).strip(), (
         f"{case.path}: append_system_prompt differs from {style}.md; "
         "run: python scripts/dev/sync_eval_rule_cases.py"
@@ -602,12 +605,10 @@ def test_every_registered_hook_has_an_outcome_case() -> None:
 def test_cases_that_need_a_shell_are_tagged() -> None:
     """``allowed_tools`` grants no shell, so these cases have their own run."""
     needs = {
-        case.name
-        for case in _CASES
-        if "Bash" in case.frontmatter.get("allowed_tools", [])
+        case.name for case in _CASES if "Bash" in case.fields.get("allowed_tools", [])
     }
     tagged = {
-        case.name for case in _CASES if "needs-bash" in case.frontmatter.get("tags", [])
+        case.name for case in _CASES if "needs-bash" in case.fields.get("tags", [])
     }
     assert needs
     assert needs == tagged

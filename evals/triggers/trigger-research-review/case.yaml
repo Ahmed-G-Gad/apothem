@@ -1,4 +1,18 @@
 schema_version: '1.1'
 name: trigger-research-review
+description: A request in research-review's domain, phrased as a user would type it.
+tags: [trigger, 'class:command', 'component:research-review']
+expected_outcome: Claude invokes the research-review command through the Skill tool.
+execution:
+  prompt: |-
+    Review this paper like a hostile second reviewer: score novelty, rigor and reproducibility and give me the list of required revisions.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
 context:
   scaffold_script: scaffold.sh
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?research-review"'

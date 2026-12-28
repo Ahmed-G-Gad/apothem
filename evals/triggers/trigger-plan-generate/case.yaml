@@ -1,0 +1,16 @@
+schema_version: '1.1'
+name: trigger-plan-generate
+description: A request in plan-generate's domain, phrased as a user would type it.
+tags: [trigger, 'class:command', 'component:plan-generate']
+expected_outcome: Claude invokes the plan-generate command through the Skill tool.
+execution:
+  prompt: |-
+    Turn these requirements into a full phased implementation plan: a CLI that syncs dotfiles across machines, encrypts secrets, and has a dry-run mode.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?plan-generate"'

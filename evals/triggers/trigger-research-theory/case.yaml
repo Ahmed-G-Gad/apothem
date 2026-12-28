@@ -1,0 +1,16 @@
+schema_version: '1.1'
+name: trigger-research-theory
+description: A request in research-theory's domain, phrased as a user would type it.
+tags: [trigger, 'class:command', 'component:research-theory']
+expected_outcome: Claude invokes the research-theory command through the Skill tool.
+execution:
+  prompt: |-
+    Build the theoretical framework for our framed research question: the theory of change, the constructs with operational definitions, and a conceptual-model diagram.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?research-theory"'

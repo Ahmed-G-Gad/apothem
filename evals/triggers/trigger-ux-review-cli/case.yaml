@@ -1,0 +1,16 @@
+schema_version: '1.1'
+name: trigger-ux-review-cli
+description: A first-run developer-experience review in ux-review's domain.
+tags: [trigger, 'class:command', 'component:ux-review']
+expected_outcome: Claude invokes the ux-review command through the Skill tool.
+execution:
+  prompt: |-
+    Try our command-line tool as a first-time user would: read the help, mistype a flag, skip a required argument, and tell me where the messages and install steps confuse.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?ux-review"'

@@ -1,4 +1,18 @@
 schema_version: '1.1'
 name: trigger-research-review-referee
+description: A request to referee a paper given as a PDF, phrased as a user would type it.
+tags: [trigger, 'class:command', 'component:research-review']
+expected_outcome: Claude invokes the research-review command through the Skill tool.
+execution:
+  prompt: |-
+    Referee this PDF for the workshop: submission.pdf. I need a referee report with the main weaknesses, the revisions you would require, and an accept or reject recommendation.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
 context:
   scaffold_script: scaffold.sh
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?research-review"'

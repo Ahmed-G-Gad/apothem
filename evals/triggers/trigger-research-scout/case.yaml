@@ -1,0 +1,16 @@
+schema_version: '1.1'
+name: trigger-research-scout
+description: A task research-scout exists for, phrased as a user would type it.
+tags: [trigger, 'class:agent', 'component:research-scout']
+expected_outcome: Claude delegates to the research-scout subagent through the Agent tool.
+execution:
+  prompt: |-
+    Find the authoritative sources on HTTP/3 connection migration (the RFC and the primary implementation docs), ranked by authority.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?research-scout"'

@@ -1,4 +1,18 @@
 schema_version: '1.1'
 name: trigger-refactor-surgeon
+description: A task refactor-surgeon exists for, phrased as a user would type it.
+tags: [trigger, 'class:agent', 'component:refactor-surgeon']
+expected_outcome: Claude delegates to the refactor-surgeon subagent through the Agent tool.
+execution:
+  prompt: |-
+    Refactor src/billing/invoice.py: extract the duplicated tax calculation into one helper without changing behavior, and confirm it with the existing tests.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
 context:
   scaffold_script: scaffold.sh
+graders:
+  - name: fired
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?refactor-surgeon"'

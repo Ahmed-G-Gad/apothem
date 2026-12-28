@@ -1,4 +1,18 @@
 schema_version: '1.1'
 name: trigger-security-scanner
+description: A task security-scanner exists for, phrased as a user would type it.
+tags: [trigger, 'class:agent', 'component:security-scanner']
+expected_outcome: Claude delegates to the security-scanner subagent through the Agent tool.
+execution:
+  prompt: |-
+    Sweep this repository for committed secrets, shell injection and unsafe deserialization before the release.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
 context:
   scaffold_script: scaffold.sh
+graders:
+  - name: fired
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?security-scanner"'

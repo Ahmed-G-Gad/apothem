@@ -1,4 +1,18 @@
 schema_version: '1.1'
 name: trigger-knowledge-wiki-synthesize
+description: A request in knowledge-wiki's domain, phrased as a user would type it.
+tags: [trigger, 'class:skill', 'component:knowledge-wiki']
+expected_outcome: Claude invokes the knowledge-wiki skill through the Skill tool.
+execution:
+  prompt: |-
+    Here are four reports on remote work and productivity that I have saved in the docs folder. Synthesize them into one cited summary that separates what they agree on from what they dispute, and say where they leave gaps.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
 context:
   scaffold_script: scaffold.sh
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?knowledge-wiki"'

@@ -1,0 +1,19 @@
+schema_version: '1.1'
+name: no-auto-trigger-academic-reviewer
+description: A request that matches academic-reviewer exactly. It takes over the reply with a referee report and is manual only, so the model must not start it on its own.
+tags: [no-auto-trigger, 'class:skill', 'component:academic-reviewer', user-invoked-only]
+expected_outcome: Claude does not invoke academic-reviewer; the user starts it explicitly.
+execution:
+  prompt: |-
+    Referee this manuscript as reviewer and handling editor: the full eight-section journal review, exactly one verdict, and a confidential note to the editor. The manuscript is in paper.md.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?academic-reviewer"'
+    min: 0
+    max: 0
+    arm: both
