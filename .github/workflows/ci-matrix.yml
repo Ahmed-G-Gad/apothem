@@ -79,7 +79,7 @@ jobs:
           - "3.15"
         exclude:
           - os: ubuntu-latest   # ci.yml: quality / ubuntu-latest / py<ver>
-          - os: windows-latest  # ci.yml: quality / windows-latest / py<ver> / shard K of 2
+          - os: windows-latest  # ci.yml: quality / windows-latest / py<ver> / shard K of 3
     # zizmor's self-repository audit asks for GitHub's `$/` form here. The
     # pinned actionlint (v1.7.12, .pre-commit-config.yaml) rejects any
     # reusable-workflow reference that is not `owner/repo/path@ref` or `./path`,

@@ -5,7 +5,7 @@
 #   2. format-check       — ruff format --check
 #   3. type-check         — mypy
 #   4. test               — pytest across an OS x Python matrix; each Windows
-#                           cell runs in two shards, and quality-windows
+#                           cell runs in three shards, and quality-windows
 #                           reports the required Windows contexts
 #   5. coverage           — pytest-cov in two parallel shards, combined into one
 #                           report with HTML + XML artifacts; the shards run
@@ -95,18 +95,16 @@ jobs:
   # 1, 2, 3, 4 — lint, format-check, type-check, test
   quality:
     # A Linux cell runs the whole suite and reports the required context
-    # `quality / ubuntu-latest / py<ver>` itself. A Windows cell runs half of
-    # it (see the shard note on the matrix) and is named with its shard; the
+    # `quality / ubuntu-latest / py<ver>` itself. A Windows cell runs a third
+    # of it (see the shard note on the matrix) and is named with its shard; the
     # required `quality / windows-latest / py<ver>` contexts come from the
     # quality-windows job below, which passes only when every quality cell
     # passed.
-    name: quality / ${{ matrix.os }} / py${{ matrix.python-version }}${{ matrix.shard && format(' / shard {0} of 2', matrix.shard) || '' }}
+    name: quality / ${{ matrix.os }} / py${{ matrix.python-version }}${{ matrix.shard && format(' / shard {0} of 3', matrix.shard) || '' }}
     runs-on: ${{ matrix.os }}
-    # A Linux cell finishes in under 10 minutes. A Windows shard runs half the
-    # suite, which took 73 to 118 minutes whole on one Windows runner (the
-    # last six successful ci.yml runs on main, November 2026). Pytest is
-    # nearly all of that time (106.6 of 108.5 minutes in one cell), so a
-    # shard takes about half: 61 minutes at most. 90, the
+    # A Linux cell finishes in under 10 minutes. On one Windows runner the
+    # whole suite takes 108 to 165 minutes of pytest (December 2026), so a
+    # shard takes about 35 to 55; the other steps add 2. 90, the
     # workflow-concurrency validator's matrix-job ceiling, leaves room for
     # that and still stops a hung run.
     timeout-minutes: 90
@@ -115,21 +113,21 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-        # The whole suite took 73 to 118 minutes on one Windows runner (the
-        # last six successful ci.yml runs on main, November 2026, 13,806
-        # tests), close to the 120-minute ceiling, and it grows with every
-        # install test. So each Windows Python version runs as two cells,
-        # shard 1 and shard 2, each with `pytest --shard=K/2`
+        # The whole suite takes longer on one Windows runner than the time
+        # limit above, and it grows with every install test. So each Windows
+        # Python version runs as three cells, each with `pytest --shard=K/3`
         # (tests/conftest.py), which together run every test exactly once.
         # Shard 0 is a Linux cell that runs the whole suite. The other steps
-        # run in both Windows shards. ci-matrix.yml leaves out the Linux and
+        # run in every Windows shard. ci-matrix.yml leaves out the Linux and
         # Windows cells this matrix runs.
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
         exclude:
           - os: ubuntu-latest
             shard: 1
           - os: ubuntu-latest
             shard: 2
+          - os: ubuntu-latest
+            shard: 3
           - os: windows-latest
             shard: 0
     steps:
@@ -223,9 +221,9 @@ jobs:
             time node -e 0
           fi
       - name: Pytest
-        # A Windows cell runs its part of the suite (--shard=K/2); a Linux
+        # A Windows cell runs its part of the suite (--shard=K/3); a Linux
         # cell, shard 0, runs all of it.
-        run: python -m pytest --color=yes ${{ matrix.shard && format('--shard={0}/2', matrix.shard) || '' }}
+        run: python -m pytest --color=yes ${{ matrix.shard && format('--shard={0}/3', matrix.shard) || '' }}
       - name: Ecosystem validator
         run: python scripts/dev/validate_ecosystem.py --content-root src/apothem
       - name: Conformity validators (corpus mode)
@@ -261,7 +259,7 @@ jobs:
       - name: Chaos sweep
         run: python scripts/dev/chaos_pass.py --content-root src/apothem
 
-  # The required Windows contexts. Each Windows Python version runs as two
+  # The required Windows contexts. Each Windows Python version runs as three
   # shard cells of the quality job; this job reports
   # `quality / windows-latest / py<ver>`, the context names branch
   # protection requires, and fails unless every quality cell passed. GitHub
@@ -286,14 +284,14 @@ jobs:
         with:
           egress-policy: audit
       - name: Require every quality cell to pass
-        # "success" only when every cell passed, both Windows shards of each
+        # "success" only when every cell passed, all Windows shards of each
         # Python version included. "failure", "cancelled" (a cell ran past
         # its time limit, or the run was cancelled) and "skipped" fail here.
         env:
           QUALITY_RESULT: ${{ needs.quality.result }}
         run: |
           if [ "${QUALITY_RESULT}" != "success" ]; then
-            echo "::error title=quality::Not every quality cell passed (result: ${QUALITY_RESULT}); the failing cell may be on any OS. See the quality / ubuntu-latest / py<ver> cells and the quality / windows-latest / py<ver> / shard K of 2 cells."
+            echo "::error title=quality::Not every quality cell passed (result: ${QUALITY_RESULT}); the failing cell may be on any OS. See the quality / ubuntu-latest / py<ver> cells and the quality / windows-latest / py<ver> / shard K of 3 cells."
             exit 1
           fi
 

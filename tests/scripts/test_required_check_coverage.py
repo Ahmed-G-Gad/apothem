@@ -3,7 +3,7 @@
 `ci.yml` runs the REAL `quality / <os> / py<ver>` matrix + `coverage`; the
 `ci-docs-stub.yml` workflow echoes those same context names green for
 documentation-only PRs so they can satisfy `main`'s branch protection without the full
-Python matrix. In `ci.yml` each Windows Python version runs as two shard cells
+Python matrix. In `ci.yml` each Windows Python version runs as three shard cells
 of the `quality` job, and the `quality-windows` job reports the required
 `quality / windows-latest / py<ver>` contexts; two tests pin that the shards
 cover the whole suite and that those contexts fail unless every cell passed.
@@ -87,7 +87,7 @@ def test_gated_surfaces_run_the_real_matrix_not_the_stub() -> None:
 
 #: The suffix ci.yml's quality job adds to the name of a Windows shard cell.
 #: A Linux cell has shard 0, which the expression reads as false: no suffix.
-_SHARD_SUFFIX = "${{ matrix.shard && format(' / shard {0} of 2', matrix.shard) || '' }}"
+_SHARD_SUFFIX = "${{ matrix.shard && format(' / shard {0} of 3', matrix.shard) || '' }}"
 
 
 def _cells(matrix: dict) -> list[dict]:
@@ -140,7 +140,7 @@ def test_cells_refuses_an_include_shape_it_does_not_model() -> None:
 def _context(template: str, cell: dict) -> str:
     """Return the check name a job *template* reports for one matrix *cell*."""
     shard = cell.get("shard")
-    name = template.replace(_SHARD_SUFFIX, f" / shard {shard} of 2" if shard else "")
+    name = template.replace(_SHARD_SUFFIX, f" / shard {shard} of 3" if shard else "")
     for key, value in cell.items():
         name = name.replace(f"${{{{ matrix.{key} }}}}", str(value))
     assert "${{" not in name, name
@@ -177,23 +177,23 @@ def test_stub_reports_the_required_context_names() -> None:
     assert _required_ci_contexts(ci) == {
         *stub_contexts,
         *(
-            f"quality / windows-latest / py{version} / shard {k} of 2"
+            f"quality / windows-latest / py{version} / shard {k} of 3"
             for version in ("3.10", "3.11", "3.12", "3.13", "3.14", "3.15")
-            for k in (1, 2)
+            for k in (1, 2, 3)
         ),
     }
     assert jobs["coverage"]["name"] == ci["jobs"]["coverage"]["name"]
 
 
 def test_each_windows_version_runs_every_shard_and_linux_runs_whole() -> None:
-    # The Windows cells split the suite with --shard=K/2. A shard value
+    # The Windows cells split the suite with --shard=K/3. A shard value
     # missing for one Python version would leave part of the suite unrun on
     # it; a Linux cell with a shard would run only part of the suite.
     quality = _load("ci.yml")["jobs"]["quality"]
     [pytest] = [s for s in quality["steps"] if s.get("name") == "Pytest"]
     assert pytest["run"] == (
         "python -m pytest --color=yes "
-        "${{ matrix.shard && format('--shard={0}/2', matrix.shard) || '' }}"
+        "${{ matrix.shard && format('--shard={0}/3', matrix.shard) || '' }}"
     )
     assert "if" not in pytest
     assert quality["name"].endswith(_SHARD_SUFFIX)
@@ -204,7 +204,7 @@ def test_each_windows_version_runs_every_shard_and_linux_runs_whole() -> None:
             for c in cells
             if c["os"] == "windows-latest" and c["python-version"] == version
         )
-        assert shards == [1, 2], version
+        assert shards == [1, 2, 3], version
         linux = [
             c.get("shard")
             for c in cells

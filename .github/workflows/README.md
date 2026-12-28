@@ -62,7 +62,7 @@ top-level `.github/README.md` would, and none exists.
   checks are `ci.yml`'s `quality / <os> / py<ver>` matrix (`ubuntu-latest` and
   `windows-latest`, Python 3.10 to 3.14; the two `py3.15` contexts wait for
   the maintainer to add them), `ci.yml`'s `coverage`, and `dco.yml`'s `Require Signed-off-by`.
-  Each Windows Python version runs as two `quality` shard cells, which are
+  Each Windows Python version runs as three `quality` shard cells, which are
   not required; the `quality-windows` job reports the required
   `quality / windows-latest / py<ver>` contexts and fails unless every
   `quality` cell passed.
