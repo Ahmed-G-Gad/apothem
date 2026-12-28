@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "مرجع سطر الأوامر لأمر apothem uninstall."
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "87fbdbfd49fdfe1b"
 ---
 
 يزيل ما ثبّته Apothem لمساعد برمجي واحد، أو لجميعها. وتبقى الملفات التي
@@ -23,6 +23,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   `exclude_harnesses` في الملف التعريفي أثناء التثبيت.
 - المساعد البرمجي غير المثبَّت ليس خطأ: يطبع الأمر
   `NAME is not installed; nothing to remove.` ويخرج بالرمز `0`.
+- يمكن أن يسمّي `--project` مجلدًا حذفته بعد التثبيت. فيزيل إلغاء التثبيت حينئذ ما
+  وضعه ذلك التثبيت في مجلدك المنزلي.
 
 ## ما يزيله إلغاء التثبيت
 
@@ -92,12 +94,9 @@ Apothem's managed block») إلغاءَ التثبيت. فإن لم تعد تر�
 `workspace` في الملف التعريفي).
 
 والتثبيت في مجلد حذفته بعد ذلك يظلّ يُعدّ مستعمِلًا لها. فيُبقيها إلغاء
-التثبيت حينئذ ويطبع `Warning:` بالخطوات التي تحرّرها.
-استعمل `--profile` الذي استعمله ذلك التثبيت، ولا يسجّله Apothem:
+التثبيت حينئذ ويطبع `Warning:` بالأمر الذي يحرّرها، وهو إلغاء التثبيت من ذلك المجلد:
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
@@ -142,9 +141,8 @@ apothem uninstall --harness grok-build --project /path/to/old-project --yes
 وتبيّن `Note:` لكل مجلد أنه أُبقي ومن يستعمله، مثل
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
 (/path/to/project)`، أو أنه `was removed: no other Apothem install uses it`.
-وإذا سمّت الملاحظة مشروعًا أخرجت فيه كتلة Apothem يدويًا، فإن
-`uninstall` لا يجد فيه تثبيتًا: شغِّل `install` لذلك المساعد البرمجي
-والمشروع، ثم `uninstall`.
+وإذا سمّت الملاحظة مشروعًا لم تعد تستعمله، فشغِّل `uninstall` لذلك المساعد البرمجي
+والمشروع. ويعمل ذلك أيضًا إذا حُذف المجلد أو أخرجت كتلة Apothem منه يدويًا.
 
 ## إلغاء تثبيت لم يكتمل
 

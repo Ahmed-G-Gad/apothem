@@ -201,7 +201,7 @@ def test_a_damaged_ledger_keeps_the_setting(
 ) -> None:
     _ADAPTERS[harness]().install({}, project=project)
 
-    def damaged(_harness: str) -> list[install_ledger.LedgerRecord]:
+    def damaged(_harness: str, **_: object) -> list[install_ledger.LedgerRecord]:
         raise install_ledger.LedgerError("damaged")
 
     monkeypatch.setattr(user_setting.install_ledger, "read_records", damaged)

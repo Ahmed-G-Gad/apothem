@@ -2,7 +2,7 @@
 title: "doctor"
 description: "Справочник CLI по команде apothem doctor."
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 Проверить всё, что Apothem установил на этой машине: общий профиль, каждый
@@ -24,6 +24,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | Каждый установленный харнесс | Должен пройти ту же проверку, что и [`verify`](/docs/cli-reference/verify) |
 | Неустановленный харнесс | Помечается `not_installed`; это не сбой |
 | Проектный харнесс без `--project` | Помечается `needs_project`; это не сбой |
+| Установка, папки проекта которой больше нет | Сообщается как `harness.project_missing`, если установка писала и в вашу домашнюю папку, вместе с командой `uninstall`, которая удаляет эти файлы; это не сбой |
 | Команды хуков | Каждая команда, зарегистрированная Apothem, должна запускаться (см. ниже) |
 | Хуки плагина в Windows | Примечание `hook.plugin_shell_missing`, когда плагин Apothem включён, а Git Bash не найден ([исправление](/docs/reference/hooks#windows-without-bash)) |
 
@@ -121,7 +122,7 @@ Doctor один раз запускает каждый зарегистриро�
 | `all_ok` | `false`, когда не прошла хоть одна проверка |
 | `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` или `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | Прошёл ли харнесс проверку и `{"probed": N, "failed": [...]}` или `null`, когда команды хуков не проверялись; причину называет проверка `hook.unchecked` или `ledger.unreadable` |
-| `checks[]` | Одна запись на проверку: `code` (например, `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` или код `profile.*`), `status` (`pass`, `fail` или `info`), `harness`, `message` и `fix` |
+| `checks[]` | Одна запись на проверку: `code` (например, `harness.verify_failed`, `harness.stray_begin`, `harness.project_missing`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` или код `profile.*`), `status` (`pass`, `fail` или `info`), `harness`, `message` и `fix` |
 
 ```json
 {

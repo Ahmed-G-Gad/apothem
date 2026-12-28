@@ -49,6 +49,7 @@ from apothem.cli._helpers import (
     _resolve_project_root,
 )
 from apothem.cli._json_formatter import emit_json
+from apothem.cli._ledger_state import missing_projects
 from apothem.cli._missing_block_report import (
     missing_block_paths,
     missing_block_text,
@@ -60,11 +61,14 @@ from apothem.cli._stray_begin_report import (
     stray_begin_note,
     stray_begin_paths,
 )
+from apothem.harnesses._shared.install_driver_sharedlock import writes_user_level
 from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import HarnessRegistryEntry
 from apothem.lib.install_ledger import LedgerError, ledger_path
+from apothem.lib.next_command import inline_command
 from apothem.lib.profile import ProfileValidationError, load_profile_file
 from apothem.lib.shell_quote import shell_quoted
+from apothem.lib.user_settings import USER_SETTINGS
 
 _STATUS_STYLE = {
     "ok": "[green]ok[/]",
@@ -456,6 +460,32 @@ def _ledger_unreadable(
     )
 
 
+def _check_missing_projects(
+    entry: HarnessRegistryEntry, checks: list[dict[str, object]]
+) -> None:
+    """Name each install whose project folder is gone while its home files stay.
+
+    Only for a harness whose project install also writes in the user's home. The
+    folder can be on a drive that is not connected, so this is information.
+    """
+    key = entry.package_key
+    if not writes_user_level(key) and key not in USER_SETTINGS:
+        return
+    name = entry.public_id
+    for folder in missing_projects(entry):
+        command = inline_command("uninstall", harness=name, project=folder)
+        checks.append(
+            _check(
+                "harness.project_missing",
+                "info",
+                f"{name}: {folder}, where it is installed, is not there. What that "
+                "install put in your home folder may still be.",
+                harness=name,
+                fix=f"If you deleted that folder, run {command}.",
+            )
+        )
+
+
 @dataclass(frozen=True)
 class _ProfileCheck:
     """What doctor found out about the shared profile.
@@ -639,6 +669,8 @@ def doctor(
         _probe_harness(entry, project_root, checks)
         for entry in _pkg.iter_harness_entries()
     ]
+    for entry in _pkg.iter_harness_entries():
+        _check_missing_projects(entry, checks)
     all_ok = not any(check["status"] == "fail" for check in checks)
 
     if fmt == "json":

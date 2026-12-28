@@ -2,7 +2,7 @@
 title: "doctor"
 description: "apothem doctor 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 检查 Apothem 在本机安装的一切：共享配置档案、每个已安装的工具，以及其钩子能否启动。[`apothem verify`](/docs/cli-reference/verify) 只检查你选定的工具。
@@ -22,6 +22,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | 每个已安装的工具 | 必须通过与 [`verify`](/docs/cli-reference/verify) 相同的检查 |
 | 未安装的工具 | 报告为 `not_installed`；不算失败 |
 | 未带 `--project` 时的项目作用域工具 | 报告为 `needs_project`；不算失败 |
+| 项目文件夹已不存在的安装 | 如果那次安装也写入了你的主文件夹，则报告为 `harness.project_missing`，并给出移除这些文件的 `uninstall`；不是失败 |
 | 钩子命令 | Apothem 注册的每一条都必须能启动（见下文） |
 | Windows 上的插件钩子 | 当 Apothem 插件已启用但找不到 Git Bash 时给出提示 `hook.plugin_shell_missing`（[修复方法](/docs/reference/hooks#windows-without-bash)） |
 
@@ -89,7 +90,7 @@ doctor 在一个临时文件夹中，不经 shell，带 `--help` 和空载荷，
 | `all_ok` | 任一检查失败时为 `false` |
 | `harnesses[].status` | `ok`、`not_installed`、`needs_project`、`verify_failed`、`hook_failed` 或 `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | 是否通过验证，以及 `{"probed": N, "failed": [...]}`；未检查钩子命令时为 `null`，由一条 `hook.unchecked` 或 `ledger.unreadable` 检查说明原因 |
-| `checks[]` | 每项检查一条记录：`code`（例如 `harness.verify_failed`、`harness.stray_begin`、`hook.start_failed`、`hook.unchecked`、`ledger.unreadable` 或某个 `profile.*` 代码）、`status`（`pass`、`fail` 或 `info`）、`harness`、`message` 和 `fix` |
+| `checks[]` | 每项检查一条记录：`code`（例如 `harness.verify_failed`、`harness.stray_begin`、`harness.project_missing`、`hook.start_failed`、`hook.unchecked`、`ledger.unreadable` 或某个 `profile.*` 代码）、`status`（`pass`、`fail` 或 `info`）、`harness`、`message` 和 `fix` |
 
 ```json
 {

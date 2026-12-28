@@ -755,11 +755,7 @@ def test_a_store_held_by_a_deleted_project_says_how_to_release_it(
         assert result.outcome == "warning"
         assert "no longer exists" in result.message
         assert (
-            f"apothem install --harness grok-build --project {quoted}" in result.message
-        )
-        assert "--profile <the profile it used>" in result.message
-        assert (
-            f"apothem uninstall --harness grok-build --project {quoted} --yes"
+            f"run apothem uninstall --harness grok-build --project {quoted}. Or"
             in result.message
         )
 
@@ -842,9 +838,10 @@ def test_a_folder_the_quotes_cannot_carry_gets_the_steps_in_words() -> None:
 
     message = datahome._release_steps(Path("/x/.apothem"), "grok_build", gone)
 
-    assert f"recreate {gone}, run apothem install --harness grok-build with" in message
-    assert "--project set to that folder and --profile set to the profile" in message
-    assert "apothem uninstall with the same --harness and --project" in message
+    assert (
+        f"run apothem uninstall --harness grok-build with --project set to {gone}."
+        in message
+    )
     assert "--project '" not in message
     assert '--project "' not in message
 
@@ -908,7 +905,7 @@ def test_a_failed_write_of_the_finished_record_leaves_a_retry(
     assert _unfinished(claude) is not None
 
 
-def test_a_user_scope_holder_gets_steps_not_a_command_for_the_default_folder(
+def test_a_user_scope_holder_gets_its_setting_before_the_command(
     claude: Path, tmp_path: Path
 ) -> None:
     from apothem.harnesses._shared import install_driver_datahome as datahome
@@ -930,8 +927,9 @@ def test_a_user_scope_holder_gets_steps_not_a_command_for_the_default_folder(
 
     assert result is not None
     assert result.outcome == "warning"
-    assert "CODEX_HOME" in result.message
-    assert "apothem uninstall --harness codex" not in result.message
+    setting, _, after = result.message.partition("run apothem uninstall")
+    assert "set CODEX_HOME, XDG_CONFIG_HOME or the like as it was" in setting
+    assert after.startswith(" --harness codex. Or remove")
 
 
 def test_a_folder_kept_whole_is_reported_once(claude: Path) -> None:

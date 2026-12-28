@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "apothem uninstall コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "87fbdbfd49fdfe1b"
 ---
 
 1 つのハーネス、またはすべてのハーネスについて、Apothem がインストールしたものを削除します。あなたが追加または編集したファイルは残ります。ただし、[例外が 1 つ](#アンインストールで削除されるもの)あります。
@@ -18,6 +18,7 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
 - `--yes` を指定しない限り、何かを削除する前に、削除する対象を示して確認を求めます。確認できない場合（JSON 出力、またはターミナルがない）は、`--yes` を指定するまで `uninstall.confirmation_required`（終了コード `1`）で停止します。
 - `--harness all` は、インストール時にプロファイルの `exclude_harnesses` がスキップするものも含め、登録済みのすべてのハーネスが対象です。
 - インストールされていないハーネスはエラーではありません。コマンドは `NAME is not installed; nothing to remove.` を表示して終了コード `0` で終了します。
+- `--project` には、すでに削除したフォルダーも指定できます。その場合、アンインストールは、そのインストールがホームディレクトリに置いたものを削除します。
 
 ## アンインストールで削除されるもの
 
@@ -53,11 +54,9 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
 
 `memory/`、`contexts/`、`learning/` フォルダーには、Apothem のデータだけでなく、あなたのデータも入っています。同じルートにインストールされた別のハーネスが使っている間は残ります。そこでの最後のアンインストールは、各フォルダーを `~/.apothem/backups/` にコピーしてから、中身ごと削除します。場所は、インストール時に記録した場所を調べます（プロファイルの `workspace` フィールドを参照してください）。
 
-すでに削除したフォルダーへのインストールも、これらのフォルダーを使っていると数えます。その場合、アンインストールはフォルダーを残し、そのインストールを解放する手順を `Warning:` で表示します。そのインストールで使った `--profile` を指定してください。Apothem はこれを記録していません。
+すでに削除したフォルダーへのインストールも、これらのフォルダーを使っていると数えます。その場合、アンインストールはフォルダーを残し、解放するコマンドを `Warning:` で表示します。そのフォルダーからアンインストールするコマンドです。
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
@@ -80,7 +79,7 @@ Apothem は、シンボリックリンクや Windows のジャンクションを
 - フォルダーを使う可能性があるインストールの記録が読めない場合、アンインストールは何も削除する前に停止します。記録を修復または移動してから、再実行してください。
 - ホームフォルダーがリンクの場合、またはリンク経由で到達する場合、リンク経由のインストールと実体のフォルダーでのインストールは同じフォルダーを使います。1 つのツールなら 1 つのインストール、2 つのツールなら 2 つとして数えます。アンインストールがインストールを見つけるのは、そのツールのインストール時に使ったホームフォルダーの表記のいずれかを使った場合だけです。
 
-フォルダーごとの `Note:` が、残したことと使用者を示すか（例: `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness> (/path/to/project)`）、`was removed: no other Apothem install uses it` と示します。手作業で Apothem ブロックを取り除いたプロジェクトが注記に出る場合、`uninstall` はそこにインストールされたものを見つけられません。そのハーネスとプロジェクトで `install` を実行してから、`uninstall` してください。
+フォルダーごとの `Note:` が、残したことと使用者を示すか（例: `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness> (/path/to/project)`）、`was removed: no other Apothem install uses it` と示します。もう使っていないプロジェクトが注記に出る場合は、そのハーネスとプロジェクトで `uninstall` を実行してください。フォルダーがなくなっていても、手作業で Apothem ブロックを取り除いていても実行できます。
 
 ## 完了しなかったアンインストール
 

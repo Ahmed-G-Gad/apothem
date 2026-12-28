@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Справочник CLI по команде apothem uninstall."
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "87fbdbfd49fdfe1b"
 ---
 
 Убрать то, что Apothem установил для одного харнесса или для всех. Файлы, которые вы
@@ -24,6 +24,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   `exclude_harnesses` профиля пропускает при установке.
 - Неустановленный харнесс — не ошибка: команда выводит
   `NAME is not installed; nothing to remove.` и завершается с кодом `0`.
+- `--project` может указывать на папку, которую вы с тех пор удалили. Тогда удаление
+  убирает то, что эта установка поместила в вашу домашнюю папку.
 
 ## Что удаляется
 
@@ -95,13 +97,10 @@ Apothem. Они остаются, пока их использует друго�
 профиля `workspace`).
 
 Установка в папке, которую вы с тех пор удалили, всё ещё считается использующей их.
-Тогда удаление сохраняет их и выводит `Warning:` с шагами, которые их освобождают.
-Используйте тот `--profile`, который использовала эта установка; Apothem его не
-записывает:
+Тогда удаление сохраняет их и выводит `Warning:` с командой, которая их освобождает:
+это удаление из той папки.
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
@@ -146,9 +145,9 @@ Apothem ничего не удаляет через символическую �
 Строка `Note:` для каждой папки говорит, что она сохранена и кто её использует, например
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
 (/path/to/project)`, или что она `was removed: no other Apothem install uses it`.
-Если в примечании назван проект, где вы убрали блок Apothem вручную, `uninstall` не
-найдёт там ничего установленного: выполните `install` для этого харнесса и проекта,
-затем `uninstall`.
+Если в примечании назван проект, которым вы больше не пользуетесь, выполните
+`uninstall` для этого харнесса и проекта. Это работает и тогда, когда папки уже нет или
+вы убрали блок Apothem вручную.
 
 ## Удаление, которое не завершилось
 

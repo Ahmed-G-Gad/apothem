@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "apothem uninstall 명령의 CLI 레퍼런스."
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "87fbdbfd49fdfe1b"
 ---
 
 하니스 하나 또는 전부에서 Apothem이 설치한 것을 제거합니다. 여러분이 추가하거나 편집한 파일은
@@ -22,6 +22,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   하니스를 다룹니다.
 - 설치되지 않은 하니스는 오류가 아닙니다. 명령은 `NAME is not installed; nothing to remove.`를
   출력하고 `0`으로 종료합니다.
+- `--project`에는 이미 삭제한 폴더도 지정할 수 있습니다. 그러면 제거는 그 설치가 홈 디렉터리에
+  둔 것을 제거합니다.
 
 ## 제거가 지우는 것
 
@@ -85,12 +87,9 @@ holds Apothem's managed block")는 제거를 중단시키지 않습니다. 블�
 찾습니다(`workspace` 프로필 필드 참고).
 
 설치 후에 삭제한 폴더의 설치도 여전히 그 폴더를 사용하는 것으로 셉니다. 이때 제거는 데이터 폴더를
-남기고, 해제하는 단계가 담긴 `Warning:`을 출력합니다. 그 설치가 사용한 `--profile`을 지정하세요.
-Apothem은 이를 기록하지 않습니다.
+남기고, 해제하는 명령이 담긴 `Warning:`을 출력합니다. 삭제한 폴더에서 제거하는 명령입니다.
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
@@ -128,9 +127,9 @@ Apothem은 심볼릭 링크나 Windows 정션을 통해서는 아무것도 제�
 
 폴더마다 `Note:`가 남겼는지와 누가 쓰는지를 알려 줍니다. 예:
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
-(/path/to/project)`, 또는 `was removed: no other Apothem install uses it`. 안내에 나온 프로젝트에서
-Apothem 블록을 직접 빼냈다면 `uninstall`은 그곳에서 설치를 찾지 못합니다. 해당 하니스와 프로젝트에
-`install`을 실행한 뒤 `uninstall`을 실행하세요.
+(/path/to/project)`, 또는 `was removed: no other Apothem install uses it`. 안내에 더 이상 쓰지
+않는 프로젝트가 나오면 해당 하니스와 프로젝트에 `uninstall`을 실행하세요. 폴더가 없어졌거나
+Apothem 블록을 직접 빼냈을 때도 동작합니다.
 
 ## 끝나지 않은 제거
 

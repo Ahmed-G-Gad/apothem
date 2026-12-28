@@ -21,6 +21,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   `exclude_harnesses` skips during an install.
 - A harness that is not installed is not an error: the command prints
   `NAME is not installed; nothing to remove.` and exits `0`.
+- `--project` can name a folder you have since deleted. The uninstall then removes
+  what that install put in your home directory.
 
 ## What an uninstall removes
 
@@ -90,12 +92,10 @@ it with everything in it. It looks where the install recorded them (see the
 `workspace` profile fields).
 
 An install in a folder you have since deleted still counts as using them. The
-uninstall then keeps them and prints a `Warning:` with the steps that release
-them. Use the `--profile` that install used, which Apothem does not record:
+uninstall then keeps them and prints a `Warning:` with the command that releases
+them, which uninstalls from that folder:
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
@@ -141,9 +141,9 @@ when no other install uses it, and backs it up first.
 A `Note:` for each folder says that it was kept and who uses it, for example
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
 (/path/to/project)`, or that it `was removed: no other Apothem install uses it`.
-If the note names a project where you took Apothem's block out by hand,
-`uninstall` finds nothing installed there: run `install` for that harness and
-project, then `uninstall`.
+If the note names a project you no longer use, run `uninstall` for that harness and
+project. That also works when the folder is gone, or when you took Apothem's block
+out by hand.
 
 ## An uninstall that did not finish
 

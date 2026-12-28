@@ -2,7 +2,7 @@
 title: "doctor"
 description: "Referencia de la CLI del comando apothem doctor."
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 Comprueba todo lo que Apothem instaló en esta máquina: el perfil compartido, cada harness instalado
@@ -24,6 +24,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | Cada harness instalado | Debe pasar la misma comprobación que [`verify`](/docs/cli-reference/verify) |
 | Un harness que no está instalado | Se informa como `not_installed`; no es un fallo |
 | Un harness de ámbito de proyecto sin `--project` | Se informa como `needs_project`; no es un fallo |
+| Una instalación cuya carpeta de proyecto ya no existe | Se informa como `harness.project_missing` si la instalación también escribió en tu carpeta personal, con el `uninstall` que quita esos archivos; no es un fallo |
 | Comandos de los hooks | Cada uno de los que Apothem registró debe arrancar (ver abajo) |
 | Hooks del plugin en Windows | Una nota, `hook.plugin_shell_missing`, cuando el plugin de Apothem está activado y no se encuentra Git Bash ([solución](/docs/reference/hooks#windows-without-bash)) |
 
@@ -107,7 +108,7 @@ En los archivos de tu propia carpeta personal, los enlaces se siguen.
 | `all_ok` | `false` cuando falló alguna comprobación |
 | `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` o `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | Si pasó la verificación, y `{"probed": N, "failed": [...]}`, o `null` cuando no se comprobaron los comandos de los hooks; una comprobación `hook.unchecked` o `ledger.unreadable` dice por qué |
-| `checks[]` | Un registro por comprobación: `code` (como `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` o un código `profile.*`), `status` (`pass`, `fail` o `info`), `harness`, `message` y `fix` |
+| `checks[]` | Un registro por comprobación: `code` (como `harness.verify_failed`, `harness.stray_begin`, `harness.project_missing`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` o un código `profile.*`), `status` (`pass`, `fail` o `info`), `harness`, `message` y `fix` |
 
 ```json
 {
