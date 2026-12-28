@@ -1188,8 +1188,8 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # These gaps are open, so the tools they name are not readers yet:
 # TODO(clarify): ~/.agents/skills/ - the vendor docs show no default load for
 # Trae (the project .agents/skills folder is an opt-in setting and
-# ~/.agents/skills is not documented) or Hermes (its docs name ~/.agents/skills only as a
-# skills.external_dirs example); read 2026-10-24.
+# ~/.agents/skills is not documented) or Hermes (its docs name ~/.agents/skills
+# only as a skills.external_dirs example); read 2026-10-24.
 # The adapters that write the user-level rules and templates corpus besides Codex.
 SUPPORT_CO_INSTALLERS: tuple[str, ...] = (
     "cline",
@@ -1300,8 +1300,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
     # apothem.harnesses.claude_code.plugin). The Grok Build terminal app loads
     # that plugin too (its plugins page, read 2026-12-27), and lists each skill
     # beside the copy in ~/.agents/skills/. No path below names the plugin
-    # folder, because Claude Code chooses it. The install
-    # it removes the copies earlier releases wrote there.
+    # folder, because Claude Code chooses it.
     # ~/.codex/agents/, where Codex writes its TOML agents, is not a shared root:
     # the Grok Build subagents page (read 2026-12-21) lists no Codex folder, and
     # no other registered tool documents loading it.

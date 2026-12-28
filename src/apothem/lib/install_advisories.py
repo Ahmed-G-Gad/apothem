@@ -308,9 +308,9 @@ def shared_root_advisories(
 
 #: Harnesses that load a hook registration an install wrote only after the
 #: user reviews it, mapped to the file the install wrote, relative to the
-#: project or to the folder :data:`_HOOK_HOMES` finds, and the note the advisory carries. CodeBuddy snapshots its settings at
-#: startup and applies an externally edited file only after the entries are
-#: confirmed in the /hooks panel (https://www.codebuddy.ai/docs/cli/hooks and
+#: project or to the folder :data:`_HOOK_HOMES` finds, and the note the advisory
+#: carries. CodeBuddy snapshots its settings at startup and applies an
+#: externally edited file only after the entries are confirmed in the /hooks panel (https://www.codebuddy.ai/docs/cli/hooks and
 #: /hooks-guide, retrieved 2026-10-28). Kiro CLI loads a workspace's hooks only
 #: after the user trusts the workspace (https://kiro.dev/docs/permissions/,
 #: retrieved 2026-10-27), and its Web sessions run none
@@ -371,8 +371,8 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
         "postToolUseFailure hooks in {path}. Copilot runs them only in a folder "
         "you trust, and gives no error otherwise: accept the trust question the "
         "first time you open this folder, or add --trust-folder to a run with "
-        "copilot -p. The file names this machine's Python interpreter and this project's "
-        "path, and .github/hooks/ is part of the repository, so commit it "
+        "copilot -p. The file names this machine's Python interpreter and this "
+        "project's path, and .github/hooks/ is part of the repository, so commit it "
         "only if your team shares that layout. Copilot's cloud agent reads the "
         "file and runs only its bash command, which finds no interpreter "
         "there; Copilot logs the failure and the run goes on.",
@@ -398,8 +398,8 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
         "them in trusted workspaces. The terminal app (grok) does not run it. "
         "It loads the rules file .cursor/rules/apothem-rules.mdc only after "
         "you trust the project: start grok with --trust, or run /hooks-trust, "
-        "the first time you open it. The command names this machine's Python interpreter "
-        "and this project's path, so commit the file only if your team shares "
+        "the first time you open it. The command names this machine's Python "
+        "interpreter and this project's path, so commit the file only if your team shares "
         "that layout; where the command is missing, Grok Build reports the "
         "hook as failed and the session goes on. On a Windows host the command "
         "starts with the PowerShell call operator (&), because the desktop app "

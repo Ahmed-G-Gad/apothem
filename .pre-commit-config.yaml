@@ -99,9 +99,9 @@ repos:
       # The exclude skips test fixtures: install-output goldens, validator
       # pass/fail inputs, and scenario documents whose bytes the tests dictate.
       # It also skips plugins/claude-code/ and plugins/claude-directory/, which
-      # assemble_plugin_tree.py generates from src/: a command's numbered steps become one reference
-      # file each, so a step file holds a one-item list starting at its step
-      # number. The sources (src/, the hand-authored plugins/, docs) are linted.
+      # assemble_plugin_tree.py generates from src/: a command's numbered steps
+      # become one reference file each, so a step file holds a one-item list
+      # starting at its step number. The sources (src/, the hand-authored plugins/, docs) are linted.
       - id: markdownlint
         exclude: ^(tests/(fixtures|conformity|conformity-scenarios/fixtures)/|plugins/claude-(code|directory)/)
 

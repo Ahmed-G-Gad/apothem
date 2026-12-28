@@ -3,9 +3,9 @@
 Each shipped agent states its turn limit in its ``maxTurns`` frontmatter field. The
 profile's ``agents.max_turns`` maps an agent name to another limit, and an install
 writes that number instead on the harnesses whose agent files have a turn field:
-Claude Code, CodeBuddy and Qwen Code (``maxTurns``) and Gemini CLI (``max_turns``). An agent the
-setting does not list keeps its own number, so with an empty map every agent file is
-the same as without the setting.
+Claude Code, CodeBuddy and Qwen Code (``maxTurns``) and Gemini CLI
+(``max_turns``). An agent the setting does not list keeps its own number, so with an
+empty map every agent file is the same as without the setting.
 
 The limits reach the renderers through a context variable set for the length of one
 install pass, as the MCP grants do (:mod:`apothem.lib.claude_agent_mcp`). The plugin

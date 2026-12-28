@@ -20,8 +20,8 @@ the cross-tool ``~/.agents/skills/``, which Cline reads, and the rules,
 templates and agent definitions they cite in ``~/.config/apothem/``. Cline
 documents no file format for ``.cline/agents/``, so the agent definitions stay
 reference files the rules file points at. Cline runs hooks from plugins and
-from script files in its hooks folders, and the adapter writes neither. ``global-settings.json`` and
-``cline_mcp_settings.json`` stay operator-owned.
+from script files in its hooks folders, and the adapter writes neither.
+``global-settings.json`` and ``cline_mcp_settings.json`` stay operator-owned.
 
 Delegates install logic to :mod:`apothem.harnesses.cline.install`, which
 consumes the canonical propagation manifest at
