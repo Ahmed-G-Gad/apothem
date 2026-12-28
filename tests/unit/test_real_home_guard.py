@@ -2045,12 +2045,12 @@ def case_an_xfail_test_errors_when_a_second_copy_reports_the_refusal(
     The probe conftest's ``_report_real_home_refusals`` raises the class of a
     second copy, while the guard, registered once from the first copy, checks.
     The probe conftest checks both before any test runs (see
-    ``_SECOND_COPYS_REFUSAL_FIXTURE``). Were the class not recognised,
+    ``_SECOND_COPYS_REFUSAL_FIXTURE``). Were the class not recognized,
     ``skipping`` would turn each teardown error into XFAIL and the run would
     exit 0. The test with the module fixture is left out: its refusal is
     logged after the fixture's teardown, and the guard then fails the teardown
     report itself, so that test would fail the run even if the class were not
-    recognised.
+    recognized.
     """
     tests = _ABSORBING_TESTS[:-1]
     pytester.makepyfile(

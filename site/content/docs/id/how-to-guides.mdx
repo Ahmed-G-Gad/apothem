@@ -2,7 +2,7 @@
 title: "Panduan menulis & pipeline"
 description: "Panduan berorientasi tugas untuk mengolah konten menjadi spesifikasi, menghasilkan suite rencana, meninjau rencana, menjalankan fase, menambahkan artefak, dan menjalankan gerbang mutu."
 machineTranslated: true
-sourceHash: "20e1140cf44795b7"
+sourceHash: "f04fe3a47240bd8c"
 ---
 
 Perintah atau halaman mana yang menjawab tiap pertanyaan. Untuk tugas penyiapan, lihat
@@ -27,6 +27,27 @@ Ketik ini di harness Anda. `/plan-review`, `/plan-verify`, `/plan-execute`, dan
 Pada tingkat keseriusan `SHARED` atau `PUBLIC_LAUNCH`, tinjauan yang gagal menghentikan pembangunan sampai
 Anda memperbaikinya. [Menulis rencana](/docs/usage/authoring-plans) menjelaskan urutannya, dan
 [panduan langkah demi langkah rencana](/docs/examples/plan-walkthrough) menjalankan satu contoh.
+
+## Bekerja dengan peran ahli
+
+Sebuah peran dimulai saat Anda mengetik namanya dan berlaku sampai percakapan selesai. Sampaikan
+keinginan Anda, lalu tempel atau lampirkan bahan Anda; peran itu memilih mode yang sesuai.
+[Memulai perintah](/docs/pipeline#start-a-command) menunjukkan cara alat Anda menulis namanya.
+
+| Untuk | Ketik |
+| --- | --- |
+| Laporan penelaahan atas makalah, tesis, atau proposal | `/academic-reviewer` |
+| Artikel jurnal | `/manuscript-architect` |
+| Tesis atau disertasi | `/thesis-architect` |
+| Buku ilmiah | `/monograph-architect` |
+| Salindia presentasi | `/deck-architect` |
+| Rencana penelitian | `/research-architect` |
+| Metaheuristik yang perlu diperiksa, diperbaiki, atau dibandingkan | `/metaheuristic-architect` |
+| Satu prompt | `/prompt-architect` |
+| Rancangan sistem, kode, atau tinjauan kode | `/software-architect` |
+
+Skill lain, seperti untuk diagram, video dan audio, catatan, dan optimasi, dimulai sendiri
+saat sebuah tugas cocok. [Skill](/docs/reference/skills) mendaftar semuanya.
 
 ## Menambahkan ke Apothem
 

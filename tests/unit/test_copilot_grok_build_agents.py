@@ -342,7 +342,7 @@ def test_grok_build_frontmatter_is_exact(source: Path) -> None:
     description = str(source_fields["description"])
     if source.stem in _GROK_BUILD_UNLABELLED:
         # The read-only label is the leading words; the first letter after it
-        # is capitalised so the sentence still starts with a capital. A later
+        # is capitalized so the sentence still starts with a capital. A later
         # "read-only " in the text goes too (as on Antigravity).
         assert description.startswith("Read-only ")
         rest = description[len("Read-only ") :]

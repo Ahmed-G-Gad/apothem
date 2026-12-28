@@ -1,4 +1,4 @@
-"""Behaviour contract for the gate-evidence-grep validator.
+"""Behavior contract for the gate-evidence-grep validator.
 
 The validator walks ``<root>/.apothem/plans/<suite>/`` and flags a gate claim
 (a pass verdict on a named gate) in a phase report, the progress file, the
@@ -7,9 +7,9 @@ command, the exit status or output, and the HEAD sha are not recorded beside
 it. It also checks the fields of a ``conformity-attestation`` block. It is
 advisory: the CLI exits 0 by default and exits 2 under ``--strict``.
 
-Every fixture is built under ``tmp_path`` so the behaviour is exercised
+Every fixture is built under ``tmp_path`` so the behavior is exercised
 deterministically, independent of any live plan suite. The report text is
-modelled on real phase reports, not on the template placeholders.
+modeled on real phase reports, not on the template placeholders.
 """
 
 from __future__ import annotations
@@ -256,9 +256,9 @@ Ran `pytest -q`, exit 0, 412 passed: tests PASS.
 
 
 def test_all_digit_sha_needs_a_label(tmp_path: Path) -> None:
-    labelled = "Ran `pytest -q` at HEAD 1234567, exit 0: tests PASS."
+    labeled = "Ran `pytest -q` at HEAD 1234567, exit 0: tests PASS."
     bare = "Ran `pytest -q` at 1234567, exit 0: tests PASS."
-    assert _report(tmp_path, f"# R\n\n## G\n\n{labelled}\n").passed is True
+    assert _report(tmp_path, f"# R\n\n## G\n\n{labeled}\n").passed is True
     other = tmp_path / "other"
     other.mkdir()
     assert _missing(_report(other, f"# R\n\n## G\n\n{bare}\n")) == [["sha"]]

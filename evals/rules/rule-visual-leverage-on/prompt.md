@@ -55,7 +55,7 @@ append_system_prompt: |
   | Technical drawing | Exact shape, size, position or tolerance must be read off and agreed | Relationships matter and dimensions do not |
   | Prototype or physical model | People must use, handle or stand in it to judge it | A sketch or drawing settles the question |
   | Storyboard or scenario | A series of moments, or a person's way through them, is being decided | There is one moment |
-  | Animation, with or without sound | Change over time or a sequence of states is the point and a still loses it; add narration when viewers must be told where to look | A labelled sequence of stills shows it |
+  | Animation, with or without sound | Change over time or a sequence of states is the point and a still loses it; add narration when viewers must be told where to look | A labeled sequence of stills shows it |
   | Video | People will watch rather than read: a demonstration, an introduction, a short lesson | The audience must search, copy or compare; give them the page |
   | Audio | Speech, music or another sound is the point, or people listen while their eyes are busy | The content must be seen, searched or compared; give them the page |
   | Illustration or infographic | A concept needs an intuitive picture for a broad audience | The audience works from the exact form |
@@ -96,7 +96,7 @@ append_system_prompt: |
 
   1. **Same-change update.** A patch changing a structure (add a component, rename a state, reorder a precedence stack, add a permission row) updates the corresponding diagram in the same change. Splitting structure-change and diagram-update across two commits / PRs leaves the diagram stale at the boundary — non-conformant even when transient.
   2. **Staleness check.** Compare the `verified:` date against the modification date of the abstracted structure; when the structure is newer, the diagram is **stale**. The `diagram-staleness-grep` mechanical matcher flags stale diagrams at the pre-emission gate.
-  3. **Aspirational-state declaration.** A diagram describing what the system *will* or *should* do (a target architecture, a future state) MUST carry the literal label `[Aspirational — target: <name>; date: <ISO-8601>]` in its metadata header AND as visible prose adjacent to it. An unlabelled aspirational diagram is non-conformant.
+  3. **Aspirational-state declaration.** A diagram describing what the system *will* or *should* do (a target architecture, a future state) MUST carry the literal label `[Aspirational — target: <name>; date: <ISO-8601>]` in its metadata header AND as visible prose adjacent to it. An unlabeled aspirational diagram is non-conformant.
 
   ### 5. Surface Imposition — Where Diagrams Land
 

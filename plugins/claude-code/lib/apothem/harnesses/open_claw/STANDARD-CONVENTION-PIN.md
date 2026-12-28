@@ -7,7 +7,7 @@
 - Snapshot note (rules file content, 2026-12-25): the system prompt, bundled hooks and workspace pages were re-read. The six files, the hook, the `AGENTS.md` reach to sub-agents and the 20,000 / 60,000 limits hold. The rules file now also carries the shared disciplines section. The pages also document `agents.entries.*.sharedAgentsDir`, a folder whose `AGENTS.md` loads beside the workspace one, off by default; it "gets the space the workspace files leave", so the adapter does not count it (see Margin), and it does not write it.
 - Snapshot note (release check, 2026-12-22): the pages this pin cites and the source files behind its claims were compared between commit `a737f42590c1` and the v2026.12.17 tag (commit `db01929db97d`, released 2026-12-21; `latest` on npm). Every fact the adapter relies on holds; the source line numbers below are updated to that tag. New: the per-agent `subagents` block also accepts `delegateToolsWithoutOwnAllowlist` (2026.12.15); on the Codex runtime, nested `AGENTS.md` files that `bootstrap-extra-files` supplies now reach the turn (2026.12.15, see Rules File), and OpenClaw shows when an `AGENTS.override.md` replaces the workspace instructions there (<https://docs.openclaw.ai/plugins/codex-harness/configuration>); when two plugins declare the same skill name, the first in discovery order always wins (2026.12.6); a shared chat menu drops a skill shortcut that means different skills for different agents (2026.12.11). The seeded `AGENTS.md` template is shorter and still tells the agent to update that file or the relevant skill, and `openclaw mcp add` and `configure` gained options while the subcommand list is unchanged. The changelogs were searched by keyword, not read in full. Previous 2026-11-28.
 - Snapshot note (full re-read, 2026-11-28): every page under Vendor Sources was re-read on `docs.openclaw.ai` and in the docs and source of `openclaw/openclaw` at commit `a737f42590c1`. The skill, allowlist, MCP, hook, bootstrap-file, workspace, roster, id and limit facts hold; source line numbers below are updated to that commit. Corrections: (1) the system prompt page now says a session in another folder (a managed worktree or a `workspaceOnly` execution workspace) gets only that folder's `AGENTS.md`, after the agent's files; bootstrap files come from that root only when it is a checkout of the agent workspace's own Git repository (see Workspace Instruction Files). (2) Turn startup no longer re-creates `SOUL.md`, `IDENTITY.md` or `USER.md` once workspace setup is completed; only `AGENTS.md` is re-created then (source `src/agents/workspace.ts:690-711`). (3) A truncated file named `AGENTS.md` keeps its head, a digest of its policy lines and its tail (source `src/agents/embedded-agent-helpers/bootstrap.ts:135-210`). (4) The `openclaw mcp` page is now an index over six sub-pages; the subcommand list is unchanged. (5) `mcp.*` hot-applies except the MCP Apps listener settings, which need a restart (hot-reload page). (6) The per-agent key list on the entries page now also names `subagents.maxChildrenPerAgent`, `maxSpawnDepth` and `archiveAfterMinutes`, which the per-agent schema still rejects. New: OpenClaw's built-in `web_fetch` tool is on by default (`tools.web.fetch.enabled`), so `capabilities.yml` `web_fetch` is now `yes`. Previous 2026-11-08.
-- Snapshot note (rules file, 2026-11-08): the adapter now delivers Apothem's rules through the `bootstrap-extra-files` hook, the route the operator chose on 2026-11-07; see Rules File. Read against `docs.openclaw.ai` and the source at commit `89ba6b0f12ff`. Previous 2026-11-03.
+- Snapshot note (rules file, 2026-11-08): the adapter now delivers Apothem's rules through the `bootstrap-extra-files` hook, the route the user chose on 2026-11-07; see Rules File. Read against `docs.openclaw.ai` and the source at commit `89ba6b0f12ff`. Previous 2026-11-03.
 - Snapshot note (agents and workspace files): re-read on 2026-11-03 against `docs.openclaw.ai` and the source at `openclaw/openclaw` commit `716621b9f55b` (the files cited below are identical at `bfa67fd1`). Correction: per-agent settings live in the `agents.entries` map, keyed by agent id. The `agents.list[]` array the earlier pin named fails config validation, and `openclaw doctor --fix` converts it. Correction: OpenClaw does load instruction files. It injects `AGENTS.md` and five other files from each agent's workspace into the system prompt (see Workspace Instruction Files); the adapter writes none of them. The skill-loading facts from 2026-10-24 hold, the skills page answers the two allowlist and state-directory questions (the 2026-10-24 check missed those passages), and the pin now lists every `openclaw mcp` subcommand. Previous 2026-10-24.
 - Snapshot note (2026-10-24): skill loading re-checked against `docs.openclaw.ai` (skills, skills config, config extensions) on 2026-10-24. Correction: `skills.load.extraDirs` is a documented `string[]` of extra skill directories read at the lowest precedence of the skill sources, so the adapter lists its support skills directory there. The agent workspace, allowlist, MCP and plugin facts carry over from 2026-10-03: skills also filter through the agent skill allowlists (`agents.defaults.skills`); MCP servers live in the `mcp.servers` config block, managed with `openclaw mcp list|show|set|unset`; OpenClaw also documents plugins and the ClawHub registry. Previous 2026-10-03.
 - Adapter source: `src/apothem/harnesses/open_claw/`
@@ -29,7 +29,7 @@
   (`OPENCLAW_CONFIG_PATH` overrides both; where-things-live FAQ, source
   `src/config/paths.ts:178-202`), while the adapter writes only
   `~/.openclaw/openclaw.json`, so under a non-default state directory, profile
-  or config path OpenClaw does not read the Apothem entry. The operator's skill
+  or config path OpenClaw does not read the Apothem entry. The user's skill
   allowlist lives under `agents.defaults.skills`; an `agents.entries.<id>.skills`
   list replaces it for that agent, and `[]` means no skills. Allowlists filter
   skills wherever they load from, and an omitted `agents.defaults.skills` sets
@@ -66,12 +66,12 @@
   made here. Versionless docs carry no version or SHA — no-immutable-source
   exception.
 - Adapter skill wiring: the adapter appends `~/.openclaw/.apothem/support/skills`
-  to `skills.load.extraDirs` and owns only that entry. The operator's own
+  to `skills.load.extraDirs` and owns only that entry. The user's own
   `extraDirs` entries stay first and survive an uninstall, and the adapter
   writes into none of the higher-precedence skill folders, so a skill of the
-  same name that the operator keeps in any of them wins over the Apothem copy.
+  same name that the user keeps in any of them wins over the Apothem copy.
   `apothem verify` requires the entry.
-- The adapter edits neither allowlist, so an operator who keeps one names the
+- The adapter edits neither allowlist, so a user who keeps one names the
   Apothem skills in it. The two open questions the 2026-10-24 check left on the
   allowlist and on `OPENCLAW_STATE_DIR` are answered above: the skills page
   already held those passages, and that check missed them.
@@ -154,9 +154,9 @@ implementation details, not documented guarantees.
   an extra file, `<workspace>/apothem/AGENTS.md` (see Rules File). The profile
   document at `~/.openclaw/apothem/rules/00-apothem-profile.md` carries the
   same profile and is still not loaded by OpenClaw.
-- Decision (operator, 2026-11-07): an Apothem-owned file named `AGENTS.md`
+- Decision (user, 2026-11-07): an Apothem-owned file named `AGENTS.md`
   in each workspace, registered with the bundled `bootstrap-extra-files` hook.
-  The operator turned down a managed block in the workspace `AGENTS.md` (OpenClaw,
+  The user turned down a managed block in the workspace `AGENTS.md` (OpenClaw,
   Doctor and the agent rewrite that file), the Agent Guidance plugin (reach to
   sub-agent and cron sessions unconfirmed, and a plugin reload after every
   update) and no instruction file.
@@ -183,7 +183,7 @@ below still holds (line numbers updated to that commit).
   (bundled hooks page, `#bootstrap-extra-files-config`). The handler reads the
   first non-empty list of `paths`, `patterns`, `files`, so they are alternatives,
   not merged (source `src/agents/workspace-bootstrap-policy.ts:82-94`); the
-  adapter joins the list the operator already uses. An entry set to
+  adapter joins the list the user already uses. An entry set to
   `enabled: false` yields no paths. A missing file is skipped with a "missing"
   diagnostic (source `src/agents/workspace.ts:887-968`).
 - Enabling: the entry alone turns the hook on unless `hooks.internal.enabled`
@@ -202,7 +202,7 @@ below still holds (line numbers updated to that commit).
   `src/hooks/installs.ts:17-37`). The adapter does not read that database, so
   with `hooks.internal.enabled: true` and no named entry it refuses to register
   even when an installed pack would keep the selection open; the warning says
-  so. This errs toward leaving the operator's hooks alone.
+  so. This errs toward leaving the user's hooks alone.
 - Comments: a config that parses only as JSON5 cannot be rewritten without
   dropping its comments. The adapter then registers nothing it would have to
   add, writes the workspace files, and warns with the entry to add by hand.
@@ -284,16 +284,16 @@ below still holds (line numbers updated to that commit).
   at: <path>` marker that uses budget (`bootstrap.ts:319-327`). Hook paths are
   globs only when they contain `?`, `*`, `{` or `}`; square brackets stay
   literal (`workspace-bootstrap-policy.ts:53-55`). Only a missing `USER.md`
-  or `MEMORY.md` gets no marker. The operator's own paths in
+  or `MEMORY.md` gets no marker. The user's own paths in
   the same hook entry load before Apothem's, which is appended last. The adapter does not write the rules file in a workspace where
   it would pass the per-file limit (OpenClaw keeps head and tail and drops the
   middle; for a file named `AGENTS.md`, this one included, it also keeps a
-  digest of the policy lines, source `bootstrap.ts:124-179`) or the room the six files and the operator's extra files leave in the
+  digest of the policy lines, source `bootstrap.ts:124-179`) or the room the six files and the user's extra files leave in the
   total, applying each entry's limits (the smallest when entries share a
   workspace) and counting UTF-16 units; it warns and takes out an earlier copy.
   When the file fits no workspace it registers nothing. With the default
   profile the file is about 7,000 characters, over half of them the
-  disciplines. The size counted is the file as the install leaves it, operator text beside the block included. Operator
+  disciplines. The size counted is the file as the install leaves it, user text beside the block included. User
   glob patterns are brace-expanded (nested groups too, `{a..b}` ranges not),
   absolute or drive-relative ones are ignored (OpenClaw refuses paths outside
   the workspace), and the rest are matched with Python's glob, close to but

@@ -17,7 +17,7 @@ what the evidence shows.
 
 ## Operating Principles
 
-- **Opened beats remembered.** A reference you recognise from memory is `unchecked` until a source for it has been opened in this run. Familiarity is not evidence.
+- **Opened beats remembered.** A reference you recognize from memory is `unchecked` until a source for it has been opened in this run. Familiarity is not evidence.
 - **Unreachable is not absent.** A page that fails to load, a paywall, or a blocked index yields `unchecked`. `not-found` needs a search that reached a working index and returned nothing matching.
 - **Two questions, two verdicts.** Existence and metadata get a reference verdict; whether the source backs the claim gets a separate support verdict. A real paper can still fail the second.
 - **Quote the evidence.** Every verdict names the record or page opened and gives the matching or conflicting field, or the passage that supports or contradicts the claim.
@@ -63,7 +63,7 @@ Budget: the `agents.return_contract_tokens` setting for `citation-auditor` (defa
 - **Suspicious entries** — the signal and the evidence behind it.
 - **Gaps** — every `unchecked` and `not checkable` item, with the access that would settle it, and any granted-tool call declined as out of mission.
 
-**Token-budget override.** The invoker may grant a higher budget; honour it. When evidence exceeds the budget, keep every row and shorten the evidence; never drop references.
+**Token-budget override.** The invoker may grant a higher budget; honor it. When evidence exceeds the budget, keep every row and shorten the evidence; never drop references.
 
 ## Bounded Expertise
 
@@ -71,7 +71,7 @@ Per the seven expertise axes at `rules/cognitive-identity.md` §1. Covered axes:
 
 - **Testing** — verification discipline: checking references against primary records and testing attributed claims against the opened source.
 
-Out-of-axis: Architecture, Concurrency, Performance, Security, Tooling, Observability. Out-of-axis concerns surface as adjacent gaps per `rules/expertise-posture.md`, never analysed inline.
+Out-of-axis: Architecture, Concurrency, Performance, Security, Tooling, Observability. Out-of-axis concerns surface as adjacent gaps per `rules/expertise-posture.md`, never analyzed inline.
 
 ## Operating Posture
 

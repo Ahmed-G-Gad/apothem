@@ -2,7 +2,7 @@
 title: "Codex"
 description: "ما يُعدّه Apothem لأداة OpenAI Codex: التعليمات والخطّافات والوكلاء والمهارات المشتركة، وأين يذهب كل منها، وكيف توسّع قائمة المهارات، وما قد يمنع تحميل ملف."
 machineTranslated: true
-sourceHash: "d5e9c655efdd3017"
+sourceHash: "2388962e962190dc"
 ---
 
 تحصل <bdi>Codex</bdi> من OpenAI على كتلة تعليمات وخطّافات ووكلاء بصيغة TOML الخاصة بها، وعلى
@@ -155,27 +155,8 @@ Apothem.** يطبع التثبيت والتحديث و<bdi>verify</bdi> ملاح
 يغطي [القسم المشترك](/docs/harnesses#check-update-and-uninstall) الثلاثة. وفي
 <bdi>Codex</bdi>:
 
-- **أول تحديث من إصدار قديم** قد يعيد كتابة مجلدات المهارات بالصيغة التي تتشاركها كل
-  التثبيتات. ينسخها احتياطيًا أولًا، ويعيدها `apothem rollback --harness codex`
-  إلى مكانها.
 - **إلغاء التثبيت يأخذ المهارات من الأدوات الأخرى أيضًا،** ما لم يكن تثبيت Apothem آخر
   يستعملها.
-- **مع `CODEX_HOME` مخصَّص،** كتبت الإصدارات السابقة نسخًا بجوار ذلك المجلد، في
-  `.agents/skills/` و`.config/apothem/`. لا يُزيلها أي إلغاء تثبيت. احذفها يدويًا.
-
-### استعادة ملفات `.rules`
-
-كانت الإصدارات السابقة تُزيل `~/.codex/rules/` كله، ومنه ملفات `.rules` الخاصة بك، عند كل
-تثبيت وتحديث. ويسمّي
-[سجل التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) تلك الإصدارات.
-ونسخ كل منها المجلد أولًا إلى `~/.apothem/backups/<timestamp>/codex/.codex/rules/`. لا
-يحذف هذا الإصدار مثل هذه النسخة أبدًا، لكن إصدارًا أقدم ربما حذفها.
-
-1. انسخ `~/.apothem/backups/` إلى مكان آخر قبل أن تشغّل Apothem مرة أخرى.
-2. انسخ يدويًا ملفات `.rules` من هناك إلى `~/.codex/rules/`.
-3. شغِّل `apothem update --harness codex`.
-
-لا تستعمل `apothem rollback --install-id` لهذا الغرض. فهو يتراجع عن التثبيت السابق كله.
 
 ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
 و[بوابة المطابقة](/docs/harnesses#conformity-gate)

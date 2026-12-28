@@ -2,7 +2,7 @@
 title: "문제 해결"
 description: "플러그인, npx, 설치 스크립트 경로에서 자주 발생하는 Apothem 설치 실패와 실행 중 문제의 해결 방법."
 machineTranslated: true
-sourceHash: "01f0d986ce63675f"
+sourceHash: "8a60e7e0aefd6e82"
 ---
 
 화면에 보이는 메시지의 단어로 이 페이지를 검색하세요. 경로는 기본 `APOTHEM_HOME`인
@@ -302,13 +302,10 @@ ignore된 파일도 해당하며, 소스 옆의 `.pyc` 파일과 `Src`나 `SRC`�
 | --- | --- |
 | `.apothem-old.<name>.*` | `home` 안에 있는 이전 설치. 줄은 대신 `home`에 이전 클론의 트리(아직 필요하면 다른 곳으로 옮길 수 있습니다)나 Apothem 설치가 없는 폴더가 있다고 말할 수도 있습니다. 후자는 제거하기 전에 확인하세요. |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | 새 소스. 줄은 `backups`와 `state`처럼 `APOTHEM_HOME`에서 이미 그 안으로 옮겨진 모든 항목을 알려 줍니다. |
-| `<APOTHEM_HOME>.before-apothem-<time>` | `APOTHEM_HOME`의 이전 내용. 마지막 부분의 이름을 딴 폴더 안에 있거나, 이전 설치 프로그램이 만든 폴더라면 바로 안에 있습니다. 어느 쪽인지는 줄이 알려 줍니다. `APOTHEM_HOME`이 없을 때에만 나열합니다. |
+| `<APOTHEM_HOME>.before-apothem-<time>` | `APOTHEM_HOME`의 이전 내용. 마지막 부분의 이름을 딴 폴더 안에 있습니다. `APOTHEM_HOME`이 없을 때에만 나열합니다. |
 
-`<name>`은 `APOTHEM_HOME`의 마지막 부분입니다. Windows와 macOS에서는 대소문자를 무시하므로,
-대소문자만 다른 이름을 가진 다른 Apothem 설치 폴더의 폴더도 나열됩니다. `<name>` 부분이 없는
-폴더에는 옆에 있는 어느 Apothem 설치 폴더의 것일 수도 있다는 안내가 붙습니다. 먼저 어느 것인지
-확인하고, 줄이 Apothem의 데이터 폴더만 언급할 수 있으므로 안을 살펴보세요. "could not be
-read"는 설치 프로그램에 안을 볼 권한이 없다는 뜻입니다.
+`<name>`은 `APOTHEM_HOME`의 마지막 부분입니다. Windows와 macOS에서는 대소문자를 무시하므로, 대소문자만 다른 이름을 가진 다른
+Apothem 설치 폴더의 폴더도 나열됩니다. "could not be read"는 설치 프로그램에 안을 볼 권한이 없다는 뜻입니다.
 
 Apothem을 내려받는 설치만 이를 확인하며, 드라이 런도 포함합니다.
 
@@ -448,12 +445,6 @@ sh ~/src/apothem/scripts/installer/install.sh
 작업하는 폴더의 `click.py` 같은 파일은 설치 스크립트, `apothem` 명령, npx 명령, 훅에 영향을 주지
 않습니다. 현재 폴더에서 모듈을 먼저 읽는 `python -m apothem`에는 영향을 주므로, 신뢰하는 폴더에서만
 실행하세요.
-
-### 오래된 `apothem` 명령이 여전히 현재 폴더를 봄
-
-이전 릴리스가 작성한 `apothem` 명령은 실행하는 폴더의 Python 파일을 불러올 수 있습니다. 업데이트는
-이 명령을 교체하지 않습니다. 설치 프로그램(`install.sh` 또는 `install.ps1`)을 다시 실행하세요.
-제거 스크립트는 이전 `apothem` 명령과 새 명령을 모두 제거합니다.
 
 ### Git Bash: `/c/...` PYTHONPATH 항목이 무시됨
 
@@ -633,10 +624,8 @@ END marker at line 38 sit inside a code block that opens at line 3." 다음 경�
 - 닫히지 않은 코드 블록 아래에서는 다음 업데이트가 같은 자리에 블록을 다시 작성합니다. 해결 절차를
   수행하면 대신 파일 끝에 블록을 작성합니다.
 
-직접 편집해야 하는 경우가 두 가지 있습니다. 설치 기록이 없어졌다면(예: 원장을 삭제했다면)
-여러분의 코드 블록에서 Apothem 블록을 직접 삭제하세요. 이후의 설치가 이를 여러분의 텍스트로
-취급하기 때문입니다. 이전 릴리스가 규칙 때문에 코드 블록이 열린 채 남는 블록을 작성했다면, 그
-블록을 유지하는 해결 절차는 없습니다. 해결 절차를 수행한 다음 그 텍스트를 삭제하세요.
+직접 편집해야 하는 경우가 한 가지 있습니다. 설치 기록이 없어졌다면(예: 원장을 삭제했다면) 여러분의 코드 블록에서 Apothem 블록을 직접 삭제하세요.
+이후의 설치가 이를 여러분의 텍스트로 취급하기 때문입니다.
 
 ### 번호가 매겨진 해결 절차 따르기
 

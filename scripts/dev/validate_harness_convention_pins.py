@@ -84,8 +84,6 @@ class DriftedHarness:
         pin_path: The pin file.
         snapshot_date: The date the pin gives, or None when it has none.
         age_days: The age of that date in days, or None.
-        pinned_sha: Always ``n/a``: a pin records no hash of the vendor's page.
-        observed_sha: Always ``n/a``, for the same reason.
     """
 
     harness: str
@@ -93,8 +91,6 @@ class DriftedHarness:
     pin_path: str
     snapshot_date: str | None = None
     age_days: int | None = None
-    pinned_sha: str = "n/a"
-    observed_sha: str = "n/a"
 
 
 @dataclass(frozen=True)

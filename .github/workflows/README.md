@@ -35,7 +35,7 @@ top-level `.github/README.md` would, and none exists.
 | `npm-audit.yml` | push (main), PR, schedule (weekly), dispatch | Weekly `npm audit` of the documentation site's dependency tree and the two tool lockfiles (`tools/vsce`, `tools/channel-smoke`), plus a PR/push gate on each. A pull request that changes a tool lockfile also installs it, and one that changes `tools/vsce` also packages the VS Code extension and runs the vsce release tests and the lockfile-location test (`tool-lockfile-tests` job), because such a pull request runs no `ci.yml` job. Sibling of `pip-audit.yml`, whose path filters cover the Python surface only — without this the npm tree is unaudited. Fails on high/critical. |
 | `license-audit.yml` | push (main), PR, schedule (weekly), dispatch | Scans the hash-locked runtime dependency closure (`scripts/ci/requirements-ci-runtime.txt`) for copyleft or otherwise MIT-incompatible licenses, with `pip-licenses` installed from its own hash-locked file (`scripts/ci/requirements-ci-pip-licenses.txt`); mirrors the dependency-review allow-list. |
 | `reuse.yml` | push (main), PR, schedule (weekly), dispatch | `reuse lint` over the whole tree on every change: every file is covered by a `REUSE.toml` annotation, every `LICENSES/` text is used, and every SPDX expression parses. A release needs it green. |
-| `evals.yml` | dispatch only (runs when the `RUN_PAID_EVALS` variable is `true`) | Behavioural eval suite under `evals/` with `claude plugin eval` against a staged copy of the plugin package. Billed per run: the cost ceiling, the model, the judge model and the CLI version are required inputs; uploads `eval-results`. |
+| `evals.yml` | dispatch only (runs when the `RUN_PAID_EVALS` variable is `true`) | Behavioral eval suite under `evals/` with `claude plugin eval` against a staged copy of the plugin package. Billed per run: the cost ceiling, the model, the judge model and the CLI version are required inputs; uploads `eval-results`. |
 | `badges.yml` | workflow_run (CI completed on main), dispatch | Generates the shields.io endpoint JSONs after CI completes and uploads them as the `badges` artifact for the static site to serve. |
 | `release.yml` | push (tag `v*.*.*`) | Release orchestration — check the harness convention pins, build sdist + wheel, package the VS Code extension (`apothem.vsix`) in its own job with vsce from the `tools/vsce` lockfile, SBOM, cosign signature, SLSA provenance, then publish the GitHub Release with every artifact attached. |
 | `publish-npm.yml` | push (tag `v*.*.*`), dispatch | Publishes `@ahmed-g-gad/apothem` to registry.npmjs.org via npm trusted publishing (OIDC) with provenance; no registry token is stored or read. |
@@ -119,7 +119,7 @@ top-level `.github/README.md` would, and none exists.
   seven-day cooldown (the cutoff also written there), so CI tests those versions
   until `python scripts/dev/refresh_ci_locks.py` regenerates them;
   `pip-audit.yml` resolves the newest allowed versions each week as the early
-  warning. `scripts/dev/check_pip_pin_drift.py` (rule d) fails the build on any
+  warning. `scripts/dev/check_pip_pin_drift.py` (rule c) fails the build on any
   other `pip install` that OpenSSF Scorecard would count as unpinned, except the
   npm shim's engine-prerequisite install. A `setup-python` step with
   `cache: pip` names the locks its job installs in `cache-dependency-path`, one

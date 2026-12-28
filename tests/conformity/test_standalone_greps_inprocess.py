@@ -2,7 +2,7 @@
 
 The standalone validators in ``apothem.conformity`` walk a root directory
 and exit 0 (PASS) or non-zero (FAIL). The conformity gate runs them via
-subprocess in ``--all`` mode, so their behaviour is exercised end-to-end
+subprocess in ``--all`` mode, so their behavior is exercised end-to-end
 but never attributed to in-process coverage. These tests import each
 module and invoke its ``check(root)`` callable directly against the
 repository root: the same surface the green ``gate --all`` CI job
@@ -12,7 +12,7 @@ only at the subprocess gate.
 
 Every standalone grep is expected to PASS against this repository, which
 is itself maintained conformant. A failure here is a real conformance
-regression, not a test artefact.
+regression, not a test artifact.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from apothem.conformity import gate
 # verdict or a finding list. Each standalone grep names its count field by this
 # convention (``scanned_count``, ``files_inspected``, ``folders_inspected``,
 # ``harnesses_present``, ``workflow_count``, ``cells_checked``, ``*_total`` …),
-# so the non-vacuous-pass guard below recognises them without a per-grep map.
+# so the non-vacuous-pass guard below recognizes them without a per-grep map.
 _COUNT_FIELD_TOKENS: tuple[str, ...] = (
     "count",
     "inspected",
@@ -95,7 +95,7 @@ _ROOT_SWEEP_EXCLUDED_MODULES: frozenset[str] = frozenset(
 
 # The standalone greps exposing the uniform ``check(root: Path) -> GrepResult``
 # in-process entry point. Derived from ``gate.STANDALONE_MODULES`` (hyphenated
-# module names, normalised to the underscore import form) minus the explicit
+# module names, normalized to the underscore import form) minus the explicit
 # exclusion set above, so a newly registered corpus-walk grep is picked up by
 # this sweep automatically.
 _CHECK_ROOT_GREPS: tuple[str, ...] = tuple(

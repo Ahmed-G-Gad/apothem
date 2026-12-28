@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Apothem 为 OpenCode 1 和 2 配置的内容：配置、规则、命令、技能、子代理和 MCP 服务器，如何在 ~/.config 是链接时安装，以及针对每条配置文件提示的修复办法。"
 machineTranslated: true
-sourceHash: "0a599e1a53f0bb25"
+sourceHash: "82beefb32f7fb9b9"
 ---
 
 OpenCode 会得到一个加载 Apothem 规则的配置条目，外加 Apothem 的命令、技能、子代理以及你的配置档案中的 MCP 服务器。一次安装同时服务于 OpenCode 1 和 OpenCode 2。该适配器处于 Beta 阶段。
@@ -58,13 +58,6 @@ apothem install --harness opencode
 
 更深层、位于 `~/.config/opencode/` 内部的链接同样会使安装停止，报
 `target path crosses a link` 或 `target escapes the folders Apothem may write to`。把它换成真实的文件夹。
-
-### `~/.config/opencode/` 中的旧安装
-
-- **链接指向的文件夹就是同一个文件夹。** 安装会替换旧的 `instructions` 条目，因此每个文件只列出一次。用相同设置卸载时也会移除旧安装。
-- **`XDG_CONFIG_HOME` 一直指向另一个文件夹。** 早期版本仍写入 `~/.config/opencode/`，而
-  OpenCode 从不在那里读取。下一次安装会告诉你。要移除它，在未设置该变量的情况下运行卸载。如果卸载以
-  `target path crosses a link` 被拒绝，把该变量设为提示中给出的文件夹，再运行一次。
 
 ## OpenCode 1 与 OpenCode 2 [#compatibility-notes]
 

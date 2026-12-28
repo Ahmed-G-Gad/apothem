@@ -4,7 +4,7 @@ Materializes the Apothem convention surface into the user-supplied
 project root. The gemini-cli adapter is project-scope only: user-scope
 ``~/.gemini/`` is reserved for the antigravity adapter, which owns
 ``~/.gemini/GEMINI.md``. The gemini-cli adapter avoids the shared
-namespace by materialising under ``<project>/`` exclusively.
+namespace by materializing under ``<project>/`` exclusively.
 
 Vendor-canonical project-context surface is ``<project>/GEMINI.md``
 (analogous to project CLAUDE.md per

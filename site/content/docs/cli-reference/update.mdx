@@ -30,14 +30,12 @@ This page covers what differs.
 - **Your files beside Apothem's.** Files and folders of yours directly in a
   folder Apothem writes into, such as `.apothem/support/hooks/mine.py`, are not
   touched.
-- **Files this release no longer has.** The update backs up and removes a
-  command, skill, subagent, rule or support file that an earlier release wrote,
-  if the install record shows Apothem wrote it and it is unchanged. `rollback`
-  does not put it back, and `--dry-run` and
-  [`diff`](/docs/cli-reference/diff) do not list it. A copy you changed stays
-  with a warning, and so does one from a release that recorded no SHA-256: remove
-  it by hand if you no longer want it. In a shared home folder, the copy stays
-  until the last install that lists it is updated or uninstalled.
+- **Files this release no longer has.** The update backs up and removes a command,
+  skill, subagent, rule or support file that an earlier release wrote, if the install
+  record shows Apothem wrote it and it is unchanged. `rollback` puts it back.
+  `--dry-run` and [`diff`](/docs/cli-reference/diff) do not list it. A copy you changed
+  stays with a warning: remove it by hand if you no longer want it. In a shared home
+  folder, the copy stays until the last install that lists it is updated or uninstalled.
 
 A skill folder in your home directory that Apothem did not write, or cannot
 prove it wrote, is skipped with a warning that gives the fix (see

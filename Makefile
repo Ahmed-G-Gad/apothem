@@ -33,7 +33,7 @@ help:
 	@echo "  test-fast              Run pytest --fast, a quick local pass: every test but those tests/_shared/slow-tests.txt names."
 	@echo "  validate               Run the conformity gate --all --strict (every standalone validator; findings fail the run)."
 	@echo "  validate-ecosystem     Run validate_ecosystem.py (structural + frontmatter validator)."
-	@echo "  audit                  Run audit_all.py (drift / inventory / classification refresh)."
+	@echo "  audit                  Run audit_all.py (ruff, mypy, pytest, validate_ecosystem and chaos_pass in turn)."
 	@echo ""
 	@echo "  plans-doctor           Check that no plans sit in a global folder and that the instruction files carry the plans rule."
 	@echo "  ai-surfaces-doctor     Run multi-surface-coherence + copilot-instructions-presence + license-author-consistency."

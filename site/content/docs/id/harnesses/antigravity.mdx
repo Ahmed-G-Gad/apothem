@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Yang disiapkan Apothem untuk Google Antigravity: plugin untuk CLI, App, dan IDE-nya berisi skill, aturan, dan agen pembantu, tempat setiap bagiannya, dan apa yang dibuang saat pembaruan."
 machineTranslated: true
-sourceHash: "f417d72f69b9311e"
+sourceHash: "957af922fccffc3a"
 ---
 
 Antigravity milik Google mendapat satu blok di `~/.gemini/GEMINI.md` dan satu plugin
@@ -98,36 +98,6 @@ Antigravity:
 
 - **Verify** tidak memeriksa nama plugin di `plugin.json`. Periksa sendiri jika
   Anda mengubahnya.
-- **Dua path lama dibuang** oleh setiap instalasi, pembaruan, dan pencopotan, beserta berkas
-  Anda yang ada di dalamnya. Keduanya dicadangkan lebih dulu:
-  - `~/.gemini/antigravity-cli/plugins/apothem/`, tempat rilis sebelumnya menaruh plugin.
-  - `~/.antigravity/profile.yaml`. Tidak ada rilis Apothem yang menulisnya, jadi pindahkan lebih dulu
-    berkas milik Anda dari sana.
-- **Tautan menghentikan pembuangan itu.** Tautan simbolis atau junction Windows pada path plugin
-  lama, di atasnya, atau di dalamnya tetap ada, dengan peringatan yang menyebutnya, dan apa yang
-  ditunjuknya tidak disentuh. CLI itu sendiri membuat tautan seperti itu, ke folder yang dipakainya
-  sekarang, jadi biarkan di tempatnya.
-- **Pencopotan gagal** jika tidak bisa membuang folder plugin lama.
-
-### Jika data App hilang
-
-Rilis sebelumnya membuang `~/.gemini/antigravity/`, folder milik App, pada setiap
-instalasi dan pembaruan. Folder itu menyimpan token masuk untuk server MCP
-(`mcp_oauth_tokens.json`), transkrip sesi (`brain/`), skill global yang lebih lama
-(`skills/`), dan `sidecar_data/`. Rilis ini tidak pernah menyentuhnya. Folder CLI
-(`~/.gemini/antigravity-cli/`) dan IDE (`~/.gemini/antigravity-ide/`) tetap menyimpan
-pengaturan dan riwayatnya.
-
-Setiap pembuangan lebih dulu menyimpan salinan di
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. Rilis ini tidak pernah
-menghapus salinan seperti itu, tetapi rilis lama hanya menyimpan 10 terbaru dan mungkin sudah menghapusnya.
-
-1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
-2. Salin yang Anda perlukan dari sana kembali ke `~/.gemini/antigravity/` secara manual. Setiap
-   `<timestamp>` menyimpan folder itu sebagaimana keadaannya pada instalasi atau pembaruan tersebut.
-
-[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut
-rilis-rilis itu.
 
 Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
 [gerbang konformitas](/docs/harnesses#conformity-gate) dan

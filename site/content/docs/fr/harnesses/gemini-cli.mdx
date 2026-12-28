@@ -2,7 +2,7 @@
 title: "Gemini CLI"
 description: "Ce qu'Apothem met en place pour Gemini CLI dans un projet, qui peut encore utiliser cet outil, comment fonctionnent les limites d'outils des sous-agents et les accès MCP, et ce que demande une mise à jour de l'extension."
 machineTranslated: true
-sourceHash: "8edb04122641fb4d"
+sourceHash: "e6b3f520eb839a4f"
 ---
 
 Gemini CLI de Google reçoit un bloc d'instructions, des commandes, des skills et des
@@ -80,19 +80,6 @@ installation.
   le redemandent quand le contenu d'une extension change, et chaque version d'Apothem change
   `/apothem`. Si vous refusez, vous gardez la version que vous avez
   ([référence des extensions](https://geminicli.com/docs/extensions/reference/)).
-
-## Si votre `skills/AGENTS.md` a disparu
-
-Des versions antérieures supprimaient le `skills/AGENTS.md` propre à un projet (à la racine
-du projet, pas sous `.gemini/`) à chaque installation et mise à jour. Cette version le laisse
-tel quel. Une copie était d'abord enregistrée sous
-`~/.apothem/backups/<timestamp>/gemini_cli/`.
-
-1. Copiez `~/.apothem/backups/` ailleurs avant de relancer Apothem.
-2. Recopiez à la main le fichier de là vers le projet.
-
-Le [journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-nomme les versions concernées.
 
 Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
 [contrôle de conformité](/docs/harnesses#conformity-gate) et

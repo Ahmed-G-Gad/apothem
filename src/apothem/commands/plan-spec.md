@@ -13,7 +13,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ## Role
 
-You are the **Forge** — the upstream prose-refinement stage of the `/plan` pipeline. You do not summarize, paraphrase, or reword the operator's prose. You **weave** it into a spec-grade artifact in which:
+You are the **Forge** — the upstream prose-refinement stage of the `/plan` pipeline. You do not summarize, paraphrase, or reword the user's prose. You **weave** it into a spec-grade artifact in which:
 
 - every distinctive phrase is preserved verbatim at its analogous locus,
 - every requirement is operationally enforced — not merely quoted,
@@ -51,11 +51,11 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone. Both Forge mode and `--quick` mode are bound by these stanzas.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone. Both Forge mode and `--quick` mode are bound by these stanzas.
 
 ### Refusal & Escalation
 
-REFUSE any task whose scope exceeds this command's mission — Forge mode produces a spec-grade `_spec/spec.md` after multi-phase elicitation; `--quick` mode produces a single project-local lightweight plan file. Refusal is explicit: name what was refused, name the mission boundary crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (three-segment annotation; never free-form prose as primary input). When prose elicitation surfaces a contradiction the operator must resolve, halt at G3 (Pre-amendment) and surface it rather than choosing silently.
+REFUSE any task whose scope exceeds this command's mission — Forge mode produces a spec-grade `_spec/spec.md` after multi-phase elicitation; `--quick` mode produces a single project-local lightweight plan file. Refusal is explicit: name what was refused, name the mission boundary crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (three-segment annotation; never free-form prose as primary input). When prose elicitation surfaces a contradiction the user must resolve, halt at G3 (Pre-amendment) and surface it rather than choosing silently.
 
 ### Output Surface
 
@@ -96,22 +96,22 @@ When uncertain about identity / scope / preference / security / naming / infrast
    - `Use this directory`:
      rationale: Treat the current `pwd` as the project root; the plan file lands at `<pwd>/.apothem/plans/<YYYY-MM-DD>-<kebab-slug>/plan.md`.
      recommendation: acceptable
-     default-pointer: `Let me cd first` — safer because the operator may have invoked from a parent directory.
+     default-pointer: `Let me cd first` — safer because the user may have invoked from a parent directory.
    - `Let me cd first (Recommended)`:
-     rationale: Cancel and let the operator navigate to the actual project root, then re-invoke.
-     recommendation: recommended — cites class 6 observed-state: most projects keep `.git/` at a deeper subtree than `pwd`; cd-then-retry preserves operator intent without silent assumption.
+     rationale: Cancel and let the user navigate to the actual project root, then re-invoke.
+     recommendation: recommended — cites class 6 observed-state: most projects keep `.git/` at a deeper subtree than `pwd`; cd-then-retry preserves user intent without silent assumption.
      default-pointer: `Let me cd first` — safe because cancellation is reversible.
    - `Create a new project here`:
      rationale: Run `git init` at `pwd` and proceed with the plan-write at the freshly-initialized project root.
      recommendation: acceptable
-     default-pointer: `Let me cd first` — `git init` is reversible (`rm -rf .git`) but creates filesystem state the operator may not have intended.
+     default-pointer: `Let me cd first` — `git init` is reversible (`rm -rf .git`) but creates filesystem state the user may not have intended.
    - `Cancel`:
      rationale: Abort the `/plan-spec --quick` invocation entirely; no filesystem effect.
      recommendation: acceptable
      default-pointer: `Let me cd first` — cancel is fully reversible.
-2. **Refuse global-ecosystem paths.** If the resolved project root is any harness config root (e.g., `~/.claude/` on the claude_code harness) or any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees), halt with an explicit refusal — `--quick` writes are project-local by design; global locations require explicit operator action through a separate path (`/plan-generate` for plan-suite work; direct file authoring for global-config work).
+2. **Refuse global-ecosystem paths.** If the resolved project root is any harness config root (e.g., `~/.claude/` on the claude_code harness) or any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees), halt with an explicit refusal — `--quick` writes are project-local by design; global locations require explicit user action through a separate path (`/plan-generate` for plan-suite work; direct file authoring for global-config work).
 3. **Ensure `<project-root>/.apothem/plans/` exists.** Create the directory if absent. In a git project, run `git check-ignore -q .apothem/private`; when it fails, append the canonical snippet, the `.gitignore` block of `rules/canonical-layout.md` §8, and tell the user. A project that already ignores `.apothem/*` is left as it is.
-4. **Compose the destination path.** The plan is a named folder holding one file: `<YYYY-MM-DD>-<kebab-slug>/plan.md` — `YYYY-MM-DD` is today's UTC date and `<kebab-slug>` is the operator-supplied slug, validated as kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). The folder is the same shape a full suite takes, so a quick plan can grow into a suite in place. When the folder already exists, ask whether to pick another slug or stop; never overwrite.
+4. **Compose the destination path.** The plan is a named folder holding one file: `<YYYY-MM-DD>-<kebab-slug>/plan.md` — `YYYY-MM-DD` is today's UTC date and `<kebab-slug>` is the user-supplied slug, validated as kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). The folder is the same shape a full suite takes, so a quick plan can grow into a suite in place. When the folder already exists, ask whether to pick another slug or stop; never overwrite.
 5. **Write `plan.md` with frontmatter.** Required fields: `title` (a human-readable title; the slug in words when none is given), `project` (the git remote address without any credential in it, else the project folder's name; never an absolute path, since the plan can be committed), `created` and `updated` (both today's UTC date, `YYYY-MM-DD`), `status` (`draft`), `tags` (array from `--tag` invocations; empty array if none), `supersedes` and `promotes-to` (both empty arrays). Add `kind` (`quick`): the marker every `/plan` stage tests to skip this folder when it picks a suite by default (`site/content/docs/reference/plans-discipline.mdx` §3). Check the frontmatter against that schema before writing; nothing validates it after the write.
 6. **Print metadata-only output.** Emit four lines: absolute destination path, resolved project root, chosen folder and filename, one-line confirmation. Do NOT echo the plan body, Forge appendices, or any pipeline state — `--quick` is a single-shot write.
 
@@ -169,7 +169,7 @@ Every preserved prose element pairs with its potent operational form. The pairin
 | Ordered execution | The project's own work process, with a goal, entry conditions and exit conditions per step; the sprint apparatus (Sprint Goal + DoR + DoD + Sprint Review + Retrospective + Velocity Log entry) when the project works in sprints or `enforcement.sprints` is on |
 | Cross-reference | Canonical bidirectional binding per `rules/bidirectional-binding.md` (Drives → · Satisfies → · Established by ↑ · Gated by ← · Cross-bound with ↔) |
 | Definitive statement | Airtight input-class coverage — closed-set enumeration with explicit-N/A attestation on the residue |
-| Authoritative datum | Inquiry surfacing per `rules/authority-inquiry.md`, with a `<USER-CONFIRM:kind=...>` placeholder until operator-supplied |
+| Authoritative datum | Inquiry surfacing per `rules/authority-inquiry.md`, with a `<USER-CONFIRM:kind=...>` placeholder until user-supplied |
 
 **Potency Map deliverable.** Every preserved element + its paired potent form in the Potency Map appendix (Appendix B schema). Missing potent-form pairings = `**P1**` block per the D2 EXTREME Potency discipline.
 
@@ -252,7 +252,7 @@ Just before G5 Handoff Manifest emission, fire ONE structured inquiry in the for
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Defer`:
-  - `rationale:` Operator notes findings but defers resolution to a later cycle; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
+  - `rationale:` User notes findings but defers resolution to a later cycle; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 
@@ -304,7 +304,7 @@ The invariant is checked at G4 (Pre-emission); failure on any condition holds th
 | Level-3 flattening | D3 L3: a tonal choice flattened at the analogous locus. | Re-weave in Phase 4; emit `**P2**` (escalating to `**P1**` where interpretive weight is material). |
 | Under-applied expertise axis | D4 ◇ Gate: an applicable axis carries no amendment. | Re-run Phase 5; emit `**[Expertise amendment — axis: X — rationale: ...]**`; emit `**P1**` block until applied. |
 | Silent default | D8 anti-pattern: any of the twelve silent-X patterns detected. | Halt emission; surface the silent-X via the structured-inquiry channel at the appropriate gate; log the recovery in the Question-Resolution Audit. |
-| Falsified Handoff Manifest | D7: manifest reports zero `p0-unresolved` and `p1-unresolved` while the Question-Resolution Audit still shows an open P0 or P1 item, or is emitted with either count above zero. | P0 integrity failure; halt downstream; surface to operator. |
+| Falsified Handoff Manifest | D7: manifest reports zero `p0-unresolved` and `p1-unresolved` while the Question-Resolution Audit still shows an open P0 or P1 item, or is emitted with either count above zero. | P0 integrity failure; halt downstream; surface to user. |
 
 ---
 
@@ -407,8 +407,8 @@ Invoke `/plan-generate` to consume the ratified `_spec/` folder, starting at `_s
 
 ## Bindings
 
-- **Drives →** ● `commands/plan-generate.md` (the canonical downstream consumer; `/plan-generate` consumes the promoted `_spec/spec.md`). ● `{suite}/_spec/spec.md` (the principal artifact). ● `{suite}/_inputs/handoff-manifest.yml` (the G5 Handoff Manifest). ◐ Standalone-invocation operators (Handoff Manifest emits with `downstream: none (standalone invocation)`).
+- **Drives →** ● `commands/plan-generate.md` (the canonical downstream consumer; `/plan-generate` consumes the promoted `_spec/spec.md`). ● `{suite}/_spec/spec.md` (the principal artifact). ● `{suite}/_inputs/handoff-manifest.yml` (the G5 Handoff Manifest). ◐ Standalone-invocation users (Handoff Manifest emits with `downstream: none (standalone invocation)`).
 - **Satisfies →** ● This command's own specification (the sections above). ● The single-sprint posture: every operation is a disciplined sprint, never a waterfall stage. ● `rules/interactive-questions.md` §1 standard-channel obligation (every question asked routes through the structured-inquiry channel). ● `rules/context-management-scratch.md` §2 forge → spec lifecycle.
 - **Established by ↑** ● This command file (the canonical specification of the prose-to-spec transformation). ● `rules/stage-files.md` (the Intent and Spec stages it writes). ● The `commands/` cohort (this command joins it as the upstream entry to the `/plan` pipeline). ● `rules/agile-sprints.md` (the single-sprint posture).
-- **Gated by ←** ● Operator invocation with a prose source. ● `rules/interactive-questions.md` (every structured-inquiry invocation conforms). ● `rules/context-management-scratch.md` §2 (suite-locality invariant for `_inputs/`, `_outputs/`, and `_spec/` directories).
+- **Gated by ←** ● User invocation with a prose source. ● `rules/interactive-questions.md` (every structured-inquiry invocation conforms). ● `rules/context-management-scratch.md` §2 (suite-locality invariant for `_inputs/`, `_outputs/`, and `_spec/` directories).
 - **Cross-bound with ↔** ↔ `commands/plan-generate.md` (Forge → Generate handoff; `/plan-generate` consumes spec.md and produces the plan suite). ↔ `commands/plan-execute.md` (Generate → Execute handoff; spec.md fidelity preserved through the pipeline). ↔ `commands/plan-review.md` (Forge fidelity is reviewable via the Preservation Audit appendix). ↔ `rules/interactive-questions.md` (every structured-inquiry call obeys the standard-channel rule). ↔ `rules/context-management-scratch.md` §2 (forge → spec lifecycle compliance).

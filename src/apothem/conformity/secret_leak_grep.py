@@ -122,11 +122,10 @@ DOCUMENTATION_EXAMPLE_CREDENTIALS: Final[frozenset[str]] = frozenset(
     }
 )
 
-# Generic high-entropy heuristic. A standalone alphanumeric token of this
-# minimum length whose Shannon entropy exceeds the threshold is suspect.
+# Generic high-entropy heuristic. A standalone alphanumeric token of 32
+# characters or more whose Shannon entropy exceeds the threshold is suspect.
 # These thresholds favor precision over recall — common identifier shapes
 # (kebab-case names, hex-coded constants) sit well below the entropy bar.
-ENTROPY_TOKEN_MIN_LENGTH: Final[int] = 32
 ENTROPY_BITS_PER_CHAR_THRESHOLD: Final[float] = 4.5
 ENTROPY_TOKEN_RE: Final[re.Pattern[str]] = re.compile(r"\b[A-Za-z0-9_+/=-]{32,}\b")
 
@@ -136,7 +135,7 @@ ENTROPY_TOKEN_RE: Final[re.Pattern[str]] = re.compile(r"\b[A-Za-z0-9_+/=-]{32,}\
 REDACT_PREFIX_LENGTH: Final[int] = 8
 
 GREP_NAME: Final[str] = "secret-leak-grep"
-RULE_ANCHOR: Final[str] = "M13.8 security + M15 production-ready"
+RULE_ANCHOR: Final[str] = "rules/code-craft-conventions.md §5 (security)"
 
 
 @dataclass(frozen=True)

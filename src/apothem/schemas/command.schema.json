@@ -39,7 +39,7 @@
     },
     "argument-hint": {
       "type": "string",
-      "description": "Usage hint shown to the operator describing the command's accepted arguments and flags."
+      "description": "Usage hint shown to the user describing the command's accepted arguments and flags."
     },
     "disable-model-invocation": {
       "type": "boolean",

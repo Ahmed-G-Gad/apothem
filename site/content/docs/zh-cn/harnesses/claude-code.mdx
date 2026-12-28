@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem 为 Claude Code 设置什么：含技能和子代理的插件、规则、钩子、权限和状态栏，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "a8436a5a587b009c"
+sourceHash: "5d505be6f4300494"
 ---
 
 Anthropic 的 Claude Code 会得到完整的 Apothem 套件：技能、子代理和输出样式以插件形式提供，另有规则、钩子、权限，以及你的
@@ -47,10 +47,7 @@ apothem install --harness claude-code
   `includeCoAuthoredBy` 中设置的值保持不变。仅靠已发布的插件无法设置它；要达到同样效果，在你自己的 `settings.json` 中写入
   `"attribution": {"commit": "", "pr": "", "sessionUrl": false}`。
 - **钩子以 `-E -s` 启动 Python，** 因此 `PYTHONPATH`、其他 `PYTHON*` 变量和你的用户 site-packages 绝不会加载到钩子中。
-- **你自己的文件会保留，** 包括 `commands/` 和 `hooks/`。早期版本复制到
-  `~/.claude/skills/`、`agents/` 和
-  `output-styles/` 的技能、子代理和输出样式，在安装记录表明是 Apothem
-  写入的情况下，会备份后移除。你修改过的会保留，并给出警告。
+- **你自己的文件会保留，** 包括 `commands/` 和 `hooks/`。
 - **其他工具也读取这个 `CLAUDE.md`，** 因此它们也会看到该区块。Grok Build 的终端应用还会完整加载 `~/.claude/rules/` 中的每个文件，除非你[停用这一行为](/docs/harnesses/grok-build#together-with-claude-code)。安装时会列出这些工具，[工具注册表](/docs/reference/harness-registry#shared-roots)说明各自何时读取。
 - **配置档案的 `workspace` 设置项只移动插件文件夹，** 不移动那三个数据文件夹。当 `workspace.scope: user-home` 且 `CLAUDE_CONFIG_DIR` 不是
   `~/.claude` 时，该文件夹为 `plugins/claude-code-<id>/apothem/`，因此每个安装保有自己的副本。
@@ -87,11 +84,6 @@ Claude Code 只从 `statusLine` 设置项获取状态栏，而 Apothem
 - [用量暂停](/docs/reference/hooks#usage-pause)需要这个状态栏。
 - Python 路径没有加引号。如果你的路径含空格，当驱动器支持时，安装会写入它的
   Windows 短路径形式。
-- 如果你从早期版本复制过该命令，自行在解释器后添加
-  `-E -s`。任何更新都不修改 `statusLine`。
-- 早期版本把脚本放在 `~/.claude/statuslines/`。一旦你的 `statusLine`
-  不再使用它，更新会移除未改动的副本，并列出保留的每一个。它只检查
-  `~/.claude/settings.json`：任何项目、本地或托管设置文件中的路径由你自行修改。
 
 ## 规则
 
@@ -119,11 +111,9 @@ Claude Code 只从 `statusLine` 设置项获取状态栏，而 Apothem
 ### Claude Code 已占用的名称
 
 Claude Code 有自己的 `/plan`（计划模式）和 `/goal`。Apothem 的是
-`/apothem:plan` 和 `/apothem:goal`，因此两者都可用，互不替代。规划各环节同样带前缀：是 `/apothem:plan-spec`，而不是早期版本中的
-`/plan-spec`。
+`/apothem:plan` 和 `/apothem:goal`，因此两者都可用，互不替代。规划各环节同样带前缀：是 `/apothem:plan-spec`，而不是 `/plan-spec`。
 
-`~/.claude/skills/` 中的技能确实会[替换同名的内置技能](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)。Apothem 不在那里写入任何内容，更新会移除早期版本放在那里且未改动的
-`plan`、`goal` 和 `code-review`。
+`~/.claude/skills/` 中的技能确实会[替换同名的内置技能](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)。Apothem 不在那里写入任何内容。
 
 ### 命令技能和参考文件
 
@@ -184,17 +174,6 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
   `~/.claude/settings.json` 已启用插件。
 - **更新**无需任何插件步骤。Claude Code 在下次启动时加载新文件。
 - **卸载**还会关闭插件，删除其文件夹（包括你在其中添加或修改的任何内容），并移除 `apothem-local`。如果 Claude Code 仍列出它们，而又没有可运行的 `claude` 命令，会有一条警告给出相应命令。当 `apothem rollback` 之后不再有任何启用的 Apothem 插件时，它也执行同样的操作。
-
-### 恢复早期版本移除的文件
-
-某些早期版本在每次安装和更新时从 `~/.claude/` 移除整个文件夹，例如 `commands/`、`hooks/`、`scripts/` 和 `templates/`，连同其中你的文件。[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了相关版本。每个文件夹都先复制到了
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`。当前版本绝不删除这类副本，但早期版本可能删过。
-
-1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
-2. 从中手动把需要的文件复制到 `~/.claude/`。
-3. 运行 `apothem update --harness claude-code`。
-
-不要为此使用 `apothem rollback --install-id`。它会撤销整次早期安装，包括 `settings.json` 和 `CLAUDE.md`。
 
 ## 设置
 

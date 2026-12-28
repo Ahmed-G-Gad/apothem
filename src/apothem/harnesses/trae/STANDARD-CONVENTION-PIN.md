@@ -242,7 +242,7 @@
 Trae exposes **no vendor plugin or extension install surface** that Apothem
 ships. The adapter writes a merged rules file at
 `<project>/.trae/rules/apothem-rules.md` (alongside, never clobbering, the
-operator's other project rules or the `~/.trae/user_rules` global rules), the
+user's other project rules or the `~/.trae/user_rules` global rules), the
 agents at `<project>/.trae/agents/`, the skills at `~/.trae/skills/`, and the
 rules and templates corpus at `~/.config/apothem/`, and authors no other
 cohort.

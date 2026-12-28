@@ -58,7 +58,7 @@ ill-conditioned ellipsoids, since no covariance is adapted. Family alpha adds th
 
 The smoke test is not a benchmark. After real runs, show median and interquartile
 convergence curves over at least fifteen seeds, the population-diversity trajectory as the
-centred Frobenius norm, and the empirical distribution of runtimes. State whether the
+centered Frobenius norm, and the empirical distribution of runtimes. State whether the
 driver was run here. When it was not, say so and mark the result `[UNKNOWN]`.
 
 ## Benchmarking Principle and Suites
@@ -80,7 +80,7 @@ without a standard one beside it.
   journal version 2025. It tests generalization beyond the fixed 24. `[VERIFIED]`
   2026-06-13.
 
-**Centre-bias caution.** Many legacy functions place the optimum at the domain centre,
+**Centre-bias caution.** Many legacy functions place the optimum at the domain center,
 which inflates centre-biased methods: Kudela 2022, *Nature Machine Intelligence*
 4:1238-1245, doi 10.1038/s42256-022-00579-0. `[VERIFIED]` 2026-07-11. Shifted suites are
 mandatory.

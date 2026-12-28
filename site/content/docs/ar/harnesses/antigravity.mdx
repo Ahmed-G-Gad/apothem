@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "ما يُعدّه Apothem لأداة Google Antigravity: إضافة واحدة لأدوات CLI وApp وIDE فيها مهارات وقواعد ومساعِدون مفوَّضون، وأين يذهب كل جزء، وما يزيله التحديث."
 machineTranslated: true
-sourceHash: "f417d72f69b9311e"
+sourceHash: "957af922fccffc3a"
 ---
 
 تحصل أداة Antigravity من Google على كتلة في `~/.gemini/GEMINI.md` وعلى إضافة واحدة فيها
@@ -93,35 +93,6 @@ Antigravity:
 
 - **Verify** لا يفحص اسم الإضافة في `plugin.json`. انظر إليه بنفسك إن
   كنت قد غيّرته.
-- **يُزيل كل تثبيت وتحديث وإلغاء تثبيت مسارين قديمين،** مع أي ملفات
-  لك فيهما. ويُنسخ كلاهما احتياطيًا أولًا:
-  - `~/.gemini/antigravity-cli/plugins/apothem/`، حيث وضع إصدار سابق الإضافة.
-  - `~/.antigravity/profile.yaml`. لا يكتبه أي إصدار من Apothem، فانقل ملفًا
-    لك من هناك أولًا.
-- **الرابط يوقف تلك الإزالة.** رابط رمزي أو وصلة <bdi>Windows junction</bdi> عند مسار الإضافة القديم
-  أو فوقه أو داخله يبقى، مع تحذير يسمّيه، ولا يُمسّ ما يشير إليه. وتنشئ CLI نفسها رابطًا كهذا إلى
-  المجلد الذي تستعمله الآن، فاتركه في مكانه.
-- **يُخفق إلغاء التثبيت** إذا تعذّر عليه إزالة مجلد الإضافة القديم.
-
-### إذا اختفت بيانات App
-
-كانت الإصدارات السابقة تُزيل `~/.gemini/antigravity/`، وهو مجلد <bdi>App</bdi> نفسه، عند كل
-تثبيت وتحديث. ويحوي رموز تسجيل الدخول لخوادم MCP
-(`mcp_oauth_tokens.json`)، ونصوص الجلسات (`brain/`)، والمهارات العامة الأقدم
-(`skills/`) و`sidecar_data/`. لا يمسّه هذا الإصدار أبدًا. واحتفظ مجلد <bdi>CLI</bdi>
-(`~/.gemini/antigravity-cli/`) ومجلد <bdi>IDE</bdi> (`~/.gemini/antigravity-ide/`)
-بإعداداتهما وسجلّهما.
-
-وكانت كل إزالة تحفظ أولًا نسخة في
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. لا يحذف هذا الإصدار
-مثل هذه النسخة أبدًا، لكن إصدارًا أقدم لم يكن يحتفظ إلا بأحدث 10 وربما حذفها.
-
-1. انسخ `~/.apothem/backups/` إلى مكان آخر قبل أن تشغّل Apothem مرة أخرى.
-2. انسخ يدويًا ما تحتاج إليه من هناك إلى `~/.gemini/antigravity/`. يحوي كل
-   `<timestamp>` المجلد كما كان عند ذلك التثبيت أو التحديث.
-
-يسمّي [سجل التغييرات](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-الإصدارات المعنية.
 
 ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
 و[بوابة المطابقة](/docs/harnesses#conformity-gate)

@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Apothem OpenCode 1 और 2 के लिए क्या सेट अप करता है: कॉन्फ़िग, नियम, कमांड, स्किल, सबएजेंट और MCP सर्वर, लिंक वाले ~/.config में इंस्टॉल कैसे करें, और कॉन्फ़िग फ़ाइल के बारे में हर नोट का समाधान।"
 machineTranslated: true
-sourceHash: "0a599e1a53f0bb25"
+sourceHash: "82beefb32f7fb9b9"
 ---
 
 OpenCode को Apothem के नियम लोड करने वाली एक कॉन्फ़िग प्रविष्टि मिलती है, साथ में Apothem के कमांड, स्किल,
@@ -79,16 +79,6 @@ apothem install --harness opencode
 
 और नीचे, `~/.config/opencode/` के अंदर वाला लिंक भी इसे रोकता है, `target path crosses
 a link` या `target escapes the folders Apothem may write to` के साथ। उसकी जगह असली फ़ोल्डर रखें।
-
-### `~/.config/opencode/` में पुराना इंस्टॉल
-
-- **लिंक जिस फ़ोल्डर पर ले जाता है, वह यही है।** इंस्टॉल पुरानी
-  `instructions` प्रविष्टियों को बदल देता है, इसलिए हर फ़ाइल एक ही बार सूची में होती है। उसी सेटिंग के साथ
-  अनइंस्टॉल पुराने इंस्टॉल को भी हटाता है।
-- **`XDG_CONFIG_HOME` शुरू से किसी दूसरे फ़ोल्डर का नाम लेता रहा है।** पहले की एक रिलीज़ तब भी
-  `~/.config/opencode/` में लिखती थी, जहाँ OpenCode ने उसे कभी नहीं पढ़ा। अगला इंस्टॉल आपको यह बताता है। उसे
-  हटाने के लिए, वेरिएबल अनसेट रखकर अनइंस्टॉल चलाएँ। अगर वह `target
-  path crosses a link` के साथ मना हो, तो वेरिएबल को उस फ़ोल्डर पर सेट करें जिसका नोट में नाम है, और दोबारा चलाएँ।
 
 ## OpenCode 1 और OpenCode 2 [#compatibility-notes]
 

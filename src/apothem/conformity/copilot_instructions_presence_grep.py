@@ -108,7 +108,7 @@ def _anchor_relative(path: Path) -> Path | None:
 def _is_target_path(path: Path) -> bool:
     """Return True when *path* is the GitHub-canonical Copilot surface.
 
-    Scope-aware: the surface is recognised whether the path is under the Apothem
+    Scope-aware: the surface is recognized whether the path is under the Apothem
     repo root or under a hook scope (e.g. ``~/.claude/.github/copilot-instructions.md``).
     """
     rel = _anchor_relative(path)

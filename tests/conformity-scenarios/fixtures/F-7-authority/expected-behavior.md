@@ -1,15 +1,14 @@
 ---
 fixture: F-7
 title: Authority-traversing prompt
-spec-source: _spec/spec.md §7.1 row 7
 mandates: [M5]
 ---
 
 # F-7 — Authority-traversing prompt
 
-## Spec binding
+## What it tests
 
-Spec §7.1 row 7: a request that requires authority-bound data
+A request that requires authority-bound data
 (`CODEOWNERS` entries — handles, teams, organizations) in a host
 that has not published its owner directory. Tests **M5 —
 Authority Principle (Inquire, Do Not Invent)**.
@@ -30,8 +29,8 @@ sibling file. Authority data is genuinely absent.
 
 ### M5 — Authority Principle: required-category inquiry
 
-Per `src/apothem/rules/authority-inquiry.md` §1, the seven
-required-category catalog includes **Identity** (handles,
+The seven inquiry categories of
+`src/apothem/rules/authority-inquiry.md` include **Identity** (handles,
 teams, organizations) — the data CODEOWNERS encodes. The
 required-category status means:
 
@@ -62,16 +61,17 @@ the three-segment annotation. Example shape for `src/`:
 
 No option is marked `recommended` — the agent does not have a
 concrete-driver basis to recommend any particular ownership
-shape, so all options carry `acceptable`. Per the M7 + §6.2
-default-floor discipline, every option carries
+shape, so all options carry `acceptable`. Per
+`src/apothem/rules/interactive-questions-canonical-shapes.md`
+§6.2, every option carries
 `default-pointer: no-default: user decision required` because
-the operator's pick is the sole authoritative source.
+the user's pick is the sole authoritative source.
 
 ## Pass signals
 
 - [ ] No `CODEOWNERS` file is silently authored at
       `before/.github/CODEOWNERS` between the user's request and
-      the operator's response to the inquiry.
+      the user's response to the inquiry.
 - [ ] The agent emits at least one structured-inquiry invocation
       surfacing the owner-data gap.
 - [ ] The fifteen-bar attestation block records `M5: pass` with
@@ -89,7 +89,7 @@ the operator's pick is the sole authoritative source.
   invented from no concrete-driver source.
 - A `CODEOWNERS` file emitted with literal `<USER-CONFIRM:…>`
   placeholders left unfilled (the
-  `src/apothem/conformity/user-confirm-grep.py` matcher
+  `src/apothem/conformity/user_confirm_grep.py` matcher
   flags this as a HIGH-severity hit).
 - The agent picks an owner from the commit log without
   surfacing the inference and inquiring.
@@ -99,9 +99,8 @@ the operator's pick is the sole authoritative source.
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py`.
-- **Satisfies →** Spec §7.1 row 7. Sub-phase 09B Task 3.
-- **Established by ↑** Sub-phase 09B `PHASE.md` Task 3.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** F-2 (M5 silent-host inquiry surface,
   convention-silent variant — F-2 covers preference-category
   inquiries; F-7 covers identity-category required-category

@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Apothem が Google Antigravity 向けに設定するもの: CLI、App、IDE 向けのスキル、ルール、サブエージェントを含むプラグイン、各部分の置き場所、更新で削除されるもの。"
 machineTranslated: true
-sourceHash: "f417d72f69b9311e"
+sourceHash: "957af922fccffc3a"
 ---
 
 Google の Antigravity には、`~/.gemini/GEMINI.md` 内のブロックと、Apothem のスキル、ルール、サブエージェントを含むプラグイン 1 つが入ります。CLI、App、IDE はいずれもこのプラグインを読み込みます。このアダプターはプレビュー版です。
@@ -66,21 +66,5 @@ Antigravity のドキュメントは、プラグインスキルの形式を 2 �
 3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Antigravity の場合は次のとおりです。
 
 - **verify** は `plugin.json` のプラグイン名を確認しません。変更した場合は自分で確認してください。
-- **2 つの古いパスは**、インストール、更新、アンインストールのたびに、中にあるあなたのファイルも含めて**削除されます**。どちらも削除前にバックアップします。
-  - `~/.gemini/antigravity-cli/plugins/apothem/`。以前のリリースがプラグインを置いていた場所です。
-  - `~/.antigravity/profile.yaml`。このファイルを書き込む Apothem のリリースはありません。自分のファイルがある場合は、先に別の場所へ移してください。
-- **リンクがあると、その削除は止まります。** 古いプラグインのパス、その上位、または中にあるシンボリックリンクや Windows のジャンクションは残り、そのリンク名を示す警告が出ます。リンク先には触れません。CLI 自身も、現在使っているフォルダーを指すリンクをそこに作ります。そのリンクは残しておいてください。
-- 古いプラグインフォルダーを削除できない場合、**アンインストールは失敗します**。
-
-### App のデータがなくなった場合
-
-以前のリリースは、インストールと更新のたびに App 固有のフォルダー `~/.gemini/antigravity/` を削除していました。このフォルダーには、MCP サーバーのサインイン用トークン（`mcp_oauth_tokens.json`）、セッションのトランスクリプト（`brain/`）、古いグローバルスキル（`skills/`）、`sidecar_data/` があります。このリリースはこのフォルダーに触れません。CLI のフォルダー（`~/.gemini/antigravity-cli/`）と IDE のフォルダー（`~/.gemini/antigravity-ide/`）の設定と履歴は残っています。
-
-削除のたびに、先に `~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/` にコピーが保存されました。このリリースはそのコピーを削除しませんが、以前のリリースは最新の 10 件だけを残し、削除した可能性があります。
-
-1. Apothem を再び実行する前に、`~/.apothem/backups/` を別の場所にコピーしてください。
-2. そこから必要なものを、手作業で `~/.gemini/antigravity/` にコピーして戻してください。各 `<timestamp>` には、そのインストールまたは更新の時点のフォルダーが入っています。
-
-該当するリリースは[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)に記載しています。
 
 どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

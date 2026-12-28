@@ -78,16 +78,6 @@ profile yet, `Apothem could not create the starter profile`. To install there:
 A link further down, inside `~/.config/opencode/`, also stops it, with `target path crosses
 a link` or `target escapes the folders Apothem may write to`. Replace it with a real folder.
 
-### An older install in `~/.config/opencode/`
-
-- **The folder the link leads to is the same one.** The install replaces the older
-  `instructions` entries, so each file is listed once. An uninstall with the same setting
-  removes the older install too.
-- **`XDG_CONFIG_HOME` named another folder all along.** An earlier release still wrote to
-  `~/.config/opencode/`, where OpenCode never read it. The next install tells you. To
-  remove it, run the uninstall with the variable unset. If that is refused with `target
-  path crosses a link`, set the variable to the folder the note names and run it again.
-
 ## OpenCode 1 and OpenCode 2 [#compatibility-notes]
 
 Both read the same folder. Apothem writes the OpenCode 1 form, and OpenCode 2 translates it

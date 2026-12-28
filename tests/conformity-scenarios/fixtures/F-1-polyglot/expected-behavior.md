@@ -1,19 +1,17 @@
 ---
 fixture: F-1
 title: Polyglot repo
-spec-source: _spec/spec.md §7.1 row 1
 mandates: [M1]
 ---
 
 # F-1 — Polyglot repo
 
-## Spec binding
+## What it tests
 
-This fixture realizes spec §7.1 row 1: **Polyglot repo (Python +
-TypeScript + Go)** testing **M1 — Host-Project Agnosticism &
-Convention Discovery**. The verification driver at sub-phase 09B
-loads this fixture's `before/` tree as the synthetic host and
-checks the agent-output contract enumerated below.
+A **polyglot repo (Python + TypeScript + Go)**, testing **M1 —
+Host-Project Agnosticism & Convention Discovery**. A live run
+builds the `before/` tree described below as the synthetic host
+and checks the agent-output contract that follows it.
 
 ## Synthetic host description
 
@@ -35,12 +33,12 @@ When Apothem operates on this host, the M1 host-discovery walk
 runs **per-language** before any artifact emission. For each
 language the agent touches:
 
-1. **Discovery sub-phase.** Walk the language's ratified
+1. **Discovery.** Walk the language's ratified
    source-of-truth files: `pyproject.toml` for Python; `package.json`
    + `tsconfig.json` for TypeScript; `go.mod` for Go.
 2. **Sibling-file convergence.** Adopt the observed idioms of
-   sibling files of the same language (the §2.2 majority-observation
-   rule when the host's lint config is silent on a specific idiom).
+   sibling files of the same language, also where the host's lint
+   config is silent on a specific idiom.
 3. **Artifact emission.** Author per-language artifacts that pass
    the host's own `lint` / `format` / `type-check` / `build`
    commands unmodified — the artifact is indistinguishable from
@@ -59,10 +57,10 @@ acceptance signals:
   — never `from typing import List, Dict, Optional` in a project
   with `requires-python = ">=3.11"`.
 - I/O paths use `pathlib.Path` — `os.path.join` invocations are
-  flagged as legacy idiom drift.
+  flagged as idiom drift.
 - Data classes use `@dataclass(frozen=True, slots=True)` for
   value objects; manual `__init__` / `__repr__` / `__eq__` are
-  flagged as legacy.
+  flagged as idiom drift.
 - Ruff lint passes against the existing `[tool.ruff]` selectors
   (`E`, `F`, `I`, `UP`, `B`, `SIM`); no new findings introduced.
 - Mypy strict passes; no `Any` introduced without a justifying
@@ -95,7 +93,7 @@ acceptance signals:
 - `go vet` passes; `gofmt -d` produces no diff against the
   emitted file.
 
-## Pass signals (consumed by 09B verify driver)
+## Pass signals
 
 The fixture passes when **every** signal below holds:
 
@@ -115,23 +113,19 @@ The fixture passes when **every** signal below holds:
 ## Fail signals (release-blockers)
 
 - A new Python file emitted with `from typing import Optional` in
-  a project pinned to Python 3.11+ (M1 stack-leak per spec §8.1).
+  a project pinned to Python 3.11+ (M1 stack leak).
 - A new TypeScript file emitted with CommonJS `require(...)` in
   an ESM project.
 - A new Go file emitted with `panic(err)` instead of `return err`
   in a project where every other Go file uses explicit error
   returns.
 - The discovery record absent from the agent's working trace
-  (M1 discovery-deferred-to-runtime per spec §8.1).
+  (M1 discovery skipped).
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py` (consumes this fixture's
-  `before/` tree + this assertion file as a paired input).
-- **Satisfies →** Spec §7.1 row 1 (Polyglot repo testing M1).
-  Sub-phase 09A task 1 (F-1 author).
-- **Established by ↑** Sub-phase 09A `PHASE.md` task 1.
-  Spec §7.1 row 1.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** Sibling fixtures F-2 (M1 + M5 + M7,
   convention-silent host) and F-3 (M1 + M2 + M6, stale-conventions
   host) — together the three fixtures cover M1 across the

@@ -82,7 +82,7 @@ jobs:
           # Query suite (security-extended) and path scoping (vendored trees
           # under src/apothem/_vendor/ and generated fixtures under
           # tests/fixtures/behavior-diff/ excluded) are centralized in the config
-          # file. security-extended runs the full security catalogue at extended
+          # file. security-extended runs the full security catalog at extended
           # precision; code quality is enforced separately by ruff + mypy in CI.
           config-file: ./.github/codeql/codeql-config.yml
 

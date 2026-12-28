@@ -2,7 +2,7 @@
 title: "doctor"
 description: "Referência da CLI para o comando apothem doctor."
 machineTranslated: true
-sourceHash: "e4e1e7deb71dc197"
+sourceHash: "5e7b1dc8e8e06706"
 ---
 
 Verifica tudo o que o Apothem instalou nesta máquina: o perfil compartilhado, cada harness instalado
@@ -78,7 +78,7 @@ falha. Na saída em texto simples, ele é marcado com `!`, ou `not checked` quan
 
 | Motivo | O que fazer |
 |---|---|
-| Não há registro de instalação da pasta, ou a instalação foi feita por uma versão anterior que não registrava interpretador nem checksums | Execute `update` com as opções que você usou na instalação |
+| Não há registro de instalação da pasta | Execute `update` com as opções que você usou na instalação |
 | O comando do hook não é um que o Apothem grava, os scripts dele mudaram ou o arquivo de hooks não é um JSON válido | Verifique quem o alterou. Se o Apothem o instalou, execute o `update` indicado pela correção |
 | O interpretador está dentro do projeto | Veja abaixo |
 | O arquivo, o script ou uma pasta no caminho é um link | Confira para onde ele leva. Se foi você que o criou, substitua-o por uma cópia real e confira os comandos de hook nela. Caso contrário, remova apenas o link e execute o `update` indicado pela correção |

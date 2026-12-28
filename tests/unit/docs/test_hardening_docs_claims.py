@@ -2,9 +2,9 @@
 
 Each check takes the text of a page, so a page that drifts back to an old
 claim fails here: running the gate by path keeps Python modules out but not
-the project's git config; the statusline command a user copied by hand is not
-updated; the update stops on more than the old deny-list; the installers keep
-GIT_CONFIG_NOSYSTEM; and Windows PowerShell 5.1 and cmd do not expand `~`.
+the project's git config; a statusline command runs Python with `-E -s`; the
+update allows a list of clone settings and stops on any other; the installers
+keep GIT_CONFIG_NOSYSTEM; and Windows PowerShell 5.1 and cmd do not expand `~`.
 """
 
 from __future__ import annotations
@@ -25,11 +25,7 @@ GIT_CAVEAT_PAGES = (
     "site/content/docs/usage/conformity-gate.mdx",
     "site/content/docs/conformity-gate/index.mdx",
 )
-STATUSLINE_PAGES = (
-    "SECURITY.md",
-    "CHANGELOG.md",
-    "site/content/docs/harnesses/claude-code.mdx",
-)
+STATUSLINE_PAGES = ("SECURITY.md", "site/content/docs/harnesses/claude-code.mdx")
 NOSYSTEM_PAGES = ("site/content/docs/install/index.mdx",)
 
 
@@ -48,8 +44,10 @@ def check_gate_git_caveat(text: str) -> None:
     assert "`--all-perwrite`" in flat
 
 
-def check_statusline_upgrade_note(text: str) -> None:
-    assert "add `-E -s` after the interpreter yourself" in _flat(text)
+def check_statusline_isolated(text: str) -> None:
+    named = [part for part in text.split("\n\n") if "statuslines/render.py" in part]
+    assert named, "the page does not name the statusline script"
+    assert any("-E -s" in part for part in named)
 
 
 def check_nosystem_not_ignored(text: str) -> None:
@@ -100,8 +98,8 @@ def test_gate_pages_say_git_reads_the_project_config(rel: str) -> None:
 
 
 @pytest.mark.parametrize("rel", STATUSLINE_PAGES)
-def test_pages_tell_users_to_fix_a_copied_statusline(rel: str) -> None:
-    check_statusline_upgrade_note(_read(rel))
+def test_pages_run_the_statusline_isolated(rel: str) -> None:
+    check_statusline_isolated(_read(rel))
 
 
 @pytest.mark.parametrize("rel", NOSYSTEM_PAGES)

@@ -5,17 +5,16 @@ index to byte ceilings.
 Why this enforcement exists. Always-on rules load into every session's
 context as standing directives; aggregate body length is a multiplier on
 every turn's cost. The token-budget-discipline rule caps each always-on
-body at MAX_SUBSTANTIVE_WORDS (500) words (MAX_SUBSTANTIVE_TOKENS is the
-older alias), with a pre-emptive warn-band at WARN_BAND_THRESHOLD nudging authors to plan a
-path-filtered companion sub-rule before the hard ceiling triggers. Bodies
-above the ceiling are decomposed into the demand-load companion-sub-rule
-pattern ratified at rules/context-management.md and its companion
+body at MAX_SUBSTANTIVE_WORDS (500) words, with a pre-emptive warn-band at
+WARN_BAND_THRESHOLD nudging authors to plan a path-filtered companion
+sub-rule before the hard ceiling triggers. Bodies above the ceiling are
+decomposed into the demand-load companion-sub-rule pattern ratified at rules/context-management.md and its companion
 rules/context-management-scratch.md.
 
 Unit. The counted unit is a whitespace-separated word, not a model token:
 a word is often several model tokens. The report therefore names the unit
 as words (``count-unit``, ``max-substantive-words``,
-``substantive_words``); the 500 ceiling and its exclusions are unchanged.
+``substantive_words``).
 
 Budget counter. The count is a whitespace-separated word count over the
 rule body with three regions excluded:
@@ -100,7 +99,7 @@ from typing import Final
 # Module identity
 
 GREP_NAME: Final[str] = "always-on-budget-grep"
-RULE_ANCHOR: Final[str] = "D1 token-budget-discipline §Always-on body budget"
+RULE_ANCHOR: Final[str] = "rules/token-budget-discipline.md §1 (ceiling and warn band)"
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 STDIN_FLAG: Final[str] = "--stdin"
@@ -108,10 +107,8 @@ STDIN_FLAG: Final[str] = "--stdin"
 # Budget constants
 
 # The rule names the ceiling MAX_SUBSTANTIVE_WORDS: the counted unit is a
-# whitespace-separated word (see COUNT_UNIT). MAX_SUBSTANTIVE_TOKENS is kept
-# as an alias for callers that import the older name.
+# whitespace-separated word (see COUNT_UNIT).
 MAX_SUBSTANTIVE_WORDS: Final[int] = 500
-MAX_SUBSTANTIVE_TOKENS: Final[int] = MAX_SUBSTANTIVE_WORDS
 WARN_BAND_THRESHOLD: Final[int] = 450
 COUNT_UNIT: Final[str] = "whitespace-separated words"
 
@@ -398,7 +395,7 @@ def strip_bindings_section(body: str) -> str:
     """Remove the trailing `## Bindings` section.
 
     Bindings are reciprocal pointers to peer artifacts, not standing
-    directives; they are excluded from the substantive token count per
+    directives; they are excluded from the substantive word count per
     the rule's exclusion list.
 
     Args:

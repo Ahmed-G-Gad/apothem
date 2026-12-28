@@ -1,16 +1,16 @@
 /**
- * Colour replacements for the code-block syntax themes.
+ * Color replacements for the code-block syntax themes.
  *
  * The docs highlight code with Shiki's github-light and github-dark themes (the
- * Fumadocs defaults). Several of their token colours fail WCAG 1.4.3 (4.5:1)
- * on the backgrounds a code block sits on: github-dark's comment colour #6a737d
- * has 3.65:1, and github-light's comment, keyword, variable and tag colours fall
+ * Fumadocs defaults). Several of their token colors fail WCAG 1.4.3 (4.5:1)
+ * on the backgrounds a code block sits on: github-dark's comment color #6a737d
+ * has 3.65:1, and github-light's comment, keyword, variable and tag colors fall
  * under 4.5:1 on the light card and tab backgrounds. Each replacement keeps the
  * token's hue family and clears 4.5:1 on every code background;
- * `code-theme.test.mjs` checks every token colour of both themes.
+ * `code-theme.test.mjs` checks every token color of both themes.
  *
  * `source.config.ts` passes this map to Shiki's `colorReplacements` option,
- * keyed by theme name. Keys are lower case because Shiki looks colours up in
+ * keyed by theme name. Keys are lower case because Shiki looks colors up in
  * lower case.
  */
 export const CODE_COLOR_REPLACEMENTS = {

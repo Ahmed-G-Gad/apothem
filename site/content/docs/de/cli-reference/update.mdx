@@ -2,7 +2,7 @@
 title: "update"
 description: "CLI-Referenz für den Befehl apothem update."
 machineTranslated: true
-sourceHash: "44dcc166ae826184"
+sourceHash: "6dfb146566b0cfc9"
 ---
 
 Schreibt die Konfiguration eines Harness aus Ihrem aktuellen Profil neu. Führen Sie
@@ -36,14 +36,13 @@ Diese Seite beschreibt die Unterschiede.
   werden nicht angerührt.
 - **Dateien, die dieses Release nicht mehr enthält.** Die Aktualisierung sichert und
   entfernt einen Befehl, einen Skill, einen Subagenten, eine Regel oder eine
-  Unterstützungsdatei aus einem früheren Release, wenn das Installationsprotokoll
-  zeigt, dass Apothem die Datei geschrieben hat, und sie unverändert ist. `rollback`
-  stellt sie nicht wieder her, und `--dry-run` und
-  [`diff`](/docs/cli-reference/diff) führen sie nicht auf. Eine Kopie, die Sie
-  geändert haben, bleibt mit einer Warnung erhalten, ebenso eine aus einem Release,
-  das keine SHA-256 erfasst hat: Entfernen Sie sie von Hand, wenn Sie sie nicht mehr
-  brauchen. In einem gemeinsam genutzten Ordner im Home-Verzeichnis bleibt die Kopie,
-  bis die letzte Installation, die sie aufführt, aktualisiert oder deinstalliert wird.
+  Unterstützungsdatei aus einem früheren Release, wenn das Installationsprotokoll zeigt,
+  dass Apothem die Datei geschrieben hat, und sie unverändert ist. `rollback` stellt sie
+  wieder her. `--dry-run` und [`diff`](/docs/cli-reference/diff) führen sie nicht auf.
+  Eine Kopie, die Sie geändert haben, bleibt mit einer Warnung erhalten: Entfernen Sie
+  sie von Hand, wenn Sie sie nicht mehr brauchen. In einem gemeinsam genutzten Ordner im
+  Home-Verzeichnis bleibt die Kopie, bis die letzte Installation, die sie aufführt,
+  aktualisiert oder deinstalliert wird.
 
 Ein Skill-Ordner in Ihrem Home-Verzeichnis, den Apothem nicht geschrieben hat oder bei
 dem es das nicht nachweisen kann, wird mit einer Warnung übersprungen, die die Abhilfe

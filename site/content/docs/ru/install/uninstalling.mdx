@@ -2,7 +2,7 @@
 title: "Удаление"
 description: "Удаление Apothem и очистка настроек харнессов."
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 Сначала удалите настройки каждого харнесса, затем сам Apothem.
@@ -31,7 +31,7 @@ apothem uninstall --harness all --project /path/to/project --yes
 | 1. Плагин Claude Code | `/plugin uninstall apothem@apothem` внутри Claude Code, затем `/plugin marketplace remove apothem`, чтобы убрать его из списка. |
 | 2. npx | Ничего не установлено. `npm cache clean --force` очищает сохранённую в кэше копию. |
 | 3. Скрипт установки | Запустите [скрипт удаления](#скрипт-удаления). |
-| 4. Расширение для редакторов семейства VS Code | Запустите **Apothem: Uninstall** из палитры команд, затем `code --uninstall-extension ahmed-g-gad.apothem-vscode` (`ahmed-g-gad.apothem` для копии из более раннего `apothem.vsix`) или уберите расширение в представлении Extensions. Оно работает через npx, поэтому его кэш очищается командой из строки 2. |
+| 4. Расширение для редакторов семейства VS Code | Запустите **Apothem: Uninstall** из палитры команд, затем `code --uninstall-extension ahmed-g-gad.apothem-vscode` или уберите расширение в представлении Extensions. Оно работает через npx, поэтому его кэш очищается командой из строки 2. |
 | 5–7. Расширения и плагин для инструментов командной строки | Средствами самого инструмента: для 5 и 6 — команды ниже, для 7 — браузер плагинов. |
 | 8. Локальная копия репозитория | Удалите клон. |
 
@@ -77,7 +77,7 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
 - Файлы, которые вы добавили или отредактировали в папке харнесса, и ваши
   собственные записи в общем файле настроек: например, правила разрешений,
   MCP-серверы и хуки.
-- Планы в `<project>/.apothem/plans/` (или в более старой `<project>/.plans/`).
+- Планы в `<project>/.apothem/plans/`.
 - Папки `memory/`, `contexts/` и `learning/`, пока ими пользуется другой
   харнесс, установленный в том же месте. Когда удаляется последний, они
   копируются в `~/.apothem/backups/`, а затем удаляются.
@@ -103,9 +103,8 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
   [пронумерованные шаги исправления](/docs/install/troubleshooting#follow-a-numbered-fix)
   из предупреждения. Не удаляйте блок Apothem, чтобы сохранить собственные
   строки-маркеры: следующее удаление уберёт ваши.
-- **У установки нет записи, или она сделана более ранним релизом.** Скопируйте
-  те из перечисленных файлов, которые вы редактировали, выполните
-  `apothem update --harness <name>`, затем повторите удаление.
+- **У установки нет записи.** Скопируйте те из перечисленных файлов, которые вы
+  редактировали, выполните `apothem update --harness <name>`, затем повторите удаление.
 
 Все сообщения и коды выхода объяснены в разделе
 [Незавершённое удаление](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish).

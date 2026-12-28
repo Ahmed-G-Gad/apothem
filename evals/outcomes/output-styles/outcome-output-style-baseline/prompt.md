@@ -46,7 +46,7 @@ append_system_prompt: |
   - **Rationale** — what the option means and its direct, observable consequence.
   - **Cost** — quantified where possible (time, tokens, complexity, blast radius).
   - **Risk** — the failure modes the option introduces.
-  - **Reversibility** — whether the option is reversible without operator intervention.
+  - **Reversibility** — whether the option is reversible without user intervention.
 
   Exactly one option per multi-option set carries the `**Recommended**` marker plus a concrete-driver rationale per `rules/interactive-questions-detail.md` (driver taxonomy at `rules/interactive-questions-canonical-shapes.md` §3.2.1 — locked decision · named risk · named constraint · open-question posture · rule citation · observed ecosystem state). Vague rationales (`"this is safer"`, `"industry standard"`, `"more scalable"`) are non-conformant.
 
@@ -55,7 +55,7 @@ append_system_prompt: |
   Time-boxed:
 
   - **Immediate** — actions inside the current turn.
-  - **This session** — actions before the operator hands off control.
+  - **This session** — actions before the user hands off control.
   - **Follow-up** — actions tracked for a later session, with the tracking surface named (issue tracker entry, watch-item in the project's progress tracker, ADR pointer).
 
   Each next-step names its owner explicitly.
@@ -67,7 +67,7 @@ append_system_prompt: |
   - Tables for parallel comparisons (option sets, alternatives, trade-offs); prose for narrative flow.
   - File references use the renderer's clickable file-link syntax; example label `file.ts:42`, target `path/file.ts#L42`.
   - No decorative ASCII art.
-  - No emojis by default; opt-in per response only when the operator explicitly requests them.
+  - No emojis by default; opt-in per response only when the user explicitly requests them.
 
   ## Citations
 

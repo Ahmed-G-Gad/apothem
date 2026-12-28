@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Final
 
 GREP_NAME: Final[str] = "conventional-commit-grep"
-RULE_ANCHOR: Final[str] = "CLAUDE.md Coding Conventions — Conventional Commits"
+RULE_ANCHOR: Final[str] = "rules/production-ready-prs-surfaces.md §4 (commit messages)"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

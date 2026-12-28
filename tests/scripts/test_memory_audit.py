@@ -235,7 +235,7 @@ class TestReport:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers no trees returning zero and a failing tree returning two.
     """

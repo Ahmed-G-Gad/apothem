@@ -353,7 +353,7 @@ class TestBuildTarball:
     """Building the release archive end to end.
 
     Covers the unknown-platform rejection, the Linux archive prefixing its root
-    and honouring exclusions, the alias carrying its executable mode, the
+    and honoring exclusions, the alias carrying its executable mode, the
     Windows path producing a valid ZIP, and — the property the release posture
     depends on — that two builds of the same tree are byte-identical.
     """
@@ -426,7 +426,7 @@ class TestBuildTarball:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers that the digest line is emitted and the exit code is zero.
     """

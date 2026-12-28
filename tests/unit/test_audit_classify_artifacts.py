@@ -2,7 +2,7 @@
 
 ``apothem.audit.classify_artifacts`` consumes the per-scanner drift JSON
 outputs from an ``--audit-dir`` and assigns one verdict per inventory
-artifact. These tests guard two behaviours:
+artifact. These tests guard two behaviors:
 
 - ``_load_scan_findings`` resolves each scanner's drift JSON from the
   audit directory by filename, so an ``--audit-dir`` whose last path

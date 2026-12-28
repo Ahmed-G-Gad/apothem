@@ -52,7 +52,7 @@ The mode comes from `--mode`, else from the request: `frame` stops after step 2,
 3. **Choose the method.** Pick from `references/method-selection.md` by class, size, and whether a proof of optimality is needed:
    - **Exact methods** (simplex and interior-point for linear models, branch-and-bound and cutting planes for integer models, dynamic programming, constraint programming) when the model fits and a guarantee matters.
    - **First-order methods** for very large linear and quadratic models, where they can run on a GPU.
-   - **Metaheuristics** (local search, simulated annealing, tabu search, evolutionary and swarm methods, large neighbourhood search) for large combinatorial or black-box problems where a good answer in time beats a proof that never arrives.
+   - **Metaheuristics** (local search, simulated annealing, tabu search, evolutionary and swarm methods, large neighborhood search) for large combinatorial or black-box problems where a good answer in time beats a proof that never arrives.
    - **Surrogate methods** when one evaluation is expensive, such as a simulation or a lab run.
    - **Enumeration or a hand calculation** when the problem is tiny; it doubles as the check for anything larger.
    Prefer a solver the project already depends on. Name the method family and why in the report. Decide which solver features the run uses (warm start, presolve, crossover, model files, incumbent callbacks, batch solves) per the solver-features table in `references/method-selection.md`.

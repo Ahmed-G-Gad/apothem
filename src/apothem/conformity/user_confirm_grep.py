@@ -32,7 +32,7 @@ from apothem.conformity._grep_base import GrepResult, run_grep
 PLACEHOLDER_RE: Final[re.Pattern[str]] = re.compile(r"<USER-CONFIRM(?::[^>]*)?>")
 
 GREP_NAME: Final[str] = "user-confirm-grep"
-RULE_ANCHOR: Final[str] = "M5 authority-inquiry §10"
+RULE_ANCHOR: Final[str] = "rules/authority-inquiry.md (inquiry surface)"
 
 
 @dataclass(frozen=True)

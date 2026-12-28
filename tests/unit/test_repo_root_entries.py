@@ -33,7 +33,6 @@ EXPECTED = frozenset(
         ".markdownlint.json",
         ".npmignore",
         ".pre-commit-config.yaml",
-        ".scorecard.yml",
         ".shellcheckrc",
         ".vscode",
         ".well-known",

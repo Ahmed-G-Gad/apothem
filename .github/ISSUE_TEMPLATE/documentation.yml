@@ -11,7 +11,7 @@ body:
     id: doc-location
     attributes:
       label: Affected page or section
-      placeholder: e.g. site/content/docs/harnesses/claude-code.mdx §3
+      placeholder: e.g. site/content/docs/harnesses/claude-code.mdx, "Turn on the status line"
     validations:
       required: true
   - type: textarea

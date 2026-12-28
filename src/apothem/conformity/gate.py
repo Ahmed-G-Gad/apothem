@@ -237,15 +237,6 @@ def _default_scopes() -> tuple[Path, ...]:
     return (claude_scope, codex_scope)
 
 
-def _resolve_scope() -> Path:
-    """Return the first configured conformity-gate scope as an absolute Path.
-
-    Kept for compatibility with tests and callers that inspect the legacy
-    single-scope helper. Hook dispatch uses :func:`_resolve_scopes`.
-    """
-    return _resolve_scopes()[0]
-
-
 def _resolve_scopes() -> tuple[Path, ...]:
     """Return the configured conformity-gate scopes as absolute Paths.
 
@@ -706,7 +697,7 @@ _ADVISORY_RATIONALE: Final[dict[str, tuple[str, str]]] = {
         "hosts in corpus mode",
     ),
     "always_on_budget_grep": (
-        "surfaces always-on rule bodies over the substantive-token ceiling; "
+        "surfaces always-on rule bodies over the substantive-word ceiling; "
         "remediation is a rule-body decomposition, not a matcher change",
         "decompose an over-budget always-on rule into a path-filtered companion",
     ),
@@ -917,9 +908,8 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     """Return True iff path is under the canonical project-local plans subtree.
 
     The sole canonical project-local plans location is ``.apothem/plans/`` (the
-    shared Apothem working directory's plans child); a legacy ``.plans/`` tree
-    is no longer canonical — users upgrade it via ``apothem
-    migrate-workspace``.
+    shared Apothem working directory's plans child). A ``.plans/`` tree is not
+    one: ``apothem migrate-workspace`` moves it there.
 
     Plan-suite artifacts are working state under ``.apothem/plans/**``
     and exempt from the

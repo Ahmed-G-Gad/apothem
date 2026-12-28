@@ -10,7 +10,7 @@ target path, and dispatches every registered per-Write matcher via `importlib`.
 Each grep returns a structured result; the orchestrator aggregates them into a
 single report. Run as a hook it answers with the hook envelope: one line per
 finding in `hookSpecificOutput.additionalContext`, which the model reads, plus a
-one-line `systemMessage` for the operator, and `{}` when nothing is found. The
+one-line `systemMessage` for the user, and `{}` when nothing is found. The
 per-Write surface does not block the tool call (the advisory-by-default
 posture); `--json` prints the machine report instead of the envelope. Strict enforcement runs separately in CI and
 pre-commit via the corpus gate (`gate --all-perwrite --strict`).
@@ -28,14 +28,14 @@ cited rules:
 
 | Grep | Rule cited | Partition |
 |------|------------|-----------|
-| user-confirm-grep | authority-inquiry-categories | advisory |
-| option-annotation-grep | option-annotation | blocking |
-| binding-reciprocity-grep | bidirectional-binding §Notation | blocking |
-| completion-claim-grep | session-closure §verifiable close | blocking |
-| unpinned-action-grep | production-ready-prs §Supply-chain posture | blocking |
-| hedging-grep | definitiveness §Hedging | advisory |
-| secret-leak-grep | code-craft-conventions security + production-ready-prs | advisory |
-| always-on-budget-grep | token-budget-discipline §Always-on body budget | advisory |
+| user-confirm-grep | `rules/authority-inquiry.md` | advisory |
+| option-annotation-grep | `rules/interactive-questions-detail.md` §2 | blocking |
+| binding-reciprocity-grep | `rules/bidirectional-binding.md` §1 | blocking |
+| completion-claim-grep | `rules/session-closure.md` | blocking |
+| unpinned-action-grep | `rules/production-ready-prs-surfaces.md` §2 | blocking |
+| hedging-grep | `rules/definitiveness.md` | advisory |
+| secret-leak-grep | `rules/code-craft-conventions.md` §5 | advisory |
+| always-on-budget-grep | `rules/token-budget-discipline.md` §1 | advisory |
 
 The blocking-vs-advisory classification is asserted at import time
 (`_assert_perwrite_partition`) so every registered matcher is classified.
@@ -51,7 +51,7 @@ write (the hook's own ceiling and the fail-open dispatcher govern hard limits).
 
 - **Advisory finding (per-Write hook):** the orchestrator answers with the hook
   envelope, one line per finding in `additionalContext` (bounded well inside the
-  harness's 10,000-character cap); the Write/Edit proceeds. The operator decides whether to address a finding before
+  harness's 10,000-character cap); the Write/Edit proceeds. The user decides whether to address a finding before
   re-issuing.
 - **Strict enforcement (CI / pre-commit corpus):** `gate --all-perwrite . --strict`
   exits non-zero when a **blocking** matcher reports a finding over the tracked
@@ -64,7 +64,7 @@ write (the hook's own ceiling and the fail-open dispatcher govern hard limits).
 
 ## Action on a finding
 
-The model and the operator read the findings (one line per finding, named by
+The model and the user read the findings (one line per finding, named by
 its matcher), address the reported violations in the candidate content where
 warranted, and re-issue the Write/Edit. Each finding carries its
 rule anchor for routing.

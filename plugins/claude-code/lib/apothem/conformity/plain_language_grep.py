@@ -390,10 +390,10 @@ def _is_user_facing(path: Path, root: Path) -> bool:
     parts = rel.parts
     if len(parts) == 1 and parts[0] == _README_FILENAME:
         return True
-    normalised = _delocalise_docs_path(rel.as_posix())
-    if normalised in _TECHNICAL_DOC_FILES:
+    normalized = _delocalise_docs_path(rel.as_posix())
+    if normalized in _TECHNICAL_DOC_FILES:
         return False
-    if any(normalised.startswith(prefix) for prefix in _TECHNICAL_DOC_PREFIXES):
+    if any(normalized.startswith(prefix) for prefix in _TECHNICAL_DOC_PREFIXES):
         return False
     return parts[: len(_DOCS_PATH_PARTS)] == _DOCS_PATH_PARTS
 
@@ -401,7 +401,7 @@ def _is_user_facing(path: Path, root: Path) -> bool:
 def _delocalise_docs_path(norm: str) -> str:
     """Strip a cohort-locale segment from a docs path for exclusion matching.
 
-    ``site/content/docs/<locale>/comparison/index.mdx`` normalises to
+    ``site/content/docs/<locale>/comparison/index.mdx`` normalizes to
     ``site/content/docs/comparison/index.mdx`` so the EN-path exclusion
     predicates apply identically to every locale mirror. Non-docs paths and
     English-root docs paths pass through unchanged.
@@ -497,7 +497,7 @@ def _is_directory_or_cohort_reference(line: str, match: re.Match[str]) -> bool:
     """Return True iff the matched generic noun is a directory / cohort use.
 
     The line-scoped carve-out for ``agent`` / ``agents`` on the README and
-    product-index surface. Two recognised forms clear:
+    product-index surface. Two recognized forms clear:
 
     - **Directory reference.** The token is immediately adjacent to a path
       separator on either side — ``agents/``, ``/agents``, ``.agents``,

@@ -18,7 +18,7 @@
   (`inclusion: always | fileMatch | manual | auto`; `fileMatchPattern` for
   `fileMatch`, description matching for `auto`). The adapter writes only
   `<project>/.kiro/steering/apothem-rules.md` with `inclusion: always`, so it
-  never clobbers the operator's foundation files (`product.md`, `tech.md`,
+  never clobbers the user's foundation files (`product.md`, `tech.md`,
   `structure.md`).
   Global steering applies in the IDE and the CLI, not on Web or
   Mobile. The steering page says that custom agents do not include steering
@@ -154,7 +154,7 @@
   permissions page states the same for workspace agents in general: until the
   workspace is trusted, Kiro does not load its custom agents, steering files, MCP
   configuration or skills. A freshly installed
-  project agent is therefore inactive until the operator trusts the folder. A
+  project agent is therefore inactive until the user trusts the folder. A
   saved agent file reloads without a restart (MCP configuration page).
 - Agents, other roots: the configuration page lists `~/.kiro/agents/` and
   `.kiro/agents/` as Kiro's agent folders and documents no read of
@@ -190,7 +190,7 @@
   `tools: []`. The adapter writes `[]` only for a source grant that loses every
   tag (no agent in the corpus does), so that the agent is not given every tool.
 - TODO(clarify): whether CLI 2.x loads a V3 Markdown agent. The 2.x reference says
-  only that the Markdown format was added in V3. This matters only to an operator who stays on the V2 harness.
+  only that the Markdown format was added in V3. This matters only to a user who stays on the V2 harness.
 - TODO(clarify): whether the global folder `~/.kiro/agents/` is gated by
   workspace trust; the docs describe only workspace configuration as gated.
 - TODO(clarify): what Kiro does when an agent file has no `tools` key, and how it treats
@@ -318,9 +318,9 @@ Markdown.
   `<project>/.apothem/support/kiro/hooks/` (Apothem-owned; the project's
   `.gitignore` snippet ignores `.apothem/support/`) and the hook file
   `<project>/.kiro/hooks/apothem.json` (the `native_hooks` mode, Apothem-owned).
-  An uninstall removes only the hooks whose command runs the Apothem dispatcher (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and an operator's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's), with or without an install record, deletes the file when
-  nothing else is in it, and leaves the operator's own hook files untouched. An
-  update keeps an `enabled` flag the operator set on Apothem's hook (Kiro's field
+  An uninstall removes only the hooks whose command runs the Apothem dispatcher (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and a user's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's), with or without an install record, deletes the file when
+  nothing else is in it, and leaves the user's own hook files untouched. An
+  update keeps an `enabled` flag the user set on Apothem's hook (Kiro's field
   table: "Set `false` to skip the hook without deleting it (default: `true`)",
   read 2026-12-26), matched by `name`; every other field, `timeout` included, is
   refreshed because an edited value cannot be told from an earlier release's. An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. The
@@ -434,7 +434,7 @@ engine run.
 | Rules (steering-as-text) | No — requires `apothem install` | The merged `apothem-rules.md` steering file (carrying the embedded behavioral mandates) is written only by the engine into the vendor-native `.kiro/steering/` directory. Nothing persists before that run. |
 | Skills and commands | No — requires `apothem install` | The engine writes them as skills to the user-level `~/.kiro/skills/`. Nothing persists before that run. |
 | Agents | No — requires `apothem install` | The engine writes them as Markdown custom agents to the project's `.kiro/agents/`. Nothing persists before that run. |
-| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/kiro/hooks/` and registers SessionStart and PostCompact in `<project>/.kiro/hooks/apothem.json`. Nothing persists before that run, and Kiro CLI V3 loads the hook only after the operator trusts the workspace. |
+| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/kiro/hooks/` and registers SessionStart and PostCompact in `<project>/.kiro/hooks/apothem.json`. Nothing persists before that run, and Kiro CLI V3 loads the hook only after the user trusts the workspace. |
 | Specs / MCP / Settings | No — operator-owned | Kiro documents specs (`.kiro/specs/`); the adapter authors none. `.kiro/settings/mcp.json` (MCP) and the foundation steering files are operator-owned; the adapter authors no entries. |
 
 The files `apothem install` writes are the persistence surface; the power only starts

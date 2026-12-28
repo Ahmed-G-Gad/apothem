@@ -5,7 +5,7 @@ description: "A technical deep-dive on Apothem's HarnessAdapter protocol and the
 
 Apothem materializes one shared profile into twenty harness-native
 configurations. Twenty targets, twenty vendor formats, twenty install
-locations — and one uniform interface the operator and the CLI both rely on.
+locations — and one uniform interface the user and the CLI both rely on.
 This post explains how the adapter layer holds that contract together.
 
 ## The HarnessAdapter protocol
@@ -96,18 +96,18 @@ it propagates artifacts and convention directories directly.
 
 One deliberate boundary: the claude-code adapter manages only a sentinel-delimited
 block inside `CLAUDE.md`; prose outside that block is preserved. The rest of that file
-is operator-owned territory. Apothem materializes the surrounding config surface — the
-rules, the hooks, the settings — and keeps the operator's prose outside that block
+is the user's own territory. Apothem materializes the surrounding config surface — the
+rules, the hooks, the settings — and keeps the user's prose outside that block
 verbatim. An adapter that rewrote the whole file would erase hand-authored instructions
 on every `apothem install`; this one rewrites only its managed block.
 
 ## Why the uniformity matters
 
-The protocol gives the operator one mental model across twenty tools.
+The protocol gives the user one mental model across twenty tools.
 `apothem install`, `apothem verify`, `apothem uninstall` behave the same way
 whether the target renders a single file or flattens a directory tree. The
 vendor differences live inside the adapter sub-packages, behind the protocol,
 where they belong.
 
-Read the operator-facing reference at [Harnesses](/docs/harnesses) and the
+Read the user-facing reference at [Harnesses](/docs/harnesses) and the
 profile model at [Concepts](/docs/concepts).

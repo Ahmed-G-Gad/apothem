@@ -1,6 +1,6 @@
 """Hooks that stay quiet when nothing is wrong and cheap when they run.
 
-Pins the behaviour that keeps per-tool-call hooks from costing context or time:
+Pins the behavior that keeps per-tool-call hooks from costing context or time:
 
 * the guards anchor "inside the project" on the payload's ``cwd`` (never on the
   tree the hook is installed in), so a write to the project's own plans tree is
@@ -46,8 +46,8 @@ import state_dir  # noqa: E402
 from apothem.lib.plugin_tree import build_plugin_hooks_json  # noqa: E402
 
 _BASH = find_test_bash()
-# Built in two parts so licence scanners do not read the literal as this file's
-# own licence expression.
+# Built in two parts so license scanners do not read the literal as this file's
+# own license expression.
 _HEADER = "# fixture\n"
 
 

@@ -59,8 +59,8 @@
 - GLM (Z.ai) is configured here as a **model backend**. An
   Anthropic-compatible or OpenAI-compatible coding agent is pointed at GLM by
   setting backend environment variables.
-- Anthropic-compatible backend: base URL `https://api.z.ai/api/anthropic`. An
-  operator sets `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, and optionally
+- Anthropic-compatible backend: base URL `https://api.z.ai/api/anthropic`. A
+  user sets `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, and optionally
   `API_TIMEOUT_MS`, and maps the agent's model roles with
   `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, and
   `ANTHROPIC_DEFAULT_HAIKU_MODEL`.
@@ -81,7 +81,7 @@
   Apothem-owned TOML provider file recording the three endpoints, an
   auth-token placeholder (never a real secret), and the model-mapping
   placeholders. No GLM model id is pinned (model ids are version-volatile); the
-  operator selects one from the current Z.ai catalog.
+  user selects one from the current Z.ai catalog.
 - The adapter authors no coding-agent cohort (rules, commands, skills, agents,
   hooks): a model backend exposes none. Every capability is `unsupported`.
 
@@ -110,7 +110,7 @@ compaction window disagree. The pin records all four and claims none (re-read
 Z.ai's Chinese-language page for the Claude Code guide repeats the first two
 statements; it is the same vendor, not an independent source. The template
 keeps the `<GLM_MODEL_ID>` placeholders and carries a `TODO(clarify)` comment
-above them, and the operator decides which mapping to use.
+above them, and the user decides which mapping to use.
 
 ## Browser and Computer Use
 
@@ -139,7 +139,7 @@ Retrieved 2026-12-26 unless marked.
 
 - Status: profile-managed.
 - Mechanism: long-context and compaction are properties of the coding agent
-  the operator points at GLM, not of the backend. Apothem's context-management
+  the user points at GLM, not of the backend. Apothem's context-management
   discipline lives in the agent harness, not in this backend provider file.
 - Boundary: this pin claims no vendor-native autocompaction or long-context
   size for the backend itself.
@@ -156,7 +156,7 @@ Retrieved 2026-12-26 unless marked.
   with a context hierarchy. The provider config file carries backend wiring
   only.
 - LSP symbol navigation: not applicable — provided by the agent runtime the
-  operator points at GLM, never by the backend.
+  user points at GLM, never by the backend.
 - Hook learning capture: routed through the `persistent-conventions-vigilance`
   artifact-evolution cycle; the backend exposes no hook surface.
 
@@ -172,7 +172,7 @@ standalone-installable bundle; the file is written only by the
 |---|---|---|
 | Provider config | No — requires `apothem install` | The `glm.toml` backend-provider file is written only by the engine into `<project>/.apothem/providers/`. Nothing persists before that run. |
 | Commands / Skills / Agents / Rules / Hooks | No — platform limit | The GLM backend exposes no coding-agent primitive Apothem targets, and ZCode is not an adapter target (see the `TODO(clarify)` above), so these cohorts are not materialized for this harness. |
-| Auth / model mapping | Operator-owned | The auth token and model ids are operator placeholders; Apothem never writes a real secret or pins a version-volatile model id. |
+| Auth / model mapping | Operator-owned | The auth token and model ids are user placeholders; Apothem never writes a real secret or pins a version-volatile model id. |
 
 The GLM backend has no plugin surface for Apothem to ship, so the
 backend-provider file via `apothem install` is the sole persistence surface.

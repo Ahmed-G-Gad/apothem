@@ -8,7 +8,7 @@ content in the file", retrieved 2026-10-02; Grok Build reads a rule's type from
 its frontmatter: https://docs.grok.com/build/agents-window/rules, retrieved
 2026-12-21). The managed-block merge therefore emits a frontmatter-
 carrying body as frontmatter first, then the BEGIN sentinel, the body and the
-END sentinel, and the merge and remove paths recognise that shape.
+END sentinel, and the merge and remove paths recognize that shape.
 """
 
 from __future__ import annotations

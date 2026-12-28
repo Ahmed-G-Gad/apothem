@@ -93,7 +93,9 @@ HTML_COMMENT_OPEN_RE: Final[re.Pattern[str]] = re.compile(r"<!--")
 HTML_COMMENT_CLOSE_RE: Final[re.Pattern[str]] = re.compile(r"--!?>")
 
 GREP_NAME: Final[str] = "token-efficiency-grep"
-RULE_ANCHOR: Final[str] = "clean-room-generation §5 + token-efficiency-rewrite"
+RULE_ANCHOR: Final[str] = (
+    "rules/clean-room-generation-protocols.md §5 (prose and documentation)"
+)
 
 
 @dataclass(frozen=True)

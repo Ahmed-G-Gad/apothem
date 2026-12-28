@@ -18,7 +18,7 @@ The forms below are defaults. Where the project or its field has an established 
 | Ordered execution | The project's own work process, with a goal, entry conditions and exit conditions per step; the sprint apparatus (Sprint Goal · DoR · DoD · Sprint Review · Retrospective · Velocity Log entry) when the project works in sprints or `enforcement.sprints` is on |
 | Cross-reference | Canonical bidirectional binding (Drives → · Satisfies → · Established by ↑ · Gated by ← · Cross-bound with ↔) |
 | Definitive statement | Airtight input-class coverage (closed-set enumeration with explicit-N/A attestation on residue) |
-| Authoritative datum | Inquiry surfacing with `<USER-CONFIRM:kind=...>` placeholder until operator-supplied |
+| Authoritative datum | Inquiry surfacing with `<USER-CONFIRM:kind=...>` placeholder until user-supplied |
 
 The dictionary is open-extensible: when a prose element does not match any of the seven canonical pair-classes above, the row records the bespoke pairing with a one-sentence rationale.
 
@@ -40,7 +40,7 @@ The rows show the shape for a software migration; a real log uses its own projec
 | pair-id | preserved-element | paired-potent-form | pairing-anchor | transformation-effect |
 |---------|-------------------|--------------------|----------------|----------------------|
 | PM-001  | "Reliability above all" — `notes/migration.md:14` | SLO: 99.95% read availability over a 28-day rolling window; measurement via the existing latency dashboard's 5xx-rate panel | `§3.4 Service Level Objectives` | Downstream `/plan-execute` can author a quality gate that fails when the rolling 28-day 5xx rate exceeds the SLO budget. |
-| PM-002  | "We probably need to retry transient failures" — `notes/migration.md:31` | Decision option set: Add retry-with-backoff (Recommended) · Add at-least-once delivery · Defer | `§4.1 Reliability options` | The annotated option set lets the operator make the retry-strategy decision via the structured-inquiry channel at G3 with the three-segment body rather than a silent default. |
+| PM-002  | "We probably need to retry transient failures" — `notes/migration.md:31` | Decision option set: Add retry-with-backoff (Recommended) · Add at-least-once delivery · Defer | `§4.1 Reliability options` | The annotated option set lets the user make the retry-strategy decision via the structured-inquiry channel at G3 with the three-segment body rather than a silent default. |
 | PM-008  | "Migration must be reversible" — `notes/migration.md:48` | Definitive statement: airtight closed-set enumeration of the four reversibility paths (down-migration · feature-flag rollback · blue-green swap · point-in-time-restore); residue explicitly N/A-with-rationale | `§5.1 Reversibility paths` | Downstream `/plan-review` can verify every migration step in the plan suite traces back to one of the four reversibility paths. |
 ```
 

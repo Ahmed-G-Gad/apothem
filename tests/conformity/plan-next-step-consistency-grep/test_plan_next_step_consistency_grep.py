@@ -1,4 +1,4 @@
-"""Behaviour contract for the plan-next-step-consistency-grep validator.
+"""Behavior contract for the plan-next-step-consistency-grep validator.
 
 The validator walks ``<root>/.apothem/plans/`` and flags any infra file whose
 ``## Recommended Next Step`` footer names a pipeline stage that disagrees with
@@ -9,7 +9,7 @@ in two formats — the meta-pipeline-tracking variant (``## Pipeline Tracker`` +
 CLI exits 0 by default and only exits 2 under ``--strict``.
 
 Tests build ephemeral ``.apothem/plans/<suite>/`` fixtures under ``tmp_path`` so the
-behaviour is exercised deterministically, independent of any live plan suite.
+behavior is exercised deterministically, independent of any live plan suite.
 """
 
 from __future__ import annotations

@@ -3,7 +3,7 @@
 The driver at ``apothem.harnesses._shared.install_driver`` carries the
 propagation recipe every harness adapter delegates to. These tests
 exercise it directly — user-scope and project-scope round-trips,
-plan materialisation, the stale-sweep primitive, and the error paths —
+plan materialization, the stale-sweep primitive, and the error paths —
 so the consolidated logic is covered independently of any single adapter.
 """
 

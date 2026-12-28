@@ -42,7 +42,7 @@ Search by the error text, by the affected command or module, and by the user-vis
 | Docs or generated reference pages must change | at least `medium` |
 | Stored data or a schema needs migrating | `large` |
 | Stack trace ends inside installed third-party code | `dependency-rooted` |
-| The behaviour differs across platforms or runtime versions | check `dependency-rooted` first |
+| The behavior differs across platforms or runtime versions | check `dependency-rooted` first |
 | Two plausible designs exist and neither is documented | `large` |
 
 State the largest unknown even when the class looks clear; it is the part most likely to move the class.
@@ -121,7 +121,7 @@ Title: the host's commit style, discovered per `rules/host-discovery.md`; the de
 <The defect as users see it, then what this change does, in two sentences.>
 
 ## Cause
-<The root cause, with the file or behaviour that shows it.>
+<The root cause, with the file or behavior that shows it.>
 
 ## Change
 - <What changed, by area.>

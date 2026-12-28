@@ -59,7 +59,9 @@ from apothem.conformity._grep_base import (
 from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "permissions-minimum-scope-grep"
-RULE_ANCHOR: Final[str] = "minimum-scope workflow permissions"
+RULE_ANCHOR: Final[str] = (
+    "rules/production-ready-prs-surfaces.md §2 (least workflow permissions)"
+)
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

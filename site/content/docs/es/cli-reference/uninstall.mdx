@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Referencia de la CLI del comando apothem uninstall."
 machineTranslated: true
-sourceHash: "f358a07649bd03e3"
+sourceHash: "ef9eee2303e2f294"
 ---
 
 Elimina lo que Apothem instaló para un harness, o para todos. Los archivos que
@@ -29,8 +29,7 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
 Una instalación anota el SHA-256 de cada archivo que escribe en el registro de instalación,
 `~/.apothem/state/<harness>/ledger.jsonl`. Una desinstalación elimina:
 
-- cada archivo anotado que todavía tenga ese contenido, incluidos los archivos que escribió una versión anterior
-  y que esta ya no incluye;
+- cada archivo anotado que todavía tenga ese contenido;
 - el bloque o las entradas de Apothem en un archivo que comparte contigo, como `AGENTS.md`,
   un archivo de ajustes o un archivo de hooks, del que primero hace una copia de seguridad;
 - las carpetas `memory/`, `contexts/` y `learning/` bajo `.apothem/`, cuando ninguna
@@ -55,11 +54,10 @@ todo lo que hayas agregado o editado en ella. Queda una copia de seguridad en `~
 
 | Registro más reciente | Qué hace la desinstalación |
 | --- | --- |
-| Hecho por una versión anterior, que no enumeraba sus archivos | Elimina cada archivo cuyos bytes coinciden con lo que escribe esta versión. Un archivo con un nombre de Apothem que difiera se queda, y la desinstalación no termina (código de salida `2`). Un archivo con un nombre que Apothem nunca escribe es tuyo y no importa. |
-| Ninguno (el registro se eliminó o se revirtió) | Elimina solo las líneas de Apothem en archivos compartidos, las carpetas de datos y las carpetas de una estructura antigua. Lo demás se queda, incluidas las carpetas compartidas de tu carpeta personal, y la desinstalación no termina (código de salida `2`). Una línea `Note: <harness> - no install record matched` dice qué dejó. |
+| Ninguno (el registro se eliminó o se revirtió) | Elimina solo las líneas de Apothem en archivos compartidos y las carpetas de datos. Lo demás se queda, incluidas las carpetas compartidas de tu carpeta personal, y la desinstalación no termina (código de salida `2`). Una línea `Note: <harness> - no install record matched` dice qué dejó. |
 | Una desinstalación terminada, después de la cual una instalación se detuvo antes de poder anotarse | Elimina cada archivo cuyos bytes coinciden con lo que escribe esta versión, salvo las carpetas compartidas de tu carpeta personal, y termina. Elimina lo demás a mano si ya no lo quieres. |
 
-Para terminar en los dos primeros casos:
+Para terminar en el primer caso:
 
 1. Copia cualquier archivo enumerado que hayas editado o agregado. La actualización sobrescribe los
    archivos que escribe y reemplaza carpetas completas de Apothem; hace copias de seguridad de ellos en
@@ -114,12 +112,11 @@ Apothem no elimina nada a través de un enlace simbólico ni de una unión (junc
   enlace y la carpeta a la que lleva, y sale con `1`. Haz que el enlace lleve a una carpeta
   dentro de tu carpeta personal, o reemplázalo por la carpeta misma, y vuelve a
   ejecutarlo.
-- **Los archivos propios de Apothem están detrás del enlace.** La mayoría de las herramientas todavía los cargan, así que la
-  desinstalación no termina (código de salida `2`). Reemplaza el enlace por una carpeta real
-  que contenga los mismos archivos y vuelve a ejecutarla. En una instalación anotada por una
-  versión anterior, cuenta cualquier archivo que esté ahí con un nombre de Apothem, así que sigue también los
-  pasos anteriores. [OpenClaw](/docs/harnesses/open-claw#uninstalling) tiene su propia
-  regla.
+- **Los archivos propios de Apothem están detrás del enlace.** La mayoría de las
+  herramientas todavía los cargan, así que la desinstalación no termina (código de
+  salida `2`). Reemplaza el enlace por una carpeta real que contenga los mismos archivos
+  y vuelve a ejecutarla. [OpenClaw](/docs/harnesses/open-claw#uninstalling) tiene su
+  propia regla.
 - **Detrás solo hay archivos tuyos, o archivos de Apothem que editaste.** El enlace se queda
   con una advertencia, y la desinstalación termina.
 
@@ -135,8 +132,6 @@ cuando ninguna otra instalación la usa, y primero hace una copia de seguridad.
 - Una herramienta instalada en dos proyectos cuenta como dos instalaciones.
 - Una instalación cuya carpeta de proyecto ya no existe no cuenta. La nota
   la nombra.
-- Una instalación hecha por una versión anterior, sin registro de estas carpetas,
-  no elimina nada en ellas.
 - Si no se puede leer el registro de una instalación que podría usar las carpetas, la
   desinstalación se detiene antes de eliminar algo. Repara o mueve ese registro y
   vuelve a ejecutarla.
@@ -179,8 +174,7 @@ También puedes salir de este estado ejecutando `install`, `update` o `rollback`
 eliminando a mano los archivos restantes. El harness figura como instalado hasta que no queda ninguno
 de estos:
 
-- un archivo completo que escribió la instalación, mientras no haya cambiado (en una instalación que
-  anotó una versión anterior, mientras esté ahí);
+- un archivo completo que escribió la instalación, mientras no haya cambiado;
 - cualquier archivo, incluidos los tuyos, en las carpetas en las que Apothem instala bajo
   `.apothem`;
 - un archivo que todavía contenga el bloque de Apothem, o sus líneas marcadoras para corregir a mano.
@@ -214,10 +208,6 @@ se sigue encontrando cuando el enlace ya no está. Estos casos no se encuentran,
 esperas:
 
 - Una instalación anotada bajo `\\localhost\C$\...` no se encuentra desde `C:\...`.
-- Una instalación que una versión anterior anotó dos veces, una desde la línea de comandos
-  y otra desde Python a través de un enlace, conserva el segundo registro, y las carpetas
-  compartidas de tu carpeta personal se quedan por él. Elimínala desde Python, con la carpeta escrita como
-  se instaló.
 - Cuando un enlace se redirigió a otro proyecto, la desinstalación toma la instalación
   que tiene más archivos suyos en esa carpeta, o la más reciente cuando ambas tienen la misma
   cantidad.

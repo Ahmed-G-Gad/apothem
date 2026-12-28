@@ -196,7 +196,7 @@ Example: a brand color that fails contrast is a direction value against a baseli
 
 ## Rule index
 
-Ids are stable. A rule that moves band keeps its id. A deleted rule's id is retired and never reused, so older [build records](build-record.md) still decode. Retired ids: `pol-00.chk-list-1`, `-2`, `-6`, `-8`, `-9`, `-10`, and `-11`. Each of those polish items now grades under its home file's own id; the [pre-delivery checklist](pre-delivery-checklist.md), section 5, maps each one.
+Ids are stable. A rule that moves band keeps its id. The id of a deleted rule is never reused, so every [build record](build-record.md) still decodes.
 
 ### Baseline
 

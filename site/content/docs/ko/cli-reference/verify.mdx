@@ -2,7 +2,7 @@
 title: "verify"
 description: "apothem verify 명령의 CLI 레퍼런스."
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 Apothem이 하니스용으로 설치한 항목이 있고 올바른지 확인합니다. 선택한 모든
@@ -50,7 +50,7 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
 | --- | --- |
 | 없음 | [`install`](/docs/cli-reference/install)을 실행하세요. |
 | Apothem 스킬 이름을 쓰지만 Apothem이 작성하지 않음 | 여러분의 폴더 이름을 바꾸거나 옮긴 다음 [`update`](/docs/cli-reference/update)를 실행하세요. |
-| Apothem이 작성했다고 증명할 수 없음: 직접 만들었거나 고쳤거나, 이전 릴리스가 해당 파일을 기록하지 않음 | 유지하려면 그대로 두세요. 검사는 계속 실패합니다. Apothem 버전을 쓰려면 스킬 폴더 밖으로 옮긴 다음 해당 하니스에 `update`를 실행하세요. 프로젝트 단위 하니스라면 `--project`를 붙입니다. |
+| Apothem이 작성했다고 증명할 수 없음: 직접 만들었거나 고침 | 유지하려면 그대로 두세요. 검사는 계속 실패합니다. Apothem 버전을 쓰려면 스킬 폴더 밖으로 옮긴 다음 해당 하니스에 `update`를 실행하세요. 프로젝트 단위 하니스라면 `--project`를 붙입니다. |
 
 `--harness all`은 `install`과 마찬가지로 프로필의 `exclude_harnesses`를
 건너뜁니다. 이 목록은 `--profile`에서 가져오고, 지정하지 않으면 기본 프로필에서

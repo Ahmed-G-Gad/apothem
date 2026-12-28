@@ -2,7 +2,7 @@
 title: "Grok Build"
 description: "Apothem 在项目中为 Grok Build 桌面应用和终端应用设置什么、每个应用读取哪个文件、如何信任钩子，以及还有哪些工具会加载这些规则。"
 machineTranslated: true
-sourceHash: "f4124fa2d587cc0a"
+sourceHash: "e80f1cff634633fa"
 ---
 
 SpaceX Super Intelligence LLC 出品的 Grok Build 有桌面应用和终端应用 `grok`，两者在同一项目上工作。一次安装即可同时设置两者：项目中的一个规则文件、子代理和一个钩子，以及用户主目录中的 Apothem 技能。此适配器已正式可用（GA）。
@@ -106,7 +106,6 @@ src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
 
 [通用章节](/docs/harnesses#check-update-and-uninstall)涵盖这三项。针对 Grok Build：
 
-- **更新**还会移除早期版本放在 `.apothem/support/` 下另一个文件夹中的钩子脚本。
 - **卸载**还会移除 Apothem 在规则文件中写入的文件头。当 `hooks.json`
   中没有其他内容时会删除它，即使该文件是你创建的。删除前先保存备份。
 

@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Apothem 为 Google Antigravity 设置什么：供其 CLI、App 和 IDE 使用的一个插件（含技能、规则和子代理），各部分放在哪里，以及更新会移除什么。"
 machineTranslated: true
-sourceHash: "f417d72f69b9311e"
+sourceHash: "957af922fccffc3a"
 ---
 
 Google 的 Antigravity 会得到 `~/.gemini/GEMINI.md` 中的一个区块，以及一个包含
@@ -77,24 +77,5 @@ Antigravity 的文档给出了插件技能的两种形式：一页写 `apothem:<
 Antigravity：
 
 - **Verify** 不检查 `plugin.json` 中的插件名称。如果你改过它，自己查看。
-- **每次安装、更新和卸载都会移除两个旧路径，** 连同其中你的任何文件。两者都会先备份：
-  - `~/.gemini/antigravity-cli/plugins/apothem/`，早期版本把插件放在这里。
-  - `~/.antigravity/profile.yaml`。没有任何 Apothem 版本写入它，因此如果那里有你自己的文件，先把它移走。
-- **链接会阻止这项移除。** 旧插件路径本身、其上级或其内部的符号链接或 Windows 联接点会保留，并给出指明它的警告，它指向的内容不会被改动。CLI 自己也会在那里创建一个这样的链接，指向它现在使用的文件夹，因此保留该链接即可。
-- 如果无法移除旧插件文件夹，**卸载会失败**。
-
-### 如果 App 数据丢失了
-
-早期版本在每次安装和更新时移除了 `~/.gemini/antigravity/`，即 App
-自己的文件夹。其中保存着 MCP 服务器的登录令牌（`mcp_oauth_tokens.json`）、会话记录（`brain/`）、较早的全局技能（`skills/`）和 `sidecar_data/`。当前版本绝不改动它。CLI（`~/.gemini/antigravity-cli/`）和 IDE（`~/.gemini/antigravity-ide/`）的文件夹保留了各自的设置和历史记录。
-
-每次移除前都先在
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/` 中保存了一份副本。当前版本绝不删除这类副本，但某个早期版本只保留最新的 10 份，可能已经删掉了。
-
-1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
-2. 从中手动把需要的内容复制回 `~/.gemini/antigravity/`。每个
-   `<timestamp>` 保存的是该次安装或更新时的文件夹内容。
-
-[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了相关版本。
 
 所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

@@ -29,7 +29,7 @@ R10); it introduces no new R-mandate, and R1–R10 stays a closed set of ten.
 | Venue shape | The target venue or audience and its shape (a journal, a conference, a monograph chapter, a thesis, a report, a grant, a preprint), with a backup | [`venue-profiles.md`](venue-profiles.md) for the generic shapes; the venue's live author guidelines when one is named |
 | Abstract form | Structured, unstructured, or the venue's own form, with its word limit | The venue's author guidelines, else the field's common form |
 | Notation and format | Mathematical notation conventions, citation style, the source format (LaTeX, Markdown with math, a word-processor template) | The host project first (an existing `.tex` tree means LaTeX), then the venue |
-| Ethics and approvals | The review, consent, permit, licence or community approval the work needs (R6) | The field's norms and the user's institution, asked when silent |
+| Ethics and approvals | The review, consent, permit, license or community approval the work needs (R6) | The field's norms and the user's institution, asked when silent |
 | Skipped stages | Each stage the mission does not need, with its reason | The method family table below; the user confirms |
 
 A field the sources and the user cannot settle stays open as a
@@ -49,11 +49,11 @@ spec, the profile, the novelty record and the handoff manifest's
 | `mechanism` | A mechanism or explanation: why something happens | A test that rival explanations fail |
 | `empirical-finding` | New observations or measurements of a population, material, place, event or system (a cohort, case, field or laboratory study) | The design that rules out the main alternatives, with the uncertainty of each estimate |
 | `dataset-or-resource` | A dataset, corpus, collection, edition, instrument or tool others can use | Documented provenance, coverage and quality checks |
-| `design` | An application or artefact built and evaluated for a purpose | The evaluation against the stated requirements |
+| `design` | An application or artifact built and evaluated for a purpose | The evaluation against the stated requirements |
 | `proof` | A theorem, bound, construction or model property | A checked proof, with any gap stated |
 | `interpretation` | A reading of sources, texts, practices or data | Triangulation across independent sources and the disconfirming cases the reading survives |
 | `position` | An argued view on what a field should believe or do | The strongest counter-arguments stated and answered, each premise cited |
-| `synthesis` | An organised account of existing work (a review or meta-analysis) | A reproducible search and an explicit appraisal |
+| `synthesis` | An organized account of existing work (a review or meta-analysis) | A reproducible search and an explicit appraisal |
 | `replication` | A repeat of earlier work | The original protocol, the reproduced outcome and an explanation of any difference |
 
 ## Method families

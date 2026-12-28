@@ -17,7 +17,7 @@
 
 ## Bindings
 
-- **Drives →** Every operator's authorship-trail audit of the `mcp/*.json`
+- **Drives →** Every user's authorship-trail audit of the `mcp/*.json`
   templates.
-- **Cross-bound with ↔** `mcp/README.md` (operator instructions for
+- **Cross-bound with ↔** `mcp/README.md` (user instructions for
   populating local MCP configs).

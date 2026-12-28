@@ -8,7 +8,7 @@ Govern every act of soliciting user input. One abstraction, one schema, one fall
 
 ### 1. Standard Channel
 
-The structured-inquiry channel is the **sole** sanctioned abstraction. Every surface **MUST** route through its native tool or documented fallback; free-form conversational prompts as primary input are retired. Three narrow exceptions: raw-notes preservation (quote, never reissue); fallback-prose per §5; harness-emitted dialogs outside this rule's scope.
+The structured-inquiry channel is the **sole** sanctioned abstraction. Every surface **MUST** route through its native tool or documented fallback; free-form conversational prompts are not a primary input. Three narrow exceptions: raw-notes preservation (quote, never reissue); fallback-prose per §5; harness-emitted dialogs outside this rule's scope.
 
 ### 2. Structured-Inquiry Shape (Companion Sub-Rule Anchor)
 

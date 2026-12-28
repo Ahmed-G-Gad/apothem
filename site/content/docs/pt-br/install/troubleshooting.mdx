@@ -2,7 +2,7 @@
 title: "Solução de problemas"
 description: "Soluções para falhas comuns de instalação do Apothem e problemas em tempo de execução nos caminhos do plugin, do npx e do instalador."
 machineTranslated: true
-sourceHash: "01f0d986ce63675f"
+sourceHash: "8a60e7e0aefd6e82"
 ---
 
 Procure nesta página as palavras da mensagem que você vê. Os caminhos consideram o
@@ -315,14 +315,12 @@ alterado nem apagado. A mensagem lista cada pasta e o que ela contém.
 | --- | --- |
 | `.apothem-old.<name>.*` | A instalação anterior, em `home`. A linha pode dizer, em vez disso, que `home` contém a árvore do clone antigo, que você pode mover para outro lugar se ainda precisar, ou uma pasta que não contém nenhuma instalação do Apothem: confira-a antes de removê-la. |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | O novo código-fonte. A linha indica cada entrada já movida para ele a partir de `APOTHEM_HOME`, como `backups` e `state`. |
-| `<APOTHEM_HOME>.before-apothem-<time>` | O conteúdo anterior de `APOTHEM_HOME`, em uma pasta com o nome da última parte do caminho, ou diretamente dentro, no caso de uma pasta criada por um instalador anterior: a linha diz qual. Listada apenas quando `APOTHEM_HOME` não existe. |
+| `<APOTHEM_HOME>.before-apothem-<time>` | O conteúdo anterior de `APOTHEM_HOME`, em uma pasta com o nome da última parte do caminho. Listada apenas quando `APOTHEM_HOME` não existe. |
 
 `<name>` é a última parte de `APOTHEM_HOME`. No Windows e no macOS, maiúsculas nela são
-ignoradas, então também são listadas as pastas que pertencem a outra pasta do Apothem cujo
-nome difira apenas em maiúsculas. Uma pasta sem a parte `<name>` vem com uma nota de que pode pertencer a qualquer
-pasta do Apothem ao lado dela: confira primeiro a qual e olhe dentro, porque a linha pode
-indicar apenas as pastas de dados do Apothem. "could not be read" significa que o
-instalador não tem permissão para olhar dentro.
+ignoradas, então também são listadas as pastas que pertencem a outra pasta do Apothem
+cujo nome difira apenas em maiúsculas. "could not be read" significa que o instalador
+não tem permissão para olhar dentro.
 
 Só uma instalação que baixa o Apothem confere isso, inclusive nas simulações.
 
@@ -474,13 +472,6 @@ Um arquivo como `click.py` na pasta em que você trabalha não tem efeito sobre 
 instaladores, o comando `apothem`, o comando npx ou os hooks. Tem sobre
 `python -m apothem`, que lê primeiro os módulos da pasta atual: execute-o apenas a partir
 de uma pasta em que você confia.
-
-### Um comando `apothem` antigo ainda olha a minha pasta atual
-
-Um comando `apothem` gravado por uma versão anterior pode carregar arquivos Python da pasta
-em que você o executa. A atualização não substitui o comando. Execute o instalador
-(`install.sh` ou `install.ps1`) de novo. Os desinstaladores removem tanto o comando
-`apothem` antigo quanto o novo.
 
 ### Git Bash: minhas entradas `/c/...` do PYTHONPATH são ignoradas
 
@@ -683,11 +674,9 @@ Apagar o bloco do Apothem no lugar disso não funciona:
 - Abaixo de um bloco de código que nunca é fechado, a próxima atualização grava o bloco de
   novo no mesmo lugar. A correção faz com que ela grave o bloco no final do arquivo.
 
-Dois casos exigem uma edição sua. Se o registro de instalação sumiu (você apagou o diário,
-por exemplo), apague à mão o bloco do Apothem do seu bloco de código, porque uma instalação
-posterior o trata como texto seu. Se uma versão anterior gravou um bloco cujas regras
-deixaram um bloco de código aberto, nenhuma correção mantém esse bloco: faça a correção e
-depois apague o texto dele.
+Um caso exige uma edição sua. Se o registro de instalação sumiu (você apagou o diário,
+por exemplo), apague à mão o bloco do Apothem do seu bloco de código, porque uma
+instalação posterior o trata como texto seu.
 
 ### Siga uma correção numerada
 

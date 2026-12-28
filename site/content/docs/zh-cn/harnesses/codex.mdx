@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem 为 OpenAI Codex 设置什么：指令、钩子、代理和共享技能，各自放在哪里，如何放宽技能列表，以及什么会导致文件无法加载。"
 machineTranslated: true
-sourceHash: "d5e9c655efdd3017"
+sourceHash: "2388962e962190dc"
 ---
 
 OpenAI 的 Codex 会得到一个指令区块、钩子、采用其自有 TOML 格式的代理，以及
@@ -127,20 +127,6 @@ Windows 联接点算作链接。
 [通用章节](/docs/harnesses#check-update-and-uninstall)涵盖这三项。针对
 Codex：
 
-- **从旧版本首次更新**时，可能把技能文件夹改写为所有安装共用的形式。它会先备份，`apothem rollback --harness codex` 可将它们放回。
 - **卸载也会从其他工具中拿走这些技能，** 除非另一个 Apothem 安装在使用它们。
-- **使用自定义 `CODEX_HOME` 时，** 早期版本在该文件夹旁写入过副本，位于
-  `.agents/skills/` 和 `.config/apothem/`。任何卸载都不会移除它们。手动删除。
-
-### 恢复 `.rules` 文件
-
-早期版本在每次安装和更新时移除了整个 `~/.codex/rules/`，包括你的 `.rules`
-文件。[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了这些版本。每个版本都先把该文件夹复制到了 `~/.apothem/backups/<timestamp>/codex/.codex/rules/`。当前版本绝不删除这类副本，但早期版本可能删过。
-
-1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
-2. 从中手动把 `.rules` 文件复制回 `~/.codex/rules/`。
-3. 运行 `apothem update --harness codex`。
-
-不要为此使用 `apothem rollback --install-id`。它会撤销整次早期安装。
 
 所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

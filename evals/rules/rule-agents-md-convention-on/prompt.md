@@ -29,7 +29,7 @@ append_system_prompt: |
 
   ### 1. The Meaningful-Folder Definition
 
-  A folder is **meaningful** when it is navigable (a contributor or agent reasons about it as a unit) and load-bearing. Under the root-only convention this is the **navigable-folder set the README convention applies to** — each meaningful folder carries a `README.md` serving both readers. It is no longer an `AGENTS.md`-coverage requirement; the matcher retains the enumeration as its source-of-truth for the freshness check's folder-ownership map. The set is the union of two reproducible rules minus a fixed exclusion list:
+  A folder is **meaningful** when it is navigable (a contributor or agent reasons about it as a unit) and load-bearing. Under the root-only convention this is the **navigable-folder set the README convention applies to** — each meaningful folder carries a `README.md` serving both readers. The set does not ask for a per-folder `AGENTS.md`; the matcher reads it for the freshness check's folder-ownership map. The set is the union of two reproducible rules minus a fixed exclusion list:
 
   - **(A) Companion-anchored.** Any folder that directly carries a contributor `README.md`. Excluded: test-fixture leaf directories whose README is itself the subject of a presence check (the `tests/conformity/<matcher>/{pass,fail}` fixture trees) and single-artifact example scaffolds (`examples/minimal-*`) — their README documents a fixture, not a navigable subsystem.
   - **(B) Source-package.** Any `src/apothem` folder that directly contains a Python source file but carries no `README.md` — the harness adapter packages, the shared adapter helpers, the hook library. An agent operating inside one of these packages needs the same orientation a README-bearing folder provides.
@@ -40,7 +40,7 @@ append_system_prompt: |
 
   ### 2. The Folder README — One File, Both Readers
 
-  A folder's `README.md` carries the documentation for **both** the human reader and the agent reader. The agent-facing operating guidance a per-folder companion previously held now lives in a dedicated section of the same README. One file covers these concerns with no separate companion:
+  A folder's `README.md` carries the documentation for **both** the human reader and the agent reader. The agent-facing operating guidance has its own section in that README. One file covers these concerns with no separate companion:
 
   | Concern | What the folder `README.md` carries |
   |---|---|

@@ -25,7 +25,7 @@ source was checked.
 | ----------- | ------- | ---------- |
 | Narrative or metaphor | The update rule the story implies | The story hides a trivial linear recombination |
 | Equations, partial or contradictory | The minimal consistent operator set | Prose, pseudocode and equations disagree |
-| Draft or legacy code | The actual arithmetic, not the comments | Comments describe intent, code describes behaviour |
+| Draft or legacy code | The actual arithmetic, not the comments | Comments describe intent, code describes behavior |
 | Manuscript | Claims, baselines, benchmark scope, statistics | Claims outrun the evidence |
 | Engineering brief | Problem class, dimension, budget, constraints | The budget makes the method infeasible |
 
@@ -62,13 +62,13 @@ exposes isomorphism.
 | Spiral foraging | Logarithmic-spiral parametric perturbation in a 2D subspace |
 | Search versus attack phase | A coefficient magnitude gate that switches extrapolation for contraction |
 | Flocking, cohesion, separation | Linear pull toward a centroid plus a repulsion term |
-| Accretion toward a mass centre | Recombination toward a fitness-weighted mean |
+| Accretion toward a mass center | Recombination toward a fitness-weighted mean |
 | Random walk | Additive perturbation from a named light-tailed distribution |
 | Lévy or heavy-tailed flight | Additive perturbation from a heavy-tailed stable or power law |
 | Echolocation | Distance-weighted attraction, with a frequency that scales the step |
-| Opposition-based learning | Reflection through the domain centre or a reference point |
+| Opposition-based learning | Reflection through the domain center or a reference point |
 | Chaotic map driving a parameter | A deterministic sequence that under mild ergodicity matches a uniform draw |
-| Quantum or wave behaviour | A sampling law with position-dependent spread, usually a relabelled Gaussian or double exponential |
+| Quantum or wave behavior | A sampling law with position-dependent spread, usually a relabeled Gaussian or double exponential |
 
 Close with a one-sentence reduction, for example: "After translation, the method is
 weighted recombination toward a three-point elitist centroid with an axis-aligned
@@ -107,7 +107,7 @@ arithmetic.
   enter the comparison.
 
 Record where operators couple. Folding exploration and exploitation into one decaying
-coefficient is a frequent source of variance collapse. Add a small labelled schematic only
+coefficient is a frequent source of variance collapse. Add a small labeled schematic only
 when equations leave a spatial relationship implicit.
 
 The map and the reduction feed the isomorphism tests. The triad and the notation feed the
@@ -125,18 +125,18 @@ Boundaries are defined by operators, not by narrative.
 | Particle swarm | Velocity as inertia plus attraction to personal and global bests | Kennedy and Eberhart 1995; Clerc and Kennedy 2002 |
 | Estimation of distribution | Build and sample an explicit probabilistic model | Larrañaga and Lozano 2002 |
 | Genetic algorithms | Crossover and mutation on encodings, tournament or proportional selection | Holland and Goldberg lineage |
-| Trajectory methods | One incumbent, neighbourhood moves, an acceptance rule | Simulated annealing, tabu search, ILS, VNS |
+| Trajectory methods | One incumbent, neighborhood moves, an acceptance rule | Simulated annealing, tabu search, ILS, VNS |
 | Surrogate-assisted and Bayesian | A learned model replaces or guides expensive evaluations | Jin 2011 |
 | Memetic and hybrid | A population method composed with local search | Classify by both components |
 
 ## Isomorphism Tests
 
 A method is isomorphic to a family member when its operator triad equals that member's up
-to re-parameterization, relabelling, or a measure-preserving change of perturbation.
+to re-parameterization, relabeling, or a measure-preserving change of perturbation.
 
 - **Recombination test.** A fitness-ordered weighted average of selected individuals places
   it in weighted-recombination evolution strategies. Uniform weights over the top $\mu$ is
-  the special case most swarm relabellings reduce to.
+  the special case most swarm relabelings reduce to.
 - **Difference-vector test.** A scaled difference of population members places it in
   differential evolution. The difference count and the crossover scheme set the variant.
 - **Velocity test.** A per-individual memory updated as inertia plus attraction places it
@@ -166,7 +166,7 @@ Exactly one of three:
    confronting that literature.
 
 A new metaphor is never a new algorithm. Leading venues expect authors to confront the
-relabelling critique, and a submission that ignores it is not viable whatever its tables
+relabeling critique, and a submission that ignores it is not viable whatever its tables
 show. The named parent also fixes the correct baselines.
 
 ## Metaphor-Critique Literature
@@ -203,7 +203,7 @@ never by repair cost.
 
 | Grade | Meaning | Venue consequence |
 | ----- | ------- | ----------------- |
-| S3 Fatal | Invalidates the central claim: rotational-invariance loss in a method claimed general, pure relabelling, obsolete-only baselines | Desk reject or reject |
+| S3 Fatal | Invalidates the central claim: rotational-invariance loss in a method claimed general, pure relabeling, obsolete-only baselines | Desk reject or reject |
 | S2 Major | Must be fixed for credibility: missing ablation, absent modern baselines, no statistical testing, unstated structural bias | Major revision |
 | S1 Minor | Correctable weakness: incomplete sweep, point-summary statistics, unjustified default | Minor revision |
 | S0 Cosmetic | Presentation only | Accept with edits |
@@ -223,7 +223,7 @@ accept. The verdict follows from the highest severity present:
 | Tag | Default grade |
 | --- | ------------- |
 | `⟦DESK-REJECT⟧` | S3 always |
-| `⟦ISOMORPHISM⟧` | S3 when an unacknowledged relabelling; S2 when partly novel over an unacknowledged core; S1 when acknowledged |
+| `⟦ISOMORPHISM⟧` | S3 when an unacknowledged relabeling; S2 when partly novel over an unacknowledged core; S1 when acknowledged |
 | `⟦DIAGNOSTIC⟧` | S3 for rotational-invariance loss claimed general, non-ergodicity without restart, or variance collapse without a floor; S2 for unstated bias or coupling that flips performance; S1 for a disclosed, bounded boundary bias |
 | `⟦GAP⟧` | S2 for missing ablation, baselines or statistics; S1 for incomplete sweeps; S3 when the central claim is untested, for example no rotated instances under a generality claim |
 | `⟦CANONICALIZATION⟧` | S0, an inference and not a defect |

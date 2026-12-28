@@ -2,7 +2,7 @@
 title: "rollback"
 description: "CLI-Referenz für den Befehl apothem rollback."
 machineTranslated: true
-sourceHash: "675d929d83c1d736"
+sourceHash: "736221f4cb559f8a"
 ---
 
 Setzt einen Harness auf den Stand vor einer Installation zurück: vor der neuesten noch
@@ -46,25 +46,18 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
 - **Von der Installation angelegte Ordner** verschwinden, sobald sie leer sind. Ein leerer
   Ordner, den Sie in einem Skill oder einem anderen von ihr kopierten Ordner angelegt
   haben, verschwindet ebenfalls.
-- **Ordner eines älteren Layouts**, die die Installation geleert hat, kommen zurück. Ein
-  Ordner, der eigene Dateien von Ihnen enthalten kann, bekommt nur die Dateien zurück, die
-  jetzt fehlen. Eine Datei, die er nicht schreiben kann, wird aufgeführt, damit Sie sie von
-  Hand kopieren, und das Rollback beendet sich mit `2` (mit `1`, wenn es sonst nichts
-  geändert hat). Nichts wird wiederhergestellt, wo der Pfad jetzt ein Link ist, wo eine
-  Datei anstelle eines Ordners steht (oder umgekehrt) oder wo die Sicherung fehlt: Eine
-  `Warning:` nennt die Sicherung, aus der Sie kopieren.
 - **Dateien, die eine Aktualisierung entfernt hat,** weil ihr Release sie nicht mehr
   enthält, kommen aus der Sicherung zurück, die sie angelegt hat, ein Ordner mit allen
   Dateien, die er damals enthielt. Eine Datei oder ein Ordner, den Sie seitdem an diesen
-  Pfad gelegt haben, bleibt, und eine `Warning:` nennt die Sicherung. Eine `Warning:` nennt
-  auch jede Datei, für die diese Aktualisierung keine Sicherung hat. Das erste 2.0-Release
-  hat von den alten `~/.claude/statuslines/`-Dateien von Claude Code keine gesichert. Teilen
-  sich zwei Werkzeuge einen Skills-Ordner, hat das zuletzt aktualisierte den Skill entfernt.
+  Pfad gelegt haben, bleibt, und eine `Warning:` nennt die Sicherung. Eine `Warning:`
+  nennt auch jede Datei, für die diese Aktualisierung keine Sicherung hat. Teilen sich
+  zwei Werkzeuge einen Skills-Ordner, hat das zuletzt aktualisierte den Skill entfernt.
   Setzen Sie also auch dieses zurück.
 
 Ein Zurücksetzen ändert die Dateien, nicht das Apothem-Release, das Sie ausführen. Das
 nächste `apothem update` entfernt diese Dateien wieder. Um bei einem früheren Release zu
-bleiben, folgen Sie [Auf Version 2 umsteigen](/docs/how-to/updating-to-2#go-back-to-16).
+bleiben, folgen Sie [Zu einem älteren Release
+wechseln](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
 
 Alles, was es entfernt oder ersetzt, wird zuerst nach `~/.apothem/backups/` kopiert, sodass
 Sie ein Rollback von Hand rückgängig machen können.
@@ -72,10 +65,6 @@ Sie ein Rollback von Hand rückgängig machen können.
 Das Zurücksetzen einer älteren Installation berührt nur, was diese Installation
 protokolliert hat, und nimmt außerdem jede spätere Installation im selben Ordner aus den
 aktiven heraus. Dateien, die eine spätere Installation anderswo hinzugefügt hat, bleiben.
-
-Eine Installation durch ein früheres Release sagt möglicherweise nicht, was sie geschrieben
-hat. Das Rollback stellt dann die überschriebenen Dateien wieder her und lässt die von ihr
-angelegten stehen, mit einer `Warning:`, wo es sie benennen kann.
 
 ### Gemeinsame Ordner in Ihrem Home-Verzeichnis
 

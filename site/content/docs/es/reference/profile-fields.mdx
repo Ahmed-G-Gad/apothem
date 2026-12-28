@@ -153,12 +153,12 @@ La tabla se genera a partir de `src/apothem/schemas/profile.schema.json`.
 | `harnesses.<name>.seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED`, `PUBLIC_LAUNCH` | — | Overrides `seriousness`. |
 | `i18n` | object | — | Translation settings. |
 | `i18n.locales` | array | `["en","zh-cn","es","pt-br","fr","de","ja","ko","ru","id","ar","hi"]` | Locales a translated deliverable ships in, source locale first. A locale set by the project itself wins. |
-| `identity` | object, required | — | Operator identity fields shared across harnesses. |
-| `identity.email` | string | — | Operator email address. |
+| `identity` | object, required | — | User identity fields shared across harnesses. |
+| `identity.email` | string | — | User email address. |
 | `identity.github` | string | — | GitHub username without @. |
-| `identity.name` | string, required | — | Operator display name. |
-| `identity.role` | string | — | Operator role presented to capable harnesses. Unset, no role is written. |
-| `identity.website` | string | — | Operator personal or project website URL. |
+| `identity.name` | string, required | — | User display name. |
+| `identity.role` | string | — | User role presented to capable harnesses. Unset, no role is written. |
+| `identity.website` | string | — | User personal or project website URL. |
 | `install` | object | — | How apothem install treats a harness whose tool is not found on this machine. By default install, quickstart and an update that would create a new install skip (with --harness all) or refuse (with a named harness) a harness whose tool was not found. Like exclude_harnesses, this block selects which harnesses a run writes and is never projected into a harness's configuration. |
 | `install.assume_present` | array | `[]` | Harness ids counted as found in every case, for a tool installed where Apothem does not look. |
 | `install.include_absent` | boolean | `false` | Install every selected harness whether or not its tool was found, as --include-absent and APOTHEM_INCLUDE_ABSENT=1 do. The flag and the environment variable take precedence over this key. |

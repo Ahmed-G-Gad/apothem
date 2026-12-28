@@ -2,7 +2,7 @@
 title: "アンインストール"
 description: "Apothem を削除し、ハーネスの設定を片付けます。"
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 先に各ハーネスの設定を削除し、そのあとで Apothem 本体を削除してください。
@@ -28,7 +28,7 @@ apothem uninstall --harness all --project /path/to/project --yes
 | 1. Claude Code プラグイン | Claude Code 内で `/plugin uninstall apothem@apothem` を実行し、続けて `/plugin marketplace remove apothem` で一覧から外します。 |
 | 2. npx | 何もインストールされていません。`npm cache clean --force` でキャッシュされたコピーを消せます。 |
 | 3. スクリプトインストーラー | [アンインストールスクリプト](#アンインストールスクリプト)を実行します。 |
-| 4. VS Code 系の拡張機能 | コマンドパレットから **Apothem: Uninstall** を実行し、次に `code --uninstall-extension ahmed-g-gad.apothem-vscode`（以前の `apothem.vsix` から入れたコピーは `ahmed-g-gad.apothem`）を実行するか、Extensions ビューで削除します。npx 経由で動くため、キャッシュは 2 の行で消えます。 |
+| 4. VS Code 系の拡張機能 | コマンドパレットから **Apothem: Uninstall** を実行し、次に `code --uninstall-extension ahmed-g-gad.apothem-vscode`を実行するか、Extensions ビューで削除します。npx 経由で動くため、キャッシュは 2 の行で消えます。|
 | 5–7. コマンドライン拡張機能とプラグイン | ホストツールを使います。5 と 6 は下のコマンド、7 はプラグインブラウザーです。 |
 | 8. チェックアウト | クローンを削除します。 |
 
@@ -59,7 +59,7 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
 
 - プロファイル `~/.config/apothem/profile.yaml`。手動で削除してください。
 - ハーネスのフォルダーに自分で追加または編集したファイル、および共有の設定ファイル内の自分のエントリー（権限ルール、MCP サーバー、フックなど）。
-- `<project>/.apothem/plans/`（古いものは `<project>/.plans/`）にあるプラン。
+- `<project>/.apothem/plans/`にあるプラン。
 - `memory/`、`contexts/`、`learning/` フォルダー。同じ場所にインストールされた別のハーネスが使っている間は残ります。最後のハーネスを削除すると、`~/.apothem/backups/` にコピーしてから削除します。
 - インストール前からあったフォルダー、または中にファイルが残っているフォルダー。インストールで作られた空のフォルダーは削除されます。
 
@@ -72,6 +72,6 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
 次の 2 つの場合は、先に作業が必要です。
 
 - **ファイル内の Apothem マーカー行を判別できない場合。** 警告に表示される[番号付きの修正手順](/docs/install/troubleshooting#follow-a-numbered-fix)を実行してください。自分で書いたマーカー行を残すために、Apothem ブロックを削除しないでください。次のアンインストールで、自分の行が削除されてしまいます。
-- **インストールに記録がないか、以前のリリースで行われた場合。** 一覧に表示されたファイルのうち編集したものをコピーし、`apothem update --harness <name>` を実行してから、もう一度アンインストールしてください。
+- **インストールに記録がない場合。** 一覧に表示されたファイルのうち編集したものをコピーし、`apothem update --harness <name>` を実行してから、もう一度アンインストールしてください。
 
 すべてのメッセージと終了コードは、[完了しなかったアンインストール](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)で説明しています。

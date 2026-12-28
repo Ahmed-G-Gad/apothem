@@ -23,7 +23,7 @@ The rows show the shape for a software migration; a real log uses its own projec
 | item-id | source | classification | disposition |
 |---------|--------|----------------|-------------|
 | CL-001  | "Reliability above all" — `notes/migration.md:14` | preserved-verbatim | Becomes the Sprint Goal's load-bearing clause at `_spec/spec.md` §2.1; paired in Potency Map row PM-001 with the SLO `99.95% read availability over a 28-day rolling window`. |
-| CL-014  | "Probably should think about caching" — `notes/migration.md:62` | amended-with-rationale | Tension surfaced via the structured-inquiry channel at G3; operator selected `Add caching as a deferred capability` over `Add caching as a sprint commitment`; lands at `_spec/spec.md` §3.6 with the deferral rationale captured. |
+| CL-014  | "Probably should think about caching" — `notes/migration.md:62` | amended-with-rationale | Tension surfaced via the structured-inquiry channel at G3; user selected `Add caching as a deferred capability` over `Add caching as a sprint commitment`; lands at `_spec/spec.md` §3.6 with the deferral rationale captured. |
 | CL-027  | (no source — adjacent-domain scan) | added-with-rationale | Adjacent-domain scan on `database` surfaced the connection-pool-exhaustion failure mode the prose did not name; lands at `_spec/spec.md` §3.5 Failure modes; rationale points to the Postgres `max_connections` operational pattern. |
 ```
 

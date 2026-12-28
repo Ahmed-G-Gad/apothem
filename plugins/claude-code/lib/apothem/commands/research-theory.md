@@ -112,7 +112,7 @@ Build the model the field uses for the claim the study makes, as the discipline 
 
 ### Phase 3 — Operationalize the Constructs (R1)
 
-Define every construct the hypotheses and the theory of change depend on. Each construct carries an **operational definition** — how it is measured, in terms a downstream stage instruments; for formal or interpretive work, its exact definition or the criteria for recognising it in a source — and is grounded in primary theory (R1): the definition cites the theoretical source that introduces or refines the construct. An undefined construct is defined from the sources, or asked about when they do not settle it, before the artifact promotes; the operational definitions are the measurement contract `/research-design` operationalizes into instruments.
+Define every construct the hypotheses and the theory of change depend on. Each construct carries an **operational definition** — how it is measured, in terms a downstream stage instruments; for formal or interpretive work, its exact definition or the criteria for recognizing it in a source — and is grounded in primary theory (R1): the definition cites the theoretical source that introduces or refines the construct. An undefined construct is defined from the sources, or asked about when they do not settle it, before the artifact promotes; the operational definitions are the measurement contract `/research-design` operationalizes into instruments.
 
 ### Phase 4 — Author the Conceptual Model
 
@@ -201,7 +201,7 @@ flowchart TD
 
 - **NEVER build against an unframed question.** The Sequence Gate halts with `Blocked: run /research-spec first` until the spec is present and the predecessor attestation is clean (or `--override` is supplied with rationale).
 - **NEVER assert a theorized relation that admits no refuting observation.** Every link in the theory of change is refutable per R3, or surfaced as an open theoretical question.
-- **NEVER state a construct without an operational definition.** A construct the downstream stage can neither measure nor recognise by stated criteria is a word, not a variable.
+- **NEVER state a construct without an operational definition.** A construct the downstream stage can neither measure nor recognize by stated criteria is a word, not a variable.
 - **NEVER fabricate a theoretical citation.** Every grounded construct traces to a real theoretical source (R1, R4).
 - **NEVER ground the framework without a theory.** R10 anchors the study in a conceptual frame that explains *why*, not merely *that*.
 - **NEVER skip the validation gate.** All fifteen bars pass before the Handoff Manifest updates and `/research-sources` may consume the theory artifact.

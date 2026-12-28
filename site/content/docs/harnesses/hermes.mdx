@@ -32,30 +32,8 @@ On this page `~/.hermes/` means the folder in use.
   directory, a folder above it or a whole drive. `verify` and `uninstall` still work there.
 - **A path inside your home directory that a link leads out of it** stops install, uninstall
   and rollback. To use a folder outside your home, give its own path.
-- **An install in another folder stays,** except in the Windows case below. To remove one, run
-  the uninstall with `HERMES_HOME` set to that folder.
-
-### An old `~/.hermes` install on Windows
-
-On Windows with `HERMES_HOME` unset, Hermes does not read `~/.hermes`. If the install record
-shows an Apothem install there, the next install or update looks at what else is in it.
-
-**Only Apothem's files and its data folder:** it copies the memory, contexts and learning files to the new data
-folder and removes the old install, with a backup. Plans are not moved; a message names their
-folder. If a file cannot be copied, or the new folder has a different one with the same name,
-the old install stays, a warning names the file, and the next update tries again.
-
-**Anything else,** such as `.env`, `sessions/`, `logs/`, or a `config.yaml` with your settings
-or comments: the old install stays and a warning names what was found, because Hermes may be
-started with a `HERMES_HOME` that Apothem cannot see. Then:
-
-- If Hermes uses `~/.hermes`, set `HERMES_HOME` to it where you run Apothem too, and update
-  again.
-- If it does not, move those files out and update again.
-
-An uninstall removes the old install as well as the current one and keeps every file Apothem
-did not write. Its question names only the current folder; a warning at the end names
-`~/.hermes`.
+- **An install in another folder stays.** To remove one, run the uninstall with
+  `HERMES_HOME` set to that folder.
 
 ## What it writes
 
@@ -125,11 +103,6 @@ Hermes reads them from `mcp_servers`
 ([MCP](https://hermesagent.com/docs/user-guide/features/mcp), read 2026-12-22). A remote server
 is written with its `url`, and with `transport: sse` if your profile says so.
 
-Earlier Apothem releases wrote them under `auxiliary.mcp`, which Hermes uses for something else.
-An update or uninstall removes that block if it still matches what such a release would write
-from your current profile. It stays if you edited it, if your profile's servers changed, or if
-there is no readable profile. The rest of `auxiliary` always stays.
-
 ### Comments in `config.yaml`
 
 Apothem cannot rewrite the file without losing its comments. If yours has some:
@@ -193,20 +166,8 @@ with `--project` names such a file and the install that wrote it.
   `skills.auto_load` names `apothem-disciplines`. Without the first, Hermes loads none of the
   skills. An update adds them back.
 - **Uninstall** takes out only the servers and the two entries its install recorded.
-- **`apothem rollback`** keeps the memory, contexts and learning folders that hold entries of
-  yours, moved ones included, and says which.
-
-### Recovering files an earlier release removed
-
-Earlier releases removed `~/.hermes/cli-config.yaml` and `~/.hermes/profile.yaml` on each
-install and update. This release leaves both alone. Copies were saved first under
-`~/.apothem/backups/<timestamp>/hermes/`.
-
-1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-2. Copy the files from there back into `~/.hermes/` by hand.
-
-The [changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) names the
-releases.
+- **`apothem rollback`** keeps the memory, contexts and learning folders that hold
+  entries of yours and says which.
 
 ## Problems and fixes
 

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem이 Claude Code에 설정하는 것: 스킬과 도우미를 담은 플러그인, 규칙, 훅, 권한, 상태 표시줄, 각각이 놓이는 곳, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "a8436a5a587b009c"
+sourceHash: "5d505be6f4300494"
 ---
 
 Anthropic의 Claude Code에는 Apothem 전체 구성이 설치됩니다. 플러그인으로
@@ -55,10 +55,7 @@ Claude Code 안에서 게시된 플러그인을 설치할 수도 있습니다
   `"attribution": {"commit": "", "pr": "", "sessionUrl": false}`를 넣으세요.
 - **훅은 `-E -s`로 Python을 시작하므로,** `PYTHONPATH`, 다른 `PYTHON*` 변수,
   사용자 site-packages는 훅에 로드되지 않습니다.
-- **여러분의 파일은 유지됩니다.** `commands/`와 `hooks/`도 포함됩니다. 이전
-  릴리스가 `~/.claude/skills/`, `agents/`, `output-styles/`에 복사한 스킬, 도우미,
-  출력 스타일은 설치 기록상 Apothem이 작성한 것이면 백업한 뒤 제거합니다.
-  여러분이 수정한 것은 경고와 함께 남습니다.
+- **여러분의 파일은 유지됩니다.** `commands/`와 `hooks/`도 포함됩니다.
 - **다른 도구도 이 `CLAUDE.md`를 읽으므로** 블록이 그 도구에도 보입니다. Grok Build의 터미널 앱은
   [끄지 않는 한](/docs/harnesses/grok-build#together-with-claude-code) `~/.claude/rules/`의 모든 파일도 전문으로
   불러옵니다. 설치가 해당 도구의 이름을 알려 주며, 각 도구가 언제 읽는지는 [레지스트리](/docs/reference/harness-registry#shared-roots)에
@@ -119,12 +116,6 @@ Claude Code는 상태 표시줄을 `statusLine` 설정에서만 가져오며, Ap
   필요합니다.
 - Python 경로는 따옴표로 묶여 있지 않습니다. 경로에 공백이 있으면, 드라이브가
   지원할 경우 설치가 Windows 짧은 형식을 씁니다.
-- 이전 릴리스의 명령을 복사했다면 인터프리터 뒤에 `-E -s`를 직접 추가하세요.
-  어떤 업데이트도 `statusLine`을 바꾸지 않습니다.
-- 이전 릴리스는 스크립트를 `~/.claude/statuslines/`에 두었습니다. 업데이트는
-  `statusLine`이 더 이상 쓰지 않는 수정되지 않은 사본을 제거하고, 남기는 것은
-  각각 이름을 알려 줍니다. `~/.claude/settings.json`만 확인합니다. 프로젝트,
-  로컬, 관리형 설정 파일의 경로는 직접 바꾸세요.
 
 ## 규칙
 
@@ -166,15 +157,13 @@ Claude Code는 상태 표시줄을 `statusLine` 설정에서만 가져오며, Ap
 
 ### Claude Code가 이미 쓰는 이름
 
-Claude Code에는 자체 `/plan`(플랜 모드)과 `/goal`이 있습니다. Apothem의 것은
-`/apothem:plan`과 `/apothem:goal`이므로 둘 다 동작하며 서로를 대체하지 않습니다.
-계획 단계에도 접두사가 붙습니다. 이전 릴리스의 `/plan-spec`이 아니라
+Claude Code에는 자체 `/plan`(플랜 모드)과 `/goal`이 있습니다. Apothem의 것은 `/apothem:plan`과
+`/apothem:goal`이므로 둘 다 동작하며 서로를 대체하지 않습니다. 계획 단계에도 접두사가 붙습니다. `/plan-spec`이 아니라
 `/apothem:plan-spec`입니다.
 
-`~/.claude/skills/`의 스킬은
-[같은 이름의 내장 스킬을 대체합니다](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
-Apothem은 그곳에 아무것도 쓰지 않으며, 업데이트는 이전 릴리스가 그곳에 둔
-수정되지 않은 `plan`, `goal`, `code-review`를 제거합니다.
+`~/.claude/skills/`의 스킬은 [같은 이름의 내장 스킬을
+대체합니다](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
+Apothem은 그곳에 아무것도 쓰지 않습니다.
 
 ### 명령 스킬과 참조 파일
 
@@ -269,24 +258,6 @@ Claude Code의 경우:
   나열되는데 실행할 `claude` 명령이 없으면, 경고가 실행할 명령을 알려 줍니다.
   `apothem rollback`도 Apothem 플러그인이 하나도 켜져 있지 않게 되면 같은 일을
   합니다.
-
-### 이전 릴리스가 제거한 파일 복구
-
-일부 이전 릴리스는 설치와 업데이트 때마다 `~/.claude/`에서 `commands/`,
-`hooks/`, `scripts/`, `templates/` 같은 폴더를 그 안의 여러분의 파일까지 통째로
-제거했습니다.
-[변경 이력](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)에 해당
-릴리스가 나와 있습니다. 각 폴더는 먼저
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`에 복사되었습니다.
-이번 릴리스는 이런 사본을 절대 삭제하지 않지만, 이전 릴리스는 삭제했을 수
-있습니다.
-
-1. Apothem을 다시 실행하기 전에 `~/.apothem/backups/`를 다른 곳에 복사하세요.
-2. 필요한 파일을 그 사본에서 `~/.claude/`로 직접 복사하세요.
-3. `apothem update --harness claude-code`를 실행하세요.
-
-이 용도로 `apothem rollback --install-id`를 쓰지 마세요. `settings.json`과
-`CLAUDE.md`를 포함해 이전 설치 전체를 되돌립니다.
 
 ## 설정
 

@@ -35,7 +35,7 @@ pytestmark = pytest.mark.skipif(not _IMPORT_OK, reason="Pillow (PIL) not availab
 class TestFindResvg:
     """Locating the renderer binary.
 
-    Covers the user override being honoured when present and exiting when it
+    Covers the user override being honored when present and exiting when it
     is missing — a named binary is never silently replaced — against the
     auto-detection order: the search path first, then the local install
     locations.

@@ -95,36 +95,6 @@ Antigravity:
 
 - **Verify** does not check the plugin's name in `plugin.json`. Look at it yourself if
   you changed it.
-- **Two old paths are removed** by every install, update and uninstall, with any files of
-  yours in them. Both are backed up first:
-  - `~/.gemini/antigravity-cli/plugins/apothem/`, where an earlier release put the plugin.
-  - `~/.antigravity/profile.yaml`. No Apothem release writes it, so move a file of your
-    own away from there first.
-- **A link stops that removal.** A symbolic link or Windows junction at the old plugin
-  path, above it or in it stays, with a warning that names it, and what it points to is
-  not touched. The CLI makes such a link itself, to the folder it
-  uses now, so leave it in place.
-- **An uninstall fails** if it cannot remove the old plugin folder.
-
-### If App data went missing
-
-Earlier releases removed `~/.gemini/antigravity/`, the App's own folder, on each
-install and update. It holds the sign-in tokens for MCP servers
-(`mcp_oauth_tokens.json`), session transcripts (`brain/`), older global skills
-(`skills/`) and `sidecar_data/`. This release never touches it. The folders of the CLI
-(`~/.gemini/antigravity-cli/`) and the IDE (`~/.gemini/antigravity-ide/`) kept their
-settings and history.
-
-Each removal first saved a copy in
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. This release never
-deletes such a copy, but an earlier one kept only the newest 10 and may have.
-
-1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-2. Copy what you need from there back into `~/.gemini/antigravity/` by hand. Each
-   `<timestamp>` holds the folder as it was at that install or update.
-
-The [changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) names
-the releases.
 
 The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
 [conformity gate](/docs/harnesses#conformity-gate) and

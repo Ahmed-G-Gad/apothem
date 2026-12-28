@@ -89,16 +89,15 @@ from apothem.conformity._safe_open import read_project_bytes
 from apothem.conformity.secret_leak_grep import decode_any_text, named_credentials
 
 GREP_NAME: Final[str] = "no-global-plans-grep"
-RULE_ANCHOR: Final[str] = "CLAUDE.md Plans Discipline (no global plans)"
+RULE_ANCHOR: Final[str] = "AGENTS.md Plans Discipline (no global plans)"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 
 # Pattern for any path containing a plans-suite directory segment. The sole
 # canonical project-local plans location is `.apothem/plans/` (the shared
-# Apothem working directory's plans child); the legacy `.plans/` layout is no
-# longer canonical — users upgrade an existing `.plans` tree via
-# `apothem migrate-workspace`. A tracked path under either is flagged, except
+# Apothem working directory's plans child); `apothem migrate-workspace` moves a
+# `.plans/` tree there. A tracked path under either is flagged, except
 # under the root's own `.apothem/plans/`, which can be committed.
 #
 # Matches `.plans/foo`, `subdir/.plans/bar`, `.apothem/plans/foo`,

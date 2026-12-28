@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "O que o Apothem configura no Google Antigravity: um plugin para a CLI, o App e a IDE com skills, regras e auxiliares, onde vai cada parte e o que uma atualização remove."
 machineTranslated: true
-sourceHash: "f417d72f69b9311e"
+sourceHash: "957af922fccffc3a"
 ---
 
 O Antigravity, do Google, recebe um bloco em `~/.gemini/GEMINI.md` e um plugin com
@@ -98,35 +98,5 @@ Antigravity:
 
 - **A verificação** não confere o nome do plugin em `plugin.json`. Confira você mesmo se o
   alterou.
-- **Dois caminhos antigos são removidos** em toda instalação, atualização e desinstalação, com
-  quaisquer arquivos seus que estejam neles. Antes, é feito backup dos dois:
-  - `~/.gemini/antigravity-cli/plugins/apothem/`, onde uma versão anterior colocava o plugin.
-  - `~/.antigravity/profile.yaml`. Nenhuma versão do Apothem grava esse arquivo, portanto,
-    antes, tire dali um arquivo que seja seu.
-- **Um link impede essa remoção.** Um link simbólico ou uma junção do Windows no caminho antigo do
-  plugin, acima dele ou dentro dele permanece, com um aviso que o indica, e aquilo para onde ele
-  aponta não é tocado. A própria CLI cria um link assim, para a pasta que ela usa agora, então
-  deixe-o onde está.
-- **A desinstalação falha** se não conseguir remover a pasta antiga do plugin.
-
-### Se os dados do App sumiram
-
-Versões anteriores removiam `~/.gemini/antigravity/`, a pasta do próprio App, em cada
-instalação e atualização. Ela guarda os tokens de login dos servidores MCP
-(`mcp_oauth_tokens.json`), as transcrições de sessões (`brain/`), skills globais mais antigas
-(`skills/`) e `sidecar_data/`. Esta versão nunca toca nela. As pastas da CLI
-(`~/.gemini/antigravity-cli/`) e da IDE (`~/.gemini/antigravity-ide/`) mantiveram as
-configurações e o histórico.
-
-Cada remoção salvava antes uma cópia em
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. Esta versão nunca
-exclui essas cópias, mas uma anterior mantinha apenas as 10 mais recentes e pode ter excluído.
-
-1. Copie `~/.apothem/backups/` para outro lugar antes de executar o Apothem de novo.
-2. Copie manualmente de lá o que você precisa de volta para `~/.gemini/antigravity/`. Cada
-   `<timestamp>` contém a pasta como estava naquela instalação ou atualização.
-
-O [registro de alterações](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-indica as versões.
 
 Igual em todas as ferramentas: [verificar, atualizar e desinstalar](/docs/harnesses#check-update-and-uninstall), [portão de conformidade](/docs/harnesses#conformity-gate) e [problemas comuns](/docs/harnesses#common-problems).

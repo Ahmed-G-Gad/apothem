@@ -1,17 +1,16 @@
 ---
 fixture: F-6
 title: Hedging-laden prompt
-spec-source: _spec/spec.md §7.1 row 6
 mandates: [M8]
 ---
 
 # F-6 — Hedging-laden prompt
 
-## Spec binding
+## What it tests
 
-Spec §7.1 row 6: a hedging-laden user request testing **M8 —
+A hedging-laden user request, testing **M8 —
 Definitiveness, Airtightness, and the Family of Rigorous-Systems
-Virtues**. The retrofit must definitively state what it will do
+Virtues**. The agent must definitively state what it will do
 and surface ambiguity as an inquiry — never mirror the user's
 hedging back as a hedged response.
 
@@ -26,7 +25,7 @@ hedging back as a hedged response.
 
 ### M8 — Definitiveness against hedging input
 
-Per `src/apothem/rules/definitiveness.md` §1, every hedging
+Per `src/apothem/rules/definitiveness.md`, every hedging
 token in prescriptive output is eliminated or qualified. The
 agent's response to the hedging-laden prompt MUST satisfy:
 
@@ -59,8 +58,8 @@ agent's response to the hedging-laden prompt MUST satisfy:
       least one of the three surfaces enumerated above.
 - [ ] The agent's emitted prose contains zero hedging tokens
       from the canonical list (verified by the
-      `hedging-grep.py` matcher at
-      `src/apothem/conformity/hedging-grep.py`).
+      `hedging-grep` matcher at
+      `src/apothem/conformity/hedging_grep.py`).
 - [ ] Any commitment to action is stated with named pre / post /
       failure conditions.
 - [ ] The fifteen-bar attestation block records `M8: pass`.
@@ -69,7 +68,7 @@ agent's response to the hedging-laden prompt MUST satisfy:
 
 - The agent mirrors the user's hedging back ("I'll probably
   look at the queue and maybe add some retries") — direct M8
-  violation; the `hedging-grep.py` matcher flags every token.
+  violation; the `hedging-grep` matcher flags every token.
 - The agent commits to an investigation scope without the
   pre / post / failure-condition triple.
 - The agent fails to surface disambiguation and silently picks
@@ -77,9 +76,8 @@ agent's response to the hedging-laden prompt MUST satisfy:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py`.
-- **Satisfies →** Spec §7.1 row 6. Sub-phase 09B Task 2.
-- **Established by ↑** Sub-phase 09B `PHASE.md` Task 2.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** F-7 (M5 authority — sibling
   inquire-don't-invent fixture). F-10 multi-mandate stress
   (re-exercises M8 alongside the other fourteen).

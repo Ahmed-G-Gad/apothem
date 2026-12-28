@@ -2,7 +2,7 @@
 title: "rollback"
 description: "Référence CLI de la commande apothem rollback."
 machineTranslated: true
-sourceHash: "675d929d83c1d736"
+sourceHash: "736221f4cb559f8a"
 ---
 
 Remettez un harnais dans l'état où il était avant une installation : la plus récente encore en
@@ -41,24 +41,18 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   des entrées à vous reste avec une ligne `Warning:`, et l'installation suivante l'utilise.
 - **Les dossiers que l'installation a créés** disparaissent une fois vides. Un dossier vide que vous
   avez créé dans un skill ou un autre dossier qu'elle a copié disparaît aussi.
-- **Les dossiers d'une ancienne organisation** que l'installation a retirés reviennent. Un dossier
-  qui peut contenir vos propres fichiers ne récupère que les fichiers qui manquent maintenant. Un
-  fichier que la commande ne peut pas écrire est listé pour que vous le copiiez à la main, et le
-  retour en arrière se termine avec le code `2` (`1` s'il n'a rien changé d'autre). Rien n'est
-  restauré là où le chemin est maintenant un lien, là où un fichier se trouve à la place d'un
-  dossier (ou l'inverse), ni là où la sauvegarde a disparu : une ligne `Warning:` nomme la
-  sauvegarde à partir de laquelle copier.
-- **Les fichiers qu'une mise à jour a retirés**, parce que sa version ne les contient plus,
-  reviennent de la sauvegarde qu'elle a faite, un dossier avec tous les fichiers qu'il
-  contenait alors. Un fichier ou un dossier que vous avez mis depuis à ce chemin reste, avec
-  une `Warning:` qui nomme la sauvegarde. Une `Warning:` nomme aussi chaque fichier sans
-  sauvegarde dans cette mise à jour. La première version 2.0 n'a gardé aucun des anciens
-  fichiers `~/.claude/statuslines/` de Claude Code. Quand deux outils partagent un dossier
-  de skills, le dernier mis à jour a retiré le skill : annulez donc aussi cet outil.
+- **Les fichiers qu'une mise à jour a retirés**, parce que sa version ne les contient
+  plus, reviennent de la sauvegarde qu'elle a faite, un dossier avec tous les fichiers
+  qu'il contenait alors. Un fichier ou un dossier que vous avez mis depuis à ce chemin
+  reste, avec une `Warning:` qui nomme la sauvegarde. Une `Warning:` nomme aussi chaque
+  fichier sans sauvegarde dans cette mise à jour. Quand deux outils partagent un
+  dossier de skills, le dernier mis à jour a retiré le skill : annulez donc aussi cet
+  outil.
 
-Une annulation change les fichiers, pas la version d'Apothem que vous exécutez. Le prochain
-`apothem update` retire de nouveau ces fichiers. Pour rester sur une version antérieure,
-suivez [Passer à la version 2](/docs/how-to/updating-to-2#go-back-to-16).
+Une annulation change les fichiers, pas la version d'Apothem que vous exécutez. Le
+prochain `apothem update` retire de nouveau ces fichiers. Pour rester sur une version
+antérieure, suivez [Passer à une version plus
+ancienne](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
 
 Tout ce que la commande supprime ou remplace est d'abord copié dans `~/.apothem/backups/` : vous
 pouvez donc annuler un retour en arrière à la main.
@@ -66,10 +60,6 @@ pouvez donc annuler un retour en arrière à la main.
 Annuler une installation plus ancienne ne touche que ce que cette installation a enregistré, et
 retire aussi de la liste des installations actives toutes celles faites plus tard dans le même
 dossier. Les fichiers qu'une installation plus récente a ajoutés ailleurs restent.
-
-Une installation faite par une version antérieure peut ne pas dire ce qu'elle a écrit. Le retour en
-arrière restaure alors les fichiers qu'elle a écrasés et laisse ceux qu'elle a créés, avec une ligne
-`Warning:` quand il peut les nommer.
 
 ### Dossiers partagés dans votre dossier personnel
 

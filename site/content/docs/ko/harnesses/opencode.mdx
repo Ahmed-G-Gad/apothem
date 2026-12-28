@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Apothem이 OpenCode 1과 2에 설정하는 것: 구성, 규칙, 명령, 스킬, 도우미, MCP 서버, 링크된 ~/.config를 거쳐 설치하는 방법, 구성 파일에 대한 각 안내의 해결 방법."
 machineTranslated: true
-sourceHash: "0a599e1a53f0bb25"
+sourceHash: "82beefb32f7fb9b9"
 ---
 
 OpenCode에는 Apothem의 규칙을 불러오는 구성 항목과 함께 Apothem의 명령, 스킬, 도우미, 그리고
@@ -79,15 +79,6 @@ apothem install --harness opencode
 
 더 아래, 즉 `~/.config/opencode/` 안의 링크도 `target path crosses a link` 또는
 `target escapes the folders Apothem may write to`로 설치를 중단시킵니다. 실제 폴더로 바꾸세요.
-
-### `~/.config/opencode/`의 이전 설치
-
-- **링크가 가리키는 폴더가 같은 폴더인 경우.** 설치는 이전 `instructions` 항목을 교체하므로 각
-  파일이 한 번만 나열됩니다. 같은 설정으로 제거하면 이전 설치도 제거됩니다.
-- **`XDG_CONFIG_HOME`이 계속 다른 폴더를 가리켰던 경우.** 이전 릴리스는 그래도
-  `~/.config/opencode/`에 작성했고, OpenCode는 그곳을 읽지 않았습니다. 다음 설치가 이를 알려
-  줍니다. 제거하려면 변수를 해제하고 제거를 실행하세요. `target path crosses a link`로 거부되면
-  안내가 알려 주는 폴더로 변수를 설정하고 다시 실행하세요.
 
 ## OpenCode 1과 OpenCode 2 [#compatibility-notes]
 

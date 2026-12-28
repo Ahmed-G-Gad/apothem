@@ -83,6 +83,7 @@ If you see code above instead of a diagram, the [architecture overview](https://
 - **You can prove it is right.** `apothem verify --harness <name>` checks that the files are in place and valid. Add `--profile <path>` to check that they still match your profile, and `--json` for a script.
 - **For any field, not only software.** The rules and the planning and research commands serve a study, a manuscript, a course, a design or an event as well as a code base: a plan's steps, checks and evidence follow the kind of work. Tools for one field, such as a lab instrument or a court database, come from other plugins and MCP servers beside Apothem.
 - **Commands for larger work.** `/plan` takes a task from a written spec to checked code, `/research` takes a question to a reviewed paper, and `/audit` runs nine reviews, from security to accessibility. `/elevate --scope security` finds, fixes and re-checks. Plans are files in your project (`.apothem/plans/`), so [another session or account can continue them](https://apothem.ahmedgad.com/docs/concepts/resumable-planning/), and so can another machine once you copy that folder there.
+- **Expert roles, and skills that start by themselves.** Type `/academic-reviewer`, `/thesis-architect`, `/software-architect` or one of [six other roles](https://apothem.ahmedgad.com/docs/how-to-guides/#work-with-an-expert-role), and it holds for the rest of the conversation. Skills for diagrams, video and audio, notes and optimization start when a task matches.
 - **A model and effort level for each task.** Name the model you want for quick, everyday and hard work in your profile, and Apothem picks one, and an effort level, per task. The rule is on by default and keeps the tool's own model until you name yours; see [Model routing](https://apothem.ahmedgad.com/docs/reference/model-routing/).
 - **Memory between sessions.** Confirmed conventions are kept in files. The loop that learns new ones is off until you turn it on.
 - **Releases you can check.** Releases come with a signed tag, Sigstore signatures, SHA-256 checksums, SLSA-3 build provenance and a CycloneDX SBOM. The npm package carries npm provenance.
@@ -237,17 +238,6 @@ PYTHONPATH=src python -m apothem verify --harness claude-code
 *Shared* means that the skills, and the rules and templates they cite, go into folders in your home directory instead of your repository. One copy serves every project, and `apothem uninstall` keeps a folder while another install still uses it.
 
 ## Updating
-
-> [!WARNING]
-> **Updating from an earlier release? Save your backups first.** In earlier
-> releases (the changelog names them), every `apothem install` and
-> `apothem update` removed some folders that hold your own files (your
-> Claude Code slash commands and hook scripts, Codex `.rules` files, and
-> others), after copying them to `~/.apothem/backups/`. Most of those
-> releases keep only the newest 10 backup sets per harness. Before you run
-> Apothem again, copy `~/.apothem/backups/` somewhere else. The
-> [changelog](https://apothem.ahmedgad.com/docs/changelog/#data-loss-in-earlier-releases-recover-your-files)
-> lists every affected folder and the recovery steps.
 
 First get the new release, the way you installed:
 

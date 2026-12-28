@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Yang disiapkan Apothem untuk Qwen Code: pengaturan, hook, instruksi, perintah, skill, dan subagen di ~/.qwen, saklar co-author, dan yang dihapus saat pembaruan."
 machineTranslated: true
-sourceHash: "38842f5d27b1ca19"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 Qwen Code dari Alibaba Cloud mendapat pengaturan dengan hook, satu berkas instruksi, perintah,
@@ -40,10 +40,7 @@ apothem install --harness qwen-code
 - **`AGENTS.md` proyek Anda juga dimuat.** Qwen Code membaca `QWEN.md` dan `AGENTS.md` secara bawaan, dan
   instalasi membiarkan daftar itu. Jika Anda mengatur `context.fileName`, nilai Anda menggantikan daftar
   itu; instalasi dan pencopotan mempertahankannya.
-- **Jika `context.fileName` bernilai `QWEN.md`,** Qwen Code tidak membaca `AGENTS.md`. Instalasi lama menulis
-  nilai itu. Pembaruan membuangnya, atau mengembalikan nilai yang digantikannya. Jika tidak ada yang
-  menunjukkan siapa yang mengaturnya, pembaruan membiarkannya dan mencetak catatan: hapus kunci itu untuk
-  mendapatkan perilaku bawaan Qwen Code.
+- **Jika `context.fileName` bernilai `QWEN.md`,** Qwen Code tidak membaca `AGENTS.md`.
 
 **Browser dan desktop:** kontrol browser dan desktop berasal dari server MCP vendor untuk Computer Use, yang Anda daftarkan di pengaturan (Node.js 22 atau yang lebih baru).
 

@@ -24,7 +24,7 @@ Every solve is compared with at least one baseline; a benchmark uses all that ap
 | Random search | Black-box and combinatorial problems | Whether the method beats chance under the same evaluation budget |
 | The current practice | The user already has a schedule, route, or plan | The gain the user actually gets |
 | Known optimum or best known value | A published instance set, or a bound from an exact method | The remaining gap |
-| A second solver or method | The project can run one cheaply | That the first result is not an artefact of one tool |
+| A second solver or method | The project can run one cheaply | That the first result is not an artifact of one tool |
 
 ## Fair comparison
 

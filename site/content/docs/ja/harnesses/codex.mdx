@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem が OpenAI Codex 向けに設定するもの: 指示、フック、エージェント、共有スキル、それぞれの置き場所、スキル一覧の拡張方法、ファイルが読み込まれない原因。"
 machineTranslated: true
-sourceHash: "d5e9c655efdd3017"
+sourceHash: "2388962e962190dc"
 ---
 
 OpenAI の Codex には、指示ブロック、フック、Codex 独自の TOML 形式のエージェント、Apothem のスキルが入ります。このアダプターはベータ版です。
@@ -115,18 +115,6 @@ Windows のジャンクションもリンクとみなします。
 
 3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Codex の場合は次のとおりです。
 
-- **古いリリースからの最初の更新**は、スキルフォルダーをすべてのインストールに共通の形式に書き直すことがあります。先にバックアップし、`apothem rollback --harness codex` で元に戻せます。
 - **アンインストールは、ほかのツールのスキルも削除します。** ただし、別の Apothem インストールが使っている場合は残します。
-- **独自の `CODEX_HOME` を使っている場合**、以前のリリースはそのフォルダーの隣の `.agents/skills/` と `.config/apothem/` にコピーを書き込みました。どのアンインストールもこれらを削除しません。手作業で削除してください。
-
-### `.rules` ファイルの復旧
-
-以前のリリースは、インストールと更新のたびに、あなたの `.rules` ファイルを含む `~/.codex/rules/` 全体を削除していました。該当するリリースは[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)に記載しています。各リリースは先にフォルダーを `~/.apothem/backups/<timestamp>/codex/.codex/rules/` にコピーしました。このリリースはそのコピーを削除しませんが、以前のリリースは削除した可能性があります。
-
-1. Apothem を再び実行する前に、`~/.apothem/backups/` を別の場所にコピーしてください。
-2. そこから `.rules` ファイルを、手作業で `~/.codex/rules/` にコピーして戻してください。
-3. `apothem update --harness codex` を実行してください。
-
-この目的に `apothem rollback --install-id` を使わないでください。このコマンドは以前のインストール全体を元に戻します。
 
 どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

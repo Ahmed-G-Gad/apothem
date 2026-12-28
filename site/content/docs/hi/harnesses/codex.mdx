@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem OpenAI Codex के लिए क्या सेट अप करता है: निर्देश, हुक, एजेंट और साझा स्किल, हर एक कहाँ जाता है, स्किल सूची कैसे बड़ी करें, और कौन-सी चीज़ किसी फ़ाइल को लोड होने से रोक सकती है।"
 machineTranslated: true
-sourceHash: "d5e9c655efdd3017"
+sourceHash: "2388962e962190dc"
 ---
 
 OpenAI के Codex को एक निर्देश ब्लॉक, हुक, उसके अपने TOML फ़ॉर्मेट में एजेंट, और Apothem की
@@ -156,29 +156,8 @@ Windows junction को लिंक गिना जाता है।
 
 तीनों [साझा सेक्शन](/docs/harnesses#check-update-and-uninstall) में हैं। Codex के लिए:
 
-- **किसी पुरानी रिलीज़ से पहला अपडेट** स्किल फ़ोल्डरों को उस रूप में दोबारा लिख सकता है जो सब
-  इंस्टॉल साझा करते हैं। वह पहले उनका बैकअप लेता है, और `apothem rollback --harness codex`
-  उन्हें वापस रख देता है।
 - **अनइंस्टॉल दूसरे टूल से भी स्किल ले लेता है,** जब तक कोई और Apothem इंस्टॉल उन्हें इस्तेमाल न
   करे।
-- **अपने `CODEX_HOME` के साथ,** पिछली रिलीज़ उस फ़ोल्डर के बगल में, `.agents/skills/` और
-  `.config/apothem/` में, प्रतियाँ लिखती थीं। कोई अनइंस्टॉल उन्हें नहीं हटाता। उन्हें हाथ से
-  हटाएँ।
-
-### `.rules` फ़ाइलें वापस लाना
-
-पिछली रिलीज़ हर इंस्टॉल और अपडेट पर पूरा `~/.codex/rules/` हटा देती थीं, आपकी `.rules`
-फ़ाइलों समेत।
-[चेंजलॉग](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) में उनके नाम हैं।
-हर एक ने पहले फ़ोल्डर को `~/.apothem/backups/<timestamp>/codex/.codex/rules/` में कॉपी किया
-था। यह रिलीज़ ऐसी प्रति कभी नहीं हटाती, पर पिछली कोई रिलीज़ हटा चुकी हो सकती है।
-
-1. Apothem दोबारा चलाने से पहले `~/.apothem/backups/` को कहीं और कॉपी करें।
-2. वहाँ से `.rules` फ़ाइलें हाथ से `~/.codex/rules/` में वापस कॉपी करें।
-3. `apothem update --harness codex` चलाएँ।
-
-इसके लिए `apothem rollback --install-id` इस्तेमाल न करें। वह पूरे पिछले इंस्टॉल को उलट देता
-है।
 
 हर टूल के लिए एक जैसा: [जाँच, अपडेट और अनइंस्टॉल](/docs/harnesses#check-update-and-uninstall),
 [अनुरूपता गेट](/docs/harnesses#conformity-gate) और

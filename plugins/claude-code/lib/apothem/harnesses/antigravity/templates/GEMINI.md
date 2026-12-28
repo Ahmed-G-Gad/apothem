@@ -25,16 +25,16 @@ only: Apothem registers no hook events for this install.
 ## Project-Scope Surface
 
 Project-specific instructions remain project-owned. This user-scope adapter
-does not write workspace files unless the operator invokes a project-scope
+does not write workspace files unless the user invokes a project-scope
 harness adapter separately.
 
-## Operator Surface
+## User Surface
 
-Operators may extend this file with project-specific instructions outside the
+Users may extend this file with project-specific instructions outside the
 Apothem managed block. The Apothem install folds its content into a
 sentinel-delimited managed block on every `apothem install --harness
-antigravity` invocation and preserves any operator prose outside the sentinels
+antigravity` invocation and preserves any user prose outside the sentinels
 verbatim; `apothem uninstall --harness antigravity` strips that block, backing
 the prior file up under the Apothem backup root first. Project-scope
-instructions still belong in `<workspace>/.agents/` or an operator-owned
+instructions still belong in `<workspace>/.agents/` or your own
 Antigravity plugin.

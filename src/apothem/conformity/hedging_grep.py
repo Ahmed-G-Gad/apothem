@@ -113,7 +113,7 @@ CODE_FENCE_RE: Final[re.Pattern[str]] = re.compile(r"^```")
 INLINE_CODE_RE: Final[re.Pattern[str]] = re.compile(r"`[^`]*`")
 
 GREP_NAME: Final[str] = "hedging-grep"
-RULE_ANCHOR: Final[str] = "M8 definitiveness §Hedging"
+RULE_ANCHOR: Final[str] = "rules/definitiveness.md (hedging vocabulary)"
 
 
 @dataclass(frozen=True)

@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Qué configura Apothem para OpenCode 1 y 2: configuración, reglas, comandos, skills, ayudantes y servidores MCP, cómo instalar a través de un ~/.config enlazado y la solución para cada nota sobre un archivo de configuración."
 machineTranslated: true
-sourceHash: "0a599e1a53f0bb25"
+sourceHash: "82beefb32f7fb9b9"
 ---
 
 OpenCode recibe una entrada de configuración que carga las reglas de Apothem, además de los
@@ -88,17 +88,6 @@ Windows cuenta como enlace. Si apunta afuera, la instalación se detiene con
 Un enlace más abajo, dentro de `~/.config/opencode/`, también la detiene, con
 `target path crosses a link` o `target escapes the folders Apothem may write to`.
 Reemplázalo por una carpeta real.
-
-### Una instalación anterior en `~/.config/opencode/`
-
-- **La carpeta a la que lleva el enlace es la misma.** La instalación reemplaza las
-  entradas `instructions` anteriores, así que cada archivo aparece una sola vez. Una
-  desinstalación con el mismo ajuste elimina también la instalación anterior.
-- **`XDG_CONFIG_HOME` indicaba otra carpeta desde el principio.** Una versión publicada
-  anterior igual escribía en `~/.config/opencode/`, donde OpenCode nunca lo leía. La
-  siguiente instalación te lo dice. Para eliminarla, ejecuta la desinstalación con la
-  variable sin definir. Si se rechaza con `target path crosses a link`, define la variable
-  con la carpeta que nombra la nota y vuelve a ejecutarla.
 
 ## OpenCode 1 y OpenCode 2 [#compatibility-notes]
 

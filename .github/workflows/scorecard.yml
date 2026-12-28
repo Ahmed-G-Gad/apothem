@@ -66,8 +66,7 @@ jobs:
         # file_mode git: Scorecard reads a clone of the repository, so
         # Dangerous-Workflow, Token-Permissions, Pinned-Dependencies, and
         # Packaging read the workflows whatever a GitHub archive of main
-        # holds. The maintainer annotations stay at the root in
-        # .scorecard.yml, where either mode finds them.
+        # holds.
         uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5  # v2.6.0
         with:
           results_file: scorecard-results.sarif

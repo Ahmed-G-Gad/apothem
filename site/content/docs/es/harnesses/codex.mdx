@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Qué configura Apothem para OpenAI Codex: instrucciones, hooks, agentes y skills compartidas, dónde va cada cosa, cómo ampliar la lista de skills y qué puede impedir que se cargue un archivo."
 machineTranslated: true
-sourceHash: "d5e9c655efdd3017"
+sourceHash: "2388962e962190dc"
 ---
 
 Codex, de OpenAI, recibe un bloque de instrucciones, hooks, agentes en su propio formato TOML y las
@@ -160,28 +160,8 @@ También puedes agregar el plugin de Codex desde el marketplace del repositorio
 
 [La sección compartida](/docs/harnesses#check-update-and-uninstall) cubre las tres. En Codex:
 
-- **La primera actualización desde una versión publicada antigua** puede reescribir las carpetas de
-  skills en la forma que comparten todas las instalaciones. Antes hace una copia de seguridad, y
-  `apothem rollback --harness codex` las devuelve a su estado anterior.
 - **Una desinstalación también quita las skills a otras herramientas,** a menos que otra instalación
   de Apothem las use.
-- **Con un `CODEX_HOME` personalizado,** las versiones publicadas anteriores escribían copias junto a esa
-  carpeta, en `.agents/skills/` y `.config/apothem/`. Ninguna desinstalación las elimina. Bórralas a
-  mano.
-
-### Recuperar archivos `.rules`
-
-Las versiones publicadas anteriores eliminaban toda la carpeta `~/.codex/rules/`, incluidos tus
-archivos `.rules`, en cada instalación y actualización. El
-[registro de cambios](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) las nombra.
-Cada una copiaba antes la carpeta en `~/.apothem/backups/<timestamp>/codex/.codex/rules/`. Esta
-versión nunca borra una copia así, pero una anterior puede haberla borrado.
-
-1. Copia `~/.apothem/backups/` en otro lugar antes de volver a ejecutar Apothem.
-2. Copia a mano los archivos `.rules` desde allí a `~/.codex/rules/`.
-3. Ejecuta `apothem update --harness codex`.
-
-No uses `apothem rollback --install-id` para esto. Deshace por completo la instalación anterior.
 
 Igual en todas las herramientas: [comprobar, actualizar y desinstalar](/docs/harnesses#check-update-and-uninstall),
 [control de conformidad](/docs/harnesses#conformity-gate) y

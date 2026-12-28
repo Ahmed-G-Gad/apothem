@@ -40,7 +40,7 @@ Devin (:data:`HOST_CONTRACT_BY_ENV`, through :func:`run_session_start_once`); un
 Claude Code, Codex and Qwen Code it never reads the marker. The marker silences a
 repeat for :data:`_DUPLICATE_WINDOW_SECONDS` only, so a later start of the same
 session (a second compaction, a resume, a clear) is a real one and delivers. The
-key is the normalised ``session_id``, so a vendor that sends ``conversation_id`` or
+key is the normalized ``session_id``, so a vendor that sends ``conversation_id`` or
 ``sessionId`` shares one marker per conversation, and a payload with no id at all
 is never suppressed. The source is part of the key because a session reuses its id
 across a compaction, and the bootstrap delivers its recovery context on that
@@ -503,7 +503,7 @@ def _marker_is_stale(marker: Path) -> bool:
 def first_session_start(payload: Mapping[str, object] | None) -> bool:
     """Return True unless this (session, source) start was delivered a moment ago.
 
-    *payload* is the normalised one (see :func:`normalise_payload`), so a vendor
+    *payload* is the normalized one (see :func:`normalise_payload`), so a vendor
     that spells the id ``conversation_id`` or ``sessionId`` still keys the
     marker. The marker is kept in the per-user hook state directory and is the
     same whichever registration runs, the vendor's own or the Claude Code copy
@@ -515,7 +515,7 @@ def first_session_start(payload: Mapping[str, object] | None) -> bool:
     would cost the whole bootstrap.
 
     Args:
-        payload: The normalised payload, or ``None`` when there was none.
+        payload: The normalized payload, or ``None`` when there was none.
 
     Returns:
         False only for the second copy of a start inside the window.
@@ -636,21 +636,21 @@ def run_contracted(
     payload = _parse(raw)
     if event not in contract.delivers:
         return
-    normalised = (
+    normalized = (
         normalise_payload(contract, payload, event) if payload is not None else None
     )
     if (
         contract.dedupe_session_start
         and event == "SessionStart"
-        and not first_session_start(normalised)
+        and not first_session_start(normalized)
     ):
         return
-    if normalised is not None:
+    if normalized is not None:
         # Names the contract to the handler, so session start can tell whether
         # the host shows the user a system message (it relays one if not).
-        normalised[CONTRACT_PAYLOAD_KEY] = contract.contract_id
+        normalized[CONTRACT_PAYLOAD_KEY] = contract.contract_id
     try:
-        text = json.dumps(normalised) if normalised is not None else raw
+        text = json.dumps(normalized) if normalized is not None else raw
     except (TypeError, ValueError):
         text = raw
     captured = io.StringIO()
@@ -691,10 +691,10 @@ def run_session_start_once(run: Callable[[], None]) -> None:
         host = host_contract_id()
         payload = _parse(raw)
         if host and payload is not None:
-            normalised = normalise_payload(get_contract(host), payload, "SessionStart")
-            if not first_session_start(normalised):
+            normalized = normalise_payload(get_contract(host), payload, "SessionStart")
+            if not first_session_start(normalized):
                 return
-            text = json.dumps(normalised)
+            text = json.dumps(normalized)
     except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a marker or payload problem runs the bootstrap, never suppresses it (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
         text = raw
     saved = sys.stdin

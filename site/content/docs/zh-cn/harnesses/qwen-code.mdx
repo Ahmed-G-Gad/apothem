@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Apothem 为 Qwen Code 配置的内容：~/.qwen 中的设置、钩子、指令、命令、技能和子代理，共同作者开关，以及更新会清除什么。"
 machineTranslated: true
-sourceHash: "38842f5d27b1ca19"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 阿里云的 Qwen Code 会得到带钩子的设置、一个指令文件、命令、技能和子代理，全部位于你的用户主目录。它的适配器处于 Beta 阶段。
@@ -33,7 +33,7 @@ apothem install --harness qwen-code
   `true` 即可恢复。你自己设置的值会保留，卸载后也一样。
 
 - **项目的 `AGENTS.md` 也会加载。** Qwen Code 默认读取 `QWEN.md` 和 `AGENTS.md`，安装不改动这个列表。如果你设置了 `context.fileName`，你的值会取代该列表；安装和卸载都会保留它。
-- **如果 `context.fileName` 是 `QWEN.md`，** Qwen Code 就不读取 `AGENTS.md`。较早的安装写入过这个值。更新会移除它，或恢复它所取代的值。无法判断由谁设置时，更新会保留它并打印一条说明：删除该键即可恢复 Qwen Code 的默认行为。
+- **如果 `context.fileName` 是 `QWEN.md`，** Qwen Code 就不读取 `AGENTS.md`。
 
 **浏览器与桌面：** 浏览器和桌面控制来自厂商用于 Computer Use 的 MCP 服务器，你需要在设置中注册它（Node.js 22 或更高版本）。
 

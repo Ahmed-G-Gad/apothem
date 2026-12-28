@@ -60,6 +60,6 @@ flowchart TD
 
 The tree distinguishes three fork classes: **deterministic forks** resolved
 against state on disk (file presence, dependency-graph order, prerequisite
-satisfaction), **structured-inquiry forks** where the operator's decision is
+satisfaction), **structured-inquiry forks** where the user's decision is
 material and surfaces through the standard channel, and **retry forks** where a
 budget governs how many cycles attempt resolution before escalation.

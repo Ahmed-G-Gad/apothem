@@ -34,14 +34,14 @@ effect.
 
 ## Sensitivity of the Sample Size to the Effect
 
-- **Report n across the plausible range.** The design MUST report the required analysed n across the plausible effect range — the SESOI, the bounds of the plausible true effect, and the points between — as a table or curve, so a reader sees how fast n rises as the effect shrinks.
+- **Report n across the plausible range.** The design MUST report the required analyzed n across the plausible effect range — the SESOI, the bounds of the plausible true effect, and the points between — as a table or curve, so a reader sees how fast n rises as the effect shrinks.
 - **When feasibility caps n, report what the cap detects.** If the achievable n falls below the requirement at the SESOI, the design reports the smallest effect detectable at that n and the target power. The study then states that the SESOI is not powered; it does not relabel the detectable effect as the SESOI.
 - This table varies the assumed effect. It is distinct from the parameter sweeps of `/research-design` Phase 3, which vary the method.
 
 ## Sizing the Analysis as Planned
 
 - **Size at the corrected threshold.** Where the preregistration declares a multiplicity family, n MUST be computed at the per-test threshold the correction leaves, or by simulating the whole procedure (below). An n computed at the uncorrected threshold and corrected afterwards is undersized for the plan it ships with.
-- **State which claims are powered.** Every primary claim is powered at its own SESOI and goal, and the study's n is the largest of the resulting requirements. Where the study counts as a success only if every co-primary claim succeeds, the power target applies to that joint event, which is lower than the power of any single claim, and the sizing accounts for the correlation between the outcomes. A secondary outcome that is not sized is labelled exploratory in the preregistration. An interaction claim is sized as the interaction contrast, which is its own estimand with its own standard error and SESOI; the n that powers the main effects does not power it.
+- **State which claims are powered.** Every primary claim is powered at its own SESOI and goal, and the study's n is the largest of the resulting requirements. Where the study counts as a success only if every co-primary claim succeeds, the power target applies to that joint event, which is lower than the power of any single claim, and the sizing accounts for the correlation between the outcomes. A secondary outcome that is not sized is labeled exploratory in the preregistration. An interaction claim is sized as the interaction contrast, which is its own estimand with its own standard error and SESOI; the n that powers the main effects does not power it.
 - **Size the pipeline's own tests.** The tests the analysis stage will run on the primary claims — including the SESOI-bounded equivalence test on a null result — are the tests the sizing covers. The sizing reports the power of that equivalence test at the planned n; where it falls short of the target, the preregistration states that a null result is reported as inconclusive and not as equivalence.
 
 ## Correlated Units and Clustering
@@ -54,20 +54,20 @@ effect.
 
 ## Attrition and Unusable Units
 
-- **Derive the collection target from the analysed n.** The sizing yields the analysed n. The enrolment or collection target MUST be derived from it through an expected loss rate — the analysed n divided by one minus the loss rate, rounded up, per arm.
+- **Derive the collection target from the analyzed n.** The sizing yields the analyzed n. The enrolment or collection target MUST be derived from it through an expected loss rate — the analyzed n divided by one minus the loss rate, rounded up, per arm.
 - **Record the loss rate as an input.** The loss rate covers participants lost to follow-up, animals withdrawn, samples that fail quality control, and runs excluded by a preregistered rule. It carries provenance and is never invented.
-- **Fix the handling in the plan.** The preregistration names the analysed population and how missing outcomes are handled, consistent with the loss rate used in sizing. Loss that differs between arms is an internal-validity threat recorded in the threats ledger. A handling strategy chosen after seeing which units dropped is a disclosed deviation (R5).
+- **Fix the handling in the plan.** The preregistration names the analyzed population and how missing outcomes are handled, consistent with the loss rate used in sizing. Loss that differs between arms is an internal-validity threat recorded in the threats ledger. A handling strategy chosen after seeing which units dropped is a disclosed deviation (R5).
 
 ## Simulation-Based Power
 
-- **Simulate where no closed form matches.** For a planned analysis with no matching closed form (mixed-effects, generalised linear, cluster-randomised, survival, multi-stage, or sequential procedures), power MUST be estimated by simulation: generate data from the stated assumed truth (effect, variance components, correlation, loss), analyse each simulated dataset with the exact planned model and decision rule, and take the share of simulations that meet the rule.
+- **Simulate where no closed form matches.** For a planned analysis with no matching closed form (mixed-effects, generalized linear, cluster-randomised, survival, multi-stage, or sequential procedures), power MUST be estimated by simulation: generate data from the stated assumed truth (effect, variance components, correlation, loss), analyze each simulated dataset with the exact planned model and decision rule, and take the share of simulations that meet the rule.
 - **Check the null first.** Simulate with no effect and confirm the procedure's false-positive rate matches its nominal level within Monte Carlo error before reading any power figure. A procedure that inflates the false-positive rate has no meaningful power.
 - **Report the Monte Carlo error.** The replicate count MUST be large enough that the Monte Carlo standard error of the power estimate is small against the gap between the estimate and the target, and the error is reported (Morris et al. 2019, <https://doi.org/10.1002/sim.8086>).
 - **Record for re-derivation.** The tool and its version, the seed, the assumed truth, and the replicate count are recorded (R2). The assumptions carry provenance like any other input.
 
 ## Sequential and Adaptive Looks
 
-- **A look is a look.** Examining accumulating data against the effect before the planned n is complete is a look, and stopping on a favourable result is a sequential design with an uncontrolled error rate. A fixed-N design plans no looks; one taken anyway is a disclosed deviation (R5).
+- **A look is a look.** Examining accumulating data against the effect before the planned n is complete is a look, and stopping on a favorable result is a sequential design with an uncontrolled error rate. A fixed-N design plans no looks; one taken anyway is a disclosed deviation (R5).
 - **Fix the looks in advance.** The preregistration MUST fix how many looks occur, at what sample counts or information fractions, and the boundary family or alpha-spending function, with its efficacy and futility criteria (Lan and DeMets 1983, <https://doi.org/10.1093/biomet/70.3.659>). The sizing target is the maximum n of the sequential design.
 - **Verify the operating characteristics by simulation.** The whole procedure — looks, boundaries, and any adaptation — MUST be simulated under the null and the assumed effect, and the false-positive rate, power, and expected sample size recorded.
 - **Keep the looker independent of the effect.** In human-subject work an independent monitor sees the unmasked interim data and the investigators do not. Elsewhere a script applies the preregistered rule and no analyst reads the effect by arm.

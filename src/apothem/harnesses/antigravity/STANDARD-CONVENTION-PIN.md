@@ -86,7 +86,7 @@
 
 - Rules: every `.md` file inside a `rules/` directory must start with YAML
   frontmatter declaring a valid `trigger` (`always_on`, `model_decision`,
-  `glob`, or `manual`); a file without one, or with an unrecognised value, is
+  `glob`, or `manual`); a file without one, or with an unrecognized value, is
   silently discarded. `model_decision` requires `description`; `glob` requires
   `globs` (a comma-separated string, not a YAML array; the singular `glob` key
   is also accepted). The Antigravity CLI activates the rules packaged under
@@ -362,7 +362,7 @@ Antigravity has a plugin directory convention
 (`~/.gemini/config/plugins/apothem/`), but that tree is
 **engine-materialized**, not a standalone-installable bundle: the `plugin.json`
 and every cohort beneath it are written by `apothem install`, not shipped as a
-pre-built plugin an operator installs by itself. There is no Apothem-distributed
+pre-built plugin a user installs by itself. There is no Apothem-distributed
 plugin-alone install path for this harness; everything requires the full
 `apothem install --harness antigravity` engine run.
 

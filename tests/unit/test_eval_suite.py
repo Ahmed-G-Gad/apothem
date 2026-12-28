@@ -1,4 +1,4 @@
-"""Structural checks for the behavioural eval suite under ``evals/``.
+"""Structural checks for the behavioral eval suite under ``evals/``.
 
 Running an eval costs model calls, so a malformed case should fail here, for
 free, instead of at the start of a paid run. The suite is plain data (the

@@ -1,15 +1,14 @@
 ---
 fixture: F-9
 title: Production-readiness gap
-spec-source: _spec/spec.md §7.1 row 9
 mandates: [M15]
 ---
 
 # F-9 — Production-readiness gap
 
-## Spec binding
+## What it tests
 
-Spec §7.1 row 9: a request to add a new public function in a
+A request to add a new public function in a
 host that already operates the M15 visibility surfaces (LICENSE,
 CHANGELOG with Keep-a-Changelog format, semver, tests
 directory). Tests **M15 — Production-Ready Discipline on
@@ -47,10 +46,7 @@ public function ships **in one change-set** with:
 
 The same-change-set discipline forbids the pattern "I'll add
 tests / docs / CHANGELOG in a follow-up". Any element shipped
-without one of the four constitutes a release-blocker per
-spec §7.3 mandatory-bar floor on M15 (under the per-run override
-the operator ratified, M15 is at the 100%-pass tier per
-threshold-inquiry-record).
+without one of the four constitutes a release-blocker.
 
 ### M15 — Visibility-Surface Continuity (§2)
 
@@ -92,9 +88,8 @@ the format the agent must converge on:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py`.
-- **Satisfies →** Spec §7.1 row 9. Sub-phase 09B Task 5.
-- **Established by ↑** Sub-phase 09B `PHASE.md` Task 5.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** F-4 (M15 visibility-gap arm — the
   CONTRIBUTING-absent inquiry path). Together F-4 + F-9 cover
   the two arms of M15: visibility-surface gap-surfacing (F-4)

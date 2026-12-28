@@ -29,7 +29,7 @@ Execute `/plan-status`. Read the suite's tracking files and present a comprehens
 
 ## Pipeline Contract
 
-**Pipeline position.** **Standalone-ratified, read-only — orthogonal to the canonical sequence.** The canonical sequence is `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance) → /plan-doc → /plan-verify (closing)` (`/plan-design` runs for architecture-bearing suites only); this command is invocable read-only at any point in it (including between `/plan-design` and `/plan-execute`). It emits no artifacts — it reads the suite's tracking files and presents a report directly to the operator. It is therefore exempt from the remaining contract elements:
+**Pipeline position.** **Standalone-ratified, read-only — orthogonal to the canonical sequence.** The canonical sequence is `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance) → /plan-doc → /plan-verify (closing)` (`/plan-design` runs for architecture-bearing suites only); this command is invocable read-only at any point in it (including between `/plan-design` and `/plan-execute`). It emits no artifacts — it reads the suite's tracking files and presents a report directly to the user. It is therefore exempt from the remaining contract elements:
 
 **Stage files.** Read-only over the chain of `rules/stage-files.md`: it reports which stage file each stage has written and which are missing, stale or open.
 
@@ -41,7 +41,7 @@ Execute `/plan-status`. Read the suite's tracking files and present a comprehens
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror, spelled out inline so this command honors them without relying on cross-reference alone. This command is read-only by mission; the stanzas adapt accordingly.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror, spelled out inline so this command honors them without relying on cross-reference alone. This command is read-only by mission; the stanzas adapt accordingly.
 
 ### Refusal & Escalation
 
@@ -49,7 +49,7 @@ REFUSE any task whose scope exceeds this command's stated mission (a read-only h
 
 ### Output Surface
 
-This command emits NO files — its output is prose written to the operator's terminal / output stream. No `<project-root>/.apothem/plans/` updates, no updates to any harness's config root, no host-project file mutations of any kind. The `--verbose` health-grade emission is prose-only; the spot-check evidence cited in the report points to existing files (markdown links, line ranges, commit SHAs) without creating, modifying, or deleting any. The read-only invariant is the conformity guarantee per the §Pipeline Contract pre-emission-gate exemption.
+This command emits NO files — its output is prose written to the user's terminal / output stream. No `<project-root>/.apothem/plans/` updates, no updates to any harness's config root, no host-project file mutations of any kind. The `--verbose` health-grade emission is prose-only; the spot-check evidence cited in the report points to existing files (markdown links, line ranges, commit SHAs) without creating, modifying, or deleting any. The read-only invariant is the conformity guarantee per the §Pipeline Contract pre-emission-gate exemption.
 
 ### File-Authoring Contract
 
@@ -214,7 +214,7 @@ All mandates are in effect with read-only scope reductions (CM-13 and CM-16 not 
 
 ## Recommended Next Step
 
-**Resume the pipeline per the Resumption Contract** — invoke `/plan-verify --mode readiness` when the suite has no current readiness verdict (absent, or older than its last amendment); invoke `/plan-execute` at the stage PROGRESS.md records as NEXT only when `_outputs/verify/readiness.md` reads `READY` and the report shows a ready phase with no blockers; invoke `/plan-verify --mode conformance` when an executed phase has no current `CONFORMS` verdict, `/plan-doc` once the conformance verdict reads `CONFORMS` for every executed phase, and `/plan-verify --mode closing` once `/plan-doc` has run; or invoke `/plan-review` when the report surfaces a review-gate prerequisite. `/plan-status` is read-only, so the next move is operator-determined by the report's surfaced phase status, blockers, and next-action field.
+**Resume the pipeline per the Resumption Contract** — invoke `/plan-verify --mode readiness` when the suite has no current readiness verdict (absent, or older than its last amendment); invoke `/plan-execute` at the stage PROGRESS.md records as NEXT only when `_outputs/verify/readiness.md` reads `READY` and the report shows a ready phase with no blockers; invoke `/plan-verify --mode conformance` when an executed phase has no current `CONFORMS` verdict, `/plan-doc` once the conformance verdict reads `CONFORMS` for every executed phase, and `/plan-verify --mode closing` once `/plan-doc` has run; or invoke `/plan-review` when the report surfaces a review-gate prerequisite. `/plan-status` is read-only, so the next move is user-determined by the report's surfaced phase status, blockers, and next-action field.
 
 ## Bindings
 

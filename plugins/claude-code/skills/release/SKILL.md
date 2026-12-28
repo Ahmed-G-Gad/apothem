@@ -79,7 +79,7 @@ Run this before private work is first made public, whatever it is: code, a datas
 **Safe to show.** Making a repository public can also show its whole history, its past automation logs and its open discussions, so check those as well as the current files.
 
 1. Scan the files and every past version for secrets, with redaction on (`commands/security-audit.md`, Phase 1). A secret found anywhere is treated as leaked: its owner revokes and replaces it, because deleting the line does not undo the leak.
-2. Look for what a scanner misses: names and contact details of people who did not agree to appear, participants' data, clients' or partners' names, internal addresses and ticket numbers, material under someone else's licence or embargo.
+2. Look for what a scanner misses: names and contact details of people who did not agree to appear, participants' data, clients' or partners' names, internal addresses and ticket numbers, material under someone else's license or embargo.
 3. When a file describes a fault that is still open in someone's live product or service, hold it back. They are told first, and the user decides when it is published.
 4. When only the history is unsafe, offer a fresh repository that starts from the clean current state, with the old one kept private. Rewriting history stays behind `--rewrite-history` and its own confirmations.
 5. Read, without changing them, who may write to the default and publishing branches, and whether the forge's secret scanning is on. Recommend what is missing.
@@ -91,7 +91,7 @@ Anything that could not be checked is listed as **could not check**, with the re
 1. Settle the public name before the first announcement, and check that nobody in the field already uses it.
 2. Give the name and title the plain words the audience searches for. Write one sentence saying what it is and whom it is for, and use it wherever the platform asks for a description.
 3. Make the first paragraph stand on its own, since search results and link previews often show only that.
-4. Add only topics or keywords that are true of the work, plus the home link, preview image, licence and, for research, how to cite it.
+4. Add only topics or keywords that are true of the work, plus the home link, preview image, license and, for research, how to cite it.
 5. Publish the full write-up at one address the user controls before announcing it. Each announcement is written for its own audience and links there.
 
 Never buy attention, ask for votes, or post the same promotion in many places. State a claim about how a platform ranks work only with that platform's own page as the source. List the steps only the account owner can take separately from those already done.

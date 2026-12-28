@@ -378,7 +378,7 @@ def _validate_question(index: int, question: dict[str, object]) -> list[Finding]
                     f"single-select question offers {len(substantive)} "
                     "substantive options but marks none (Recommended); the "
                     "option-annotation discipline advises marking the "
-                    "recommended option so the operator sees the agent's "
+                    "recommended option so the user sees the agent's "
                     "evaluation"
                 ),
             )

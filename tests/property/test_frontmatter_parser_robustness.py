@@ -1,14 +1,12 @@
 # REUSE-IgnoreStart
 """Robustness properties for the frontmatter parsers over malformed input.
 
-The engine reads frontmatter in three places: the field probe in
+The engine reads frontmatter in two places: the field probe in
 ``apothem.lib.frontmatter`` (adapters read ``name``, ``description`` and tool
-lists through it when they convert agents and commands), the body strippers in
-the install-driver converters, and the plan-provenance reader in
-``apothem.audit.plan_frontmatter`` (plan files are user-authored). None of
-them parses YAML fully; each must treat a malformed, truncated or binary block
-as "no such field" rather than raise, because one bad file would otherwise
-abort a whole install or audit sweep.
+lists through it when they convert agents and commands), and the body strippers
+in the install-driver converters. Neither parses YAML fully; each must treat a
+malformed, truncated or binary block as "no such field" rather than raise,
+because one bad file would otherwise abort a whole install.
 
 Properties checked over arbitrary bytes, arbitrary text, and frontmatter-shaped
 "YAML token soup":
@@ -16,8 +14,7 @@ Properties checked over arbitrary bytes, arbitrary text, and frontmatter-shaped
 * no parser raises;
 * the field probe returns ``None`` or a single-line string, and
   ``has_field`` / ``has_all_fields`` agree with it;
-* a stripper only ever removes a prefix: its output is a suffix of its input;
-* the plan reader returns only the three tracked keys, each a single line.
+* a stripper only ever removes a prefix: its output is a suffix of its input.
 """
 
 from __future__ import annotations
@@ -27,7 +24,6 @@ from pathlib import Path
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
-from apothem.audit.plan_frontmatter import parse_frontmatter, strip_frontmatter
 from apothem.harnesses._shared.install_driver_converters import (
     _strip_leading_html_comment,
     _strip_markdown_frontmatter,
@@ -148,19 +144,6 @@ def test_converter_strippers_only_remove_a_prefix(text: str) -> None:
         stripped = strip(text)
         assert isinstance(stripped, str)
         assert text.endswith(stripped)
-
-
-@TEST_SETTINGS
-@given(text=_any_text)
-@example(text="---\ntitle: a\ntitle: b\n---\n")
-def test_plan_frontmatter_reader_never_raises(text: str) -> None:
-    fields = parse_frontmatter(text)
-    assert set(fields) <= {"project", "title", "created"}
-    for value in fields.values():
-        assert isinstance(value, str)
-        assert "\n" not in value
-    stripped = strip_frontmatter(text)
-    assert text.endswith(stripped)
 
 
 # REUSE-IgnoreEnd

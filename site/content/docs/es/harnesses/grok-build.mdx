@@ -2,7 +2,7 @@
 title: "Grok Build"
 description: "Qué configura Apothem para las apps de escritorio y de terminal de Grok Build en un proyecto, qué app lee cada archivo, cómo confiar en el hook y qué otras herramientas cargan las reglas."
 machineTranslated: true
-sourceHash: "f4124fa2d587cc0a"
+sourceHash: "e80f1cff634633fa"
 ---
 
 Grok Build, de SpaceX Super Intelligence LLC, tiene una app de escritorio y una app de terminal,
@@ -155,8 +155,6 @@ src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
 
 [La sección compartida](/docs/harnesses#check-update-and-uninstall) cubre las tres. En Grok Build:
 
-- **La actualización** también elimina los scripts de hooks que una versión publicada anterior guardaba en otra
-  carpeta dentro de `.apothem/support/`.
 - **La desinstalación** también elimina el encabezado que Apothem escribió en el archivo de reglas. Borra
   `hooks.json` cuando no contiene nada más, aunque el archivo lo hayas creado tú. Antes se guarda una copia de
   seguridad.

@@ -50,7 +50,7 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone.
 
 ### Refusal & Escalation
 
@@ -101,26 +101,26 @@ Lean ingestion (CM-12a, CM-24B): extract requirements into a compact numbered li
     recommendation: recommended — cites class 5 rule citation: `commands/plan-spec.md` Inquiry Cadence and Phase 6 (the canonical mechanism for transforming raw input into spec-grade prose) and class 6 observed-state: empty prose produces vague plans that fail downstream conformity checks.
     default-pointer: Run guided elicitation — safe because the Forge produces a structurally-decomposed specification that downstream generation consumes without ambiguity.
   - `Type a minimal description now`:
-    rationale: User supplies the description via Other-text; generation operates on the operator-provided minimal input directly.
+    rationale: User supplies the description via Other-text; generation operates on the user-provided minimal input directly.
     recommendation: acceptable
     default-pointer: Run guided elicitation — minimal-description input may produce vague phase decomposition; the Forge protocol surfaces the gaps the minimal input leaves implicit.
   - `Abort until prose is supplied`:
-    rationale: Halts generation; the next invocation waits for the operator to supply prose at the canonical path.
+    rationale: Halts generation; the next invocation waits for the user to supply prose at the canonical path.
     recommendation: acceptable
     default-pointer: Run guided elicitation — aborting forces a re-bootstrap; running the elicitation protocol produces the prose in the same session.
   `multiSelect: false`.
 - Identify Mode, Seriousness, Domain from flags / prose / user.
 - [OVERHAUL mode]: verify a target project or corpus exists. If no project context is available, invoke the structured-inquiry channel: question `Which target project / corpus should the overhaul plan operate on?`; header `Target repo`; options:
   - `Current working directory (Recommended)`:
-    rationale: Uses the CWD as the target repository root, matching the operator's invocation context.
-    recommendation: recommended — cites class 6 observed-state: the operator invoked the command from a specific directory, indicating that directory is the intended target.
-    default-pointer: Current working directory — safe because the CWD is the operator's explicit invocation context and reflects their immediate intent.
+    rationale: Uses the CWD as the target repository root, matching the user's invocation context.
+    recommendation: recommended — cites class 6 observed-state: the user invoked the command from a specific directory, indicating that directory is the intended target.
+    default-pointer: Current working directory — safe because the CWD is the user's explicit invocation context and reflects their immediate intent.
   - `Path I will specify`:
-    rationale: User supplies a repository path via Other-text; generation operates on the operator-named alternative.
+    rationale: User supplies a repository path via Other-text; generation operates on the user-named alternative.
     recommendation: acceptable
     default-pointer: Current working directory — out-of-context paths require additional verification; the CWD is the immediately-verified target.
   - `Abort until a repository is set up`:
-    rationale: Halts generation; the next invocation waits for the operator to set up a target repository.
+    rationale: Halts generation; the next invocation waits for the user to set up a target repository.
     recommendation: acceptable
     default-pointer: Current working directory — aborting forces a re-bootstrap; the CWD path is the immediately-resumable target.
   `multiSelect: false`.
@@ -159,15 +159,15 @@ Confirm discovery is externalized. Create the plan suite folder `<project-root>/
   default-pointer: no-default: user decision required
 - `Overwrite`:
   rationale: Replaces the existing suite content at the path; prior phase files, infrastructure files, and reports are removed.
-  recommendation: destructive-no-default — cites class 5 rule citation: `rules/interactive-questions.md` §6 (Per-File Destructive-Op Confirmation — irreversible operations require the no-default floor) and class 6 observed-state: the existing suite contains operator-authored content that overwrite would destroy without recovery.
+  recommendation: destructive-no-default — cites class 5 rule citation: `rules/interactive-questions.md` §6 (Per-File Destructive-Op Confirmation — irreversible operations require the no-default floor) and class 6 observed-state: the existing suite contains user-authored content that overwrite would destroy without recovery.
   default-pointer: no-default: user decision required
-`multiSelect: false` (per §6.8 of the standard-channel rule — destructive-op invocations forbid `multiSelect: true`).
+`multiSelect: false` (per `rules/interactive-questions-canonical-shapes.md` §5.8, destructive-op invocations forbid `multiSelect: true`).
 
 ### Step 5: Generate Infrastructure Files
 
 Deploy a parallel Generation Team (CM-25A — one agent per file; return contract: confirmation + path, the `generation` entry of the `agents.return_contract_tokens` setting, default 1000). Assess file size before generation (CM-23A) — if any infrastructure file is expected to exceed the `files.large_output_lines` setting (default 500 lines), use the incremental generation protocol (CM-23B). After generation, summarize-and-release (CM-24B).
 
-**Scale-tier classification.** Before laying the infrastructure, classify the suite's scale tier (small / medium / large) by the tier table in `rules/canonical-layout-reporting-tiers.md` §7.1, with the `plan.phase_tiers` and `plan.spec_tiers` settings when the profile sets them. The governing tier is the higher of the phase-dimension and spec-dimension tiers, and it drives the validation cadence, indexing (`MASTER-INDEX.md` at medium+), and decomposition (phase-grouped at medium, sub-suite federation at large) the infrastructure files below must reflect. When either count sits within ±10% of a boundary, route the classification through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silently picking.
+**Scale-tier classification.** Before laying the infrastructure, classify the suite's scale tier (small / medium / large) by the size bands in `rules/canonical-layout-reporting-tiers.md` §7.1, or by the `plan.phase_tiers` and `plan.spec_tiers` settings when the profile sets them. Where the engine is available, `apothem.lib.plan_tiers.classify_tier(phase_count, spec_count)` does the same. The governing tier is the higher of the phase-dimension and spec-dimension tiers, and it drives the validation cadence, indexing (`MASTER-INDEX.md` at medium+), and decomposition (phase-grouped at medium, sub-suite federation at large) the infrastructure files below must reflect. When either count sits within ±10% of a boundary, route the classification through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silently picking.
 
 - **`PREAMBLE.md`** — context, standards, architecture, naming, workflow mandates (referencing TM-N by number), checklists, session protocols, problem-solving protocol.
 - **`MASTER-PLAN.md`** — title, versioning, decisions, phase index, dependency graph, roadmap, risks, future extensions.
@@ -224,11 +224,11 @@ Just before Step 9 user-approval per template TM-20, fire ONE structured inquiry
   - `recommendation:` recommended — cites class 6 observed-state: each listed item has a recorded decision with its evidence, so the user corrects only what is wrong.
   - `default-pointer:` no-default: user decision required (each listed item can change the result).
 - Option `Change now`:
-  - `rationale:` Operator raises concerns before approval; agent captures inline in PLAN-NOTES.md and routes to revision wave or /plan-review.
+  - `rationale:` User raises concerns before approval; agent captures inline in PLAN-NOTES.md and routes to revision wave or /plan-review.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 - Option `Defer`:
-  - `rationale:` Operator notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
+  - `rationale:` User notes findings but defers; agent appends `[Deferral — out-of-scope: <description>; tracking: <PLAN-NOTES.md or follow-up issue>]` per `rules/disclosure-ledger.md`.
   - `recommendation:` acceptable
   - `default-pointer:` no-default: user decision required.
 
@@ -241,15 +241,15 @@ Present the plan suite for user approval. **Do NOT proceed to implementation.**
 Invoke the structured-inquiry channel: question `Is the generated plan suite ready for review, or should it iterate?`; header `Plan output`; options:
 
 - `Approve (Recommended)`:
-  rationale: Proceeds to `/plan-review`; the generated suite is treated as the operator-ratified baseline for downstream commands.
+  rationale: Proceeds to `/plan-review`; the generated suite is treated as the user-ratified baseline for downstream commands.
   recommendation: recommended — cites class 5 rule citation: `skills/plan-suite/plan-review-workflow.md` § Step 1 (the /plan-review load pass; Forensic audit consumes the generated suite as authoritative input) and class 6 observed-state: Step 7 Final Sweep returns PASS scorecards on all audited dimensions.
   default-pointer: Approve — safe because the next pipeline step is review, which is non-destructive and produces additional verification evidence.
 - `Revise`:
   rationale: Specifies the phases or sections to rework via Other-text; re-derives affected sections from the updated specification under the clean-room barrier — does not patch existing text — then re-runs the Step 7 sweep on affected files.
   recommendation: acceptable
-  default-pointer: Approve — revising is appropriate when the operator has identified specific defects; the Step 7 Final Sweep already verifies the generated suite passes the gate criteria.
+  default-pointer: Approve — revising is appropriate when the user has identified specific defects; the Step 7 Final Sweep already verifies the generated suite passes the gate criteria.
 - `Reject`:
-  rationale: Starts over with revised prose or aborts; the existing suite is preserved at its current path until the operator explicitly retires it.
+  rationale: Starts over with revised prose or aborts; the existing suite is preserved at its current path until the user explicitly retires it.
   recommendation: discouraged — cites class 5 rule citation: `rules/clean-room-generation.md` §3 (Re-Writing Protocol — restart preserving raw input is appropriate only when the draft is fundamentally unsalvageable) and class 6 observed-state: Step 7 returns PASS scorecards, so the suite meets the gate criteria.
   default-pointer: Approve — rejection is appropriate only when the suite is fundamentally unsalvageable, which the Step 7 Final Sweep PASS does not indicate.
 `multiSelect: false`.
@@ -339,7 +339,7 @@ flowchart TD
 ```
 
 The tree distinguishes seriousness-driven branches (scorecards activate at
-PERSONAL_USE+ and SHARED+) from operator-decision branches surfaced through
+PERSONAL_USE+ and SHARED+) from user-decision branches surfaced through
 structured inquiry (an existing suite folder, a scorecard still failing at the cap).
 
 ## Recommended Next Step

@@ -30,7 +30,7 @@ Loads selectively, beside `SKILL.md`.
 Classify the paper once at intake and record the type in the report header. The
 type selects the checks.
 
-| Type | Recognised by | Checks that apply |
+| Type | Recognized by | Checks that apply |
 | ---- | ------------- | ----------------- |
 | Empirical method | Proposes a method or model and reports comparisons | All of §3 to §9 |
 | Theory | Main results are theorems | §3 in full (proof steps, assumptions), §7, §9; numerical experiments are read as illustration |
@@ -69,9 +69,9 @@ default set is `methods`, `domain`, and `skeptical`; `--roles` replaces it.
 | Role | Asks | Reads | Produces |
 | ---- | ---- | ----- | -------- |
 | `methods` | Does the evidence support the claim? | Design, data, metrics, statistics, equations, ablations, baselines, reproducibility pointers (§3 to §8) | Findings with loci; the check rows of §10 |
-| `domain` | Is the contribution new and significant, and is the paper honest about its neighbours? | Related work, the claim's scope, the prior results the paper relies on | The novelty delta over the closest work, missing neighbours named by title or identifier, the search record (see below) |
+| `domain` | Is the contribution new and significant, and is the paper honest about its neighbors? | Related work, the claim's scope, the prior results the paper relies on | The novelty delta over the closest work, missing neighbors named by title or identifier, the search record (see below) |
 | `skeptical` | If the main claim is false, what is the cheapest explanation? | The whole paper, taking the claim as the hypothesis to refute | A ranked list of alternative explanations, each with the evidence that would separate it from the claim and whether the paper supplies that evidence |
-| `ethics-and-reporting` (optional) | Are people, data, and disclosures handled as the field requires? | Consent and approval statements, data provenance and licence, conflicts, the reporting-guideline checklist, anonymisation | Ethics and reporting findings |
+| `ethics-and-reporting` (optional) | Are people, data, and disclosures handled as the field requires? | Consent and approval statements, data provenance and license, conflicts, the reporting-guideline checklist, anonymisation | Ethics and reporting findings |
 | `statistics` (optional) | Do the tests, intervals, and corrections fit the data? | Every inferential claim, against the claim types and errors of §11 | Findings against the statistical-review axis |
 | `reader` (optional) | Can a reader from the adjacent field follow the argument? | Abstract to conclusion, figures, terms | Clarity findings |
 | `baseline-scout` (optional) | Are the strongest current baselines, datasets, and test cases present? | The comparison set, the closest recent work from the retrieval rounds below | Each missing baseline, dataset, or test case named by title or identifier, with whether its absence changes the main claim |
@@ -93,7 +93,7 @@ works were opened.
 **Literature retrieval.** The `domain`, `baseline-scout` and `novelty` roles
 search in three bounded rounds, each recorded in the search record:
 
-1. **Sub-domain anchor** — the paper's own problem and its named neighbours.
+1. **Sub-domain anchor** — the paper's own problem and its named neighbors.
 2. **Method anchor** — the method or technique class, across fields that use
    it under other names.
 3. **Recent expansion** — work from the last `research.recency_years` years
@@ -233,7 +233,7 @@ results, conclusion, tables, and figures. Recompute every derived number.
   given.
 - The count of datasets, seeds, or runs in the text equals the count shown.
 - Figure axes and units agree with the text.
-- Each figure encodes its data honestly and stays readable without colour; the
+- Each figure encodes its data honestly and stays readable without color; the
   checks are in `figure-integrity.md`. A figure that fails a check is a finding
   at its locus.
 - Each experimental image has a processing statement: whole-image adjustments
@@ -251,7 +251,7 @@ results, conclusion, tables, and figures. Recompute every derived number.
 The review runs nothing and claims no reproduction. It checks what the paper
 gives a reader who wants to re-run it.
 
-- Code and data links exist, carry a licence, and pin a version or commit.
+- Code and data links exist, carry a license, and pin a version or commit.
 - The environment is stated: versions and hardware.
 - Seeds, hyperparameters, and data splits are complete enough to re-implement
   the method from the text.
@@ -323,7 +323,7 @@ association is a finding at the claim's locus.
   one cohort, one dataset, or one author group count once.
 
 **Allocation and masking.** A paper that enrols people or animals, and any paper
-that reports random assignment, states the unit of randomisation, how the
+that reports random assignment, states the unit of randomization, how the
 assignment sequence was generated, whether assignment was concealed from whoever
 enrolled the units, and who was masked (participants, those delivering the
 condition, outcome assessors, the analyst). Each statement is compared with the

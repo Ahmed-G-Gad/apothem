@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Yang disiapkan Apothem untuk Hermes: skill, prinsip kerja, dan server MCP, folder tujuan instalasi di tiap sistem, aturan mana yang sampai kepadanya, dan apa yang dibuang saat pembaruan."
 machineTranslated: true
-sourceHash: "171cde7792c8ba10"
+sourceHash: "18504b99309502dd"
 ---
 
 Hermes, dari Nous Research, mendapat skill Apothem, server MCP dari profil Anda, dan satu
@@ -33,30 +33,8 @@ Di halaman ini `~/.hermes/` berarti folder yang sedang dipakai.
   home Anda, folder di atasnya, atau satu drive penuh. `verify` dan `uninstall` tetap bekerja di sana.
 - **Path di dalam direktori home Anda yang diarahkan oleh tautan ke luar** menghentikan instalasi, pencopotan,
   dan rollback. Untuk memakai folder di luar home Anda, berikan path folder itu sendiri.
-- **Instalasi di folder lain tetap ada,** kecuali pada kasus Windows di bawah. Untuk membuangnya, jalankan
-  pencopotan dengan `HERMES_HOME` diatur ke folder itu.
-
-### Instalasi lama `~/.hermes` di Windows
-
-Di Windows dengan `HERMES_HOME` tidak diatur, Hermes tidak membaca `~/.hermes`. Jika catatan instalasi
-menunjukkan instalasi Apothem di sana, instalasi atau pembaruan berikutnya memeriksa apa lagi yang ada di dalamnya.
-
-**Hanya berkas Apothem dan folder datanya:** ia menyalin berkas memory, contexts, dan learning ke folder data
-yang baru dan membuang instalasi lama, dengan cadangan. Rencana tidak dipindahkan; sebuah pesan menyebut
-foldernya. Jika sebuah berkas tidak bisa disalin, atau folder baru punya berkas berbeda dengan nama yang sama,
-instalasi lama tetap ada, peringatan menyebut berkasnya, dan pembaruan berikutnya mencoba lagi.
-
-**Ada hal lain,** seperti `.env`, `sessions/`, `logs/`, atau `config.yaml` berisi pengaturan atau
-komentar Anda: instalasi lama tetap ada dan peringatan menyebut apa yang ditemukan, karena Hermes mungkin
-dimulai dengan `HERMES_HOME` yang tidak bisa dilihat Apothem. Lalu:
-
-- Jika Hermes memakai `~/.hermes`, atur `HERMES_HOME` ke folder itu juga di tempat Anda menjalankan Apothem, lalu perbarui
-  lagi.
-- Jika tidak, pindahkan berkas-berkas itu keluar lalu perbarui lagi.
-
-Pencopotan membuang instalasi lama maupun yang saat ini dan mempertahankan setiap berkas yang tidak
-ditulis Apothem. Pertanyaannya hanya menyebut folder saat ini; peringatan di akhir menyebut
-`~/.hermes`.
+- **Instalasi di folder lain tetap ada.** Untuk membuangnya, jalankan pencopotan dengan
+  `HERMES_HOME` diatur ke folder itu.
 
 ## Yang ditulis
 
@@ -128,11 +106,6 @@ Hermes membacanya dari `mcp_servers`
 ([MCP](https://hermesagent.com/docs/user-guide/features/mcp), dibaca 2026-12-22). Server jarak jauh
 ditulis dengan `url`-nya, dan dengan `transport: sse` jika profil Anda menyatakannya.
 
-Rilis Apothem sebelumnya menulisnya di bawah `auxiliary.mcp`, yang dipakai Hermes untuk hal lain.
-Pembaruan atau pencopotan membuang blok itu jika masih cocok dengan apa yang akan ditulis rilis semacam itu
-dari profil Anda saat ini. Blok itu tetap ada jika Anda menyuntingnya, jika server di profil Anda berubah, atau jika
-tidak ada profil yang bisa dibaca. Sisa `auxiliary` selalu tetap.
-
 ### Komentar di `config.yaml`
 
 Apothem tidak bisa menulis ulang berkas itu tanpa menghilangkan komentarnya. Jika berkas Anda berkomentar:
@@ -196,20 +169,8 @@ dengan `--project` menyebut berkas seperti itu dan instalasi yang menulisnya.
   `skills.auto_load` menyebut `apothem-disciplines`. Tanpa yang pertama, Hermes tidak memuat satu pun
   skill. Pembaruan menambahkan keduanya kembali.
 - **Uninstall** hanya mengeluarkan server dan dua entri yang dicatat instalasinya.
-- **`apothem rollback`** mempertahankan folder memory, contexts, dan learning yang berisi entri milik
-  Anda, termasuk yang dipindahkan, dan menyebutkan yang mana.
-
-### Memulihkan berkas yang dibuang rilis sebelumnya
-
-Rilis sebelumnya membuang `~/.hermes/cli-config.yaml` dan `~/.hermes/profile.yaml` pada setiap
-instalasi dan pembaruan. Rilis ini membiarkan keduanya apa adanya. Salinannya lebih dulu disimpan di bawah
-`~/.apothem/backups/<timestamp>/hermes/`.
-
-1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
-2. Salin berkas-berkas itu dari sana kembali ke `~/.hermes/` secara manual.
-
-[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut
-rilis-rilis itu.
+- **`apothem rollback`** mempertahankan folder memory, contexts, dan learning yang
+  berisi entri milik Anda dan menyebutkan yang mana.
 
 ## Masalah dan perbaikan
 

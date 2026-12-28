@@ -1,4 +1,4 @@
-"""Synthesise the eight drift-scan outputs into a single findings doc.
+"""Synthesize the eight drift-scan outputs into a single findings doc.
 
 Why this tool exists. The eight drift scans each emit a per-scan
 JSON document; the audit-gate consolidation needs one human-readable
@@ -68,7 +68,7 @@ class Finding:
 def _load_scan(scanner: str, path: Path) -> tuple[list[Finding], dict[str, Any]]:
     """Return ``(findings, envelope)`` for one scan's output."""
     if not path.exists():
-        return [], {"missing": True}
+        return [], {"scanner": scanner, "hit-count": 0, "missing": True}
     payload = json.loads(path.read_text(encoding="utf-8"))
     findings = [
         Finding(
@@ -132,7 +132,7 @@ def _emit_markdown(
     lines.append("# Drift Findings")
     lines.append("")
     lines.append(
-        "Synthesised from the eight drift scans. Severity ranking per"
+        "Synthesized from the eight drift scans. Severity ranking per"
         " the synthesis-pass criteria; grouping is by severity first,"
         " then by scanner, then by file."
     )

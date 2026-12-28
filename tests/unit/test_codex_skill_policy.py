@@ -1,4 +1,4 @@
-"""Codex honours each skill's model-invocation intent.
+"""Codex honors each skill's model-invocation intent.
 
 Codex ignores ``disable-model-invocation``; it controls implicit invocation only
 through ``agents/openai.yaml`` beside the skill's ``SKILL.md``, with

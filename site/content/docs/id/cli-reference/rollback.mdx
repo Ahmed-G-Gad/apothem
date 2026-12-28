@@ -2,7 +2,7 @@
 title: "rollback"
 description: "Referensi CLI untuk perintah apothem rollback."
 machineTranslated: true
-sourceHash: "675d929d83c1d736"
+sourceHash: "736221f4cb559f8a"
 ---
 
 Mengembalikan harness ke keadaan sebelum suatu instalasi: instalasi terbaru yang
@@ -41,24 +41,18 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   entri milik Anda tetap ada dengan baris `Warning:`, dan instalasi berikutnya memakainya.
 - **Folder yang dibuat instalasi** dibuang setelah kosong. Folder kosong yang Anda
   buat di dalam skill atau folder lain yang disalinnya juga dibuang.
-- **Folder susunan lama** yang dikosongkan instalasi kembali. Folder yang mungkin
-  memuat berkas Anda sendiri hanya mendapat kembali berkas yang sekarang hilang. Berkas yang tidak
-  dapat ditulisnya dicantumkan agar Anda salin secara manual, dan rollback keluar dengan `2` (`1`
-  ketika tidak mengubah apa pun selain itu). Tidak ada yang dipulihkan di tempat path sekarang berupa
-  tautan, di tempat sebuah berkas berada di posisi folder (atau sebaliknya), atau
-  di tempat cadangannya sudah hilang: `Warning:` menyebut cadangan untuk disalin.
-- **Berkas yang dibuang sebuah pembaruan**, karena rilisnya tidak lagi memuatnya, kembali
-  dari cadangan yang dibuatnya, sebuah folder dengan semua berkas yang dimuatnya saat itu.
-  Berkas atau folder yang Anda taruh di jalur itu sejak saat itu tetap ada, dengan sebuah
-  `Warning:` yang menyebut cadangannya. Sebuah `Warning:` juga menyebut setiap berkas yang
-  tidak punya cadangan dalam pembaruan ini. Rilis 2.0 pertama tidak menyimpan satu pun
-  berkas `~/.claude/statuslines/` lama milik Claude Code. Bila dua alat berbagi folder
-  skill, alat yang terakhir diperbarui yang membuang skill itu, jadi rollback juga alat
-  tersebut.
+- **Berkas yang dibuang sebuah pembaruan**, karena rilisnya tidak lagi memuatnya,
+  kembali dari cadangan yang dibuatnya, sebuah folder dengan semua berkas yang dimuatnya
+  saat itu. Berkas atau folder yang Anda taruh di jalur itu sejak saat itu tetap ada,
+  dengan sebuah `Warning:` yang menyebut cadangannya. Sebuah `Warning:` juga menyebut
+  setiap berkas yang tidak punya cadangan dalam pembaruan ini. Bila dua alat berbagi
+  folder skill, alat yang terakhir diperbarui yang membuang skill itu, jadi rollback
+  juga alat tersebut.
 
 Rollback mengubah berkas, bukan rilis Apothem yang Anda jalankan. `apothem update`
 berikutnya membuang berkas-berkas itu lagi. Untuk tetap memakai rilis sebelumnya, ikuti
-[Pindah ke versi 2](/docs/how-to/updating-to-2#go-back-to-16).
+[Beralih ke rilis yang lebih
+lama](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
 
 Semua yang dibuang atau digantikannya disalin ke `~/.apothem/backups/` lebih dulu, sehingga
 Anda dapat membatalkan rollback secara manual.
@@ -66,10 +60,6 @@ Anda dapat membatalkan rollback secara manual.
 Melakukan rollback pada instalasi lama hanya menyentuh apa yang dicatat instalasi itu, dan juga
 mengeluarkan setiap instalasi yang lebih baru di folder yang sama dari daftar yang aktif. Berkas yang ditambahkan
 instalasi lebih baru di tempat lain tetap ada.
-
-Instalasi yang dibuat rilis sebelumnya mungkin tidak menyatakan apa yang ditulisnya. Rollback kemudian
-memulihkan berkas yang ditimpanya dan membiarkan yang dibuatnya, dengan `Warning:`
-jika ia dapat menyebut namanya.
 
 ### Folder bersama di direktori home Anda
 

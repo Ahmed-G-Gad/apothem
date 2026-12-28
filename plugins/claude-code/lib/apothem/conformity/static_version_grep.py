@@ -38,7 +38,7 @@ from apothem.conformity._grep_base import (
 from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "static-version-grep"
-RULE_ANCHOR: Final[str] = "rules/dynamism.md §static-version-resolution"
+RULE_ANCHOR: Final[str] = "rules/dynamism.md §5 (version displays)"
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 

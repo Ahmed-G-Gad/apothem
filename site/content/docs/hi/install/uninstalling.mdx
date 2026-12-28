@@ -2,7 +2,7 @@
 title: "अनइंस्टॉल करना"
 description: "Apothem को हटाएँ और हार्नेस कॉन्फ़िग साफ़ करें।"
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 पहले हर हार्नेस का कॉन्फ़िगरेशन हटाएँ, फिर Apothem को।
@@ -28,7 +28,7 @@ apothem uninstall --harness all --project /path/to/project --yes
 | 1. Claude Code प्लगइन | Claude Code के अंदर `/plugin uninstall apothem@apothem`, फिर सूची से हटाने के लिए `/plugin marketplace remove apothem`। |
 | 2. npx | कुछ भी इंस्टॉल नहीं होता। `npm cache clean --force` कैश की हुई कॉपी साफ़ करता है। |
 | 3. स्क्रिप्ट इंस्टॉलर | [अनइंस्टॉल स्क्रिप्ट](#अनइंस्टॉल-स्क्रिप्ट) चलाएँ। |
-| 4. VS Code परिवार का एक्सटेंशन | कमांड पैलेट से **Apothem: Uninstall** चलाएँ, फिर `code --uninstall-extension ahmed-g-gad.apothem-vscode` (पहले के `apothem.vsix` से इंस्टॉल की गई कॉपी के लिए `ahmed-g-gad.apothem`), या इसे Extensions व्यू में हटाएँ। यह npx के ज़रिए चलता है, इसलिए पंक्ति 2 इसका कैश साफ़ करती है। |
+| 4. VS Code परिवार का एक्सटेंशन | कमांड पैलेट से **Apothem: Uninstall** चलाएँ, फिर `code --uninstall-extension ahmed-g-gad.apothem-vscode`, या इसे Extensions व्यू में हटाएँ। यह npx के ज़रिए चलता है, इसलिए पंक्ति 2 इसका कैश साफ़ करती है। |
 | 5–7. कमांड-लाइन एक्सटेंशन और प्लगइन | होस्ट टूल का इस्तेमाल करें: 5 और 6 के लिए नीचे दिए कमांड, और 7 के लिए प्लगइन ब्राउज़र। |
 | 8. चेकआउट | क्लोन मिटा दें। |
 
@@ -59,7 +59,7 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
 
 - आपकी प्रोफ़ाइल, `~/.config/apothem/profile.yaml`। इसे हाथ से मिटाएँ।
 - हार्नेस के फ़ोल्डर में आपकी जोड़ी या बदली हुई फ़ाइलें, और साझा सेटिंग्स फ़ाइल में आपकी अपनी प्रविष्टियाँ, जैसे अनुमति के नियम, MCP सर्वर और हुक।
-- `<project>/.apothem/plans/` (या पुराने `<project>/.plans/`) में रखे प्लान।
+- `<project>/.apothem/plans/` में रखे प्लान।
 - `memory/`, `contexts/` और `learning/` फ़ोल्डर, जब तक उसी जगह इंस्टॉल कोई दूसरा हार्नेस इन्हें इस्तेमाल करता है। आख़िरी हार्नेस हटने पर ये `~/.apothem/backups/` में कॉपी किए जाते हैं, फिर हटा दिए जाते हैं।
 - वे फ़ोल्डर जो इंस्टॉल से पहले मौजूद थे, या जिनमें अब भी कोई फ़ाइल है। इंस्टॉल के बनाए खाली फ़ोल्डर हटा दिए जाते हैं।
 
@@ -72,6 +72,6 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
 दो मामलों में पहले एक कदम ज़रूरी है:
 
 - **किसी फ़ाइल में Apothem की ऐसी मार्कर पंक्तियाँ हैं जिन्हें वह सुलझा नहीं सकता।** चेतावनी में दी गई [क्रमांकित सुधार-विधि](/docs/install/troubleshooting#follow-a-numbered-fix) अपनाएँ। अपनी मार्कर पंक्तियाँ बचाने के लिए Apothem का ब्लॉक न मिटाएँ: अगला अनइंस्टॉल आपकी पंक्तियाँ निकाल देगा।
-- **इंस्टॉल का कोई रिकॉर्ड नहीं है, या उसे किसी पहले की रिलीज़ ने बनाया था।** सूची में दी गई जिस फ़ाइल को आपने बदला था उसकी कॉपी कर लें, `apothem update --harness <name>` चलाएँ, फिर दोबारा अनइंस्टॉल करें।
+- **इंस्टॉल का कोई रिकॉर्ड नहीं है।** सूची में दी गई जिस फ़ाइल को आपने बदला था उसकी कॉपी कर लें, `apothem update --harness <name>` चलाएँ, फिर दोबारा अनइंस्टॉल करें।
 
 [पूरा न हुआ अनइंस्टॉल](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish) हर संदेश और एग्ज़िट कोड समझाता है।

@@ -19,7 +19,7 @@ canonical plan-suite template and the meta-pipeline-tracking variant:
 - **Tracker** — a table under ``## Pipeline Tracker`` *or* ``## Phase Tracker``;
   the row whose status cell is marked ``NEXT`` supplies its first ``/plan-*``
   token.
-- **Next action** — the Resumption Contract field labelled "Next action",
+- **Next action** — the Resumption Contract field labeled "Next action",
   written either as a ``- **Next action (imperative):** Run `/plan-X``` bullet
   or as a ``**Next action:** ...`` field. The extraction is bounded to that one
   field so a ``/plan-*`` token in a later field or in ``### Active Decisions``
@@ -73,8 +73,7 @@ STRICT_FLAG: Final[str] = "--strict"
 
 # The plan-suite root directory, relative to the inspected project root. The
 # sole canonical project-local plans location is the shared ``.apothem/plans``;
-# a legacy ``.plans`` tree is no longer canonical — users upgrade it via
-# ``apothem migrate-workspace``.
+# ``apothem migrate-workspace`` moves a ``.plans`` tree there.
 APOTHEM_PLANS_RELPATH: Final[tuple[str, str]] = (".apothem", "plans")
 
 # The recorded-state source. A suite without it carries no machine-readable

@@ -5,7 +5,7 @@
 - Snapshot date: 2026-12-27
 - Snapshot note (2026-12-27): the skills, commands, sub-agents, rules, output-styles, status-line, extension and tools pages were read, with the headless, hooks, settings, memory and extension-releasing pages at v0.32.0 (published 2026-12-26). `qwen` 0.32.0 installed the extension, listed the install's four hooks and reported no hook problem. Found: a skill's tool list is a session grant, sub-agents take `maxTurns`, the tool names `web_search` and `web_fetch`, and folders for rules and output styles (see Skills and the section after it). Arguments inside `!{...}` arrive shell-escaped as one word, so the `/apothem` command asks the model to run the shell tool instead.
 - Snapshot note (settings page, 2026-12-25): the settings page was read in full; the latest npm release was 0.31.1. The keys the adapter writes (`general.gitCoAuthor.commit`, `general.gitCoAuthor.pr`, `mcpServers` and the hooks) agree with it. Added: the `QWEN_HOME` limit below, the permission-rule names (Skills) and the compaction settings (Long Context and Compaction).
-- Snapshot note (2026-12-22): the Qwen Code v0.30.9 source (tag commit `07cb75e1f5f832789a375628bdbe96a836738a66`, published 2026-12-20) was compared with v0.29.0 for the files under Vendor Sources, and its hooks page (`docs/users/features/hooks.md`) and commands page were read at that tag. The skill keys, the skill folders, the extension command folder and the 23 hook events are unchanged. Changes found: new hook behaviour, and hook matcher names the next CLI refuses (see Hook Events below). Every other page keeps its 2026-11-28 reading.
+- Snapshot note (2026-12-22): the Qwen Code v0.30.9 source (tag commit `07cb75e1f5f832789a375628bdbe96a836738a66`, published 2026-12-20) was compared with v0.29.0 for the files under Vendor Sources, and its hooks page (`docs/users/features/hooks.md`) and commands page were read at that tag. The skill keys, the skill folders, the extension command folder and the 23 hook events are unchanged. Changes found: new hook behavior, and hook matcher names the next CLI refuses (see Hook Events below). Every other page keeps its 2026-11-28 reading.
 - Snapshot note (2026-11-28): refreshed against `qwenlm.github.io/qwen-code-docs` (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`) and the Qwen Code source. The 2026-10-02 adapter changes followed these pages: hook timeouts are written in seconds, the hook interpreter path is quoted, and the extension's `/apothem` command is Markdown, since TOML commands are deprecated. The 2026-10-24 refresh re-checked skills and hooks against the Qwen Code v0.26.0 source: a skill's tool allow-list is the `allowedTools` array, skills are also read from `.agents/skills/`, and hooks have 22 events (see Skills and Hook Events below). The 2026-11-28 refresh re-read every cited page (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`, tools introduction, web search) and the Qwen Code v0.29.0 source (tag commit `e67a8f7b`, published 2026-11-28). Changed since 2026-10-24: hooks now have 23 events (`FileChanged` was added), and the skill `user-invocable` key is confirmed hyphenated in both the skills page and `parseUserInvocableField`, which settles the earlier `TODO(clarify)` (see Skills and Hook Events below). The tools pages restore a built-in `web_search` (see Web-Fetch below). Previous 2026-10-24, 2026-10-03.
 - Adapter source: `src/apothem/harnesses/qwen_code/`
 - Evidence level: vendor-doc pinned for `~/.qwen/settings.json`, `QWEN.md`
@@ -67,14 +67,14 @@
   `general.gitCoAuthor.pr` (boolean, default `true`) appends an attribution
   line to pull requests opened with `gh pr create`. The materializer writes
   both as `false` in `~/.qwen/settings.json` as defaults: the install
-  (`install.py` `render_config`) leaves out a switch the operator already set,
+  (`install.py` `render_config`) leaves out a switch the user already set,
   unless the install record shows Apothem wrote that same value, so the merge
   neither overwrites it nor records it as Apothem's, and uninstall leaves it in
   place. Older settings files carry a single boolean `general.gitCoAuthor`,
   which Qwen Code migrates; the install leaves such a value as it is.
 - Not set by the adapter: `review.attribution` (boolean, default `true`) adds a
   footer naming the model and CLI version to what `/review` posts; `false` also
-  drops the visible severity markers. The install leaves it to the operator,
+  drops the visible severity markers. The install leaves it to the user,
   because switching it off also costs the severity markers.
 - Evidence: <https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/configuration/settings.md>
   (living docs, no-immutable-source exception), read 2026-12-22. The boolean

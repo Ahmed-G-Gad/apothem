@@ -31,7 +31,7 @@ lock to its inputs.
 
 Each lock records ``Locked as of:`` (the lock date), ``Cooldown:``, ``Cutoff:``
 (the ``--exclude-newer`` timestamp), one ``Cooldown exception:`` line per
-exception and the uv version that wrote it. A different uv version can normalise
+exception and the uv version that wrote it. A different uv version can normalize
 environment markers differently, so ``--check`` compares the requirement lines
 only and says when the uv version differs. Every compile passes
 ``--no-emit-package pip``: only ``requirements-ci-pip.txt`` pins pip, so
@@ -451,10 +451,10 @@ def compose_lock(lock: Lock, body: str, stamp: Stamp) -> str:
     Returns:
         The text, with LF line endings.
     """
-    normalised = body.replace("\r\n", "\n").lstrip("\n")
-    if not normalised.endswith("\n"):
-        normalised += "\n"
-    return render_header(lock, stamp) + normalised
+    normalized = body.replace("\r\n", "\n").lstrip("\n")
+    if not normalized.endswith("\n"):
+        normalized += "\n"
+    return render_header(lock, stamp) + normalized
 
 
 def compile_command(
@@ -663,7 +663,7 @@ def _recorded_stamp(lock: Lock, text: str) -> Stamp | str:
 
     A header that lacks a line, or whose cutoff is not its lock date less its
     cooldown, was edited by hand or written by an older script; ``--check``
-    reports it instead of normalising it.
+    reports it instead of normalizing it.
     """
     header = parse_header(text)
     if (
@@ -735,7 +735,7 @@ def check(repo_root: Path, uv: str) -> list[str]:
                 if recorded.uv_version != uv_version:
                     note = (
                         f" (written by uv {recorded.uv_version}, compared with uv "
-                        f"{uv_version}; a different uv can normalise markers "
+                        f"{uv_version}; a different uv can normalize markers "
                         "differently)"
                     )
                 detail = "\n".join(f"    - {line}" for line in differences[:20])

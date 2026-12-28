@@ -822,7 +822,7 @@ def _advisory_text(
     # The model is told only what it can do itself; compacting the conversation
     # is the user's action and lives in the user note.
     urgency = (
-        " Do this before the next step: the operator has been told the session is long."
+        " Do this before the next step: the user has been told the session is long."
         if level >= 2
         else ""
     )
@@ -830,7 +830,7 @@ def _advisory_text(
         urgency += (
             f" The prompt cache has expired after {_cold_minutes(idle)} idle "
             "minutes, so the next request re-reads the whole context at full "
-            "price whatever happens; with state saved, the operator can go on in "
+            "price whatever happens; with state saved, the user can go on in "
             "a fresh session instead."
         )
     return (

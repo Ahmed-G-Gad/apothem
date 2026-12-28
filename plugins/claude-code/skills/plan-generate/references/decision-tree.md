@@ -32,5 +32,5 @@ flowchart TD
 ```
 
 The tree distinguishes seriousness-driven branches (scorecards activate at
-PERSONAL_USE+ and SHARED+) from operator-decision branches surfaced through
+PERSONAL_USE+ and SHARED+) from user-decision branches surfaced through
 structured inquiry (an existing suite folder, a scorecard still failing at the cap).

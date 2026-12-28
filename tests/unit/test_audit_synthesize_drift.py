@@ -1,4 +1,4 @@
-"""Unit tests for the drift synthesiser.
+"""Unit tests for the drift synthesizer.
 
 ``apothem.audit.synthesize_drift`` aggregates the per-scanner drift JSON
 outputs from an ``--audit-dir`` into one findings document. This test
@@ -58,3 +58,17 @@ class TestGather:
 
         assert findings == []
         assert all(e.get("missing") for e in envelopes)
+
+    def test_a_missing_report_is_named_in_the_written_document(
+        self, tmp_path: Path
+    ) -> None:
+        findings, envelopes = sd._gather(tmp_path / "absent")
+
+        out_path = tmp_path / "drift-findings.md"
+        sd._emit_markdown(findings, envelopes, out_path)
+
+        document = out_path.read_text(encoding="utf-8")
+        assert all(
+            f"| `{scanner}` | — | output absent |" in document
+            for scanner, _ in sd._SCAN_FILES
+        )

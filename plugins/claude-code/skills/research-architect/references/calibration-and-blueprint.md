@@ -31,8 +31,8 @@ excellent for one tier and inadequate for another.
 | **High-School or Capstone** | A tight single question, one accessible concept, one clean low-cost method | Defensible but modest | Plain, glossed. Developmental, flags fatal flaws gently |
 | **Undergraduate Thesis** | One methodological spine, a named literature, basic construct validity | Bounded, hedged | Standard terms, glossed. Firm, teaches the standard |
 | **Master's Thesis** | One identifiable contribution, beginning epistemological commitment | A claim that could be wrong | Field-fluent. Holds to a publishable increment |
-| **PhD Dissertation** | Frontier-level defended novelty, theoretical density, complex modelling | A defended novelty claim | Frontier vocabulary, no glossing. Full committee rigor |
-| **Professional or Tenure-Track** | Paradigm-level ambition, top-quartile identification or interpretive defence | A discourse-shifting claim | Specialist register. Scathing but constructive |
+| **PhD Dissertation** | Frontier-level defended novelty, theoretical density, complex modeling | A defended novelty claim | Frontier vocabulary, no glossing. Full committee rigor |
+| **Professional or Tenure-Track** | Paradigm-level ambition, top-quartile identification or interpretive defense | A discourse-shifting claim | Specialist register. Scathing but constructive |
 
 ## Reading the Signals
 
@@ -108,8 +108,8 @@ Justify the apparatus against the question, never by default.
 | Qualitative | Meaning, mechanism, lived experience | Phenomenology, grounded theory, ethnography, hermeneutic close reading |
 | Mixed methods | Estimate and mechanism | The integration designs of section 4 |
 | Meta-analytic | Synthesis across a corpus | Systematic review, meta-analysis |
-| Computational | Emergent behaviour, counterfactuals | Agent-based simulation, computational text analysis |
-| Theoretical | New framework or formal model | Formal modelling, conceptual synthesis |
+| Computational | Emergent behavior, counterfactuals | Agent-based simulation, computational text analysis |
+| Theoretical | New framework or formal model | Formal modeling, conceptual synthesis |
 
 Specify the sampling logic, recruitment, instrumentation, and the operationalization of
 every load-bearing construct, meaning the exact procedure that turns it into a measured
@@ -122,7 +122,7 @@ confound), **external** (it generalizes across populations, settings and times),
 | Threat | Attacks | Countermeasure |
 | ------ | ------- | -------------- |
 | Selection bias | Internal, external | Probability sampling, reweighting, bounds on generality |
-| Survivorship bias | Internal | Frame-complete sampling, modelled attrition |
+| Survivorship bias | Internal | Frame-complete sampling, modeled attrition |
 | Omitted-variable bias | Internal | Controls, fixed effects, instrumental variables, design-based identification |
 | Measurement error | Construct | Validated instruments, several indicators, reliability tests |
 | Common-method bias | Construct | Multi-method measurement, marker variables, separation in time or source |
@@ -150,7 +150,7 @@ before. No credible answer here means it is not yet a study worth doing.
 Surface a serious hazard inside the matrix row, the angle of attack or the blueprint,
 never later.
 
-- **Human subjects.** Informed consent, a favourable balance of risk and benefit, equitable
+- **Human subjects.** Informed consent, a favorable balance of risk and benefit, equitable
   selection, and heightened protection for vulnerable groups. Flag data from minors,
   patients, detained persons or protected groups with no plan for consent and oversight.
 - **Data and privacy.** Flag collection, linkage or release of personal data with no
@@ -160,12 +160,12 @@ never later.
   and make continuation conditional on a defensible safeguard.
 - **Cultural-extractive harm.** Flag extraction from a community without benefit-sharing,
   community-level consent or attribution. Helicopter research is a quality defect too.
-- **Deception.** It needs no less-deceptive alternative, a favourable balance of risk and
+- **Deception.** It needs no less-deceptive alternative, a favorable balance of risk and
   benefit, and a debriefing plan. Unjustified deception is a fatal flaw.
 - **Conflicts of interest.** Flag undisclosed interests that could bias design, analysis or
   reporting. Disclosure is a baseline, not an admission.
 - **AI and synthetic data.** Material use in generating data, analysis or drafting is
-  disclosed. Synthetic data is labelled. Presenting it as primary observation is
+  disclosed. Synthetic data is labeled. Presenting it as primary observation is
   fabrication.
 - **Animal subjects.** A separate regime of oversight and reporting.
 
@@ -177,7 +177,7 @@ Risk, High-Impact Yield. Calibrate to evidence, not courtesy.
 - **Epistemological Novelty:** High (paradigm disruption), Medium (a meaningful increment)
   or Low (confirmation or filling), with a one-line justification.
 - **Methodological Friction and Risk:** the critical bottlenecks, such as prohibitively
-  expensive longitudinal data, severe ethical or oversight friction, unproven modelling,
+  expensive longitudinal data, severe ethical or oversight friction, unproven modeling,
   inaccessible proprietary corpora, unresolved construct validity, or exposure to the
   replication crisis.
 - **High-Impact Yield:** whether theoretical contribution or practical utility dominates,

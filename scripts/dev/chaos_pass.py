@@ -89,7 +89,7 @@ def _is_gate_verdict(envelope: dict[str, object] | None, code: int) -> bool:
     emits its own ``{"orchestrator": "conformity-gate", ...}`` report and exits
     0 (allow / pass-through) or 2 (block). Both are correct, non-crash
     responses; neither carries a ``hookSpecificOutput`` / ``systemMessage``
-    envelope, so the storm check recognises the verdict shape explicitly rather
+    envelope, so the storm check recognizes the verdict shape explicitly rather
     than mis-classifying a blocked write as a missing hook script.
     """
     return (

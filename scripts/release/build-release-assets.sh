@@ -19,7 +19,6 @@
 #   apothem-<VERSION>.tar.gz         sdist (copied from dist/; supply-chain evidence)
 #   apothem-<VERSION>-py3-none-any.whl wheel (copied from dist/; supply-chain evidence)
 #   sbom.cdx.json                    CycloneDX SBOM of the wheel and sdist (generate-sbom.sh)
-#   install.ps1                      Windows installer, when dist/install/ holds one
 #   SHA256SUMS                       sha256 manifest of every asset above
 #
 # sign-assets.sh then adds a Sigstore bundle, *.cosign.bundle, for each asset
@@ -86,11 +85,6 @@ cp "${DIST_DIR}"/apothem-*-py3-none-any.whl "${ASSETS_DIR}/"
 # The SBOM reads the wheel and sdist copied above, so it comes after them.
 if [[ -f "${REPO_ROOT}/scripts/release/generate-sbom.sh" ]]; then
     bash "${REPO_ROOT}/scripts/release/generate-sbom.sh" "${ASSETS_DIR}/sbom.cdx.json" "${ASSETS_DIR}"
-fi
-
-# The Windows installer, so the release page offers it as a download.
-if [[ -f "${REPO_ROOT}/dist/install/install.ps1" ]]; then
-    cp "${REPO_ROOT}/dist/install/install.ps1" "${ASSETS_DIR}/install.ps1"
 fi
 
 # The manifest comes last, because it covers every file above. The hasher is

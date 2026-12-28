@@ -30,7 +30,7 @@ export const docs = defineDocs({
 
 /**
  * Code blocks use Fumadocs' default themes, named because the option type requires
- * them, with the colours that fail WCAG 1.4.3 contrast replaced (see
+ * them, with the colors that fail WCAG 1.4.3 contrast replaced (see
  * `lib/code-theme.mjs`). The options merge over Fumadocs' defaults.
  */
 export default defineConfig({

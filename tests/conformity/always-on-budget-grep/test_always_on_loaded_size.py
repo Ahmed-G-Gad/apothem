@@ -77,7 +77,7 @@ def test_finding_reports_loaded_size_including_excluded_regions(tmp_path: Path) 
     assert finding.substantive_words < finding.loaded_words
 
 
-def test_budget_unit_is_named_words_and_threshold_is_unchanged(tmp_path: Path) -> None:
+def test_budget_unit_is_named_words(tmp_path: Path) -> None:
     rule = tmp_path / "probe.md"
     rule.write_text(_FRONTMATTER + _BODY, encoding="utf-8")
     result = _MOD.GrepResult(

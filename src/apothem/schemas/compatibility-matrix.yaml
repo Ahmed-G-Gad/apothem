@@ -100,7 +100,7 @@ harnesses:
       ~/.config/apothem/. Agents are rewritten as Grok Build subagents in
       <project>/.cursor/agents/ for the desktop app and <project>/.grok/agents/
       for the terminal app (project scope only). The sessionStart hook is
-      merged into the operator's own <project>/.cursor/hooks.json, which both
+      merged into the user's own <project>/.cursor/hooks.json, which both
       apps read, with the scripts under
       <project>/.apothem/support/grok-build/hooks/; the file names this
       machine's interpreter and is usually committed, and the desktop app also
@@ -171,9 +171,7 @@ harnesses:
     notes: >-
       User instructions via ~/.gemini/GEMINI.md plus the Apothem Antigravity
       CLI plugin under ~/.gemini/config/plugins/apothem/. The shared
-      GEMINI.md anchor with gemini-cli is intentional; prior
-      ~/.gemini/antigravity-cli/plugins/apothem/, ~/.gemini/antigravity/ and
-      ~/.antigravity/profile.yaml targets are retired.
+      GEMINI.md anchor with gemini-cli is intentional.
 
   - name: open-claw
     display: Open-Claw
@@ -189,7 +187,7 @@ harnesses:
       Native config via ~/.openclaw/openclaw.json. Apothem lists its support
       skills directory (~/.openclaw/.apothem/support/skills) under
       skills.load.extraDirs; agents.defaults.skills is a name allowlist the
-      operator owns, so Apothem authors no key there.
+      user owns, so Apothem authors no key there.
       Prior target ~/.open-claw/config.yaml used the wrong directory name and
       extension.
 
@@ -210,8 +208,6 @@ harnesses:
       under skills.external_dirs and its apothem-disciplines skill under
       skills.auto_load, so Hermes loads it in every session; skills.config holds per-skill settings and
       stays operator-owned.
-      Prior targets ~/.hermes/cli-config.yaml and ~/.hermes/profile.yaml used
-      retired filenames.
 
   - name: qwen-code
     display: Qwen Code
@@ -283,7 +279,7 @@ harnesses:
       servers) are operator-owned. Hooks (SessionStart and PostToolUse) are
       registered in the uncommitted <project>/.codebuddy/settings.local.json,
       with the scripts under <project>/.apothem/support/hooks/; CodeBuddy
-      asks the operator to restart and review them in /hooks. Skills and commands (as skills) go to the user-level
+      asks the user to restart and review them in /hooks. Skills and commands (as skills) go to the user-level
       ~/.codebuddy/skills/, and the rules and templates corpus to
       ~/.config/apothem/. Agents are rewritten as CodeBuddy subagents in
       <project>/.codebuddy/agents/.
@@ -383,7 +379,7 @@ harnesses:
       <project>/.apothem/providers/glm.toml recording the Anthropic-compatible
       (https://api.z.ai/api/anthropic) and OpenAI-compatible
       (https://api.z.ai/api/coding/paas/v4) backend base URLs, an auth-token
-      placeholder, and operator-configurable model-mapping placeholders. A
+      placeholder, and user-configurable model-mapping placeholders. A
       model backend exposes no coding-agent cohort, so every capability is
       unsupported.
 

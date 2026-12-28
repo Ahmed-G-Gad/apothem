@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Yang disiapkan Apothem untuk Claude Code: plugin dengan skill dan agen pembantunya, aturan, hook, izin, dan baris status, tempat masing-masing, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "a8436a5a587b009c"
+sourceHash: "5d505be6f4300494"
 ---
 
 Claude Code milik Anthropic mendapat set lengkap Apothem: skill, agen pembantu, dan gaya
@@ -52,10 +52,7 @@ plugin dimuat, dan sebuah hook Apothem bisa berjalan dua kali. Untuk mematikan y
   `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` di `settings.json` Anda sendiri.
 - **Hook memulai Python dengan `-E -s`,** sehingga `PYTHONPATH`, variabel `PYTHON*` lainnya,
   dan site-packages pengguna Anda tidak pernah dimuat ke dalamnya.
-- **Berkas milik Anda tetap,** termasuk `commands/` dan `hooks/`. Skill, agen pembantu, dan
-  gaya keluaran yang disalin rilis sebelumnya ke `~/.claude/skills/`, `agents/`, dan
-  `output-styles/` dicadangkan lalu dibuang bila catatan instalasi menunjukkan Apothem
-  yang menulisnya. Yang sudah Anda ubah tetap, dengan peringatan.
+- **Berkas milik Anda tetap,** termasuk `commands/` dan `hooks/`.
 - **Alat lain membaca `CLAUDE.md` ini,** jadi mereka juga melihat blok itu. Aplikasi terminal Grok
   Build juga memuat seluruh isi setiap berkas di `~/.claude/rules/`, kecuali Anda
   [mematikannya](/docs/harnesses/grok-build#together-with-claude-code). Instalasi menyebut nama
@@ -114,12 +111,6 @@ Anda sudah terisi:
 - [Jeda pemakaian](/docs/reference/hooks#usage-pause) membutuhkan baris status ini.
 - Path Python tidak diberi tanda kutip. Jika path Anda mengandung spasi, instalasi menulis
   bentuk pendek Windows-nya bila drive tersebut punya.
-- Jika Anda menyalin perintah dari rilis sebelumnya, tambahkan sendiri `-E -s` setelah
-  interpreter. Tidak ada pembaruan yang mengubah `statusLine`.
-- Rilis sebelumnya menyimpan skrip di `~/.claude/statuslines/`. Pembaruan membuang
-  salinan yang tidak diubah setelah `statusLine` Anda tidak lagi memakainya, dan menyebut setiap salinan yang
-  dipertahankan. Pembaruan hanya memeriksa `~/.claude/settings.json`: ubah sendiri path di
-  berkas pengaturan proyek, lokal, atau terkelola mana pun.
 
 ## Aturan
 
@@ -162,14 +153,13 @@ kunci yang namanya diubah oleh instalasi.
 ### Nama yang sudah dipakai Claude Code
 
 Claude Code punya `/plan` (mode rencana) dan `/goal` sendiri. Milik Apothem adalah
-`/apothem:plan` dan `/apothem:goal`, sehingga keduanya berfungsi dan tidak saling menggantikan.
-Tahap perencanaan juga memakai awalan itu: `/apothem:plan-spec`, bukan `/plan-spec` seperti
-pada rilis sebelumnya.
+`/apothem:plan` dan `/apothem:goal`, sehingga keduanya berfungsi dan tidak saling
+menggantikan. Tahap perencanaan juga memakai awalan itu: `/apothem:plan-spec`, bukan
+`/plan-spec`.
 
 Skill di `~/.claude/skills/` memang
 [mengganti skill bawaan yang namanya sama](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
-Apothem tidak menulis apa pun di sana, dan pembaruan membuang `plan`, `goal`, dan
-`code-review` yang ditaruh rilis sebelumnya di sana, selama tidak diubah.
+Apothem tidak menulis apa pun di sana.
 
 ### Skill perintah dan berkas referensi
 
@@ -261,23 +251,6 @@ Untuk Claude Code:
   atau ubah di dalamnya, dan membuang `apothem-local`. Jika Claude Code masih mencantumkannya dan
   tidak ada perintah `claude` untuk dijalankan, sebuah peringatan memberikan perintahnya.
   `apothem rollback` melakukan hal yang sama bila tidak menyisakan plugin Apothem yang aktif.
-
-### Memulihkan berkas yang dibuang rilis sebelumnya
-
-Beberapa rilis sebelumnya membuang seluruh folder dari `~/.claude/` pada setiap instalasi dan
-pembaruan, seperti `commands/`, `hooks/`, `scripts/`, dan `templates/`, beserta berkas Anda
-di dalamnya.
-[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut
-rilis-rilis itu. Setiap folder lebih dulu disalin ke
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. Rilis ini tidak pernah
-menghapus salinan seperti itu, tetapi rilis lama mungkin sudah menghapusnya.
-
-1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
-2. Salin berkas yang Anda perlukan dari sana ke `~/.claude/` secara manual.
-3. Jalankan `apothem update --harness claude-code`.
-
-Jangan pakai `apothem rollback --install-id` untuk ini. Perintah itu membatalkan seluruh instalasi
-terdahulu, termasuk `settings.json` dan `CLAUDE.md`.
 
 ## Pengaturan
 

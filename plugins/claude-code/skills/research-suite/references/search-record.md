@@ -111,7 +111,7 @@ source to a study id.
 - **Judge a link from the reports' own statements.** A registry number, a named cohort or dataset, a stated parent study, or an identical sample description. Topical similarity is not a link. A link that cannot be settled is `possible-link` and counts as one study until it is settled.
 - **Count studies.** Inclusion counts, corroboration, pooled or effect-size synthesis, and certainty ratings count studies, not reports.
 - **Check for shared participants before any pooled synthesis.** Reports whose samples overlap contribute once. Record which report supplies the data for each outcome and list the others as supporting reports.
-- **Mark shared data across studies.** Two studies that analyse one collected sample (a cohort, a registry extract, a single data collection) carry a `shared-data` link and do not count as independent of each other. A public benchmark that separate groups each evaluate on their own is a shared resource, not a shared sample: those evaluations are independent runs, and a claim about generalization beyond the benchmark gains nothing from repeating it.
+- **Mark shared data across studies.** Two studies that analyze one collected sample (a cohort, a registry extract, a single data collection) carry a `shared-data` link and do not count as independent of each other. A public benchmark that separate groups each evaluate on their own is a shared resource, not a shared sample: those evaluations are independent runs, and a claim about generalization beyond the benchmark gains nothing from repeating it.
 
 ## 8. Flow counts
 

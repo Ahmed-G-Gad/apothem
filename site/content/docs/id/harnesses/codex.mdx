@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Yang disiapkan Apothem untuk OpenAI Codex: instruksi, hook, agen, dan skill bersama, tempat masing-masing, cara memperlebar daftar skill, dan apa yang bisa membuat berkas tidak dimuat."
 machineTranslated: true
-sourceHash: "d5e9c655efdd3017"
+sourceHash: "2388962e962190dc"
 ---
 
 Codex milik OpenAI mendapat blok instruksi, hook, agen dalam format TOML-nya sendiri, dan
@@ -156,26 +156,8 @@ Anda juga bisa menambahkan plugin Codex dari marketplace repositori
 [Bagian bersama](/docs/harnesses#check-update-and-uninstall) mencakup ketiganya. Untuk
 Codex:
 
-- **Pembaruan pertama dari rilis lama** mungkin menulis ulang folder skill ke bentuk yang dipakai bersama semua
-  instalasi. Folder itu dicadangkan lebih dulu, dan `apothem rollback --harness codex` memulihkannya.
 - **Pencopotan juga mengambil skill dari alat lain,** kecuali instalasi Apothem lain
   memakainya.
-- **Dengan `CODEX_HOME` kustom,** rilis sebelumnya menulis salinan di samping folder itu, di
-  `.agents/skills/` dan `.config/apothem/`. Tidak ada pencopotan yang membuangnya. Hapus secara manual.
-
-### Memulihkan berkas `.rules`
-
-Rilis sebelumnya membuang seluruh `~/.codex/rules/`, termasuk berkas `.rules` Anda, pada setiap
-instalasi dan pembaruan.
-[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut rilis-rilis itu.
-Masing-masing lebih dulu menyalin folder ke `~/.apothem/backups/<timestamp>/codex/.codex/rules/`. Rilis
-ini tidak pernah menghapus salinan seperti itu, tetapi rilis lama mungkin sudah menghapusnya.
-
-1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
-2. Salin berkas `.rules` dari sana kembali ke `~/.codex/rules/` secara manual.
-3. Jalankan `apothem update --harness codex`.
-
-Jangan pakai `apothem rollback --install-id` untuk ini. Perintah itu membatalkan seluruh instalasi terdahulu.
 
 Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
 [gerbang konformitas](/docs/harnesses#conformity-gate) dan

@@ -66,7 +66,7 @@ data, on top of STROBE), GRIPP2 (patient and public involvement), and SAMPL
 
 ## Extensions for Artificial Intelligence
 
-When a health or clinical study centres on a learned model, an extension applies on
+When a health or clinical study centers on a learned model, an extension applies on
 top of the base standard. A base and its extension carry separate versions.
 
 | Extension | Applies to | Status when checked |
@@ -85,7 +85,7 @@ intervention that contains a model, and no aligned extension was found on the da
 above. Apply the 2020 extension items beside the current base until one is
 published. Those editions also carry no item on the use of such tools in the
 study's own conduct or writing, so that disclosure rests on journal policy and the
-authors. Raise it when a design uses a model to generate data, analyse data, or draft
+authors. Raise it when a design uses a model to generate data, analyze data, or draft
 text.
 
 ## Standard by Study Type
@@ -119,7 +119,7 @@ exists.
 
 - **Trials (CONSORT 2025).** Registration; eligibility, interventions and outcomes;
   the sample-size rationale; sequence generation and concealment; masking;
-  participant flow; numbers analysed by group; effects with uncertainty; harms;
+  participant flow; numbers analyzed by group; effects with uncertainty; harms;
   deviations. A model-based intervention adds intended use and its place in the care
   pathway, input handling, human interaction, error analysis, and the algorithm
   version. Missing concealment or unclear attrition [MAJOR]; an unregistered trial or
@@ -164,11 +164,11 @@ exists.
   on this in January 2026. Nonexistent references, content that does not match the
   data, image artifacts and leftover chatbot text are signals for the editor, never a
   finding alone. Never accuse from style.
-- **Visuals and tables.** Captions that stand alone; units and denominators; labelled
+- **Visuals and tables.** Captions that stand alone; units and denominators; labeled
   axes and uncertainty; group sizes; no unjustified truncation or distortion. The full
   floor is in [`figure-integrity.md`](figure-integrity.md).
 - **References.** Claims trace to sources that support them; retracted work is not
-  cited as sound; preprints are labelled; identifiers and versions are right; no
+  cited as sound; preprints are labeled; identifiers and versions are right; no
   predatory outlet anchors a claim; self-citation is proportionate.
 - **Title and abstract.** Lower the compliance rating for causality with no
   identification, impact claims with no outcome evidence, a missing sample size or
@@ -212,12 +212,12 @@ transfer.
 
 PubMed (biomedical), the EQUATOR Network (guidelines), OpenAlex and Crossref (all
 fields), Web of Science and Scopus (subscription), Dimensions (part free), and
-preprint servers, whose content is not peer reviewed and is labelled so. Repositories
+preprint servers, whose content is not peer reviewed and is labeled so. Repositories
 include OSF, Zenodo, Dryad, Figshare and Software Heritage; check the record itself
 when a paper names one.
 
 Open practice is calibrated to the researcher's stage and the venue: preregistration,
-registered reports, shared data and code with a clear licence, and the reporting
+registered reports, shared data and code with a clear license, and the reporting
 standard followed from the protocol on, not added at write-up.
 
 ## Currentness
@@ -229,7 +229,7 @@ venue's page on [date]." When it was not: "I cannot confirm the current version;
 comments below use general expectations." Never infer a venue's rules from memory when
 a current source is needed: its aims and scope, article type, length limits, required
 checklists, data, code and tool policies, ethics and conflict rules, anonymization,
-artifact rules, review criteria and licences.
+artifact rules, review criteria and licenses.
 
 ## Bindings
 

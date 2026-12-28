@@ -29,7 +29,7 @@ the section the review needs.
 | Code or data description | Reproducibility posture | Whether the code runs, unless it was run |
 | Prior reviews | The reviewers' logic | The truth of their claims without the manuscript |
 | Rebuttal or revision | Adequacy of the response | Whether a change is real, without the diff |
-| Dataset or benchmark card | Documentation, licence, leakage, validity | Performance claims with no experiments |
+| Dataset or benchmark card | Documentation, license, leakage, validity | Performance claims with no experiments |
 
 When live checks were not made, say so narrowly: "I did not independently verify venue
 policy, retraction status, or current SOTA claims; the review is based only on the
@@ -89,7 +89,7 @@ row that fits.
 The bar rises in this order: technical correctness, methodological soundness,
 inferential warrant (claims exactly supported by design, measurement, and analysis),
 contribution magnitude, and value to the scientific record. Correctness is necessary
-and never sufficient for a favourable Tier-1 verdict.
+and never sufficient for a favorable Tier-1 verdict.
 
 | Ceiling | Definition | Tier-1 implication |
 | --- | --- | --- |

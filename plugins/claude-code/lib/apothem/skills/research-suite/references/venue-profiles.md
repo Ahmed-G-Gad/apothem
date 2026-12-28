@@ -27,7 +27,7 @@ form names its own criteria or weights, those replace the row; when the user
 or the discipline profile sets weights, those replace the row; and the
 report header records which layer the weights came from (venue form, user,
 or generic shape). Apothem authored the
-six below; none of them quotes, summarises, or approximates the published
+six below; none of them quotes, summarizes, or approximates the published
 criteria of any conference, journal, society, or publisher.
 
 - A review MUST NOT write "the venue requires" on the strength of a profile.
@@ -83,7 +83,7 @@ weight of 0 marks the axis not applicable; the report names the reason.
 - **Checklist.** The workload and datasets are described and representative.
   Baselines are the deployed or best-known systems, configured as their own
   documentation recommends. Hardware, software versions, and configuration are
-  listed. Tail behaviour and variance appear beside means. Overheads and
+  listed. Tail behavior and variance appear beside means. Overheads and
   failure cases are reported. The artifact is available, or the reason it is
   not is stated.
 - **Severity notes.** A speed-up measured on a workload the new system was
@@ -97,7 +97,7 @@ weight of 0 marks the axis not applicable; the report names the reason.
 - **Checklist.** Each theorem states its assumptions exactly. Each proof is
   complete, or the gap is named. A matching lower bound or the reason for its
   absence is given. The gap to known results is quantified. Sanity limits and
-  special cases are checked. Numerical experiments are labelled as
+  special cases are checked. Numerical experiments are labeled as
   illustration, not evidence.
 - **Severity notes.** A gap in the proof of the main theorem is HIGH. Unclear
   notation is MEDIUM. The statistical-review axis stays at weight 0 unless the
@@ -109,7 +109,7 @@ weight of 0 marks the axis not applicable; the report names the reason.
 - **Bar.** The conclusions follow from the data and methods, the methods are
   reported well enough to repeat, and the claims are scoped to the evidence.
 - **Checklist.** The design fits the question. Pre-specified and exploratory
-  analyses are labelled. Effect sizes carry intervals. Multiplicity is handled.
+  analyses are labeled. Effect sizes carry intervals. Multiplicity is handled.
   Alternative explanations and limitations are discussed. Data and code
   availability are stated. The field's reporting checklist is completed where
   one exists. Each experimental image carries a processing statement: the
@@ -122,7 +122,7 @@ weight of 0 marks the axis not applicable; the report names the reason.
 
 ### `participant-research-journal`
 
-- **Fits.** Health, clinical, behavioural, and other human-participant
+- **Fits.** Health, clinical, behavioral, and other human-participant
   research.
 - **Bar.** Participants are protected, the design and reporting meet the
   field's reporting guideline, and the conclusions stay in proportion to the
@@ -144,7 +144,7 @@ weight of 0 marks the axis not applicable; the report names the reason.
 - **Bar.** The idea is clear and worth discussing, the evidence shown is sound
   as far as it goes, and the claims stop where the evidence stops.
 - **Checklist.** Each claim is scoped to what the paper shows. Preliminary
-  evidence is labelled preliminary. The next step is stated.
+  evidence is labeled preliminary. The next step is stated.
 - **Severity notes.** An incomplete evaluation (few baselines, no ablation) is
   MEDIUM or LOW when the claims are scoped to match. An unsupported or wrong
   claim is HIGH at every venue shape.
@@ -226,7 +226,7 @@ inside its band; a number never appears without the verdict beside it.
 | 1 to 6, 6 = strong accept, no neutral point | 1; 2 when the work is sound but below the bar | 3 | 4 | 5; 6 when no MEDIUM finding is open and two or more axes are `strong` |
 | 1 to 10, 10 = best | 1 to 2 when unsound; 3 when sound but below the bar | 4 when the core claim needs new evidence; 5 when it needs added analysis only | 6 with three or more MEDIUM findings open; 7 otherwise | 8; 9 when no MEDIUM finding is open and two or more axes are `strong`; 10 only when every axis is `strong` at confidence 4 or higher |
 
-- A coarse scale merges neighbouring verdicts. The report keeps the four-way
+- A coarse scale merges neighboring verdicts. The report keeps the four-way
   verdict beside the number so the merge does not hide the difference.
 - A neutral midpoint is used only for a `major-revision` that the review cannot
   settle at overall confidence 3 or lower. The report then names the finding

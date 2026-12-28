@@ -2,7 +2,7 @@
 title: "Desinstalação"
 description: "Remova o Apothem e limpe as configurações dos harnesses."
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 Remova primeiro a configuração de cada harness e depois o próprio Apothem.
@@ -30,7 +30,7 @@ Use a linha do [método com o qual você instalou](/docs/install#choose-a-channe
 | 1. Plugin do Claude Code | `/plugin uninstall apothem@apothem` dentro do Claude Code e depois `/plugin marketplace remove apothem` para retirar a listagem. |
 | 2. npx | Nada está instalado. `npm cache clean --force` limpa a cópia em cache. |
 | 3. Instalador por script | Execute o [script de desinstalação](#o-script-de-desinstalação). |
-| 4. Extensão da família VS Code | Execute **Apothem: Uninstall** pela paleta de comandos e depois `code --uninstall-extension ahmed-g-gad.apothem-vscode` (`ahmed-g-gad.apothem` para uma cópia de um `apothem.vsix` anterior), ou remova-a na visualização Extensions. Ela roda pelo npx, então a linha 2 limpa o cache dela. |
+| 4. Extensão da família VS Code | Execute **Apothem: Uninstall** pela paleta de comandos e depois `code --uninstall-extension ahmed-g-gad.apothem-vscode`, ou remova-a na visualização Extensions. Ela roda pelo npx, então a linha 2 limpa o cache dela. |
 | 5–7. Extensões e plugin de linha de comando | Use a ferramenta hospedeira: os comandos abaixo para os métodos 5 e 6 e o navegador de plugins para o 7. |
 | 8. Checkout | Apague o clone. |
 
@@ -77,8 +77,7 @@ apague `~/.apothem/`.
 - Arquivos que você adicionou ou editou na pasta de um harness e suas próprias
   entradas em um arquivo de configurações compartilhado, como regras de
   permissão, servidores MCP e hooks.
-- Planos em `<project>/.apothem/plans/` (ou em um `<project>/.plans/` mais
-  antigo).
+- Planos em `<project>/.apothem/plans/`.
 - As pastas `memory/`, `contexts/` e `learning/`, enquanto outro harness
   instalado no mesmo lugar as usar. Quando o último sai, elas são copiadas para
   `~/.apothem/backups/` e depois removidas.
@@ -102,9 +101,8 @@ Dois casos exigem um passo antes:
   [correção numerada](/docs/install/troubleshooting#follow-a-numbered-fix)
   indicada no aviso. Não apague o bloco do Apothem para manter linhas de marcação
   suas: a próxima desinstalação removeria as suas.
-- **A instalação não tem registro, ou foi feita por uma versão anterior.** Copie
-  qualquer arquivo listado que você editou, execute
-  `apothem update --harness <name>` e desinstale novamente.
+- **A instalação não tem registro.** Copie qualquer arquivo listado que você editou,
+  execute `apothem update --harness <name>` e desinstale novamente.
 
 [Uma desinstalação que não terminou](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
 explica cada mensagem e código de saída.

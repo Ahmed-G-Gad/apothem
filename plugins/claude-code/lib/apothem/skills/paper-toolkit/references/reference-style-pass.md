@@ -10,10 +10,10 @@ A `.bib` file, several `.bib` files, or a bibliography section in a draft. A dra
 
 | ID | Check | How it runs |
 |----|-------|-------------|
-| S1 | Duplicate entries | Two entries share a DOI or an arXiv identifier (a DOI of the form `10.48550/arXiv.<id>` is that arXiv identifier), or share a normalised title (lower-case, punctuation removed, whitespace collapsed) together with first-author surname and year. List the keys in each group. |
+| S1 | Duplicate entries | Two entries share a DOI or an arXiv identifier (a DOI of the form `10.48550/arXiv.<id>` is that arXiv identifier), or share a normalized title (lower-case, punctuation removed, whitespace collapsed) together with first-author surname and year. List the keys in each group. |
 | S2 | Preprint and published pairs | An entry is a preprint when its venue or note names an archive such as arXiv, SSRN, bioRxiv, or medRxiv, or when it has an `eprint` field and no journal or booktitle. Report a pair when another entry in the list, or a lookup, shows a published version of the same work. |
 | S3 | Missing fields | Compare each entry with the required fields for its type (table below). Report each blank field with its state: `missing`, `inapplicable`, or `unassigned` (definitions in `bibliography-entries.md`). With no record to consult, a blank field is `missing` unless the entry itself shows otherwise: an article number in place of pages makes pages `inapplicable`, and a note reading in press or online first makes volume, issue, and pages `unassigned`. |
-| S4 | Inconsistent form | Mixed full and abbreviated venue names, mixed author-name forms, title-case against sentence-case, hyphen against en dash in page ranges, a DOI written as a URL in some entries and bare in others, accented letters written as characters in some entries and as commands in others, key styles that differ across the list. The target form is the file's own consistent convention, else the normalised form in `bibliography-entries.md`. |
+| S4 | Inconsistent form | Mixed full and abbreviated venue names, mixed author-name forms, title-case against sentence-case, hyphen against en dash in page ranges, a DOI written as a URL in some entries and bare in others, accented letters written as characters in some entries and as commands in others, key styles that differ across the list. The target form is the file's own consistent convention, else the normalized form in `bibliography-entries.md`. |
 | S5 | Key collisions across files | With several `.bib` files: one key naming different works, or one work under several keys. |
 | S6 | Cited against listed | With a draft: keys cited in the text that have no entry, and entries never cited. |
 | S7 | Truncated author lists | An `author` or `editor` field that ends in `and others` or `et al`. Report the entry; with a lookup, say whether the record lists more names. The fix is the full list from the record; shortening to "et al." is the citation style's job at render time. |
@@ -26,16 +26,16 @@ Add one pattern-only check to S3: an identifier that is malformed by pattern (a 
 | Entry type | Required | Expected when available |
 |------------|----------|-------------------------|
 | article | author, title, journal, year | volume, issue or article number, pages, DOI, biomedical-index identifier (PMID or PMCID) when the work is indexed |
-| inproceedings | author, title, booktitle, year | pages or paper number, conference location, publisher or organisation, DOI |
+| inproceedings | author, title, booktitle, year | pages or paper number, conference location, publisher or organization, DOI |
 | incollection (chapter in an edited volume) | author, title, booktitle, editor, publisher, year | pages or chapter number, edition, DOI, ISBN |
 | book | author or editor, title, publisher, year | edition, ISBN |
 | thesis (`phdthesis` or `mastersthesis` in classic BibTeX) | author, title, school, year | type, URL |
 | techreport | author, title, institution, year | report number |
 | preprint (misc) | author, title, year, archive and identifier or URL | version |
-| dataset (misc) | author or organisation, title, year, repository or publisher, persistent identifier or URL | version, release date |
-| software (misc) | author or organisation, title, year, repository or publisher, persistent identifier or URL, version or commit hash | release date |
+| dataset (misc) | author or organization, title, year, repository or publisher, persistent identifier or URL | version, release date |
+| software (misc) | author or organization, title, year, repository or publisher, persistent identifier or URL, version or commit hash | release date |
 | unpublished | author, title, note giving the status | year, address of the holding copy |
-| web page | author or organisation, title, URL, access date | publication date |
+| web page | author or organization, title, URL, access date | publication date |
 
 A required field in state `missing` is a finding. An expected field in state `missing` is a note. `inapplicable` and `unassigned` are recorded and are never findings; an `unassigned` field is re-checked on the next pass.
 

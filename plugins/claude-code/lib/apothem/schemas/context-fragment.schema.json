@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://apothem.ahmedgad.com/schemas/context-fragment.schema.json",
   "title": "Apothem Context Fragment",
-  "description": "One named, injectable prompt or context fragment in the contexts surface. A fragment is dynamic injectable text the operator can enable or disable, with activation metadata describing when it applies. The shape is neutral: it carries no tool-specific or vendor-specific identifier, so the same fragment applies across any installation target.",
+  "description": "One named, injectable prompt or context fragment in the contexts surface. A fragment is dynamic injectable text the user can enable or disable, with activation metadata describing when it applies. The shape is neutral: it carries no tool-specific or vendor-specific identifier, so the same fragment applies across any installation target.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "name", "body", "enabled"],

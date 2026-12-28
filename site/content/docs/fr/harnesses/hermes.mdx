@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Ce qu'Apothem met en place pour Hermes : des skills, des disciplines de travail et des serveurs MCP, le dossier d'installation sur chaque système, les règles qui l'atteignent, et ce qu'une mise à jour supprime."
 machineTranslated: true
-sourceHash: "171cde7792c8ba10"
+sourceHash: "18504b99309502dd"
 ---
 
 Hermes, de Nous Research, reçoit les skills d'Apothem, les serveurs MCP de votre profil et un
@@ -37,33 +37,8 @@ Sur cette page, `~/.hermes/` désigne le dossier en usage.
 - **Un chemin situé dans votre dossier personnel qu'un lien fait sortir de celui-ci** arrête
   l'installation, la désinstallation et le retour en arrière. Pour utiliser un dossier hors de
   votre dossier personnel, donnez son propre chemin.
-- **Une installation dans un autre dossier reste,** sauf dans le cas Windows ci-dessous. Pour en
-  supprimer une, lancez la désinstallation avec `HERMES_HOME` réglé sur ce dossier.
-
-### Une ancienne installation dans `~/.hermes` sous Windows
-
-Sous Windows avec `HERMES_HOME` non définie, Hermes ne lit pas `~/.hermes`. Si le relevé
-d'installation y montre une installation d'Apothem, l'installation ou la mise à jour suivante
-regarde ce que le dossier contient d'autre.
-
-**Seulement les fichiers d'Apothem et son dossier de données :** elle copie les fichiers de
-mémoire, de contextes et d'apprentissage dans le nouveau dossier de données et supprime
-l'ancienne installation, avec une sauvegarde. Les plans ne sont pas déplacés ; un message nomme
-leur dossier. Si un fichier ne peut pas être copié, ou si le nouveau dossier en a un différent
-de même nom, l'ancienne installation reste, un avertissement nomme le fichier et la mise à jour
-suivante réessaie.
-
-**Autre chose,** comme `.env`, `sessions/`, `logs/`, ou un `config.yaml` avec vos paramètres ou
-commentaires : l'ancienne installation reste et un avertissement nomme ce qui a été trouvé,
-parce qu'Hermes peut être démarré avec un `HERMES_HOME` qu'Apothem ne peut pas voir. Alors :
-
-- Si Hermes utilise `~/.hermes`, réglez `HERMES_HOME` sur ce dossier là où vous exécutez aussi
-  Apothem, puis relancez la mise à jour.
-- Sinon, déplacez ces fichiers hors du dossier et relancez la mise à jour.
-
-Une désinstallation supprime l'ancienne installation ainsi que l'actuelle et conserve tous les
-fichiers qu'Apothem n'a pas écrits. Sa question ne nomme que le dossier actuel ; un
-avertissement à la fin nomme `~/.hermes`.
+- **Une installation dans un autre dossier reste.** Pour en supprimer une, lancez la
+  désinstallation avec `HERMES_HOME` réglé sur ce dossier.
 
 ## Ce qui est écrit
 
@@ -138,12 +113,6 @@ Hermes les lit dans `mcp_servers`
 ([MCP](https://hermesagent.com/docs/user-guide/features/mcp), lu le 2026-12-22). Un serveur
 distant est écrit avec son `url`, et avec `transport: sse` si votre profil le dit.
 
-Des versions antérieures d'Apothem les écrivaient sous `auxiliary.mcp`, qu'Hermes utilise pour
-autre chose. Une mise à jour ou une désinstallation supprime ce bloc s'il correspond encore à ce
-qu'une telle version écrirait d'après votre profil actuel. Il reste si vous l'avez modifié, si
-les serveurs de votre profil ont changé ou s'il n'y a pas de profil lisible. Le reste de
-`auxiliary` reste toujours.
-
 ### Commentaires dans `config.yaml`
 
 Apothem ne peut pas réécrire le fichier sans perdre ses commentaires. Si le vôtre en a :
@@ -210,20 +179,8 @@ d'Hermes lancée avec `--project` nomme un tel fichier et l'installation qui l'a
   aucun des skills. Une mise à jour rajoute les deux entrées.
 - **La désinstallation** retire uniquement les serveurs et les deux entrées que son installation
   a consignés.
-- **`apothem rollback`** conserve les dossiers de mémoire, de contextes et d'apprentissage qui
-  contiennent des entrées à vous, déplacées comprises, et indique lesquels.
-
-### Récupérer les fichiers supprimés par une version antérieure
-
-Des versions antérieures supprimaient `~/.hermes/cli-config.yaml` et `~/.hermes/profile.yaml` à
-chaque installation et mise à jour. Cette version laisse les deux tels quels. Des copies étaient
-d'abord enregistrées sous `~/.apothem/backups/<timestamp>/hermes/`.
-
-1. Copiez `~/.apothem/backups/` ailleurs avant de relancer Apothem.
-2. Recopiez à la main les fichiers de là vers `~/.hermes/`.
-
-Le [journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-nomme les versions concernées.
+- **`apothem rollback`** conserve les dossiers de mémoire, de contextes et
+  d'apprentissage qui contiennent des entrées à vous et indique lesquels.
 
 ## Problèmes et solutions
 

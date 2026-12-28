@@ -258,7 +258,7 @@ def _drop_read_only_claim(description: str) -> str:
     """Return *description* without its read-only capability claim.
 
     Used where the harness has no verified native restriction to back the
-    claim. Behavioural statements ("never fixes") stay; only the read-only
+    claim. Behavioral statements ("never fixes") stay; only the read-only
     label goes, with the following word re-capitalised where it starts a
     sentence.
     """

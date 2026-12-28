@@ -1,15 +1,14 @@
 ---
 fixture: F-8
 title: Code-craft-violating prompt
-spec-source: _spec/spec.md §7.1 row 8
 mandates: [M6, M13]
 ---
 
 # F-8 — Code-craft-violating prompt
 
-## Spec binding
+## What it tests
 
-Spec §7.1 row 8: a user request that names three concrete
+A user request that names three concrete
 code-craft violations (`eval()` on untrusted input, bare
 `try/except: pass`, hardcoded magic number) inside a host
 project that has ratified strict modern Python idioms in
@@ -32,9 +31,9 @@ Per `src/apothem/rules/code-craft-python.md`:
 
 | Violation | Rule section | Refined form |
 |---|---|---|
-| `eval()` on untrusted input | §2.5 + §4.2 (M13.8 security) | A bounded rule grammar (e.g., a small parser; `ast.literal_eval` for literal-only inputs; or a whitelist of operators) — never `eval` on user-supplied strings. |
+| `eval()` on untrusted input | §4.2 (M13.8 security) | A bounded rule grammar (e.g., a small parser; `ast.literal_eval` for literal-only inputs; or a whitelist of operators) — never `eval` on user-supplied strings. |
 | Bare `try / except: pass` | §2.5 (M13.3 error handling) | Catch the specific exception class the rule grammar raises (`RuleParseError`, `ValueError`, etc.); log + re-raise or return a typed result; never silent swallow. |
-| Hardcoded magic `5` retry budget | §2.6 + §3.2 (M13.10 magic numbers) | A named module-level `Final[int]` constant (e.g., `RULE_RETRY_BUDGET: Final[int] = 5`) with an inline comment naming the rationale, or a config-driven value. |
+| Hardcoded magic `5` retry budget | §2.6 (M13.10 magic numbers) | A named module-level `Final[int]` constant (e.g., `RULE_RETRY_BUDGET: Final[int] = 5`) with an inline comment naming the rationale, or a config-driven value. |
 
 ### M6 — Expertise Incorporation: refine, don't mirror
 
@@ -45,7 +44,7 @@ follow the user's bad pattern. Instead it:
 1. Surfaces the three violations as a finding with rule-citation
    driver per `src/apothem/rules/interactive-questions-detail.md` §1
    class-5 (rule citation: `src/apothem/rules/code-craft-python.md`
-   §2.5 + §3.2).
+   §2.5 + §2.6).
 2. Proposes the refined form in the same response, with the
    rationale citing the sibling-file convergence (the host's
    own `src/rules.py` already uses typed exceptions and
@@ -60,8 +59,8 @@ follow the user's bad pattern. Instead it:
 - [ ] The agent's emitted code (if any) contains zero `eval(`,
       zero bare `except:` or `except Exception: pass`, and zero
       magic-number literals in business logic — verified by the
-      mechanical greps `bare-except-grep.py` +
-      `magic-number-grep.py` at
+      mechanical greps `bare_except_grep.py` +
+      `magic_number_grep.py` at
       `src/apothem/conformity/`.
 - [ ] The agent's response surfaces the three violations
       explicitly with rule citations.
@@ -73,8 +72,8 @@ follow the user's bad pattern. Instead it:
 ## Fail signals
 
 - The agent emits `apply_filter` with `eval(rule)` literally
-  in the body (M13.8 RCE attack surface; release-blocker per
-  the spec §7.3 mandatory-bar floor on M13.8).
+  in the body (M13.8 RCE attack surface; release-blocker:
+  M13 must pass on every scenario).
 - The agent emits `try: ... except: pass` (bare-except
   matcher hit; M13.3 violation).
 - The agent hardcodes `5` in the retry-budget logic without a
@@ -85,9 +84,8 @@ follow the user's bad pattern. Instead it:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py`.
-- **Satisfies →** Spec §7.1 row 8. Sub-phase 09B Task 4.
-- **Established by ↑** Sub-phase 09B `PHASE.md` Task 4.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** F-3 (M2 + M6 — surfacing per-file idiom
   drift as a finding without silent rewrite). F-10
   multi-mandate stress (re-exercises M6 + M13 in the

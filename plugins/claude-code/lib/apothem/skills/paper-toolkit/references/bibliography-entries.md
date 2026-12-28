@@ -1,6 +1,6 @@
 # Bibliography entries from identifiers
 
-Detail for `entries` mode of `skills/paper-toolkit/SKILL.md`. The mode turns a list of identifiers into reference entries in one normalised form, each field copied from an opened record. It operationalizes R4 (every citation resolves to a real source, permalinked, DOI-stamped, or commit-pinned) and, when an entry cites the study's own deposited data or code, the persistent identifiers of R8, from `skills/research-suite/references/rigor-mandates.md`; it adds no mandate. An entry states that a record was opened. Whether the work supports a sentence in the draft is for `agents/citation-auditor.md`.
+Detail for `entries` mode of `skills/paper-toolkit/SKILL.md`. The mode turns a list of identifiers into reference entries in one normalized form, each field copied from an opened record. It operationalizes R4 (every citation resolves to a real source, permalinked, DOI-stamped, or commit-pinned) and, when an entry cites the study's own deposited data or code, the persistent identifiers of R8, from `skills/research-suite/references/rigor-mandates.md`; it adds no mandate. An entry states that a record was opened. Whether the work supports a sentence in the draft is for `agents/citation-auditor.md`.
 
 ## Inputs
 
@@ -49,12 +49,12 @@ A blank field is in one of three states, and the report states which.
 | inapplicable | The work's form has no such field, for example pages when the article is identified by an article number. | Stays blank. Recorded; never a finding. |
 | unassigned | The work exists and the field will be assigned later, such as the volume, issue, and pages of an accepted or online-first article. | Stays blank. Recorded with the date of the record, and re-checked on the next pass. |
 
-## Normalised form
+## Normalized form
 
 This is the target form that check S4 measures a file against. An existing file's own convention wins wherever it is consistent.
 
-- **Key:** the first author's surname, or the organisation name, or the first editor, or the first title word when the work has none of these; folded to lower-case ASCII with spaces and punctuation removed (an element that folds to nothing is skipped in favour of the next); then the four-digit year, left out when the record gives none; then the first title word that is not an article, preposition, or conjunction. On a collision with a different work, in the file or in this batch, the new entry takes `b`, `c`, and so on in order of production. An existing entry keeps its key; no key already in use is rewritten unasked.
-- **Names:** `Surname, Given`, joined by `and`. A suffix goes between (`Surname, Jr., Given`); particles stay with the surname. An organisation is one name inside its own brace pair so it is never split. Given names stay as the record gives them, initials or full; an initial is never expanded from memory.
+- **Key:** the first author's surname, or the organization name, or the first editor, or the first title word when the work has none of these; folded to lower-case ASCII with spaces and punctuation removed (an element that folds to nothing is skipped in favor of the next); then the four-digit year, left out when the record gives none; then the first title word that is not an article, preposition, or conjunction. On a collision with a different work, in the file or in this batch, the new entry takes `b`, `c`, and so on in order of production. An existing entry keeps its key; no key already in use is rewritten unasked.
+- **Names:** `Surname, Given`, joined by `and`. A suffix goes between (`Surname, Jr., Given`); particles stay with the surname. An organization is one name inside its own brace pair so it is never split. Given names stay as the record gives them, initials or full; an initial is never expanded from memory.
 - **Author list:** complete and in record order. No `others` and no `et al`; shortening to "et al." is the citation style's job when the list is rendered. When the record itself is cut short, store what it lists and flag `author list truncated in record`.
 - **Title:** as the record gives it, with braces around words whose capitals MUST survive a change of case (proper nouns, acronyms, chemical formulae, species names). The case convention is the file's.
 - **Venue:** the record's full name, unless the file consistently abbreviates; abbreviations come from a list the user names, not from memory. One policy per file.

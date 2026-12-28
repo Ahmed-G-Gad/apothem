@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Was Apothem für Hermes einrichtet: Skills, Arbeitsgrundsätze und MCP-Server, den Installationsordner auf jedem System, welche Regeln ihn erreichen und was eine Aktualisierung entfernt."
 machineTranslated: true
-sourceHash: "171cde7792c8ba10"
+sourceHash: "18504b99309502dd"
 ---
 
 Hermes von Nous Research erhält Apothems Skills, die MCP-Server Ihres Profils und einen kurzen
@@ -34,30 +34,8 @@ Auf dieser Seite bedeutet `~/.hermes/` den verwendeten Ordner.
   ein Ordner darüber oder ein ganzes Laufwerk ist. `verify` und `uninstall` funktionieren dort weiterhin.
 - **Ein Pfad innerhalb Ihres Home-Verzeichnisses, aus dem ein Link hinausführt,** bricht Installation, Deinstallation
   und Rollback ab. Um einen Ordner außerhalb Ihres Home-Verzeichnisses zu verwenden, geben Sie seinen eigenen Pfad an.
-- **Eine Installation in einem anderen Ordner bleibt,** außer im Windows-Fall unten. Um eine zu entfernen, führen Sie
+- **Eine Installation in einem anderen Ordner bleibt.** Um eine zu entfernen, führen Sie
   die Deinstallation mit `HERMES_HOME` auf diesen Ordner gesetzt aus.
-
-### Eine alte Installation in `~/.hermes` unter Windows
-
-Unter Windows liest Hermes ohne gesetztes `HERMES_HOME` nicht `~/.hermes`. Zeigt das Installationsprotokoll
-dort eine Apothem-Installation, sieht die nächste Installation oder Aktualisierung nach, was sonst noch darin liegt.
-
-**Nur Apothems Dateien und sein Datenordner:** Sie kopiert die Speicher-, Kontext- und Lerndateien in den neuen Datenordner
-und entfernt die alte Installation, mit einer Sicherung. Pläne werden nicht verschoben; eine Meldung nennt ihren
-Ordner. Lässt sich eine Datei nicht kopieren oder hat der neue Ordner eine andere mit demselben Namen,
-bleibt die alte Installation, eine Warnung nennt die Datei, und die nächste Aktualisierung versucht es erneut.
-
-**Alles andere,** etwa `.env`, `sessions/`, `logs/` oder eine `config.yaml` mit Ihren Einstellungen
-oder Kommentaren: Die alte Installation bleibt, und eine Warnung nennt, was gefunden wurde, weil Hermes möglicherweise mit
-einem `HERMES_HOME` gestartet wird, das Apothem nicht sehen kann. Dann gilt:
-
-- Nutzt Hermes `~/.hermes`, setzen Sie `HERMES_HOME` auch dort darauf, wo Sie Apothem ausführen, und aktualisieren Sie
-  erneut.
-- Wenn nicht, verschieben Sie diese Dateien heraus und aktualisieren Sie erneut.
-
-Eine Deinstallation entfernt neben der aktuellen auch die alte Installation und behält jede Datei, die Apothem
-nicht geschrieben hat. Ihre Rückfrage nennt nur den aktuellen Ordner; eine Warnung am Ende nennt
-`~/.hermes`.
 
 ## Was geschrieben wird
 
@@ -129,11 +107,6 @@ Hermes liest sie aus `mcp_servers`
 ([MCP](https://hermesagent.com/docs/user-guide/features/mcp), gelesen am 2026-12-22). Ein entfernter Server
 wird mit seiner `url` geschrieben, und mit `transport: sse`, wenn Ihr Profil das angibt.
 
-Frühere Apothem-Releases haben sie unter `auxiliary.mcp` geschrieben, das Hermes für etwas anderes verwendet.
-Eine Aktualisierung oder Deinstallation entfernt diesen Block, wenn er noch dem entspricht, was ein solches Release
-aus Ihrem aktuellen Profil schreiben würde. Er bleibt, wenn Sie ihn bearbeitet haben, wenn sich die Server Ihres Profils geändert haben oder wenn
-es kein lesbares Profil gibt. Der Rest von `auxiliary` bleibt immer.
-
 ### Kommentare in `config.yaml`
 
 Apothem kann die Datei nicht neu schreiben, ohne ihre Kommentare zu verlieren. Enthält Ihre welche, gilt:
@@ -197,19 +170,7 @@ die mit `--project` läuft, nennt eine solche Datei und die Installation, die si
   Skills. Eine Aktualisierung fügt beide wieder hinzu.
 - **Uninstall** entfernt nur die Server und die zwei Einträge, die seine Installation aufgezeichnet hat.
 - **`apothem rollback`** behält die Speicher-, Kontext- und Lernordner, die Einträge von
-  Ihnen enthalten, verschobene eingeschlossen, und sagt, welche.
-
-### Dateien wiederherstellen, die ein früheres Release entfernt hat
-
-Frühere Releases haben bei jeder Installation und Aktualisierung `~/.hermes/cli-config.yaml` und `~/.hermes/profile.yaml`
-entfernt. Dieses Release lässt beide unverändert. Zuvor wurden Kopien unter
-`~/.apothem/backups/<timestamp>/hermes/` gespeichert.
-
-1. Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem erneut ausführen.
-2. Kopieren Sie die Dateien von dort von Hand zurück nach `~/.hermes/`.
-
-Der [Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) nennt die
-Releases.
+  Ihnen enthalten, und sagt, welche.
 
 ## Probleme und Lösungen
 

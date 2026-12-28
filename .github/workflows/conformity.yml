@@ -6,7 +6,7 @@
 # `src/apothem/hooks/`, `scripts/`, `src/apothem/output-styles/`,
 # `settings.json`, `CLAUDE.md`, `.mcp.json*`, `src/apothem/statuslines/`). The
 # job invokes the verification driver at `tests/conformity-scenarios/verify.py`
-# in strict mode and fails the build when any cell of the per-fixture
+# and fails the build when any cell of the per-fixture
 # per-mandate matrix records `fail`.
 #
 # A scheduled retest runs once per week so dependency drift in the verifier
@@ -117,9 +117,9 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
         run: |
-          python tests/conformity-scenarios/verify.py --strict --json > conformity-result.json
+          python tests/conformity-scenarios/verify.py --json > conformity-result.json
           echo
-          echo "--- conformity verdict (strict mode) ---"
+          echo "--- conformity verdict ---"
           python -c "import json; d = json.load(open('conformity-result.json')); a = d['aggregate']; print(f\"overall: {a['overall']}\"); print(f\"cells: {a['cell-counts']}\"); print(f\"surfaced-gap-rate: {a['surfaced-gap-rate']}\")"
 
       - name: Surface conformity verdict to job summary

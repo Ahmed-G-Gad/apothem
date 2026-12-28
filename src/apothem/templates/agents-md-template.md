@@ -1,7 +1,7 @@
 # Agent-Facing Folder Guidance Template
 
 Per the root-only convention at
-[`../rules/agents-md-convention.md`](../rules/agents-md-convention.md), the
+`rules/agents-md-convention.md`, the
 repository carries a **single agent-facing canon** at the root `AGENTS.md`, and
 per-folder operating guidance lives in each folder's `README.md` — which serves
 both the human reader and the agent reader. **The convention does NOT require a

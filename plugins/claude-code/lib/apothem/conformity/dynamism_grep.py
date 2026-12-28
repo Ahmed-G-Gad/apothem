@@ -24,7 +24,7 @@ literal version, like dated release-announcement posts) — ``pyproject.toml``
 (the canonical source-of-truth this rule defers to), generated reference
 inventory blocks, the ``_spec/`` and ``.plans/`` trees (specification +
 planning ephemera carry release identifiers in literal form), the
-``tests/`` tree (fixtures must use literal versions to assert behaviour),
+``tests/`` tree (fixtures must use literal versions to assert behavior),
 and ``*.py`` files outside docs (source modules consume ``__version__``
 dynamically). A nested git checkout below the root (a worktree, a submodule,
 a nested clone) is another repository and is skipped.

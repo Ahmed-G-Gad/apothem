@@ -133,7 +133,7 @@ class Node:
     path: str | None  # None for harness-event virtual nodes.
 
     def to_json(self) -> dict[str, object]:
-        """Return the node as its serialisable id / kind / path dict."""
+        """Return the node as its serializable id / kind / path dict."""
         return {"id": self.id, "kind": self.kind, "path": self.path}
 
 
@@ -154,7 +154,7 @@ class Edge:
     evidence_path: str  # Source-side path where the reference was observed.
 
     def to_json(self) -> dict[str, object]:
-        """Return the edge as its serialisable source / target / relation / evidence dict."""
+        """Return the edge as its serializable source / target / relation / evidence dict."""
         return {
             "source": self.source,
             "target": self.target,

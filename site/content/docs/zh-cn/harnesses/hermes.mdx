@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Apothem 为 Hermes 设置什么：技能、工作准则和 MCP 服务器、各系统上的安装文件夹、哪些规则能到达它，以及更新会移除什么。"
 machineTranslated: true
-sourceHash: "171cde7792c8ba10"
+sourceHash: "18504b99309502dd"
 ---
 
 Nous Research 的 Hermes 会得到 Apothem 的技能、你配置档案中的 MCP 服务器，以及一个写有 Apothem [工作准则](#工作准则)的简短技能，Hermes 在每个会话中都会加载这个技能。**除此之外，它不会自行加载任何 Apothem 规则或钩子：** 那些文件仅供参考。此适配器为预览版。
@@ -28,23 +28,8 @@ Apothem 使用 Hermes 读取的文件夹，并打印该文件夹及其由什么�
 - **使用完整路径。** 相对的 `HERMES_HOME` 或 `LOCALAPPDATA` 取决于你所在的文件夹，因此会给出警告。
 - **范围过大的文件夹会被拒绝。** 如果该文件夹是你的用户主目录、其上级文件夹或整个驱动器，安装或更新会停止。`verify` 和 `uninstall` 在那里仍然可用。
 - **用户主目录内、却经由链接指向主目录之外的路径**会使安装、卸载和回滚停止。要使用主目录之外的文件夹，直接给出它自身的路径。
-- **其他文件夹中的安装会保留，** 下面的 Windows 情况除外。要移除它，在
+- **其他文件夹中的安装会保留。** 要移除它，在
   `HERMES_HOME` 设为该文件夹时运行卸载。
-
-### Windows 上旧的 `~/.hermes` 安装
-
-在 Windows 上且未设置 `HERMES_HOME` 时，Hermes 不读取 `~/.hermes`。如果安装记录表明那里有 Apothem 安装，下一次安装或更新会查看其中还有什么。
-
-**只有 Apothem 的文件及其数据文件夹时：** 它把记忆、上下文和经验记录文件复制到新的数据文件夹，并移除旧安装（保留备份）。计划不移动；会有一条消息指出其文件夹。如果某个文件无法复制，或新文件夹中有一个同名但内容不同的文件，旧安装保留，警告会指出该文件，下次更新时再试。
-
-**还有其他任何内容时，** 例如 `.env`、`sessions/`、`logs/`，或带有你的设置或注释的 `config.yaml`：旧安装保留，警告指出发现了什么，因为 Hermes 可能是用 Apothem 看不到的 `HERMES_HOME` 启动的。此时：
-
-- 如果 Hermes 使用 `~/.hermes`，在运行 Apothem 的地方也把 `HERMES_HOME` 设为它，然后再次更新。
-- 如果不使用，把那些文件移出后再次更新。
-
-卸载会同时移除旧安装和当前安装，并保留所有非 Apothem
-写入的文件。它的确认提示只指明当前文件夹；末尾有一条警告指明
-`~/.hermes`。
 
 ## 写入的内容
 
@@ -89,8 +74,6 @@ Hermes 按以下顺序查找技能（[skills](https://hermesagent.com/docs/user-
 ### MCP 服务器
 
 Hermes 从 `mcp_servers` 读取它们（[MCP](https://hermesagent.com/docs/user-guide/features/mcp)，2026-12-22 查阅）。远程服务器写入其 `url`，如果你的配置档案指定，还写入 `transport: sse`。
-
-早期的 Apothem 版本把它们写在 `auxiliary.mcp` 下，而 Hermes 将该处用于别的用途。如果该区块仍与这类版本根据你当前配置档案会写入的内容一致，更新或卸载会移除它。如果你编辑过它、配置档案中的服务器已变化，或没有可读的配置档案，它会保留。`auxiliary` 的其余部分始终保留。
 
 ### `config.yaml` 中的注释
 
@@ -145,17 +128,7 @@ Hermes 安装会指出这样的文件以及写入它的安装。
 
 - **Verify** 还检查 `skills.external_dirs` 是否列出了 Apothem 的文件夹，以及 `skills.auto_load` 中是否有 `apothem-disciplines`。缺少前者时，Hermes 一个技能也不加载。更新会把它们添加回来。
 - **卸载**只取出其安装记录过的服务器和那两个条目。
-- **`apothem rollback`** 保留含有你的条目（包括移过去的条目）的记忆、上下文和经验记录文件夹，并指出是哪些。
-
-### 恢复早期版本移除的文件
-
-早期版本在每次安装和更新时移除了 `~/.hermes/cli-config.yaml` 和 `~/.hermes/profile.yaml`。当前版本两者都不改动。移除前已在
-`~/.apothem/backups/<timestamp>/hermes/` 下保存了副本。
-
-1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
-2. 从中手动把这些文件复制回 `~/.hermes/`。
-
-[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了相关版本。
+- **`apothem rollback`** 保留含有你的条目的记忆、上下文和经验记录文件夹，并指出是哪些。
 
 ## 问题与解决办法
 

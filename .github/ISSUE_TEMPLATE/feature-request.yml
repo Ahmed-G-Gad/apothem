@@ -11,14 +11,14 @@ body:
     id: use-case
     attributes:
       label: Use case
-      description: Describe the operator workflow or scenario that motivates this request. What is the operator trying to accomplish, and what does the absence of this capability cost them today?
+      description: Describe the user workflow or scenario that motivates this request. What is the user trying to accomplish, and what does the absence of this capability cost them today?
     validations:
       required: true
   - type: textarea
     id: proposed-solution
     attributes:
       label: Proposed solution
-      description: Describe the capability you would like to see, including how it should behave from the operator's perspective and which artifact classes (rules, skills, commands, hooks, agents) it would touch.
+      description: Describe the capability you would like to see, including how it should behave from the user's perspective and which artifact classes (rules, skills, commands, hooks, agents) it would touch.
     validations:
       required: true
   - type: textarea

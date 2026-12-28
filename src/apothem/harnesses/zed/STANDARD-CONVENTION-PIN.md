@@ -33,11 +33,11 @@
 - DIVERGENCE (flat file, no dedicated Apothem file): unlike the cohort's
   rules-directory shape, Zed reads one flat `.rules` file at the project root,
   so the adapter writes `<project>/.rules` directly. Install warns when the new
-  `.rules` hides an instruction file that holds operator text.
-- DIVERGENCE (backup-on-replace): because `.rules` is a single shared file an
-  operator may already maintain, the shared install driver backs up any
+  `.rules` hides an instruction file that holds user text.
+- DIVERGENCE (backup-on-replace): because `.rules` is a single shared file a
+  user may already maintain, the shared install driver backs up any
   pre-existing `.rules` to a timestamped copy under `~/.apothem/backups/`
-  before replacement. The operator's prior instruction file is never silently
+  before replacement. The user's prior instruction file is never silently
   lost.
 - MCP: Zed's context servers are configured under `context_servers` in the
   settings file (the MCP page names only "your settings file", which the

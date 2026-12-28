@@ -26,7 +26,7 @@ the added closing line can stay inside a code or HTML block as a viewer reads
 it, or Apothem's block can read as code there; no line of the user's
 reads differently then, so those cases are counted, not failed. So is a block
 replaced in place that re-pairs a fence its old text opened or closed, the
-merge's own behaviour. A fix that says Apothem cannot give its steps is
+merge's own behavior. A fix that says Apothem cannot give its steps is
 counted too, once the test checks what it says: Apothem reads the file, every
 BEGIN marker line changed, as ending in a code block that opens at the line
 it names, and a line above that one may start an HTML block or is a list
@@ -698,7 +698,7 @@ def _check_merged(
                 continue
             if merged_roles[index if index < begin - 1 else index + shift] != role:
                 # The block replaced in place re-pairs a fence its old text
-                # opened or closed: the merge's own behaviour.
+                # opened or closed: the merge's own behavior.
                 info["in-place-update-role"] = info.get("in-place-update-role", 0) + 1
                 break
     if {merged_roles[begin - 1], merged_roles[end - 1]} & {"code", "opener", "closer"}:

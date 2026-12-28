@@ -4,11 +4,10 @@ Call-time `(Recommended)`-marker guard for `AskUserQuestion` tool calls.
 > opt-in (`APOTHEM_CONFORMITY_STRICT=1` or `--strict`) escalates
 > well-formedness violations to a block.
 
-This guard closes the previously documented-but-unenforced call-time gap in the
-`(Recommended)` interactive-question guarantee. The option-annotation matchers
-(`conformity/option_annotation_grep.py`) scan committed `*.md` artifacts only;
-nothing inspected the LIVE `AskUserQuestion` tool payload at the moment the
-agent asks the operator. This dispatch-routed `PreToolUse` handler
+This guard checks the `(Recommended)` interactive-question guarantee at call
+time. The option-annotation matchers (`conformity/option_annotation_grep.py`)
+scan committed `*.md` artifacts only; the LIVE `AskUserQuestion` tool payload
+exists only at the moment the agent asks the user. This dispatch-routed `PreToolUse` handler
 (`hooks/askuserquestion_validator.py`) inspects the live payload — the
 `questions` array, each question's `options[].label` and `multiSelect` — and
 validates marker well-formedness against the canonical rule at
@@ -60,7 +59,7 @@ nudge) escalate to `permissionDecision: deny` with the findings as the reason.
 **Fail-disposition.** Fail-open. Any exception inside the validator — a
 malformed payload, a shapeless `questions` array, an unexpected option type —
 yields an empty (allow) envelope, so a validator error never crashes the
-operator's question. The dispatcher's outer boundary is fail-open too: a
+user's question. The dispatcher's outer boundary is fail-open too: a
 dispatch error converts to a structured failure envelope on stdout and the
 question proceeds.
 

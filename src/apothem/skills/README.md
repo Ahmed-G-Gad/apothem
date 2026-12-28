@@ -46,7 +46,7 @@ A skill is model-invocable when `disable-model-invocation` is `false`: the model
 
 A skill packages a technique with a **detection signal** — the frontmatter `description` enumerates the phrasings or contexts that match the skill — and a **procedure** — the body that runs once matched. The harness offers a matched skill to the model, which invokes it.
 
-**Skill or command.** A skill is reusable know-how loaded on demand when a task matches it. A command is a workflow the user starts on purpose, usually with arguments and a fixed sequence of steps. One name is either a skill or a command, never both. The two templates (`plan-suite`, `research-suite`) stay skills because skills are the folder form a command can read by path in every install: each holds the shared template and references its pipeline's commands load, and neither is listed or invoked on its own. The full test and its reasons are in [ADR 0007](../../../site/content/docs/adr/0007-skill-command-pillars.mdx); `tests/unit/test_pillars.py` enforces it.
+**Skill or command.** A skill is reusable know-how loaded on demand when a task matches it. A command is a workflow the user starts on purpose, usually with arguments and a fixed sequence of steps. One name is either a skill or a command, never both. The two templates (`plan-suite`, `research-suite`) stay skills because skills are the folder form a command can read by path in every install: each holds the shared template and references its pipeline's commands load, and neither is listed or invoked on its own. The full test and its reasons are in [ADR 0007](https://apothem.ahmedgad.com/docs/adr/0007-skill-command-pillars/); `tests/unit/test_pillars.py` enforces it.
 
 ## Progressive disclosure
 
@@ -158,7 +158,7 @@ selectively.
 | `paper-toolkit/references/related-section.md` | The related-work draft from supplied sources, with citation-needed markers and a coverage report. |
 | `paper-toolkit/references/critique-template.md` | The author-side critique: strengths, reviewer questions, ranked changes and what was not judged. |
 | `paper-toolkit/references/reference-style-pass.md` | The reference style pass: duplicates, missing fields, inconsistent form, key collisions, truncated author lists and format well-formedness. |
-| `paper-toolkit/references/bibliography-entries.md` | The `entries` guide: reference entries from identifiers with fields taken from an opened record, the entry type chosen from the record, blank-field states and the normalised entry form. |
+| `paper-toolkit/references/bibliography-entries.md` | The `entries` guide: reference entries from identifiers with fields taken from an opened record, the entry type chosen from the record, blank-field states and the normalized entry form. |
 | `perspectives/SKILL.md` | The perspectives skill's entry point and procedure. |
 | `perspectives/references/viewpoint-roster.md` | Viewpoint roster, brief, return template and reconciliation worksheet. |
 | `teaching-pack/SKILL.md` | The teaching-pack skill's entry point and procedure. |
@@ -196,7 +196,7 @@ selectively.
 | `manuscript-architect/SKILL.md` | The manuscript-architect skill's entry point and procedure. |
 | `manuscript-architect/references/repository-and-review.md` | The repository tree, the emission order, the methods and statistics standard, the audit chain with its severities, response wording, and partial artifacts. |
 | `metaheuristic-architect/SKILL.md` | The metaheuristic-architect skill's entry point and procedure. |
-| `metaheuristic-architect/references/deconstruction-and-taxonomy.md` | From a metaphor to a formal process: the translation map, notation, the operator triad, canonical families, isomorphism tests, and the closed verdict set. |
+| `metaheuristic-architect/references/deconstruction-and-taxonomy.md` | From a metaphor to a formal process: the translation map, notation, the user triad, canonical families, isomorphism tests, and the closed verdict set. |
 | `metaheuristic-architect/references/diagnostics-and-remediation.md` | The seven probes, the remediation contract, and the three families of repaired variants. |
 | `metaheuristic-architect/references/implementation-and-benchmarks.md` | Engineering constraints, the reference algorithm and its validation driver, suites, strong baselines, protocol, statistics, and the reproducibility checklist. |
 | `monograph-architect/SKILL.md` | The monograph-architect skill's entry point and procedure. |

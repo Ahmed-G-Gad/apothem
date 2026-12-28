@@ -126,7 +126,7 @@ def _scan_optional_surfaces(root: Path) -> list[Hit]:
                     remediation=(
                         "The deeper section-presence scan confirms"
                         " structure; the opt-in inquiry recovers the"
-                        " operator's decision to keep, update or remove"
+                        " user's decision to keep, update or remove"
                         " it."
                     ),
                 )

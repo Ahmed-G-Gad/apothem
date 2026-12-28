@@ -40,13 +40,13 @@ advisory instead:
   or unparseable override falls back to the setting, so a typo can never
   silently disable the tracker.
 
-**Advisory shape.** The tracker emits a `systemMessage` for the operator (the
+**Advisory shape.** The tracker emits a `systemMessage` for the user (the
 session is growing; at the second mark, compact at the next break or start a
 fresh session; with an expired prompt cache, start a fresh session) plus
 `additionalContext` asking the assistant to externalize in-conversation state
 (the active plan's PROGRESS.md Resumption Contract and PLAN-NOTES.md, or a short
 plan under `<project-root>/.apothem/plans/` when no suite is active). Compaction
-stays the operator's call, so the assistant-facing text never asks the assistant
+stays the user's call, so the assistant-facing text never asks the assistant
 to compact. At most the `context.advisory_limit` setting (default 2) advisories fire per
 compaction cycle: 1 keeps only the first that comes due, and with a measured
 context the second-mark advisory always ends the cycle.

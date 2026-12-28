@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Ce qu'Apothem met en place pour Google Antigravity : un plugin pour son CLI, son App et son IDE avec des skills, des règles et des sous-agents, où va chaque élément, et ce qu'une mise à jour supprime."
 machineTranslated: true
-sourceHash: "f417d72f69b9311e"
+sourceHash: "957af922fccffc3a"
 ---
 
 Pour Antigravity de Google, Apothem écrit un bloc dans `~/.gemini/GEMINI.md` et un seul
@@ -100,39 +100,6 @@ Antigravity :
 
 - **Verify** ne vérifie pas le nom du plugin dans `plugin.json`. Regardez-le vous-même si
   vous l'avez modifié.
-- **Deux anciens chemins sont supprimés** à chaque installation, mise à jour et
-  désinstallation, avec tous vos fichiers qui s'y trouvent. Les deux sont d'abord
-  sauvegardés :
-  - `~/.gemini/antigravity-cli/plugins/apothem/`, où une version antérieure plaçait le plugin.
-  - `~/.antigravity/profile.yaml`. Aucune version d'Apothem ne l'écrit : déplacez donc
-    d'abord un fichier à vous qui s'y trouverait.
-- **Un lien arrête cette suppression.** Un lien symbolique ou une jonction Windows à l'ancien chemin
-  du plugin, au-dessus ou à l'intérieur reste en place, avec un avertissement qui le nomme, et sa
-  cible n'est pas touchée. La CLI crée elle-même un tel lien, vers le dossier qu'elle utilise
-  maintenant : laissez-le donc en place.
-- **Une désinstallation échoue** si elle ne peut pas supprimer l'ancien dossier du plugin.
-
-### Si des données de l'App ont disparu
-
-Des versions antérieures supprimaient `~/.gemini/antigravity/`, le dossier propre à l'App,
-à chaque installation et mise à jour. Il contient les jetons de connexion des serveurs MCP
-(`mcp_oauth_tokens.json`), les transcriptions de sessions (`brain/`), les anciens skills
-globaux (`skills/`) et `sidecar_data/`. Cette version n'y touche jamais. Les dossiers de la CLI
-(`~/.gemini/antigravity-cli/`) et de l'IDE (`~/.gemini/antigravity-ide/`) ont conservé leurs
-paramètres et leur historique.
-
-Chaque suppression a d'abord enregistré une copie dans
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. Cette version ne
-supprime jamais une telle copie, mais une version antérieure ne gardait que les 10 plus
-récentes et a pu en supprimer.
-
-1. Copiez `~/.apothem/backups/` ailleurs avant de relancer Apothem.
-2. Recopiez à la main ce dont vous avez besoin vers `~/.gemini/antigravity/`. Chaque
-   `<timestamp>` contient le dossier tel qu'il était lors de cette installation ou mise à
-   jour.
-
-Le [journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-nomme les versions concernées.
 
 Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
 [contrôle de conformité](/docs/harnesses#conformity-gate) et

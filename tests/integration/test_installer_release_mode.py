@@ -1715,7 +1715,7 @@ def test_replacing_a_clone_never_runs_its_fsmonitor(tmp_path: Path) -> None:
     """Replacing a clone with --yes reads its state with git status, which
     would run the clone's core.fsmonitor program. A clone that names one is
     refused, before anything is downloaded, and the program never runs. Two
-    defences stop it: the clone's own settings are checked before git status
+    defenses stop it: the clone's own settings are checked before git status
     runs, and git status runs with core.fsmonitor emptied. This test passes
     while either holds; the order is guarded by
     test_replacing_a_clone_checks_it_before_git_status_in_both in

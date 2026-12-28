@@ -2,7 +2,7 @@
 title: "Guides pratiques : rédaction et pipeline"
 description: "Des parcours orientés tâche pour transformer des notes en spécifications, générer des suites de planification, faire la revue de plans, exécuter des phases, ajouter des fichiers à Apothem et lancer les contrôles de qualité."
 machineTranslated: true
-sourceHash: "20e1140cf44795b7"
+sourceHash: "f04fe3a47240bd8c"
 ---
 
 Quelle commande ou quelle page répond à chaque question. Pour les tâches de configuration, voir les
@@ -27,6 +27,28 @@ Tapez ces commandes dans votre harnais. `/plan-review`, `/plan-verify`, `/plan-e
 Aux niveaux d'exigence `SHARED` ou `PUBLIC_LAUNCH`, une revue en échec arrête la construction jusqu'à
 ce que vous corrigiez le problème. [Rédiger des plans](/docs/usage/authoring-plans) explique l'ordre, et
 le [parcours d'un plan](/docs/examples/plan-walkthrough) déroule un exemple.
+
+## Travailler avec un rôle d'expert
+
+Un rôle démarre quand vous tapez son nom et vaut pour le reste de la conversation. Dites ce
+que vous voulez, et collez ou joignez vos documents ; le rôle choisit le mode qui convient.
+[Lancer une commande](/docs/pipeline#start-a-command) montre comment votre outil écrit le nom.
+
+| Pour | Tapez |
+| --- | --- |
+| Un rapport d'évaluation sur un article, une thèse ou un projet | `/academic-reviewer` |
+| Un article de revue | `/manuscript-architect` |
+| Une thèse ou un mémoire | `/thesis-architect` |
+| Un ouvrage scientifique | `/monograph-architect` |
+| Une présentation | `/deck-architect` |
+| Un plan de recherche | `/research-architect` |
+| Une métaheuristique à vérifier, à réparer ou à comparer | `/metaheuristic-architect` |
+| Un prompt | `/prompt-architect` |
+| La conception d'un système, du code ou une revue de code | `/software-architect` |
+
+Les autres skills, par exemple pour les schémas, la vidéo et l'audio, les notes et
+l'optimisation, se lancent d'eux-mêmes quand une tâche correspond.
+[Skills](/docs/reference/skills) les liste tous.
 
 ## Ajouter à Apothem
 

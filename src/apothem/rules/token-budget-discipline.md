@@ -15,7 +15,7 @@ Always-on rules load every session; body length multiplies every turn's cost. Th
 
 ### 1. Ceiling and Warn Band
 
-- **MAX_SUBSTANTIVE_WORDS = 500.** Hard ceiling per always-on body, counted in whitespace-separated words (a word is often several model tokens; the matcher keeps `MAX_SUBSTANTIVE_TOKENS` as an alias). An always-on body over 500 words MUST NOT ship.
+- **MAX_SUBSTANTIVE_WORDS = 500.** Hard ceiling per always-on body, counted in whitespace-separated words (a word is often several model tokens). An always-on body over 500 words MUST NOT ship.
 - **WARN_BAND_THRESHOLD = 450.** Bodies at 450–500 pass but emit an advisory; the author SHOULD plan a companion before the ceiling triggers.
 
 ### 2. Substantive-Word Counter

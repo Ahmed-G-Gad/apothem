@@ -2,7 +2,7 @@
 title: "doctor"
 description: "CLI-Referenz für den Befehl apothem doctor."
 machineTranslated: true
-sourceHash: "e4e1e7deb71dc197"
+sourceHash: "5e7b1dc8e8e06706"
 ---
 
 Prüft alles, was Apothem auf diesem Rechner installiert hat: das gemeinsame Profil, jeden
@@ -91,7 +91,7 @@ oder mit `not checked`, wenn der Ordner kein Installationsprotokoll hat.
 
 | Grund | Was zu tun ist |
 |---|---|
-| Kein Installationsprotokoll für den Ordner, oder eine Installation durch ein früheres Release, das keinen Interpreter und keine Prüfsummen festgehalten hat | Führen Sie `update` mit den Optionen aus, mit denen Sie installiert haben |
+| Kein Installationsprotokoll für den Ordner | Führen Sie `update` mit den Optionen aus, mit denen Sie installiert haben |
 | Der Hook-Befehl ist keiner, den Apothem schreibt, seine Skripte wurden geändert oder die Hook-Datei ist kein gültiges JSON | Prüfen Sie, wer ihn geändert hat. Wenn Apothem ihn installiert hat, führen Sie das `update` aus, das die Abhilfe nennt |
 | Der Interpreter liegt innerhalb des Projekts | Siehe unten |
 | Die Datei, das Skript oder ein Ordner auf dem Weg ist ein Link | Prüfen Sie, wohin er führt. Wenn Sie ihn angelegt haben, ersetzen Sie ihn durch eine echte Kopie und prüfen Sie die Hook-Befehle darin. Wenn nicht, entfernen Sie nur den Link und führen Sie dann das `update` aus, das die Abhilfe nennt |

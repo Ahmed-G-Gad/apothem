@@ -228,7 +228,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="discovery-pending",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="The Antigravity CLI has a statusLine setting; Apothem does not write it.",
             output_styles="No current Antigravity CLI output-style surface is pinned.",
             agent_memory="The Antigravity docs name no memory store; /learn saves user-approved lessons as rules or skills (antigravity.google/docs/commands/learn, retrieved 2026-11-28), and whether that counts is undecided.",
@@ -274,10 +274,10 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="not-applicable",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             system_prompt_templates=(
                 "The adapter ships no system-prompt template. "
-                "CLAUDE.md stays operator-owned: the adapter writes only its "
+                "CLAUDE.md stays the user's: the adapter writes only its "
                 "sentinel-delimited Apothem block into it and keeps the prose "
                 "outside the sentinels."
             ),
@@ -318,7 +318,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="unsupported",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             hooks="Cline runs hooks from plugins and from script files in its hooks folders, which differ between the CLI and the extensions; the Cline adapter writes neither.",
             statuslines="No Cline statusline file surface is pinned.",
             output_styles="No Cline output-style file surface is pinned.",
@@ -366,7 +366,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="not-applicable",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="No Codex statusline file surface is pinned.",
             output_styles="No Codex output-style file surface is pinned.",
         ),
@@ -411,7 +411,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="not-applicable",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="No DeepSeek Harness statusline file surface is pinned.",
             output_styles="No DeepSeek Harness output-style file surface is pinned.",
         ),
@@ -453,7 +453,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="native",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="No Gemini CLI statusline file surface is pinned.",
             output_styles="No Gemini CLI output-style file surface is pinned.",
         ),
@@ -557,7 +557,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="unsupported",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="No Grok Build statusline file surface is pinned.",
             output_styles="No Grok Build output-style file surface is pinned.",
             agent_memory="No Grok Build durable memory file surface is adapter-owned.",
@@ -644,8 +644,8 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         unsupported_rationale=_unsupported(
             statuslines="No Kimi Code statusline file surface is pinned.",
             output_styles="No Kimi Code output-style file surface is pinned.",
-            mcp_servers="`.kimi-code/mcp.json` is the recognized operator-owned "
-            "MCP surface; Apothem names it but defers authoring entries.",
+            mcp_servers="`.kimi-code/mcp.json` holds the MCP servers and is the "
+            "user's; the adapter names it but writes no entries.",
             tool_surface_restrictions="Kimi Code documents "
             "default_permission_mode and [[permission.rules]] in "
             "~/.kimi-code/config.toml; Apothem has not yet decided how to project "
@@ -698,8 +698,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             output_styles="No Muse Code output-style file surface is pinned.",
             mcp_servers="`mcpServers` in the user settings.json (older form "
             "`mcp_servers`, never both) and a trusted project's .mcp.json are "
-            "the recognized operator-owned MCP surfaces; Apothem names them "
-            "but defers authoring entries.",
+            "the user's; the adapter names them but writes no entries.",
             sub_agent_dispatch="Apothem writes no Muse Code agents, so it "
             "dispatches none through Muse Code.",
             tool_surface_restrictions="Muse Code documents permission profiles "
@@ -872,7 +871,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="unsupported",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="No Windsurf statusline file surface is pinned.",
             output_styles="No Windsurf output-style file surface is pinned.",
             agent_memory="Windsurf memories are machine-local and not adapter-owned.",
@@ -921,7 +920,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="not-applicable",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="No CodeBuddy statusline file surface is pinned.",
             output_styles="No CodeBuddy output-style file surface is pinned.",
         ),
@@ -967,7 +966,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="not-applicable",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             statuslines="No Kiro statusline file surface is pinned.",
             output_styles="No Kiro output-style file surface is pinned.",
         ),
@@ -1008,7 +1007,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="unsupported",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             hooks="The Trae adapter does not author a Trae hook cohort; it delivers the rules file and the skills.",
             statuslines="No Trae statusline file surface is pinned.",
             output_styles="No Trae output-style file surface is pinned.",
@@ -1050,7 +1049,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="unsupported",
         ),
         unsupported_rationale=_unsupported(
-            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             hooks="The Zed adapter does not author a Zed hook cohort; it delivers the rules file and the skills.",
             agents="Zed documents no file for a subagent, so Apothem installs none; Zed starts subagents with its own spawn_agent tool.",
             statuslines="No Zed statusline file surface is pinned.",

@@ -8,7 +8,7 @@ post-CT-3 matrix passes clean against the real repository) and one failing case
 (an over-claimed ``mcp_servers='native'`` cell on a harness whose sub-package
 authors no MCP block).
 
-The richer behaviour contract lives at
+The richer behavior contract lives at
 ``tests/conformity/test_registry_capability_consistency.py``; this in-directory
 fixture exists so the matcher-coverage loop resolves a ``test_*.py`` under
 ``registry-capability-consistency-grep/`` for the matcher.

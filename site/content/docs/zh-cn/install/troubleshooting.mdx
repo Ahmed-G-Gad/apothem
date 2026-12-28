@@ -2,7 +2,7 @@
 title: "故障排查"
 description: "插件、npx 和安装脚本三种途径中常见的 Apothem 安装失败和运行时问题的解决办法。"
 machineTranslated: true
-sourceHash: "01f0d986ce63675f"
+sourceHash: "8a60e7e0aefd6e82"
 ---
 
 在本页搜索你看到的消息中的文字。路径按默认的 `APOTHEM_HOME`（即 `~/.apothem`）书写；如果你设置了自己的值，换成你的文件夹。
@@ -225,10 +225,9 @@ Windows 会删除它。命令 `apothem install`、`apothem update` 和 `apothem 
 | --- | --- |
 | `.apothem-old.<name>.*` | 先前的安装，位于其中的 `home`。该行也可能说明 `home` 中是旧克隆的目录树（如果还需要，可以移到别处），或是一个不含 Apothem 安装的文件夹：移除前先检查。 |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | 新源码。该行列出已从 `APOTHEM_HOME` 移入其中的每一项，例如 `backups` 和 `state`。 |
-| `<APOTHEM_HOME>.before-apothem-<time>` | `APOTHEM_HOME` 先前的内容，位于以其最后一段命名的文件夹中；对早期安装脚本创建的文件夹，内容直接位于其中：该行会说明是哪种。仅当 `APOTHEM_HOME` 缺失时列出。 |
+| `<APOTHEM_HOME>.before-apothem-<time>` | `APOTHEM_HOME` 先前的内容，位于以其最后一段命名的文件夹中。仅当 `APOTHEM_HOME` 缺失时列出。 |
 
-`<name>` 是 `APOTHEM_HOME` 的最后一段。在 Windows 和 macOS 上忽略其中的大小写，因此名称仅大小写不同的另一个 Apothem 安装文件夹的遗留文件夹也会列出。名称中不含 `<name>` 部分的文件夹会附带说明：它可能属于旁边任意一个 Apothem 安装文件夹。先确认属于哪一个，并查看其内容，因为该行可能只列出
-Apothem 的数据文件夹。“could not be read”表示安装脚本没有权限查看其内容。
+`<name>` 是 `APOTHEM_HOME` 的最后一段。在 Windows 和 macOS 上忽略其中的大小写，因此名称仅大小写不同的另一个 Apothem 安装文件夹的遗留文件夹也会列出。“could not be read”表示安装脚本没有权限查看其内容。
 
 只有下载 Apothem 的安装才做此项检查，试运行也包括在内。
 
@@ -331,10 +330,6 @@ sh ~/src/apothem/scripts/installer/install.sh
 
 你工作所在文件夹中的 `click.py` 之类文件对安装脚本、`apothem` 命令、npx 命令和钩子没有影响。它对
 `python -m apothem` 有影响，后者会先从当前文件夹读取模块：只在你信任的文件夹中运行它。
-
-### 旧的 `apothem` 命令仍会查看当前文件夹
-
-早期发布版本写入的 `apothem` 命令可能从你运行它的文件夹加载 Python 文件。更新不会替换该命令。重新运行安装脚本（`install.sh` 或 `install.ps1`）。卸载脚本会同时移除旧的和新的 `apothem` 命令。
 
 ### Git Bash：我的 `/c/...` PYTHONPATH 条目被忽略
 
@@ -465,8 +460,8 @@ opens at line 3.”以下情况会出现：
 - 如果之后你的某个 BEGIN 标记位于你在代码中引用的 END 标记上方，下次运行会把两者读作 Apothem 区块，并替换或移除它们之间的行。
 - 在一个永不闭合的代码块下方，下次更新会在同一位置再次写入区块。修复步骤则会让它改在文件末尾写入。
 
-有两种情况需要你自己编辑。如果安装记录已经没了（比如你删除了台账），手动从你的代码块中删除 Apothem
-区块，因为之后的安装会把它当作你的文字。如果早期发布版本写入的区块中，其规则留下了未闭合的代码块，任何修复办法都无法保留该区块：执行修复步骤，然后删除它的文字。
+有一种情况需要你自己编辑。如果安装记录已经没了（比如你删除了台账），手动从你的代码块中删除 Apothem
+区块，因为之后的安装会把它当作你的文字。
 
 ### 按带编号的修复步骤操作
 

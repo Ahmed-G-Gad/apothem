@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "ما يهيّئه Apothem من أجل OpenCode 1 و2: التهيئة والقواعد والأوامر والمهارات والمساعِدون المفوَّضون وخوادم MCP، وكيف تثبِّت عبر ~/.config مربوط برابط، وإصلاح كل ملاحظة بشأن ملف تهيئة."
 machineTranslated: true
-sourceHash: "0a599e1a53f0bb25"
+sourceHash: "82beefb32f7fb9b9"
 ---
 
 يحصل <bdi>OpenCode</bdi> على مُدخَلة تهيئة تحمّل قواعد Apothem، مع أوامر Apothem ومهاراته
@@ -77,16 +77,6 @@ apothem install --harness opencode
 
 والرابط الأعمق، داخل `~/.config/opencode/`، يوقفه أيضًا، برسالة `target path crosses
 a link` أو `target escapes the folders Apothem may write to`. استبدله بمجلد حقيقي.
-
-### تثبيت أقدم في `~/.config/opencode/`
-
-- **المجلد الذي يؤدي إليه الرابط هو المجلد نفسه.** يستبدل التثبيت مُدخَلات `instructions`
-  القديمة، فيُذكَر كل ملف مرة واحدة. وإلغاء التثبيت بالإعداد نفسه
-  يزيل التثبيت الأقدم أيضًا.
-- **كان `XDG_CONFIG_HOME` يسمّي مجلدًا آخر طوال الوقت.** ظلّ إصدار سابق يكتب في
-  `~/.config/opencode/`، حيث لم يقرأه <bdi>OpenCode</bdi> أبدًا. يخبرك التثبيت التالي. لإزالته،
-  شغِّل إلغاء التثبيت والمتغيّر غير مضبوط. وإذا رُفض برسالة `target
-  path crosses a link`، فاضبط المتغيّر على المجلد الذي تسمّيه الملاحظة وشغِّله من جديد.
 
 ## <bdi>OpenCode 1</bdi> و<bdi>OpenCode 2</bdi> [#compatibility-notes]
 

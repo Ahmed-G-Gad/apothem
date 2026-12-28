@@ -1,4 +1,4 @@
-# GLM (Z.ai) backend-provider configuration — operator-owned.
+# GLM (Z.ai) backend-provider configuration — yours to edit.
 #
 # This file wires a coding agent to GLM as a MODEL BACKEND. Z.ai also ships a
 # first-party coding tool of its own, ZCode, which Z.ai's documentation calls
@@ -6,7 +6,7 @@
 # ZCode. An Anthropic-compatible or OpenAI-compatible coding agent is pointed
 # at GLM by setting the backend base URL and an auth token. This file records
 # the three Coding Plan endpoints (Anthropic Messages, OpenAI Chat Completions,
-# OpenAI Responses) plus operator-configurable model-mapping placeholders so
+# OpenAI Responses) plus user-configurable model-mapping placeholders so
 # any compatible agent can be wired to the GLM model family.
 # Replace every <...> placeholder; the auth token is a placeholder, never a
 # committed secret.
@@ -18,7 +18,7 @@
 # made before October 16, 2026 keep their old rules
 # (https://docs.z.ai/devpack/notice/api-key-management).
 #
-# This file is operator-owned. The GLM backend is not rule-bearing, so Apothem
+# This file is yours. The GLM backend is not rule-bearing, so Apothem
 # projects NO shared-profile instruction content here (no rules, no opted-in
 # behaviors — a backend exposes none): the file carries only the backend
 # wiring below. Apothem writes this template only when the
@@ -32,7 +32,7 @@
 
 [provider]
 # Display label for the GLM model family. No specific model id is pinned here:
-# model ids are version-volatile, so the operator selects one from the current
+# model ids are version-volatile, so the user selects one from the current
 # Z.ai catalog at install time (see the [models] table below).
 name = "GLM (Z.ai)"
 family = "glm"
@@ -42,7 +42,7 @@ docs = "https://docs.z.ai/"
 # GLM by exporting these environment variables before launching the agent.
 [backends.anthropic_compatible]
 base_url = "https://api.z.ai/api/anthropic"
-# Environment variables an operator sets so an Anthropic-compatible agent
+# Environment variables a user sets so an Anthropic-compatible agent
 # routes to GLM instead of the default Anthropic endpoint. The three
 # ANTHROPIC_DEFAULT_*_MODEL variables map the agent's opus / sonnet / haiku
 # model roles to GLM model ids, as documented at
@@ -53,7 +53,7 @@ ANTHROPIC_BASE_URL = "https://api.z.ai/api/anthropic"
 ANTHROPIC_AUTH_TOKEN = "<YOUR_ZAI_API_KEY>"
 API_TIMEOUT_MS = "<TIMEOUT_MS>"
 # TODO(clarify): Z.ai's own statements disagree on this role-to-model mapping,
-# so the three values stay placeholders and the operator chooses (statements
+# so the three values stay placeholders and the user chooses (statements
 # checked 2026-12-27; see STANDARD-CONVENTION-PIN.md):
 #   - The manual settings.json example at https://docs.z.ai/devpack/tool/claude
 #     maps opus and sonnet to glm-5.4[1m] and haiku to glm-5.3-flash[1m], and
@@ -92,7 +92,7 @@ base_url = "https://api.z.ai/api/v1"
 OPENAI_BASE_URL = "https://api.z.ai/api/v1"
 OPENAI_API_KEY = "<YOUR_ZAI_API_KEY>"
 
-# Operator-configurable model-role placeholders for agents that take a model id
+# User-configurable model-role placeholders for agents that take a model id
 # directly (for example an OpenAI-compatible agent). An Anthropic-compatible
 # agent reads the ANTHROPIC_DEFAULT_*_MODEL variables above instead. Apothem pins
 # no model id (version-volatile); fill these from the current GLM catalog at

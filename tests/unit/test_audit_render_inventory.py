@@ -72,7 +72,7 @@ def _inventory(
 
 
 class TestLoadInventory:
-    """Inventory deserialisation.
+    """Inventory deserialization.
 
     Covers that the JSON payload round-trips unchanged.
     """
@@ -186,8 +186,8 @@ class TestRenderAggregatedSection:
 class TestRenderNarrativeSurfaceSection:
     """Rendering the narrative-surface index.
 
-    Covers that only runtime behaviour surfaces are indexed, keeping the
-    section scoped to what actually governs behaviour.
+    Covers that only runtime behavior surfaces are indexed, keeping the
+    section scoped to what actually governs behavior.
     """
 
     def test_indexes_only_runtime_behavior_surfaces(self) -> None:
@@ -316,7 +316,7 @@ class TestParseArguments:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the error exit on a missing inventory against the success path that
     writes the Markdown mirror.

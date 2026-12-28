@@ -37,9 +37,8 @@ from pathlib import Path
 from typing import Final
 
 #: The Apothem-owned shared working-directory name. The sole canonical
-#: project-local plans home is ``<project-root>/.apothem/plans``. The legacy
-#: ``<project-root>/.plans`` layout is no longer canonical; users upgrade an
-#: existing ``.plans`` tree via ``apothem migrate-workspace``.
+#: project-local plans home is ``<project-root>/.apothem/plans``;
+#: ``apothem migrate-workspace`` moves a ``<project-root>/.plans`` tree there.
 _APOTHEM_SUBTREE: Final[str] = ".apothem"
 _PLANS_CHILD: Final[str] = "plans"
 
@@ -253,13 +252,12 @@ def canonical_plans_dir(project_root: Path) -> Path:
 
     Apothem keeps its working state in a single shared
     ``<project-root>/.apothem`` directory; the sole canonical plans tree is
-    ``<project-root>/.apothem/plans``. The legacy ``<project-root>/.plans``
-    layout is no longer canonical — users upgrade an existing ``.plans``
-    tree via ``apothem migrate-workspace``.
+    ``<project-root>/.apothem/plans``. ``apothem migrate-workspace`` moves a
+    ``<project-root>/.plans`` tree there.
 
-    The project-root resolution itself (git-ascent + CWD walk via
-    :func:`resolve_project_root`) is unchanged; this helper only names the
-    canonical plans location beneath an already-resolved root. The path is
+    :func:`resolve_project_root` finds the root (git ascent, then a walk up
+    from the working folder); this helper only names the canonical plans
+    location beneath it. The path is
     computed purely; no filesystem access occurs and no directory is created.
 
     Args:
@@ -276,7 +274,7 @@ def is_canonical_project_plans_dir(candidate: Path, project_root: Path) -> bool:
 
     The sole canonical project-local plans directory is
     ``<project-root>/.apothem/plans``. Any other plans-shaped directory — a
-    legacy ``<project-root>/.plans``, a stray ``.plans`` nested elsewhere, or an
+    ``<project-root>/.plans``, a stray ``.plans`` nested elsewhere, or an
     ``.apothem/plans`` under a different root such as a harness-config root or
     the user home — is NOT canonical and remains subject to the global-plans
     deny.

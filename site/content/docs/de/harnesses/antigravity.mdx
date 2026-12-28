@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Was Apothem für Google Antigravity einrichtet: ein Plugin für CLI, App und IDE mit Skills, Regeln und Helfern, wohin jeder Teil kommt und was eine Aktualisierung entfernt."
 machineTranslated: true
-sourceHash: "f417d72f69b9311e"
+sourceHash: "957af922fccffc3a"
 ---
 
 Googles Antigravity erhält einen Block in `~/.gemini/GEMINI.md` und ein Plugin mit
@@ -98,36 +98,6 @@ Antigravity gilt:
 
 - **Verify** prüft den Namen des Plugins in `plugin.json` nicht. Sehen Sie selbst nach, wenn
   Sie ihn geändert haben.
-- **Zwei alte Pfade werden** bei jeder Installation, Aktualisierung und Deinstallation entfernt, samt allen Ihren Dateien
-  darin. Beide werden zuerst gesichert:
-  - `~/.gemini/antigravity-cli/plugins/apothem/`, wo ein früheres Release das Plugin abgelegt hat.
-  - `~/.antigravity/profile.yaml`. Kein Apothem-Release schreibt diese Datei, verschieben Sie also zuerst eine
-    eigene Datei von dort weg.
-- **Ein Link verhindert dieses Entfernen.** Ein symbolischer Link oder eine Windows-Junction am
-  alten Plugin-Pfad, darüber oder darin bleibt, mit einer Warnung, die ihn nennt, und sein Ziel wird
-  nicht angerührt. Die CLI legt einen solchen Link selbst an, zu dem Ordner, den sie jetzt
-  verwendet, lassen Sie ihn also stehen.
-- **Eine Deinstallation schlägt fehl,** wenn sie den alten Plugin-Ordner nicht entfernen kann.
-
-### Wenn App-Daten verschwunden sind
-
-Frühere Releases haben bei jeder Installation und Aktualisierung `~/.gemini/antigravity/`, den eigenen Ordner der App,
-entfernt. Er enthält die Anmelde-Tokens für MCP-Server
-(`mcp_oauth_tokens.json`), Sitzungsprotokolle (`brain/`), ältere globale Skills
-(`skills/`) und `sidecar_data/`. Dieses Release rührt ihn nie an. Die Ordner der CLI
-(`~/.gemini/antigravity-cli/`) und der IDE (`~/.gemini/antigravity-ide/`) haben ihre
-Einstellungen und ihren Verlauf behalten.
-
-Vor jedem Entfernen wurde zuerst eine Kopie in
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/` gespeichert. Dieses Release löscht eine
-solche Kopie nie, ein früheres hat aber nur die neuesten 10 behalten und sie möglicherweise gelöscht.
-
-1. Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem erneut ausführen.
-2. Kopieren Sie von dort von Hand zurück nach `~/.gemini/antigravity/`, was Sie brauchen. Jeder
-   `<timestamp>` enthält den Ordner im Stand dieser Installation oder Aktualisierung.
-
-Der [Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) nennt
-die Releases.
 
 Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
 [Konformitäts-Gate](/docs/harnesses#conformity-gate) und

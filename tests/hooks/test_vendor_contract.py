@@ -627,7 +627,7 @@ def _record_starts(
 def test_two_conversations_that_send_only_a_conversation_id_both_deliver(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The key is built from the normalised payload, so conversation_id (and
+    # The key is built from the normalized payload, so conversation_id (and
     # sessionId) separate conversations that the parent-process fallback would merge.
     monkeypatch.setenv("APOTHEM_HOOK_STATE_DIR", str(tmp_path / "state"))
     assert _record_starts(monkeypatch, {"conversation_id": "convA"}, "grok-build") == 1

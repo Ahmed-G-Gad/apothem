@@ -16,7 +16,7 @@ equivalent shapes inside the matcher's test directory: (1) a ``test_*.py``
 with pass+fail assertions; (2) a ``pass.*`` + ``fail.*`` content-file pair
 exercised by a matcher self-test; (3) a ``pass`` + ``fail`` corpus-directory
 pair walked by a standalone-grep root scan. Any one of the three satisfies the
-coverage requirement; the loop recognises all three so it stays green against
+coverage requirement; the loop recognizes all three so it stays green against
 the repository's existing mixed fixture conventions.
 """
 
@@ -56,7 +56,7 @@ def _load_gate() -> ModuleType:
 def _matcher_inventory() -> tuple[str, ...]:
     """Read the authoritative matcher inventory from gate.py at collection time.
 
-    The union of ``GREP_MODULES`` and ``STANDALONE_MODULES`` (normalised to
+    The union of ``GREP_MODULES`` and ``STANDALONE_MODULES`` (normalized to
     underscore module-name form) plus the change-set-scoped module gate.py
     documents inline. Reading the tuples here — rather than hardcoding a copy —
     makes the loop self-update: a matcher added to either gate tuple is picked
@@ -89,7 +89,7 @@ def _resolve_test_dir(module_name: str) -> Path | None:
 def _has_regression_fixture(test_dir: Path) -> bool:
     """Return True iff the directory carries a pass+fail regression fixture.
 
-    Three equivalent fixture forms are recognised: a ``test_*.py``; a
+    Three equivalent fixture forms are recognized: a ``test_*.py``; a
     ``pass.*`` + ``fail.*`` content-file pair; or a ``pass`` + ``fail``
     corpus-directory pair (used by standalone greps that walk a root).
     """
@@ -130,7 +130,7 @@ def test_inventory_is_non_empty() -> None:
 def test_matcher_has_regression_fixture(module_name: str) -> None:
     """Every matcher resolves a test directory carrying a pass+fail fixture.
 
-    A matcher with no fixture directory, or a directory with no recognisable
+    A matcher with no fixture directory, or a directory with no recognizable
     regression fixture, is a blocking coverage finding — a failing test, not a
     silent omission.
     """

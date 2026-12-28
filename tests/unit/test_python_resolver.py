@@ -36,7 +36,7 @@ class _FakeCompleted:
 
 
 class TestIsWindowsappsStub:
-    """Recognising the Windows Store interpreter stub.
+    """Recognizing the Windows Store interpreter stub.
 
     Covers the path segment marking a stub regardless of size, the sub-floor
     byte size counting as a stub only on Windows, and a real large interpreter
@@ -104,7 +104,7 @@ def _forbid_path_walk(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 class TestIsStorePythonAlias:
-    """Recognising the Microsoft Store build of CPython by its own alias path.
+    """Recognizing the Microsoft Store build of CPython by its own alias path.
 
     The Store build reports ``sys.executable`` as
     ``%LOCALAPPDATA%\\Microsoft\\WindowsApps\\<package family>\\python.exe``. Only

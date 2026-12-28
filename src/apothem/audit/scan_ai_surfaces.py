@@ -381,7 +381,7 @@ def build_authoring_plan(
                         surface=scan.descriptor.path,
                         action="defer-to-opt-in",
                         detail=(
-                            "Optional surface absent; author only when the operator "
+                            "Optional surface absent; author only when the user "
                             f"opts in via the multi-surface opt-in inquiry. Audience: "
                             f"{scan.descriptor.role}."
                         ),

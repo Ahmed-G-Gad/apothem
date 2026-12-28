@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "O que o Apothem configura no Hermes: skills, disciplinas de trabalho e servidores MCP, a pasta em que instala em cada sistema, quais regras chegam a ele e o que uma atualização remove."
 machineTranslated: true
-sourceHash: "171cde7792c8ba10"
+sourceHash: "18504b99309502dd"
 ---
 
 O Hermes, da Nous Research, recebe as skills do Apothem, os servidores MCP do seu perfil e uma
@@ -37,32 +37,8 @@ Nesta página, `~/.hermes/` significa a pasta em uso.
 - **Um caminho dentro da sua pasta do usuário que um link leva para fora dela** interrompe a
   instalação, a desinstalação e a reversão. Para usar uma pasta fora da sua pasta do usuário,
   informe o caminho dela.
-- **Uma instalação em outra pasta permanece,** exceto no caso do Windows abaixo. Para remover
-  uma, execute a desinstalação com `HERMES_HOME` definido para essa pasta.
-
-### Uma instalação antiga em `~/.hermes` no Windows
-
-No Windows com `HERMES_HOME` não definido, o Hermes não lê `~/.hermes`. Se o registro de
-instalação mostrar uma instalação do Apothem ali, a próxima instalação ou atualização olha o que
-mais há nela.
-
-**Apenas os arquivos do Apothem e a pasta de dados dele:** ela copia os arquivos de memória,
-contextos e aprendizado para a nova pasta de dados e remove a instalação antiga, com backup. Os
-planos não são movidos; uma mensagem indica a pasta deles. Se um arquivo não puder ser copiado,
-ou se a nova pasta tiver outro diferente com o mesmo nome, a instalação antiga permanece, um
-aviso indica o arquivo e a próxima atualização tenta de novo.
-
-**Qualquer outra coisa,** como `.env`, `sessions/`, `logs/` ou um `config.yaml` com as suas
-configurações ou comentários: a instalação antiga permanece e um aviso indica o que foi
-encontrado, porque o Hermes pode ser iniciado com um `HERMES_HOME` que o Apothem não consegue
-ver. Então:
-
-- Se o Hermes usa `~/.hermes`, defina `HERMES_HOME` com essa pasta também onde você executa o
-  Apothem e atualize de novo.
-- Se não usa, mova esses arquivos para outro lugar e atualize de novo.
-
-Uma desinstalação remove a instalação antiga além da atual e mantém todo arquivo que o Apothem
-não gravou. A pergunta dela indica apenas a pasta atual; um aviso no final indica `~/.hermes`.
+- **Uma instalação em outra pasta permanece.** Para remover uma, execute a desinstalação
+  com `HERMES_HOME` definido para essa pasta.
 
 ## O que ele grava
 
@@ -134,12 +110,6 @@ O Hermes os lê em `mcp_servers`
 ([MCP](https://hermesagent.com/docs/user-guide/features/mcp), lido em 2026-12-22). Um servidor
 remoto é gravado com a `url` dele e com `transport: sse`, se o seu perfil disser isso.
 
-Versões anteriores do Apothem os gravavam em `auxiliary.mcp`, que o Hermes usa para outra coisa.
-Uma atualização ou desinstalação remove esse bloco se ele ainda corresponder ao que uma dessas
-versões gravaria a partir do seu perfil atual. Ele permanece se você o editou, se os servidores
-do seu perfil mudaram ou se não houver um perfil legível. O restante de `auxiliary` sempre
-permanece.
-
 ### Comentários no `config.yaml`
 
 O Apothem não consegue regravar o arquivo sem perder os comentários. Se o seu tiver algum:
@@ -207,19 +177,7 @@ Hermes executada com `--project` indica esse arquivo e a instalação que o grav
 - **A desinstalação** retira apenas os servidores e as duas entradas que a instalação dela
   registrou.
 - **`apothem rollback`** mantém as pastas de memória, contextos e aprendizado que contêm
-  entradas suas, incluídas as movidas, e diz quais são.
-
-### Recuperar arquivos que uma versão anterior removeu
-
-Versões anteriores removiam `~/.hermes/cli-config.yaml` e `~/.hermes/profile.yaml` em cada
-instalação e atualização. Esta versão não toca em nenhum dos dois. Antes, cópias eram salvas em
-`~/.apothem/backups/<timestamp>/hermes/`.
-
-1. Copie `~/.apothem/backups/` para outro lugar antes de executar o Apothem de novo.
-2. Copie manualmente os arquivos de lá de volta para `~/.hermes/`.
-
-O [registro de alterações](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-indica as versões.
+  entradas suas e diz quais são.
 
 ## Problemas e soluções
 

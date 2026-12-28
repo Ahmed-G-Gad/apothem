@@ -32,7 +32,7 @@ These seven change classes ALWAYS route a confirmation through the structured-in
 6. A database schema or data migration.
 7. Any change that breaks a documented public-API contract.
 
-`commands/elevate.md` (in every `--scope`, including `--scope security`) cites this list rather than re-authoring it. This subsection carries only the high-risk-CLASS taxonomy; the destructive-op confirmation MECHANISM — standard option sets and the no-default floor — is owned by `rules/interactive-questions-canonical-shapes.md` §6 and is not restated here.
+`commands/elevate.md` (in every `--scope`, including `--scope security`) cites this list rather than re-authoring it. This subsection carries only the high-risk-CLASS taxonomy; the destructive-op confirmation MECHANISM — standard option sets and the no-default floor — is owned by `rules/interactive-questions-canonical-shapes.md` §5 and is not restated here.
 
 ### 2. Carved-Out Auto-Decisions
 

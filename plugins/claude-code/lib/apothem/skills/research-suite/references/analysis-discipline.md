@@ -28,7 +28,7 @@ threshold, a level or a count comes from the preregistration or the host's
 approved toolchain, never from this file. Every test below reports its effect
 with an interval, as R7 requires.
 
-**Scope.** This surface applies to inferential analyses. A contribution whose evidence is a proof, a reading of sources or a design evaluation is analysed by the evidence form its contribution type needs (R7; [`discipline-profile.md`](discipline-profile.md)), and the parts below that assume a statistical test do not apply.
+**Scope.** This surface applies to inferential analyses. A contribution whose evidence is a proof, a reading of sources or a design evaluation is analyzed by the evidence form its contribution type needs (R7; [`discipline-profile.md`](discipline-profile.md)), and the parts below that assume a statistical test do not apply.
 
 ## Test Selection by Design
 
@@ -67,7 +67,7 @@ because a correlation or a percent-agreement figure does not measure agreement:
 
 Two principles govern how the table is used:
 
-- **Diagnostics inform judgement; they do not choose the test.** The preregistered
+- **Diagnostics inform judgment; they do not choose the test.** The preregistered
   primary test SHOULD be one that does not lean on a distributional or
   equal-variance assumption. Wherever the analysis path branches on a diagnostic,
   the plan MUST name the fallback and the condition that triggers it. A residual
@@ -88,14 +88,14 @@ Two principles govern how the table is used:
 ## Unit of Analysis and Dependence
 
 - **Name the independent unit.** The analysis inventory MUST name, for every test,
-  the thing that was randomised, sampled or assigned, and every n counts those
+  the thing that was randomized, sampled or assigned, and every n counts those
   units. The results table gives units beside observations and, for clustered data,
   the cluster count and the range of cluster sizes.
 - **Dependent observations MUST NOT be counted as replicates.** Repeated measures,
   sub-samples, technical replicates, cluster members and seeds on one instance are
   correlated; counting them as independent inflates n and narrows every interval
   (pseudoreplication).
-- **Aggregate or model the dependence.** Either aggregate to the unit and analyse
+- **Aggregate or model the dependence.** Either aggregate to the unit and analyze
   the aggregates, or model the dependence with a random effect for the unit, a
   covariance structure suited to the repeated measure, or cluster-aware errors.
   Cluster-aware errors are reliable only with enough clusters; with few or unequal
@@ -103,7 +103,7 @@ Two principles govern how the table is used:
   count.
 - **Stochastic-method corollary.** Repetitions of one method on one instance
   replicate the method's randomness. An interval over them supports a claim about
-  the method on the instances run. A claim that generalises to a population of
+  the method on the instances run. A claim that generalizes to a population of
   instances takes the instance as the unit: aggregate the repetitions per instance,
   then compare across instances. The analysis MUST state which claim it makes.
 - **Late discovery is a deviation.** Dependence found after the freeze enters the
@@ -142,7 +142,7 @@ Two principles govern how the table is used:
   effect the study happened to observe restates the p-value and explains nothing
   about why a test did not reject.
 - **Every null carries a sensitivity statement.** It gives the smallest effect
-  detectable at the achieved analysed n (units after exclusions and attrition), the
+  detectable at the achieved analyzed n (units after exclusions and attrition), the
   preregistered alpha and the preregistered power, and any shortfall against the
   planned n. Power computed for the achieved n at an effect fixed before the data,
   such as the SESOI, is a sensitivity statement; power computed at the observed
@@ -175,7 +175,7 @@ Two principles govern how the table is used:
   report gives the mass inside and outside it, which stands in for the Phase 3
   equivalence test.
 - **Choose the quantity by the question.** A Bayes factor answers which of two fully
-  specified hypotheses the data favour; it applies only where the prior under each
+  specified hypotheses the data favor; it applies only where the prior under each
   is substantive and preregistered, and it moves with the prior's width, so it is
   reported with a prior-sensitivity range. A posterior distribution answers how
   large the effect is. A Bayes factor under a default prior chosen for convenience
@@ -183,7 +183,7 @@ Two principles govern how the table is used:
 
 ## Result-Level Bias Appraisal
 
-- **The unit of judgement is the result.** A bias judgement attaches to an outcome
+- **The unit of judgment is the result.** A bias judgment attaches to an outcome
   in a comparison at a time point, not to the study; one study can carry low
   concern for one result and high concern for another.
 - **Judge each main result by domain, with the instrument that fits the
@@ -193,12 +193,12 @@ Two principles govern how the table is used:
   the reported result among the analyses run (the pre-specified-versus-exploratory
   split). A comparison without assignment adds confounding and the selection of
   units into the study; a computational comparison substitutes the domains of the
-  checklist-based judgement for that work, such as leakage between tuning and
+  checklist-based judgment for that work, such as leakage between tuning and
   evaluation data and unequal tuning effort. Rate each domain low, some concerns or
   high, with the locus that justifies it. A threat the design's threats ledger
   already records is carried into the matching domain, not appraised twice.
-- **Do not collapse domains into a score.** The overall judgement follows the
-  instrument's own rule, shows the domain judgements beside it and names the domain
+- **Do not collapse domains into a score.** The overall judgment follows the
+  instrument's own rule, shows the domain judgments beside it and names the domain
   that drives it; a high-concern domain is carried into the claim's wording and the
   limitations.
 - **Record the instrument.** A published instrument is recorded by name and by the
@@ -209,7 +209,7 @@ Two principles govern how the table is used:
 
 ## Bindings
 
-- **Drives →** ● The test family, fallback and unit of analysis frozen in `/research-design` (Phases 4 and 5). ● The tests, missing-data handling, null reading, Bayesian reporting and result-level bias judgements in `/research-analysis` (Phases 2, 3 and 4). ● The statistical-review axis of `/research-review`.
+- **Drives →** ● The test family, fallback and unit of analysis frozen in `/research-design` (Phases 4 and 5). ● The tests, missing-data handling, null reading, Bayesian reporting and result-level bias judgments in `/research-analysis` (Phases 2, 3 and 4). ● The statistical-review axis of `/research-review`.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the analysis-discipline floor loads selectively, beside the router).
 - **Established by ↑** ● [`research-suite/SKILL.md`](../SKILL.md) (the knowledge surface this reference extends). ● [`references/rigor-mandates.md`](rigor-mandates.md) (the R7 mandate this surface operationalizes, with its R5 and R2 aspects).
-- **Cross-bound with ↔** ↔ [`references/empirical-comparison-rigor.md`](empirical-comparison-rigor.md) (the rank-based protocol for head-to-head comparison that the rank-test principle and the stochastic-method corollary qualify). ↔ [`references/advancement-gate.md`](advancement-gate.md) (the gate whose statistical thresholds these tests feed). ↔ [`references/power-and-sample-size.md`](power-and-sample-size.md) (the design-time sizing whose achieved-n counterpart is the sensitivity statement). ↔ [`references/plan-branching-and-contingencies.md`](plan-branching-and-contingencies.md) (a response written into the frozen plan is a planned adaptation; a register contingency fires on an operational measure, where the fallback here fires on a diagnostic of the analysed data). ↔ [`references/search-record.md`](search-record.md) (§12, the source-side risk-of-bias record whose discipline the result-level appraisal applies to the study's own results). ↔ [`references/figure-integrity.md`](figure-integrity.md) (the figure floor for the results reported here). ↔ `rules/disclosure-ledger.md` (planned contingencies and deviations). ↔ `agents/fact-checker.md` (adversarial re-derivation of every reported result).
+- **Cross-bound with ↔** ↔ [`references/empirical-comparison-rigor.md`](empirical-comparison-rigor.md) (the rank-based protocol for head-to-head comparison that the rank-test principle and the stochastic-method corollary qualify). ↔ [`references/advancement-gate.md`](advancement-gate.md) (the gate whose statistical thresholds these tests feed). ↔ [`references/power-and-sample-size.md`](power-and-sample-size.md) (the design-time sizing whose achieved-n counterpart is the sensitivity statement). ↔ [`references/plan-branching-and-contingencies.md`](plan-branching-and-contingencies.md) (a response written into the frozen plan is a planned adaptation; a register contingency fires on an operational measure, where the fallback here fires on a diagnostic of the analyzed data). ↔ [`references/search-record.md`](search-record.md) (§12, the source-side risk-of-bias record whose discipline the result-level appraisal applies to the study's own results). ↔ [`references/figure-integrity.md`](figure-integrity.md) (the figure floor for the results reported here). ↔ `rules/disclosure-ledger.md` (planned contingencies and deviations). ↔ `agents/fact-checker.md` (adversarial re-derivation of every reported result).
