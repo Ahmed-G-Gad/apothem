@@ -36,7 +36,9 @@ def plugin(tmp_path: Path) -> Path:
     (root / ".claude-plugin").mkdir(parents=True)
     (root / ".claude-plugin" / "icon.png").write_bytes(b"\x89PNG\r\n\x1a\n")
     (root / "skills" / "review").mkdir(parents=True)
-    (root / "skills" / "review" / "SKILL.md").write_text(_SKILL, encoding="utf-8")
+    (root / "skills" / "review" / "SKILL.md").write_text(
+        _SKILL, encoding="utf-8", newline="\n"
+    )
     (root / "README.md").write_text("word " * 40, encoding="utf-8")
     manifest = {
         "name": "sample",
@@ -65,7 +67,7 @@ def _skill(root: Path, old: str, new: str) -> None:
     path = root / "skills" / "review" / "SKILL.md"
     text = path.read_text(encoding="utf-8")
     assert old in text
-    path.write_text(text.replace(old, new), encoding="utf-8")
+    path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
 
 
 def _add(root: Path, rel: str, content: str | bytes) -> None:
