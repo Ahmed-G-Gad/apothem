@@ -65,14 +65,14 @@ def test_coverage_per_package_uses_lines_plus_branches() -> None:
             "src/apothem/cli/main.py": _summary(80, 70, 20, 10),
             "src/apothem/lib/x.py": _summary(20, 20, 0, 0),
             "src/apothem/conformity/gate.py": _summary(50, 40, 10, 5),
-            "src/apothem/audit/scan.py": _summary(10, 1, 0, 0),
+            "src/apothem/other/scan.py": _summary(10, 1, 0, 0),
             "src/apothem/benchmarks/bench_hooks.py": _summary(10, 0, 0, 0),
         }
     }
     packages = {
         "engine": ("src/apothem/cli", "src/apothem/lib"),
         "conformity": ("src/apothem/conformity",),
-        "audit": ("src/apothem/audit",),
+        "other": ("src/apothem/other",),
     }
 
     result = cm.coverage_by_package(report, packages)
@@ -80,28 +80,28 @@ def test_coverage_per_package_uses_lines_plus_branches() -> None:
     assert result == {
         "engine": round(100 * (70 + 10 + 20) / (80 + 20 + 20), 2),
         "conformity": round(100 * (40 + 5) / (50 + 10), 2),
-        "audit": 10.0,
+        "other": 10.0,
     }
 
 
 def test_statement_only_coverage_ignores_branches() -> None:
-    report = {"files": {"src/apothem/audit/a.py": _summary(10, 8, 10, 0)}}
-    packages = {"audit": ("src/apothem/audit",)}
+    report = {"files": {"src/apothem/other/a.py": _summary(10, 8, 10, 0)}}
+    packages = {"other": ("src/apothem/other",)}
 
-    assert cm.coverage_by_package(report, packages) == {"audit": 40.0}
-    assert cm.coverage_by_package(report, packages, branches=False) == {"audit": 80.0}
+    assert cm.coverage_by_package(report, packages) == {"other": 40.0}
+    assert cm.coverage_by_package(report, packages, branches=False) == {"other": 80.0}
 
 
 def test_coverage_accepts_absolute_and_windows_paths() -> None:
-    report = {"files": {"C:\\w\\src\\apothem\\audit\\a.py": _summary(4, 2, 0, 0)}}
-    assert cm.coverage_by_package(report, {"audit": ("src/apothem/audit",)}) == {
-        "audit": 50.0
+    report = {"files": {"C:\\w\\src\\apothem\\other\\a.py": _summary(4, 2, 0, 0)}}
+    assert cm.coverage_by_package(report, {"other": ("src/apothem/other",)}) == {
+        "other": 50.0
     }
 
 
 def test_package_with_no_measured_files_is_none() -> None:
-    assert cm.coverage_by_package({"files": {}}, {"audit": ("src/apothem/audit",)}) == {
-        "audit": None
+    assert cm.coverage_by_package({"files": {}}, {"other": ("src/apothem/other",)}) == {
+        "other": None
     }
 
 
@@ -109,19 +109,19 @@ def test_package_with_no_measured_files_is_none() -> None:
 def test_floors_come_from_pyproject() -> None:
     packages, floors = cm.coverage_config(_REPO_ROOT / "pyproject.toml")
 
-    assert set(packages) == {"engine", "conformity", "audit"}
+    assert set(packages) == {"engine", "conformity"}
     assert "src/apothem/cli" in packages["engine"]
     assert packages["conformity"] == ("src/apothem/conformity",)
     assert floors["engine"] == 80
-    assert set(floors) == {"engine", "conformity", "audit"}
+    assert set(floors) == {"engine", "conformity"}
 
 
 def test_floor_violations_name_the_package() -> None:
     violations = cm.floor_violations(
-        {"engine": 90.0, "conformity": 83.9, "audit": None},
-        {"engine": 80, "conformity": 84, "audit": 73},
+        {"engine": 90.0, "conformity": 83.9, "other": None},
+        {"engine": 80, "conformity": 84, "other": 73},
     )
-    assert violations == ["conformity 83.9 < floor 84", "audit not measured (floor 73)"]
+    assert violations == ["conformity 83.9 < floor 84", "other not measured (floor 73)"]
 
 
 # Always-on launch surfaces
@@ -758,8 +758,8 @@ def test_artifact_carries_every_key_with_a_value_or_a_reason(tmp_path: Path) -> 
     assert code == 0
     metrics = json.loads(out.read_text(encoding="utf-8"))
     assert metrics["schema_version"] == 1
-    assert set(metrics["coverage"]) == {"engine", "conformity", "audit"}
-    assert set(metrics["coverage_lines"]) == {"engine", "conformity", "audit"}
+    assert set(metrics["coverage"]) == {"engine", "conformity"}
+    assert set(metrics["coverage_lines"]) == {"engine", "conformity"}
     assert set(metrics["always_on_bytes"]) == set(SUPPORTED_HARNESS_IDS)
     assert metrics["always_on_bytes"]["grok-build"] > 0
     assert metrics["always_on_files"]["grok-build"] == 1

@@ -545,6 +545,46 @@ def test_ps1_piped_run_keeps_the_callers_error_action_preference(
     assert "CALLER EAP=[Continue]" in out, out
 
 
+# Names the strict mode in force where it is called: each version forbids one
+# thing more than the one before it.
+STRICT_MODE = (
+    "function Get-StrictMode { $mode = 'Off'; "
+    "try { $null = $NoSuchVariable } catch { $mode = '1.0' }; "
+    "try { $null = ''.NoSuchProperty } catch { $mode = '2.0' }; "
+    "try { $null = @(0)[1] } catch { $mode = '3.0' }; $mode }"
+)
+
+
+@requires_pwsh
+@pytest.mark.parametrize("mode", ["Off", "1.0", "2.0", "3.0"])
+@pytest.mark.parametrize(
+    ("script", "stop"),
+    [
+        pytest.param("install.ps1", None, marks=requires_windows, id="install-done"),
+        pytest.param("install.ps1", "unusable-home", id="install-unusable-home"),
+        pytest.param("update.ps1", None, id="update-done"),
+        pytest.param("update.ps1", "held-lock", id="update-held-lock"),
+    ],
+)
+def test_ps1_piped_run_keeps_the_callers_strict_mode(
+    tmp_path: Path, script: str, stop: str | None, mode: str
+) -> None:
+    """A piped run turns strict mode on in the caller's scope, and the caller's
+    own mode is back once it ends, or stops before it takes the install lock."""
+    setting = "-Off" if mode == "Off" else f"-Version {mode}"
+    out = _run_ps1_piped_caught(
+        tmp_path,
+        script,
+        f'{STRICT_MODE}; Set-StrictMode {setting}; "BEFORE=[$(Get-StrictMode)]"',
+        "AFTER=[$(Get-StrictMode)]",
+        stop=stop,
+    )
+
+    assert f"BEFORE=[{mode}]" in out, out
+    assert ("CAUGHT: " in out) is (stop is not None), out
+    assert f"AFTER=[{mode}]" in out, out
+
+
 @requires_pwsh
 @requires_windows
 def test_install_ps1_by_path_finishes_a_partial_install_and_exits_2(

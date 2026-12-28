@@ -518,7 +518,7 @@ def _path_from_tool_input(tool_input: dict[str, object]) -> str:
 def _text_from_tool_input(tool_input: dict[str, object]) -> str:
     """Return the text a tool call would write or run, one part per line."""
     chunks: list[str] = []
-    for key in ("content", "new_string", "command", "cell_source"):
+    for key in ("content", "new_string", "command", "new_source"):
         value = tool_input.get(key)
         if isinstance(value, str):
             chunks.append(value)

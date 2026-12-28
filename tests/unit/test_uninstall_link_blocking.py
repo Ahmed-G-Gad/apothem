@@ -23,6 +23,7 @@ from click.testing import CliRunner
 from apothem import cli
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses.claude_code import ClaudeCodeAdapter
+from apothem.lib.install_ledger import installed_roots
 from tests._shared.claude_bare_layout import use_bare_claude_layout
 
 
@@ -60,7 +61,7 @@ def _uninstall() -> tuple[int, dict]:  # type: ignore[type-arg]
     return result.exit_code, json.loads(result.output)
 
 
-def test_a_hand_cleaned_install_with_the_users_files_is_left_alone(
+def test_a_hand_cleaned_install_ends_and_keeps_the_users_files(
     claude: Path,
 ) -> None:
     adapter = ClaudeCodeAdapter()
@@ -91,7 +92,8 @@ def test_a_hand_cleaned_install_with_the_users_files_is_left_alone(
 
     assert installed is False
     assert code == 0
-    assert [r["outcome"] for r in envelope["results"]] == ["skipped"]
+    assert [r["outcome"] for r in envelope["results"]] == ["updated"]
+    assert not installed_roots("claude_code")
     assert mine.read_text(encoding="utf-8") == "mine\n"
     assert agent.read_text(encoding="utf-8") == "mine\n"
 

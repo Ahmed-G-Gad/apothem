@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Referencia de la CLI del comando apothem uninstall."
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "28eda84740f78982"
 ---
 
 Elimina lo que Apothem instaló para un harness, o para todos. Los archivos que
@@ -23,6 +23,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   del perfil omite durante una instalación.
 - Un harness que no está instalado no es un error: el comando imprime
   `NAME is not installed; nothing to remove.` y sale con `0`.
+- `--project` puede nombrar una carpeta que ya eliminaste. La desinstalación quita
+  entonces lo que esa instalación puso en tu carpeta personal.
 
 ## Qué elimina una desinstalación
 
@@ -92,16 +94,17 @@ con todo lo que contiene. Las busca donde las anotó la instalación (consulta l
 campos `workspace` del perfil).
 
 Una instalación en una carpeta que ya eliminaste sigue contando como que las usa. La
-desinstalación entonces las conserva e imprime un `Warning:` con los pasos que las
-liberan. Usa el `--profile` que usó esa instalación, que Apothem no anota:
+desinstalación entonces las conserva e imprime un `Warning:` con el comando que las
+libera, que desinstala de esa carpeta:
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
 También puedes eliminar las carpetas a mano.
+
+Si eliminaste o vaciaste la carpeta en la que estaba instalado Apothem, la desinstalación
+conserva cada una de estas carpetas que tenga una entrada, y un `Warning:` las nombra.
 
 ### Enlaces
 
@@ -144,9 +147,9 @@ cuando ninguna otra instalación la usa, y primero hace una copia de seguridad.
 Un `Note:` por cada carpeta dice que se conservó y quién la usa, por ejemplo
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
 (/path/to/project)`, o que `was removed: no other Apothem install uses it`.
-Si la nota nombra un proyecto en el que quitaste a mano el bloque de Apothem,
-`uninstall` no encuentra nada instalado ahí: ejecuta `install` para ese harness y
-proyecto, y luego `uninstall`.
+Si la nota nombra un proyecto que ya no usas, ejecuta `uninstall` para ese harness y
+proyecto. También funciona si la carpeta ya no existe o si quitaste a mano el bloque
+de Apothem.
 
 ## Una desinstalación que no terminó
 

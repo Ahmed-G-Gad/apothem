@@ -2,7 +2,7 @@
 title: "Politique de publication"
 description: "Comment Apothem numérote et étiquette ses versions, déprécie et supprime des fonctionnalités, introduit des changements incompatibles et revient sur une version défectueuse."
 machineTranslated: true
-sourceHash: "907ab675a679bc2a"
+sourceHash: "892b95c42e60a80d"
 ---
 
 ## 1. Versionnage sémantique
@@ -85,6 +85,11 @@ Un changement incompatible exige les quatre éléments suivants :
    prolonger ce délai.
 3. **Un incrément MAJOR** dans la version qui l'introduit.
 4. **Un guide de migration** dans les [guides pratiques](/docs/how-to-guides).
+
+Quand aucune installation connue n'utilise ce qui change, le mainteneur peut dispenser
+des points 1, 2 et 4, et avec eux de l'annonce, du cycle mineur et de l'entrée de
+migration de la section 3. L'incrément `MAJOR` et une ligne **Breaking** dans
+`CHANGELOG.md` restent obligatoires.
 
 ## 5. Politique de retour en arrière
 

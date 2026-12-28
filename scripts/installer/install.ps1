@@ -197,28 +197,26 @@ param(
 # -AllowDowngrade), and because it shares the caller's scope, PowerShell binds
 # each switch variable there as False and leaves it set when the run ends.
 
-Set-StrictMode -Version Latest
-# A piped run (irm ... | iex) runs in the caller's scope: the caller's
-# $ErrorActionPreference is kept here and put back as the run ends, as the
-# native-command preference below is. Strict mode stays on in that session,
-# since PowerShell has no way to read the caller's setting.
+# A piped run (irm ... | iex) runs in the caller's scope, so the three settings
+# below are the caller's own. Each one is kept here, and the finally block at
+# the very end puts it back however the run ends, Ctrl+C included.
 $SavedErrorPref = $ErrorActionPreference
-$ErrorActionPreference = 'Stop'
-# A caller's $PSNativeCommandUseErrorActionPreference = $true (PowerShell
-# 7.4+) would make any non-zero exit code of a program stop the run, the
-# engine's partial exit code 2 among them, so the run turns it off. A piped
-# run shares the caller's scope, so the caller's value is put back as the
-# run ends: by the finally block at the end, or by this trap when the run
-# stops on an error (before it takes the install lock, too). The trap's
-# own scope is a child of the run's, hence -Scope 1.
 $HadNativeErrorPref = Test-Path -LiteralPath 'Variable:PSNativeCommandUseErrorActionPreference'
 $SavedNativeErrorPref = if ($HadNativeErrorPref) { $PSNativeCommandUseErrorActionPreference } else { $null }
+# PowerShell has no command that says which strict mode is on. Each version
+# forbids one thing more than the one before it, so the last of these three
+# statements to fail names the version, and none fails while it is off.
+$SavedStrictMode = $null
+try { $null = $ApothemUnsetVariable } catch { $SavedStrictMode = '1.0' }
+try { $null = ''.ApothemMissingProperty } catch { $SavedStrictMode = '2.0' }
+try { $null = @(0)[1] } catch { $SavedStrictMode = '3.0' }
+try {
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+# With $PSNativeCommandUseErrorActionPreference on (PowerShell 7.4+), any
+# non-zero exit code of a program would stop the run, the engine's partial
+# exit code 2 among them.
 $PSNativeCommandUseErrorActionPreference = $false
-trap {
-    Set-Variable -Name ErrorActionPreference -Value $SavedErrorPref -Scope 1
-    if ($HadNativeErrorPref) { Set-Variable -Name PSNativeCommandUseErrorActionPreference -Value $SavedNativeErrorPref -Scope 1 } else { Remove-Variable -Name PSNativeCommandUseErrorActionPreference -Scope 1 -ErrorAction SilentlyContinue }
-    break
-}
 
 $ApothemHome = if ($env:APOTHEM_HOME) { $env:APOTHEM_HOME } else { Join-Path $HOME '.apothem' }
 # A relative APOTHEM_HOME is resolved once, here, against the current
@@ -3433,10 +3431,8 @@ completion (opt-in; appends to your profile):
 }
 }
 } finally {
-    # The caller's git variables, the encoding PowerShell read a program's
-    # output in, and the caller's native-command and error preferences, as
-    # they were before the run (the error preference last).
-    if ($HadNativeErrorPref) { $PSNativeCommandUseErrorActionPreference = $SavedNativeErrorPref } else { Remove-Variable -Name PSNativeCommandUseErrorActionPreference -ErrorAction SilentlyContinue }
+    # The caller's git variables and the encoding PowerShell read a program's
+    # output in, as they were before the run.
     foreach ($GitVar in @($SavedGitEnv.Keys)) {
         if ($null -eq $SavedGitEnv[$GitVar]) {
             Remove-Item -LiteralPath "Env:$GitVar" -ErrorAction SilentlyContinue
@@ -3445,7 +3441,6 @@ completion (opt-in; appends to your profile):
         }
     }
     if ($SavedOutputEncoding) { try { [Console]::OutputEncoding = $SavedOutputEncoding } catch { $SavedOutputEncoding = $null } }
-    $ErrorActionPreference = $SavedErrorPref
 }
 
 # A partial engine run (exit code 2) ends the run with that code. Run by
@@ -3453,11 +3448,17 @@ completion (opt-in; appends to your profile):
 # it. A piped run (irm ... | iex) has no $PSCommandPath, and exit there
 # would close the PowerShell session it runs in, so the run leaves
 # $LASTEXITCODE at 2 instead and the session open. Either way the
-# finally below still lets the install lock go.
+# finally blocks below still run.
 if ($EngineCode -eq 2) {
     if ($PSCommandPath) { exit 2 }
     $global:LASTEXITCODE = 2
 }
 } finally {
     Unlock-ApothemHome
+}
+} finally {
+    # The caller's settings, as they were before the run.
+    if ($HadNativeErrorPref) { $PSNativeCommandUseErrorActionPreference = $SavedNativeErrorPref } else { Remove-Variable -Name PSNativeCommandUseErrorActionPreference -ErrorAction SilentlyContinue }
+    if ($SavedStrictMode) { Set-StrictMode -Version $SavedStrictMode } else { Set-StrictMode -Off }
+    $ErrorActionPreference = $SavedErrorPref
 }

@@ -2,7 +2,7 @@
 title: "doctor"
 description: "apothem doctor कमांड का CLI रेफ़रेंस।"
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 इस मशीन पर Apothem ने जो कुछ इंस्टॉल किया है, वह सब जाँचें: साझा प्रोफ़ाइल, हर इंस्टॉल हार्नेस,
@@ -24,6 +24,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | हर इंस्टॉल हार्नेस | [`verify`](/docs/cli-reference/verify) वाली ही जाँच पास करनी होती है |
 | जो हार्नेस इंस्टॉल नहीं है | `not_installed` बताया जाता है; यह विफलता नहीं |
 | `--project` के बिना project-scope हार्नेस | `needs_project` बताया जाता है; यह विफलता नहीं |
+| ऐसा इंस्टॉल जिसका प्रोजेक्ट फ़ोल्डर अब नहीं है | अगर इंस्टॉल ने आपके होम फ़ोल्डर में भी लिखा था, तो `harness.project_missing` के रूप में बताया जाता है, उन फ़ाइलों को हटाने वाले `uninstall` के साथ; विफलता नहीं |
 | हुक कमांड | Apothem का पंजीकृत हर कमांड शुरू होना चाहिए (नीचे) |
 | Windows पर प्लगइन हुक | जब Apothem प्लगइन चालू हो और Git Bash न मिले तो एक नोट, `hook.plugin_shell_missing` ([समाधान](/docs/reference/hooks#windows-without-bash)) |
 
@@ -107,7 +108,7 @@ Apothem चला रहा है। स्क्रिप्ट और उस�
 | `all_ok` | कोई भी जाँच विफल होने पर `false` |
 | `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` या `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | सत्यापित हुआ या नहीं, और `{"probed": N, "failed": [...]}`, या हुक कमांड न जाँचे जाने पर `null`; कारण `hook.unchecked` या `ledger.unreadable` जाँच बताती है |
-| `checks[]` | हर जाँच का एक रिकॉर्ड: `code` (जैसे `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` या कोई `profile.*` कोड), `status` (`pass`, `fail` या `info`), `harness`, `message` और `fix` |
+| `checks[]` | हर जाँच का एक रिकॉर्ड: `code` (जैसे `harness.verify_failed`, `harness.stray_begin`, `harness.project_missing`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` या कोई `profile.*` कोड), `status` (`pass`, `fail` या `info`), `harness`, `message` और `fix` |
 
 ```json
 {

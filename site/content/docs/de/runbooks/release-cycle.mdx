@@ -2,7 +2,7 @@
 title: "Runbook zum Release-Zyklus"
 description: "Der vollständige Release-Ablauf von den lokalen Gates über das signierte GitHub Release bis zur Veröffentlichung auf npm."
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 Wie Sie `vX.Y.Z` erstellen, von einem grünen `main` bis zu einem geprüften Release. Schlägt ein Schritt fehl, gehen Sie zu [Abschnitt 6](#6-wiederherstellung-nach-fehlern).
@@ -67,6 +67,8 @@ Das Skript hält an, bevor es etwas ändert, wenn `site/node_modules` fehlt, die
   ```
 
 - Ändern Sie bei einer neuen Minor-Version die Zeile der vorherigen in die Unterstützung, die Sie dafür beibehalten, etwa „Critical security fixes only, until `<date>`“. Ob ältere Minor-Versionen aufgeführt bleiben, entscheiden Sie.
+
+Zwei weitere Änderungen machen Sie von Hand. Setzen Sie beide Daten in `SECURITY-INSIGHTS.yml`. Schreiben Sie den Beitrag zur Version in `site/content/docs/blog/posts/` und tragen Sie ihn in `blog/index.mdx` und `blog/meta.json` jeder Sprache sowie in `site/scripts/author-ia.mjs` ein. In `site/` nennen `npm run ia:check` und `npm run translations -- --check`, was noch fehlt.
 
 **3. Prüfen Sie das Ergebnis.** In `pyproject.toml` steht `version = "X.Y.Z"`, und die Changelog-Überschrift lautet `## [X.Y.Z] - YYYY-MM-DD` ([Abschnitt 4](#4-changelog-disziplin)). Prüfen Sie den gesamten Diff.
 

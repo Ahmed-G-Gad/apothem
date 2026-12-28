@@ -496,9 +496,7 @@ def _evaluate_claim(
         )
 
     # Step 3 — optional-in surfaces only contribute contradictions; their
-    # absence is silent. (Inclusion-by-default is governed by the opt-in
-    # ratification record at `.audit/multi-surface-opt-in.yml`, not by this
-    # validator.)
+    # absence is silent.
 
     # Step 4 — contradiction detection. A non-canonical surface whose
     # matching paragraph fully negates the claim's tokens contradicts a

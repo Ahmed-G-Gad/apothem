@@ -77,7 +77,7 @@ def _python_version(job: dict) -> str:
 
 def test_the_shards_measure_the_whole_package() -> None:
     # A bare --cov would measure the engine folders alone, and metrics would
-    # then report the conformity and audit packages as not measured.
+    # then report the conformity package as not measured.
     run = _run(_jobs()["coverage-shard"])
     pytest_line = next(line for line in run.splitlines() if "pytest" in line)
     assert "--cov=src/apothem " in pytest_line + " ", pytest_line

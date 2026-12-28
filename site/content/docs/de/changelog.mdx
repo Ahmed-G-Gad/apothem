@@ -140,6 +140,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   of the file, one made under another path to the same folder included, and keeps the record of
   each file that still holds Apothem's block.
 - **An uninstall keeps the frontmatter of a file you own,** such as `AGENTS.md`.
+- **An uninstall works after you delete the project folder.** `apothem uninstall --project` accepts a
+  folder that is gone and removes what the install put in your home folder: skills, rules, templates
+  and a tool setting. Memory, context and learning folders with entries in them stay, and a warning
+  names them. `apothem doctor` names each such install and the command.
+- **An uninstall for Grok Build leaves no empty `hooks` entry** in a `.cursor/hooks.json` of yours.
+- **`install.ps1` and `update.ps1` put your strict mode and error settings back,** also when you run
+  them through a pipe, press `Ctrl+C` or the run stops early.
 - **A file saved with CRLF line endings keeps them** through an install, an update and an uninstall.
 - **An install warns when a viewer would show its block as code,** which happens below a code block
   you left open. It also names a second block of Apothem's in a code block, and a numbered fix says
@@ -154,6 +161,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and Qwen Code.
 - **The message after `apothem rollback` says which install it undid.**
 - **A check's message names the rule section that applies.**
+- **An edit to a notebook cell is checked like an edit to a file:** for identifiers from a plan and
+  for code that evaluates text it may not control.
+- **On a Mac without Apple's command line tools, a hook does not open the window that offers them.**
 - **On Windows, an error prints a path with single backslashes.**
 - **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
   so the note an install prints about a shared skills folder names Kiro too.

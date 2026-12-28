@@ -2,7 +2,7 @@
 title: "doctor"
 description: "مرجع سطر الأوامر لأمر apothem doctor."
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 يفحص كل ما ثبّته Apothem على هذا الجهاز: الملف التعريفي المشترك، وكل مساعد برمجي مثبَّت،
@@ -24,6 +24,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | كل مساعد برمجي مثبَّت | يجب أن يجتاز الفحص نفسه الذي يجريه [`verify`](/docs/cli-reference/verify) |
 | مساعد برمجي غير مثبَّت | يُبلَّغ عنه بالحالة `not_installed`؛ وليس إخفاقًا |
 | مساعد برمجي بنطاق المشروع دون `--project` | يُبلَّغ عنه بالحالة `needs_project`؛ وليس إخفاقًا |
+| تثبيت لم يعد مجلد مشروعه موجودًا | يُبلَّغ عنه بالرمز `harness.project_missing` إذا كتب التثبيت في مجلدك المنزلي أيضًا، مع أمر `uninstall` الذي يزيل تلك الملفات؛ وليس فشلًا |
 | أوامر الخطّافات | يجب أن يبدأ كل أمر سجّله Apothem (أدناه) |
 | خطّافات الإضافة على <bdi>Windows</bdi> | ملاحظة `hook.plugin_shell_missing` حين تكون إضافة Apothem مفعّلة ولا يوجد <bdi>Git Bash</bdi> ([الإصلاح](/docs/reference/hooks#windows-without-bash)) |
 
@@ -107,7 +108,7 @@ Apothem. ويجب أن يطابق السكربت ومجلده المجاميع �
 | `all_ok` | `false` حين يفشل أي فحص |
 | `harnesses[].status` | `ok` أو `not_installed` أو `needs_project` أو `verify_failed` أو `hook_failed` أو `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | هل تحقّق، و`{"probed": N, "failed": [...]}`، أو `null` حين لم تُفحَص أوامر الخطّافات؛ ويبيّن السببَ فحصُ `hook.unchecked` أو `ledger.unreadable` |
-| `checks[]` | سجلّ لكل فحص: `code` (مثل `harness.verify_failed` أو `harness.stray_begin` أو `hook.start_failed` أو `hook.unchecked` أو `ledger.unreadable` أو رمز `profile.*`)، و`status` (`pass` أو `fail` أو `info`)، و`harness` و`message` و`fix` |
+| `checks[]` | سجلّ لكل فحص: `code` (مثل `harness.verify_failed` أو `harness.stray_begin` أو `harness.project_missing` أو `hook.start_failed` أو `hook.unchecked` أو `ledger.unreadable` أو رمز `profile.*`)، و`status` (`pass` أو `fail` أو `info`)، و`harness` و`message` و`fix` |
 
 ```json
 {

@@ -24,6 +24,9 @@ from .install_driver_backup import refuse_bookkeeping_in_real_home
 from .install_driver_datahome import (
     _data_home_for,
     _remove_data_home,
+    kept_stores_warning,
+    own_files_gone,
+    stores_with_entries,
 )
 from .install_driver_expected import expected_lookup
 from .install_driver_hookfile import (
@@ -295,6 +298,11 @@ def _remove_installed(
     recorded_paths: set[str] | None = (
         set(recorded_targets) if record is not None else None
     )
+    # The latest install recorded where the stores are. With its own files gone, an
+    # entry in one may be the user's alone.
+    home = _data_home_for(record, root=root)
+    gone = record is not None and own_files_gone(record, root, removed=already)
+    keep = stores_with_entries(home) if gone else ()
     handled: set[str] = set(already)
     remove = functools.partial(
         remove_written,
@@ -417,16 +425,14 @@ def _remove_installed(
 
     # Back up and remove the shared data home (memory / contexts / learning) only
     # when this is the last harness referencing it; plans/ is always retained.
-    # The home is the one the latest install recorded, so the stores are reversed
-    # where they were written.
     data_home_removal = _remove_data_home(
-        harness_name,
-        root=root,
-        home=_data_home_for(record, root=root),
-        allowed_root=allowed_root,
+        harness_name, root=root, home=home, allowed_root=allowed_root, keep=keep
     )
     if data_home_removal is not None:
         results.append(data_home_removal)
+    # Any other outcome keeps the whole home for another install.
+    if keep and (data_home_removal is None or data_home_removal.outcome == "updated"):
+        results.append(kept_stores_warning(home, keep))
 
     # Remove the directories the installs since the last uninstall created,
     # now that their contents are gone — only the empty ones, deepest first, so

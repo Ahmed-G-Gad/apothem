@@ -132,7 +132,7 @@ In Python prose, write a parameter as `*name*`, code as ` ``name`` `, and anothe
   a property, a function whose body is one `return`, and a click command, whose docstring is its
   help text.
 - **Some docstrings are program output.** The docstring of a click command, of a conformity
-  validator, of an audit scanner and of most scripts under `scripts/` is what `--help` prints. An
+  validator and of most scripts under `scripts/` is what `--help` prints. An
   edit there changes what a user reads, so check the help afterwards.
 - **`tests/unit/test_docstrings.py` holds this for `src/apothem/` and `scripts/`.** It runs each
   `>>>` example, and fails when a public unit lacks a section that applies to it or when an `Args:`

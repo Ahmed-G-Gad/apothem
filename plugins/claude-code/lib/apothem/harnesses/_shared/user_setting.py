@@ -230,16 +230,10 @@ def _still_installed(harness: str) -> bool:
     A ledger that cannot be read counts as installed: the setting stays.
     """
     try:
-        records = install_ledger.read_records(harness)
+        roots = install_ledger.installed_roots(harness)
     except (OSError, install_ledger.LedgerError):
         return True
-    by_root: dict[str, list[install_ledger.LedgerRecord]] = {}
-    for record in records:
-        by_root.setdefault(record.root, []).append(record)
-    return any(
-        install_ledger.active_install_ids(own) and Path(root).exists()
-        for root, own in by_root.items()
-    )
+    return any(Path(root).exists() for root in roots)
 
 
 def remove_user_setting(harness: str) -> _Results:

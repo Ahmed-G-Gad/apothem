@@ -50,11 +50,13 @@ def _run_locator(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     if _BASH is None:
         pytest.skip(SKIP_REASON)
     script = f". {LOCATOR_SH.as_posix()} && find_real_pwsh"
+    # A PowerShell the locator starts writes no module cache: without
+    # LOCALAPPDATA it would put one below the working folder.
     return subprocess.run(
         [_BASH, "-c", script],
         capture_output=True,
         text=True,
-        env=env,
+        env={**env, "PSModuleAnalysisCachePath": os.devnull},
         check=False,
     )
 

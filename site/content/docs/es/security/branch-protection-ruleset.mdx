@@ -2,7 +2,7 @@
 title: "Protección de ramas"
 description: "Protección de la rama main de Apothem: los ajustes en vivo, las comprobaciones de estado obligatorias y las comprobaciones que aún faltan agregar."
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 `main` está protegida por una regla clásica de protección de ramas de GitHub; el repositorio no tiene rulesets. Los ajustes de abajo son los que están en vivo, leídos desde la API de GitHub el 2026-12-22. Un ajuste planificado pero no aplicado aparece solo en [Cambios pendientes del responsable](#cambios-pendientes-del-responsable).
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`, job `coverage` | Igual que `quality`. |
 | `Require Signed-off-by` | `dco.yml`, job `dco` | Sin filtro `paths`. |
 
-En Windows, `quality` ejecuta las pruebas de cada versión de Python en dos mitades, `quality / windows-latest / py<ver> / shard 1 of 2` y `shard 2 of 2`. Las mitades no son obligatorias por sí mismas: `quality-windows` informa los contextos obligatorios y pasa solo cuando pasaron todas las celdas de `quality`, así que una celda fallida pone en rojo los seis contextos de Windows.
+En Windows, `quality` ejecuta las pruebas de cada versión de Python en tres partes, de `quality / windows-latest / py<ver> / shard 1 of 3` a `shard 3 of 3`. Las partes no son obligatorias por sí mismas: `quality-windows` informa los contextos obligatorios y pasa solo cuando pasaron todas las celdas de `quality`, así que una celda fallida pone en rojo los seis contextos de Windows.
 
 Nada más condiciona una fusión. Eso incluye CodeQL, Scorecard y pip-audit.
 

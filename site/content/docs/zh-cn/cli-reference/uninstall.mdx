@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "apothem uninstall 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "28eda84740f78982"
 ---
 
 移除 Apothem 为某一个工具或全部工具安装的内容。你添加或编辑过的文件会保留，但有[一个例外](#卸载移除什么)。
@@ -19,6 +19,7 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   `uninstall.confirmation_required` 停止（退出码 `1`），直到你传入 `--yes`。
 - `--harness all` 涵盖所有已注册的工具，包括安装时被配置档案的 `exclude_harnesses` 跳过的那些。
 - 未安装的工具不算错误：命令打印 `NAME is not installed; nothing to remove.` 并以 `0` 退出。
+- `--project` 可以指向你后来已删除的文件夹。这时卸载会移除那次安装放在你主目录中的内容。
 
 ## 卸载移除什么
 
@@ -66,16 +67,17 @@ Apothem's managed block”）不会使卸载停止。如果你不再需要该区
 `memory/`、`contexts/` 和 `learning/` 文件夹保存的是你的数据，不只是 Apothem 的。只要安装在同一根目录的另一个工具还在使用，它们就保留。该处的最后一次卸载先把每个文件夹复制到
 `~/.apothem/backups/`，然后连同其中所有内容一起移除。它按安装记录的位置查找（见 `workspace` 配置档案字段）。
 
-装在你后来已删除的文件夹中的安装，仍算作在使用它们。这时卸载会保留它们，并打印带释放步骤的
-`Warning:`。运行时使用那次安装用过的 `--profile`（Apothem 不记录它）：
+装在你后来已删除的文件夹中的安装，仍算作在使用它们。这时卸载会保留它们，并打印带释放命令的
+`Warning:`，该命令从那个文件夹卸载：
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
 你也可以手动删除这些文件夹。
+
+如果你删除或清空了安装 Apothem 的文件夹，卸载会保留这些文件夹中含有条目的那些，并用
+`Warning:` 列出它们。
 
 ### 链接
 
@@ -100,8 +102,8 @@ Apothem 不会透过符号链接或 Windows 联接点移除任何内容。
 
 每个文件夹都有一条 `Note:` 说明它被保留以及谁在使用，例如
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
-(/path/to/project)`，或说明它 `was removed: no other Apothem install uses it`。如果说明点名的项目中你已经手动删掉了
-Apothem 区块，`uninstall` 在那里找不到已安装的内容：对该工具和项目运行 `install`，然后运行 `uninstall`。
+(/path/to/project)`，或说明它 `was removed: no other Apothem install uses it`。如果说明点名了你不再使用的项目，
+对该工具和项目运行 `uninstall`。文件夹已不存在，或你已经手动删掉了 Apothem 区块时，也可以这样做。
 
 ## 未完成的卸载
 

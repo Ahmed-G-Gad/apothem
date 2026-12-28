@@ -60,9 +60,9 @@ def _run_whole_by_quality() -> set[tuple[str, str]]:
     for cell in _cells(_load("ci.yml")["jobs"]["quality"]["strategy"]["matrix"]):
         key = (cell["os"], cell["python-version"])
         shards.setdefault(key, set()).add(cell["shard"])
-    # Shard 0 is the whole suite; shards 1 and 2 are its two halves.
+    # Shard 0 is the whole suite; shards 1 to 3 are its three parts.
     # test_required_check_coverage.py pins the command that reads the value.
-    return {key for key, found in shards.items() if found in ({0}, {1, 2})}
+    return {key for key, found in shards.items() if found in ({0}, {1, 2, 3})}
 
 
 def _run_by_ci_matrix() -> set[tuple[str, str]]:

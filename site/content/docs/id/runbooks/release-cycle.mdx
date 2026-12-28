@@ -2,7 +2,7 @@
 title: "Runbook siklus rilis"
 description: "Alur rilis lengkap dari gerbang lokal, lewat GitHub Release bertanda tangan, sampai penerbitan npm."
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 Cara memotong `vX.Y.Z`, dari `main` yang hijau sampai rilis yang sudah diperiksa. Jika sebuah langkah gagal, buka [bagian 6](#6-pemulihan-kegagalan).
@@ -67,6 +67,8 @@ Skrip berhenti sebelum mengubah apa pun saat `site/node_modules` tidak ada, vers
   ```
 
 - Untuk minor baru, ubah baris minor sebelumnya menjadi dukungan yang Anda pertahankan untuknya, misalnya "Critical security fixes only, until `<date>`". Apakah minor yang lebih lama tetap dicantumkan adalah keputusan Anda.
+
+Ada dua perubahan lagi yang dibuat dengan tangan. Isi kedua tanggal di `SECURITY-INSIGHTS.yml`. Tulis artikel rilis di `site/content/docs/blog/posts/`, lalu cantumkan di `blog/index.mdx` dan `blog/meta.json` setiap bahasa serta di `site/scripts/author-ia.mjs`. Di `site/`, `npm run ia:check` dan `npm run translations -- --check` menyebutkan apa yang masih kurang.
 
 **3. Periksa hasilnya.** `pyproject.toml` berbunyi `version = "X.Y.Z"`, dan judul catatan perubahan berbunyi `## [X.Y.Z] - YYYY-MM-DD` ([bagian 4](#4-disiplin-changelog)). Tinjau seluruh diff.
 

@@ -355,6 +355,28 @@ class TestShellWriteTargets:
         assert len(text) < 800
 
 
+class TestNotebookCell:
+    """The text of a notebook cell is read like the text of a file."""
+
+    def test_a_plan_id_in_a_new_cell_is_named(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root = _project(tmp_path)
+        payload = {
+            "tool_name": "NotebookEdit",
+            "cwd": str(root),
+            "tool_input": {
+                "notebook_path": str(root / "n.ipynb"),
+                "new_source": "# TM-10 says so",
+            },
+        }
+        text = _run(monkeypatch, capsys, payload, "pretooluse-notebookedit")
+        assert "`TM-10`" in text
+
+
 class TestPlanTerms:
     """Public identifiers that look like plan ids are not plan terms."""
 

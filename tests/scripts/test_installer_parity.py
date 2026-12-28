@@ -2022,9 +2022,16 @@ def test_every_script_takes_the_same_lock(sh_name: str, ps1_name: str) -> None:
         line for line in after.splitlines() if line.strip() and not line.startswith("#")
     )
     assert first_statement == "Lock-ApothemHome", first_statement
-    assert ps1.replace("\r\n", "\n").endswith(
-        "} finally {\n    Unlock-ApothemHome\n}\n"
-    ), f"{ps1_name} does not let the lock go on every way out"
+    ending = ps1.replace("\r\n", "\n")
+    if ps1_name != "uninstall.ps1":
+        # A piped install or update puts the caller's settings back last.
+        ending, settings, _ = ending.rpartition(
+            "} finally {\n    # The caller's settings, as they were before the run.\n"
+        )
+        assert settings, f"{ps1_name} does not put the caller's settings back last"
+    assert ending.endswith("} finally {\n    Unlock-ApothemHome\n}\n"), (
+        f"{ps1_name} does not let the lock go on every way out"
+    )
     assert sh.index("take_lock\n") > sh.index('bold "Apothem ')
 
 
