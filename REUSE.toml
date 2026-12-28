@@ -173,14 +173,6 @@ path = [
 SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
 SPDX-License-Identifier = "MIT"
 
-# Package-internal data table (audit deprecated-token list)
-[[annotations]]
-path = [
-  "src/apothem/audit/deprecated-tokens.txt",
-]
-SPDX-FileCopyrightText = "2026 Ahmed G. Gad <me@ahmedgad.com>"
-SPDX-License-Identifier = "MIT"
-
 # Output-styles catalog (markdown templates rendered by the harness)
 [[annotations]]
 path = ["src/apothem/output-styles/*.md"]
