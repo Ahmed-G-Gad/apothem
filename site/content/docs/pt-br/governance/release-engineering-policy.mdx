@@ -2,7 +2,7 @@
 title: "Política de engenharia de publicação"
 description: "Como o Apothem numera e marca as versões, descontinua e remove recursos, introduz mudanças incompatíveis e reverte uma versão com defeito."
 machineTranslated: true
-sourceHash: "907ab675a679bc2a"
+sourceHash: "892b95c42e60a80d"
 ---
 
 ## 1. Versionamento semântico
@@ -86,6 +86,10 @@ Uma mudança incompatível precisa dos quatro itens:
    estender esse prazo.
 3. **Um incremento MAJOR** na versão que a introduz.
 4. **Um guia de migração** nos [guias práticos](/docs/how-to-guides).
+
+Quando nenhuma instalação conhecida usa o que muda, o mantenedor pode dispensar os itens
+1, 2 e 4 e, com eles, o anúncio, o ciclo menor e a entrada de migração da seção 3. O
+incremento `MAJOR` e uma linha **Breaking** no `CHANGELOG.md` continuam obrigatórios.
 
 ## 5. Política de reversão
 

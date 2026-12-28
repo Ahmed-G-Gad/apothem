@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Referensi CLI untuk perintah apothem uninstall."
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "28eda84740f78982"
 ---
 
 Membuang apa yang dipasang Apothem untuk satu harness, atau untuk semuanya. Berkas yang Anda
@@ -23,6 +23,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   `exclude_harnesses` di profil saat instalasi.
 - Harness yang tidak terpasang bukan kesalahan: perintah mencetak
   `NAME is not installed; nothing to remove.` dan keluar dengan `0`.
+- `--project` boleh menyebut folder yang sejak itu Anda hapus. Pencopotan lalu membuang
+  apa yang ditaruh instalasi itu di direktori home Anda.
 
 ## Yang dibuang pencopotan
 
@@ -92,16 +94,17 @@ beserta semua isinya. Ia mencari di tempat yang dicatat saat instalasi (lihat bi
 `workspace`).
 
 Instalasi di folder yang sejak itu Anda hapus masih dihitung sebagai pemakainya.
-Pencopotan kemudian mempertahankannya dan mencetak `Warning:` berisi langkah untuk melepaskannya.
-Gunakan `--profile` yang dipakai instalasi itu, yang tidak dicatat Apothem:
+Pencopotan kemudian mempertahankannya dan mencetak `Warning:` berisi perintah untuk
+melepaskannya, yaitu pencopotan dari folder itu:
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
 Anda juga bisa membuang folder tersebut secara manual.
+
+Jika Anda menghapus atau mengosongkan folder tempat Apothem terpasang, pencopotan
+mempertahankan setiap folder ini yang berisi entri, dan sebuah `Warning:` menyebutkannya.
 
 ### Tautan
 
@@ -143,9 +146,9 @@ ketika tidak ada instalasi lain yang memakainya, dan mencadangkannya lebih dulu.
 `Note:` untuk setiap folder mengatakan bahwa folder itu dipertahankan dan siapa yang memakainya, misalnya
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
 (/path/to/project)`, atau bahwa folder itu `was removed: no other Apothem install uses it`.
-Jika catatan menyebut proyek tempat Anda membuang blok Apothem secara manual,
-`uninstall` tidak menemukan apa pun terpasang di sana: jalankan `install` untuk harness dan
-proyek tersebut, lalu `uninstall`.
+Jika catatan menyebut proyek yang tidak lagi Anda pakai, jalankan `uninstall` untuk harness
+dan proyek tersebut. Ini juga berhasil ketika foldernya sudah tidak ada, atau ketika Anda
+membuang blok Apothem secara manual.
 
 ## Pencopotan yang tidak selesai
 

@@ -2,7 +2,7 @@
 title: "doctor"
 description: "apothem doctor コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 このマシンに Apothem がインストールしたすべてを確認します。対象は、共有プロファイル、インストール済みの各ハーネス、そのフックが起動するかどうかです。[`apothem verify`](/docs/cli-reference/verify) は、選択したハーネスだけを確認します。
@@ -22,6 +22,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | インストール済みの各ハーネス | [`verify`](/docs/cli-reference/verify) と同じチェックに合格する必要があります |
 | インストールされていないハーネス | `not_installed` と報告します。失敗ではありません |
 | `--project` のないプロジェクトスコープのハーネス | `needs_project` と報告します。失敗ではありません |
+| プロジェクトフォルダーがなくなったインストール | そのインストールがホームフォルダーにも書き込んでいた場合、`harness.project_missing` と報告され、それらのファイルを削除する `uninstall` が示されます。失敗ではありません |
 | フックコマンド | Apothem が登録したコマンドは、すべて起動できる必要があります（下記） |
 | Windows のプラグインフック | Apothem プラグインが有効で、Git Bash が見つからない場合は、注記 `hook.plugin_shell_missing` を出します（[対処法](/docs/reference/hooks#windows-without-bash)） |
 
@@ -84,7 +85,7 @@ doctor は、登録された各インタープリターとフックスクリプ�
 | `all_ok` | いずれかのチェックが失敗した場合は `false` |
 | `harnesses[].status` | `ok`、`not_installed`、`needs_project`、`verify_failed`、`hook_failed`、`error` のいずれか |
 | `harnesses[].verified`, `harnesses[].hooks` | 検証できたかどうかと、`{"probed": N, "failed": [...]}`。フックコマンドを確認していない場合は `null` で、`hook.unchecked` か `ledger.unreadable` のチェックが理由を示します |
-| `checks[]` | チェックごとのレコード: `code`（`harness.verify_failed`、`harness.stray_begin`、`hook.start_failed`、`hook.unchecked`、`ledger.unreadable`、または `profile.*` のコードなど）、`status`（`pass`、`fail`、`info`）、`harness`、`message`、`fix` |
+| `checks[]` | チェックごとのレコード: `code`（`harness.verify_failed`、`harness.stray_begin`、`harness.project_missing`、`hook.start_failed`、`hook.unchecked`、`ledger.unreadable`、または `profile.*` のコードなど）、`status`（`pass`、`fail`、`info`）、`harness`、`message`、`fix` |
 
 ```json
 {

@@ -39,11 +39,11 @@ pytest
 
 The configured `-n auto` parallelism is the default. On Python 3.14, the `pytest-xdist` worker capture interacts poorly with some output-capturing tests; run those with `pytest -n0 -s` to disable parallel workers and output capture when a 3.14 capture quirk surfaces.
 
-`pytest --shard=K/N`, an option `tests/conftest.py` adds, runs the K-th of N parts of the suite and deselects the rest. A hash of each test's node id picks its part, the same in every process, so the N parts cover every test once and the xdist workers of a run agree on them. The CI `coverage` check runs `--shard=1/2` and `--shard=2/2` on two runners and combines their coverage data, and each Windows Python version of CI's `quality` job runs as the same two parts. Write the option with `=`: given `--shard 1/2` and no test path, pytest takes `1/2` for a test path before it loads `tests/conftest.py`, and then stops at `--shard` as an unknown argument. For a narrow selection, such as one file or one test, a part can be empty, and pytest then exits 5, as it does when `-k` deselects everything, or 1 when the real-home guard reported a refusal (see **Real-home guard** below). `unit/test_shard_option.py` checks the parts.
+`pytest --shard=K/N`, an option `tests/conftest.py` adds, runs the K-th of N parts of the suite and deselects the rest. A hash of each test's node id picks its part, the same in every process, so the N parts cover every test once and the xdist workers of a run agree on them. The CI `coverage` check runs `--shard=1/2` and `--shard=2/2` on two runners and combines their coverage data, and each Windows Python version of CI's `quality` job runs as three parts, `--shard=1/3` to `--shard=3/3`. Write the option with `=`: given `--shard 1/2` and no test path, pytest takes `1/2` for a test path before it loads `tests/conftest.py`, and then stops at `--shard` as an unknown argument. For a narrow selection, such as one file or one test, a part can be empty, and pytest then exits 5, as it does when `-k` deselects everything, or 1 when the real-home guard reported a refusal (see **Real-home guard** below). `unit/test_shard_option.py` checks the parts.
 
 `pytest --fast` (or `make test-fast`), another option `tests/conftest.py` adds, is a quick local pass: it leaves out the slow tests, the ones `_shared/slow-tests.txt` names. Each line there is a test file or a node id without its parameters, and it covers every test under it. Every run marks these tests `slow`, so `pytest -m slow` runs only them. Run the whole suite before you push. CI runs the slow tests in every job that runs the suite, and no CI job passes `--fast`:
 
-- the `quality / ubuntu-latest / py<version>` and `quality / windows-latest / py<version> / shard K of 2` jobs of `ci.yml`, which decide the required `quality` checks;
+- the `quality / ubuntu-latest / py<version>` and `quality / windows-latest / py<version> / shard K of 3` jobs of `ci.yml`, which decide the required `quality` checks;
 - the `coverage shard K of 2` jobs of `ci.yml`, which decide the required `coverage` check;
 - the `pytest / macos-latest / py<version>` jobs of `ci-matrix.yml`.
 
@@ -128,7 +128,7 @@ Known gaps:
 
 - folders that `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `HERMES_HOME`, `LOCALAPPDATA` or `XDG_CONFIG_HOME` move away from their default names, outside the home or inside it: a copied test that inherits `XDG_CONFIG_HOME=~/xdg` writes OpenCode's folder `~/xdg/opencode` with no refusal;
 - the hook state folder (`~/.local/state/apothem`, `%LOCALAPPDATA%\apothem`, `CLAUDE_PLUGIN_DATA`);
-- programs that are not Python (`pwsh`, the shell installers, `git`), and the developer tools (`plugin_tree`, the audit writers);
+- programs that are not Python (`pwsh`, the shell installers, `git`), and the developer tools (such as `plugin_tree`);
 - a checkout that itself sits inside a protected folder (under `~/.claude`, say): its Apothem writes are refused during tests;
 - on Linux and macOS, a second path to a protected folder that is not a link: no file identity is compared there, so a bind mount of the home (a container that mounts it at `/workspace/home`, say) and a case-insensitive Linux mount (an ext4 folder with `casefold` on, a CIFS share), where a name in other letter case is the same folder, are judged by their spelling;
 - on Linux and macOS, a path that climbs out of a link with `..` (`<link>/../.claude/x`): it is judged by its spelling, not by where the system would put it;

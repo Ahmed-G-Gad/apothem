@@ -2,7 +2,7 @@
 title: "रिलीज़-चक्र रनबुक"
 description: "स्थानीय गेट से लेकर हस्ताक्षरित GitHub Release और npm publish तक पूरा रिलीज़ वर्कफ़्लो।"
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 हरे `main` से जाँची हुई रिलीज़ तक, `vX.Y.Z` कैसे निकालें। कोई कदम विफल हो, तो [खंड 6](#6-विफलता-से-उबरना) पर जाएँ।
@@ -67,6 +67,8 @@ python scripts/release/bump_version.py X.Y.Z
   ```
 
 - नए minor के लिए पिछले minor की पंक्ति को उस समर्थन से बदलें जो आप उसके लिए रखते हैं, जैसे "Critical security fixes only, until `<date>`"। पुराने minor सूची में रहें या नहीं, यह आपका फ़ैसला है।
+
+दो और बदलाव हाथ से करने होते हैं। `SECURITY-INSIGHTS.yml` में दोनों तारीख़ें भरें। रिलीज़ की पोस्ट `site/content/docs/blog/posts/` में लिखें, फिर उसे हर भाषा की `blog/index.mdx` और `blog/meta.json` में और `site/scripts/author-ia.mjs` में जोड़ें। `site/` में `npm run ia:check` और `npm run translations -- --check` बताते हैं कि अभी क्या बाकी है।
 
 **3. नतीजा जाँचें।** `pyproject.toml` में `version = "X.Y.Z"` लिखा हो, और चेंजलॉग की heading `## [X.Y.Z] - YYYY-MM-DD` हो ([खंड 4](#4-changelog-अनुशासन))। पूरा diff देखें।
 

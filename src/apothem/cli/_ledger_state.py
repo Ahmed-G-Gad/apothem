@@ -16,7 +16,10 @@ from apothem.cli._common_flags import get_error_console
 from apothem.cli._helpers import _CliUserError
 from apothem.lib import install_ledger
 from apothem.lib.error_text import error_text
-from apothem.lib.harness_registry import package_key_for_public_id
+from apothem.lib.harness_registry import (
+    HarnessRegistryEntry,
+    package_key_for_public_id,
+)
 
 
 def ledger_error(
@@ -51,6 +54,37 @@ def ledger_error(
         reason=f"{harness_id}: {error_text(exc)}.",
         fix=fix,
     )
+
+
+def missing_projects(entry: HarnessRegistryEntry) -> list[Path]:
+    """Return the project folders of recorded installs that are no longer there.
+
+    Args:
+        entry: The harness. One that installs into the home folder has none.
+
+    Returns:
+        The folders, as recorded. One the system will not look into is left out.
+        Empty when the ledger cannot be read, which the caller's own ledger check
+        reports.
+    """
+    if entry.scope != "project":
+        return []
+    try:
+        roots = install_ledger.installed_roots(entry.package_key)
+    except (install_ledger.LedgerError, OSError):
+        return []
+    return [Path(root) for root in roots if _is_gone(root)]
+
+
+def _is_gone(folder: str) -> bool:
+    """Return True when *folder* is not there, False when that cannot be told."""
+    try:
+        Path(folder).stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except (OSError, ValueError):
+        return False
+    return False
 
 
 def ledger_problem(harness_id: str, *, writing: bool) -> _CliUserError | None:

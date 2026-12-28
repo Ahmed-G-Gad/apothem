@@ -722,6 +722,27 @@ def active_install_records(
     return installs
 
 
+def installed_roots(harness: str, *, state_root: Path | None = None) -> list[str]:
+    """Return the install roots of *harness* that hold an install, as recorded.
+
+    The folder itself may be gone: a project deleted by hand keeps its records.
+
+    Args:
+        harness: The harness whose records to replay.
+        state_root: The folder of all ledgers; by default :data:`STATE_ROOT`.
+
+    Returns:
+        The roots in the order they were first recorded.
+
+    Raises:
+        LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
+    """
+    by_root: dict[str, list[LedgerRecord]] = {}
+    for record in read_records(harness, state_root=state_root):
+        by_root.setdefault(record.root, []).append(record)
+    return [root for root, own in by_root.items() if active_install_ids(own)]
+
+
 def current_install_record(
     harness: str,
     *,

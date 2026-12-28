@@ -66,6 +66,8 @@ The script stops before it changes anything when `site/node_modules` is missing,
 
 - For a new minor, change the previous minor's row to the support you keep for it, such as "Critical security fixes only, until `<date>`". Whether older minors stay listed is your decision.
 
+Two more edits are by hand. Set both dates in `SECURITY-INSIGHTS.yml`. Write the release post in `site/content/docs/blog/posts/`, then list it in every language's `blog/index.mdx` and `blog/meta.json` and in `site/scripts/author-ia.mjs`. In `site/`, `npm run ia:check` and `npm run translations -- --check` name what is still missing.
+
 **3. Check the result.** `pyproject.toml` says `version = "X.Y.Z"`, and the changelog heading reads `## [X.Y.Z] - YYYY-MM-DD` ([section 4](#4-changelog-discipline)). Review the whole diff.
 
 **4. Open the pull request.** `-s` adds the `Signed-off-by` line that a required check looks for on every commit. The title plus ` (#N)` becomes the commit subject and must fit in 72 characters.

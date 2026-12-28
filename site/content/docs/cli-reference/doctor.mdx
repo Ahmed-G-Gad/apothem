@@ -22,6 +22,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | Each installed harness | Must pass the same check as [`verify`](/docs/cli-reference/verify) |
 | A harness that is not installed | Reported as `not_installed`; not a failure |
 | A project-scope harness without `--project` | Reported as `needs_project`; not a failure |
+| An install whose project folder is gone | Reported as `harness.project_missing` when the install also wrote in your home folder, with the `uninstall` that removes those files; not a failure |
 | Hook commands | Each one Apothem registered must start (below) |
 | Plugin hooks on Windows | A note, `hook.plugin_shell_missing`, when the Apothem plugin is on and no Git Bash is found ([fix](/docs/reference/hooks#windows-without-bash)) |
 
@@ -106,7 +107,7 @@ Links are followed for files under your own home folder.
 | `all_ok` | `false` when any check failed |
 | `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` or `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | Whether it verified, and `{"probed": N, "failed": [...]}`, or `null` when hook commands were not checked; a `hook.unchecked` or `ledger.unreadable` check says why |
-| `checks[]` | One record per check: `code` (such as `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` or a `profile.*` code), `status` (`pass`, `fail` or `info`), `harness`, `message` and `fix` |
+| `checks[]` | One record per check: `code` (such as `harness.verify_failed`, `harness.stray_begin`, `harness.project_missing`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` or a `profile.*` code), `status` (`pass`, `fail` or `info`), `harness`, `message` and `fix` |
 
 ```json
 {

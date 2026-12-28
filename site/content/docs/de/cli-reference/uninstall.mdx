@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "CLI-Referenz für den Befehl apothem uninstall."
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "28eda84740f78982"
 ---
 
 Entfernt, was Apothem für einen oder für alle Harnesses installiert hat. Dateien, die Sie
@@ -24,6 +24,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   `exclude_harnesses` des Profils bei einer Installation überspringt.
 - Ein nicht installierter Harness ist kein Fehler: Der Befehl gibt
   `NAME is not installed; nothing to remove.` aus und beendet sich mit `0`.
+- `--project` kann einen Ordner nennen, den Sie inzwischen gelöscht haben. Die
+  Deinstallation entfernt dann, was diese Installation in Ihrem Home-Verzeichnis abgelegt hat.
 
 ## Was eine Deinstallation entfernt
 
@@ -94,17 +96,17 @@ entfernt ihn dann mit allem darin. Sie sucht dort, wo die Installation sie festg
 (siehe die Profilfelder unter `workspace`).
 
 Eine Installation in einem Ordner, den Sie inzwischen gelöscht haben, gilt weiterhin als
-eine, die diese Ordner verwendet. Die Deinstallation behält die Ordner dann und gibt eine `Warning:` mit den Schritten aus,
-die sie freigeben. Verwenden Sie das `--profile`, das diese Installation verwendet hat und
-das Apothem nicht festhält:
+eine, die diese Ordner verwendet. Die Deinstallation behält die Ordner dann und gibt eine
+`Warning:` mit dem Befehl aus, der sie freigibt, der Deinstallation aus jenem Ordner:
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
 Sie können die Ordner auch von Hand entfernen.
+
+Haben Sie den Ordner, in dem Apothem installiert war, gelöscht oder geleert, behält die
+Deinstallation jeden dieser Ordner, der einen Eintrag enthält, und eine `Warning:` nennt sie.
 
 ### Links
 
@@ -147,9 +149,9 @@ nur, wenn keine andere Installation ihn verwendet, und sichert ihn vorher.
 Eine `Note:` je Ordner sagt, dass er behalten wurde und wer ihn verwendet, zum Beispiel
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
 (/path/to/project)`, oder dass er
-`was removed: no other Apothem install uses it`. Nennt der Hinweis ein Projekt, in dem Sie
-Apothems Block von Hand entfernt haben, findet `uninstall` dort nichts Installiertes:
-Führen Sie `install` für diesen Harness und dieses Projekt aus, dann `uninstall`.
+`was removed: no other Apothem install uses it`. Nennt der Hinweis ein Projekt, das
+Sie nicht mehr verwenden, führen Sie `uninstall` für diesen Harness und dieses Projekt aus.
+Das geht auch, wenn der Ordner fehlt oder Sie Apothems Block von Hand entfernt haben.
 
 ## Eine Deinstallation, die nicht abgeschlossen wurde
 

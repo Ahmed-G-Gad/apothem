@@ -2,7 +2,7 @@
 title: "릴리스 주기 런북"
 description: "로컬 게이트부터 서명된 GitHub Release, npm 게시까지의 전체 릴리스 절차입니다."
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 초록색(통과) 상태의 `main`에서 검증된 릴리스까지, `vX.Y.Z`를 만드는 방법입니다. 단계가 실패하면 [6절](#6-실패-복구)로 가세요.
@@ -67,6 +67,8 @@ python scripts/release/bump_version.py X.Y.Z
   ```
 
 - 새 마이너라면 이전 마이너의 행을 그 버전에 유지할 지원으로 바꿉니다. 예: "Critical security fixes only, until `<date>`". 더 오래된 마이너를 계속 나열할지는 여러분이 결정합니다.
+
+직접 고칠 것이 두 가지 더 있습니다. `SECURITY-INSIGHTS.yml`의 두 날짜를 설정합니다. 릴리스 글을 `site/content/docs/blog/posts/`에 쓴 다음, 각 언어의 `blog/index.mdx`와 `blog/meta.json`, 그리고 `site/scripts/author-ia.mjs`에 추가합니다. `site/`에서 `npm run ia:check`와 `npm run translations -- --check`를 실행하면 아직 빠진 것을 알려 줍니다.
 
 **3. 결과 확인.** `pyproject.toml`에 `version = "X.Y.Z"`가 있고, 변경 이력 제목이 `## [X.Y.Z] - YYYY-MM-DD`입니다([4절](#4-changelog-규율)). 전체 diff를 검토하세요.
 

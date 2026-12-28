@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -39,7 +40,7 @@ from apothem.cli._helpers import (
     kept_paths,
 )
 from apothem.cli._json_formatter import emit_json
-from apothem.cli._ledger_state import ledger_problem_row
+from apothem.cli._ledger_state import ledger_problem_row, missing_projects
 from apothem.cli._user_level_report import (
     existing_user_level_dirs,
     is_project_scope,
@@ -62,9 +63,29 @@ from apothem.harnesses._shared.install_driver_written import NO_RECORD
 from apothem.lib import home_write_guard
 from apothem.lib.error_text import error_text
 from apothem.lib.harness_registry import package_key_for_public_id
-from apothem.lib.install_ledger import recorded_root
+from apothem.lib.install_ledger import (
+    LedgerError,
+    active_install_records,
+    recorded_root,
+)
 from apothem.lib.next_command import inline_command
 from apothem.lib.shell_quote import shell_quoted
+
+
+def _install_root(
+    harness_id: str, adapter: object, project_root: Path | None, output_path: Path
+) -> Path | None:
+    """Return the folder *adapter*'s install record is kept under.
+
+    The project for a project-scope adapter, spelled as its install record spells
+    it (an install made through the Python API can keep the folder as typed), and
+    the harness folder for a user-scope one. None without a project.
+    """
+    if not is_project_scope(adapter):
+        return _adapter_harness_root(adapter, output_path)
+    if project_root is None:
+        return None
+    return recorded_root(package_key_for_public_id(harness_id), project_root)
 
 
 def _retention_advisories(
@@ -76,24 +97,61 @@ def _retention_advisories(
     """Return the retained and released advisories for uninstalling *adapter*.
 
     Empty when the harness writes no user-home folder or has no install record.
-    The ledger root is the project for a project-scope adapter, spelled as its
-    install record spells it (an install made through the Python API can keep
-    the folder as typed), and the harness folder for a user-scope one. A
-    report that cannot be built never blocks the uninstall.
+    A report that cannot be built never blocks the uninstall.
     """
-    root = (
-        project_root
-        if is_project_scope(adapter)
-        else _adapter_harness_root(adapter, output_path)
-    )
-    if root is None:
-        return []
     try:
-        if is_project_scope(adapter):
-            root = recorded_root(package_key_for_public_id(harness_id), root)
+        root = _install_root(harness_id, adapter, project_root, output_path)
+        if root is None:
+            return []
         return uninstall_advisories(harness_id, preview_uninstall(harness_id, root))
     except (OSError, ValueError):
         return []
+
+
+def _on_record(
+    harness_id: str, adapter: object, project_root: Path | None, output_path: Path
+) -> bool:
+    """Return True while an install of *adapter* is recorded, its files there or not.
+
+    A project folder deleted by hand takes the install's own files with it, but
+    not what the install put in the user's home. Only the record knows of that. A
+    record that cannot be read counts, so that the caller's ledger check reports it.
+    """
+    root = _install_root(harness_id, adapter, project_root, output_path)
+    if root is None:
+        return False
+    try:
+        return bool(
+            active_install_records(package_key_for_public_id(harness_id), root=root)
+        )
+    except (LedgerError, OSError):
+        return True
+
+
+def _project_to_uninstall(project: str | None) -> Path | None:
+    """Resolve ``--project``, which may name a folder that is gone.
+
+    Returns:
+        The folder; one that is gone is spelled as its install recorded it.
+
+    Raises:
+        _CliUserError: When the folder is unusable, or is gone and no install is
+            recorded for it.
+    """
+    try:
+        return _resolve_project_root(project)
+    except _CliUserError as exc:
+        if project is None or exc.code != "project.not_found":
+            raise
+        # As typed, then with its links followed: a folder above may have become a
+        # link since the install recorded the path.
+        typed = Path(os.path.abspath(Path(project).expanduser()))  # noqa: PTH100
+        names = (typed, typed.resolve(strict=False))
+        for entry in _pkg.iter_harness_entries():
+            for folder in missing_projects(entry):
+                if folder in names:
+                    return folder
+        raise
 
 
 def _refuse_or_confirm(
@@ -970,7 +1028,7 @@ def _uninstall_impl(
     """Shared body for ``uninstall`` and its continuous-form aliases."""
     con = get_console(no_color=no_color, quiet=quiet)
     try:
-        project_root = _resolve_project_root(project)
+        project_root = _project_to_uninstall(project)
         adapters = _pkg._select_and_load_adapters(
             harness, project_root, shared_profile=None, apply_excludes=False
         )
@@ -1011,7 +1069,7 @@ def _uninstall_impl(
         try:
             installed = bool(
                 _invoke_with_project(adapter.is_installed, project=project_root)
-            )
+            ) or _on_record(harness_id, adapter, project_root, output_path)
             if not installed:
                 results.append(
                     {

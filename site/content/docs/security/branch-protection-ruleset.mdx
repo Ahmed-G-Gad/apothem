@@ -64,7 +64,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`, job `coverage` | Same as `quality`. |
 | `Require Signed-off-by` | `dco.yml`, job `dco` | No `paths` filter. |
 
-On Windows, `quality` runs each Python version's tests in two halves, `quality / windows-latest / py<ver> / shard 1 of 2` and `shard 2 of 2`. The halves are not required themselves: `quality-windows` reports the required contexts and passes only when every `quality` cell passed, so one failed cell turns all six Windows contexts red.
+On Windows, `quality` runs each Python version's tests in three parts, `quality / windows-latest / py<ver> / shard 1 of 3` to `shard 3 of 3`. The parts are not required themselves: `quality-windows` reports the required contexts and passes only when every `quality` cell passed, so one failed cell turns all six Windows contexts red.
 
 Nothing else gates a merge. That includes CodeQL, Scorecard and pip-audit.
 

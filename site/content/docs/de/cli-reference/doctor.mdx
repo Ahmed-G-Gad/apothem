@@ -2,7 +2,7 @@
 title: "doctor"
 description: "CLI-Referenz für den Befehl apothem doctor."
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 Prüft alles, was Apothem auf diesem Rechner installiert hat: das gemeinsame Profil, jeden
@@ -24,6 +24,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | Jeder installierte Harness | Muss dieselbe Prüfung bestehen wie bei [`verify`](/docs/cli-reference/verify) |
 | Ein nicht installierter Harness | Wird als `not_installed` gemeldet; kein Fehlschlag |
 | Ein Harness im Projektbereich ohne `--project` | Wird als `needs_project` gemeldet; kein Fehlschlag |
+| Eine Installation, deren Projektordner fehlt | Wird als `harness.project_missing` gemeldet, wenn die Installation auch in Ihren Home-Ordner geschrieben hat, mit dem `uninstall`, das diese Dateien entfernt; kein Fehlschlag |
 | Hook-Befehle | Jeder, den Apothem registriert hat, muss starten (siehe unten) |
 | Plugin-Hooks unter Windows | Ein Hinweis, `hook.plugin_shell_missing`, wenn das Apothem-Plugin aktiv ist und kein Git Bash gefunden wird ([Abhilfe](/docs/reference/hooks#windows-without-bash)) |
 
@@ -126,7 +127,7 @@ virtueller Umgebung:
 | `all_ok` | `false`, wenn eine Prüfung fehlgeschlagen ist |
 | `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` oder `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | Ob er verifiziert wurde, und `{"probed": N, "failed": [...]}` oder `null`, wenn die Hook-Befehle nicht geprüft wurden; eine Prüfung `hook.unchecked` oder `ledger.unreadable` sagt warum |
-| `checks[]` | Ein Datensatz je Prüfung: `code` (etwa `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` oder ein `profile.*`-Code), `status` (`pass`, `fail` oder `info`), `harness`, `message` und `fix` |
+| `checks[]` | Ein Datensatz je Prüfung: `code` (etwa `harness.verify_failed`, `harness.stray_begin`, `harness.project_missing`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable` oder ein `profile.*`-Code), `status` (`pass`, `fail` oder `info`), `harness`, `message` und `fix` |
 
 ```json
 {

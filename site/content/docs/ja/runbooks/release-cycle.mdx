@@ -2,7 +2,7 @@
 title: "リリースサイクルのランブック"
 description: "ローカルのゲートから、署名済みの GitHub Release、npm への公開までのリリース手順全体です。"
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 グリーンな `main` から確認済みのリリースまで、`vX.Y.Z` を作る方法です。手順が失敗した場合は、[セクション 6](#6-障害からの復旧) に進んでください。
@@ -67,6 +67,8 @@ python scripts/release/bump_version.py X.Y.Z
   ```
 
 - 新しいマイナーバージョンの場合は、1 つ前のマイナーの行を、今後も提供するサポートの内容に変更します。たとえば「Critical security fixes only, until `<date>`」です。より古いマイナーを掲載し続けるかどうかは、あなたの判断です。
+
+手作業の変更はほかに 2 つあります。`SECURITY-INSIGHTS.yml` の 2 つの日付を設定します。リリース記事を `site/content/docs/blog/posts/` に書き、各言語の `blog/index.mdx` と `blog/meta.json`、および `site/scripts/author-ia.mjs` に追加します。`site/` で `npm run ia:check` と `npm run translations -- --check` を実行すると、まだ足りないものが表示されます。
 
 **3. 結果を確認します。** `pyproject.toml` が `version = "X.Y.Z"` となっていること、変更履歴の見出しが `## [X.Y.Z] - YYYY-MM-DD` となっていること（[セクション 4](#4-changelog-の規律)）を確認します。差分全体をレビューしてください。
 

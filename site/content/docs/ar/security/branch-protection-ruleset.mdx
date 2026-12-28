@@ -2,7 +2,7 @@
 title: "حماية الفرع"
 description: "حماية الفرع main في Apothem: الإعدادات الحيّة، وفحوص الحالة المطلوبة، والفحوص التي لم تُضَف بعد."
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 الفرع `main` محمي بقاعدة حماية فروع تقليدية في <bdi>GitHub</bdi>؛ وليس في المستودع أي rulesets. الإعدادات أدناه هي الحيّة، مقروءة من واجهة <bdi>GitHub</bdi> البرمجية بتاريخ 2026-12-22. والإعداد المخطَّط له الذي لم يُطبَّق لا يظهر إلا تحت [تغييرات المشرف المعلّقة](#تغييرات-المشرف-المعلّقة).
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`، المهمة `coverage` | مثل `quality`. |
 | `Require Signed-off-by` | `dco.yml`، المهمة `dco` | دون مرشّح `paths`. |
 
-في <bdi>Windows</bdi>، تشغّل `quality` اختبارات كل نسخة Python في نصفين، `quality / windows-latest / py<ver> / shard 1 of 2` و`shard 2 of 2`. النصفان غير مطلوبين بذاتهما: تُبلغ `quality-windows` عن السياقات المطلوبة ولا تنجح إلا حين تنجح كل خلية `quality`، فخلية فاشلة واحدة تجعل سياقات <bdi>Windows</bdi> الستة كلها حمراء.
+في <bdi>Windows</bdi>، تشغّل `quality` اختبارات كل نسخة Python في ثلاثة أجزاء، من `quality / windows-latest / py<ver> / shard 1 of 3` إلى `shard 3 of 3`. الأجزاء غير مطلوبة بذاتها: تُبلغ `quality-windows` عن السياقات المطلوبة ولا تنجح إلا حين تنجح كل خلية `quality`، فخلية فاشلة واحدة تجعل سياقات <bdi>Windows</bdi> الستة كلها حمراء.
 
 لا شيء غير ذلك يمنع الدمج. وهذا يشمل CodeQL وScorecard وpip-audit.
 

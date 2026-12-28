@@ -2,7 +2,7 @@
 title: "Apothem への貢献: 開発者ガイド"
 description: "正規のスキーマ、フロントマターの要件、検証手順に沿ってルール、コマンド、サブエージェント、スキル、フックを作成し、Apothem のエコシステムを保守・拡張します。"
 machineTranslated: true
-sourceHash: "0534538d2df2abc0"
+sourceHash: "95cf550ce46d0a28"
 ---
 
 ルール、コマンド、サブエージェント、スキル、フック、ハーネスアダプターの追加や変更の方法と、そのテスト方法を説明します。セットアップ、コミットとプルリクエストのルール、編集後に再生成するファイルは [`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md) を参照してください。
@@ -226,7 +226,6 @@ CI は行と分岐を合わせたカバレッジを測定し、各下限を下�
 | --- | --- | --- | --- |
 | engine | `cli`, `harnesses`, `lib`, `hooks`, `statuslines` | 80 | `[tool.coverage.report] fail_under` |
 | conformity | `conformity` | 81 | `[tool.coverage.package-floors]` |
-| audit | `audit` | 70 | `[tool.coverage.package-floors]` |
 
 カバレッジが上がったら下限を引き上げてください。変更を通すために下限を下げてはいけません。ローカルで確認するには、次を実行します。
 

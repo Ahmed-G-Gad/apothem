@@ -2,7 +2,7 @@
 title: "Инструкция по циклу релиза"
 description: "Полный порядок релиза: от локальных проверок через подписанный GitHub Release до публикации в npm."
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 Как выпустить `vX.Y.Z`: от зелёной `main` до проверенного релиза. Если шаг не проходит, перейдите к [разделу 6](#6-восстановление-после-сбоев).
@@ -67,6 +67,8 @@ python scripts/release/bump_version.py X.Y.Z
   ```
 
 - Для нового минорного релиза измените строку предыдущего минорного на ту поддержку, которую вы для него сохраняете, например "Critical security fixes only, until `<date>`". Оставлять ли в списке более старые минорные версии, решаете вы.
+
+Ещё две правки делаются вручную. Укажите обе даты в `SECURITY-INSIGHTS.yml`. Напишите статью о выпуске в `site/content/docs/blog/posts/`, затем добавьте её в `blog/index.mdx` и `blog/meta.json` каждого языка и в `site/scripts/author-ia.mjs`. В `site/` команды `npm run ia:check` и `npm run translations -- --check` назовут то, чего ещё не хватает.
 
 **3. Проверьте результат.** В `pyproject.toml` стоит `version = "X.Y.Z"`, а заголовок в списке изменений — `## [X.Y.Z] - YYYY-MM-DD` ([раздел 4](#4-правила-ведения-changelog)). Просмотрите весь diff.
 

@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Référence CLI de la commande apothem uninstall."
 machineTranslated: true
-sourceHash: "ef9eee2303e2f294"
+sourceHash: "28eda84740f78982"
 ---
 
 Supprimez ce qu'Apothem a installé pour un harnais, ou pour tous. Les fichiers que vous avez
@@ -23,6 +23,8 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
   `exclude_harnesses` du profil font ignorer lors d'une installation.
 - Un harnais qui n'est pas installé n'est pas une erreur : la commande affiche
   `NAME is not installed; nothing to remove.` et se termine avec le code `0`.
+- `--project` peut nommer un dossier que vous avez supprimé depuis. La désinstallation
+  retire alors ce que cette installation a mis dans votre dossier personnel.
 
 ## Ce que supprime une désinstallation
 
@@ -91,16 +93,17 @@ avec tout ce qu'il contient. Elle cherche là où l'installation les a enregistr
 champs `workspace` du profil).
 
 Une installation dans un dossier que vous avez supprimé depuis compte toujours comme les utilisant. La
-désinstallation les garde alors et affiche un `Warning:` avec les étapes qui les libèrent.
-Utilisez le `--profile` de cette installation, qu'Apothem n'enregistre pas :
+désinstallation les garde alors et affiche un `Warning:` avec la commande qui les libère,
+une désinstallation depuis ce dossier :
 
 ```bash
-mkdir -p /path/to/old-project
-apothem install --harness grok-build --project /path/to/old-project --profile /path/to/that-profile.yaml
 apothem uninstall --harness grok-build --project /path/to/old-project --yes
 ```
 
 Vous pouvez aussi supprimer les dossiers à la main.
+
+Si vous avez supprimé ou vidé le dossier où Apothem était installé, la désinstallation garde
+chacun de ces dossiers qui contient une entrée, et un `Warning:` les nomme.
 
 ### Liens
 
@@ -142,9 +145,9 @@ si aucune autre installation ne l'utilise, et le sauvegarde d'abord.
 Un `Note:` pour chaque dossier dit qu'il a été gardé et qui l'utilise, par exemple
 `Note: <harness> - ~/.agents/skills/ was kept: still used by <harness>
 (/path/to/project)`, ou qu'il `was removed: no other Apothem install uses it`.
-Si la remarque nomme un projet où vous avez retiré le bloc d'Apothem à la main,
-`uninstall` n'y trouve rien d'installé : exécutez `install` pour ce harnais et ce
-projet, puis `uninstall`.
+Si la remarque nomme un projet que vous n'utilisez plus, exécutez `uninstall` pour ce
+harnais et ce projet. Cela fonctionne aussi quand le dossier n'existe plus, ou quand vous
+avez retiré le bloc d'Apothem à la main.
 
 ## Une désinstallation qui ne s'est pas terminée
 

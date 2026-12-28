@@ -2,7 +2,7 @@
 title: "ブランチ保護"
 description: "main の Apothem ブランチ保護を説明します。実際の設定、必須のステータスチェック、これから追加するチェックを扱います。"
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 `main` は、GitHub の従来型のブランチ保護ルールで保護されています。リポジトリにルールセットはありません。以下の設定は実際に有効なもので、2026-12-22 に GitHub API から読み取りました。予定しているがまだ適用していない設定は、[メンテナーが今後行う変更](#メンテナーが今後行う変更)にのみ記載しています。
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`、ジョブ `coverage` | `quality` と同じ。 |
 | `Require Signed-off-by` | `dco.yml`、ジョブ `dco` | `paths` フィルターがない。 |
 
-Windows では、`quality` は各 Python バージョンのテストを 2 つに分け、`quality / windows-latest / py<ver> / shard 1 of 2` と `shard 2 of 2` として実行します。分割した側は必須ではありません。`quality-windows` が必須のコンテキストを報告し、すべての `quality` のセルが合格した場合にのみ合格します。そのため、1 つのセルが失敗すると、Windows の 6 つのコンテキストがすべて赤になります。
+Windows では、`quality` は各 Python バージョンのテストを 3 つに分け、`quality / windows-latest / py<ver> / shard 1 of 3` から `shard 3 of 3` までとして実行します。分割した側は必須ではありません。`quality-windows` が必須のコンテキストを報告し、すべての `quality` のセルが合格した場合にのみ合格します。そのため、1 つのセルが失敗すると、Windows の 6 つのコンテキストがすべて赤になります。
 
 それ以外にマージを止めるものはありません。CodeQL、Scorecard、pip-audit も同様です。
 

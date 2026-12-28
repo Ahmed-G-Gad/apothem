@@ -81,6 +81,11 @@ A breaking change needs all four:
 3. **A MAJOR bump** in the release that lands it.
 4. **A migration guide** in the [how-to guides](/docs/how-to-guides).
 
+When no install is known to use what changes, the maintainer can waive items 1, 2
+and 4, and with them the announcement, the minor cycle and the migration entry of
+section 3. The `MAJOR` bump and a **Breaking** line in `CHANGELOG.md` stay
+required.
+
 ## 5. Rollback policy
 
 When a release has a regression that blocks adoption:

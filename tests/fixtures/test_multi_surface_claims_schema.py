@@ -30,7 +30,7 @@ MANDATORY_SURFACES: Final[frozenset[str]] = frozenset(
     {"AGENTS.md", "CLAUDE.md", ".github/copilot-instructions.md"}
 )
 
-# Surfaces a project may add, as `.audit/multi-surface-opt-in.yml` lists them.
+# Surfaces a claim may name under `optional-in`.
 OPTIONAL_SURFACES: Final[frozenset[str]] = frozenset(
     {
         "site/content/docs/architecture/agents.mdx",

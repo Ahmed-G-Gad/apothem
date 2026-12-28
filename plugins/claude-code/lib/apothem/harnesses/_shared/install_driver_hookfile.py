@@ -293,7 +293,7 @@ def merge_registration(
     return bom + _dump(_combine(doc, incoming))
 
 
-def strip_registration(existing: str) -> str | None:
+def strip_registration(existing: str, *, operator_owned: bool = False) -> str | None:
     """Return a hook registration without Apothem's hooks.
 
     Text that is no readable registration comes back unchanged, so an uninstall
@@ -301,6 +301,9 @@ def strip_registration(existing: str) -> str | None:
 
     Args:
         existing: The file's text.
+        operator_owned: Whether the file is the user's. The ``hooks`` key then goes
+            too once it is empty. Apothem's own file keeps it, because an install
+            takes a file without the key for something else and replaces it.
 
     Returns:
         The text to write back, or None to delete the file, which held nothing but
@@ -319,6 +322,8 @@ def strip_registration(existing: str) -> str | None:
         return existing
     if remaining == 0 and set(doc) <= {"version", "hooks"}:
         return None
+    if operator_owned and not doc["hooks"]:
+        del doc["hooks"]
     return bom + _dump(doc)
 
 
@@ -520,7 +525,7 @@ def release_native_hooks(
     error = _validate_target_path(target, allowed_root=allowed, operation=entry.mode)
     if error is not None:
         return error
-    remainder = strip_registration(existing)
+    remainder = strip_registration(existing, operator_owned=_is_operator_owned(entry))
     if remainder == existing:
         if _unreadable_with_dispatcher(existing):
             return _result(

@@ -2,7 +2,7 @@
 title: "Protection de branche"
 description: "La protection de la branche main d'Apothem : les réglages en vigueur, les vérifications de statut obligatoires et celles qui restent à ajouter."
 machineTranslated: true
-sourceHash: "a9bb3ff9808e5b91"
+sourceHash: "76e77823496ff893"
 ---
 
 `main` est protégée par une règle classique de protection de branche GitHub ; le dépôt n'a pas de rulesets. Les réglages ci-dessous sont ceux en vigueur, lus dans l'API GitHub le 22 décembre 2026. Un réglage prévu mais non appliqué n'apparaît que sous [Changements en attente du mainteneur](#changements-en-attente-du-mainteneur).
@@ -66,7 +66,7 @@ Require Signed-off-by
 | `coverage` | `ci.yml`, job `coverage` | Comme `quality`. |
 | `Require Signed-off-by` | `dco.yml`, job `dco` | Pas de filtre `paths`. |
 
-Sous Windows, `quality` exécute les tests de chaque version de Python en deux moitiés, `quality / windows-latest / py<ver> / shard 1 of 2` et `shard 2 of 2`. Les moitiés ne sont pas elles-mêmes obligatoires : `quality-windows` indique les contextes obligatoires et ne réussit que si chaque cellule `quality` a réussi. Une seule cellule en échec fait donc passer au rouge les six contextes Windows.
+Sous Windows, `quality` exécute les tests de chaque version de Python en trois parties, de `quality / windows-latest / py<ver> / shard 1 of 3` à `shard 3 of 3`. Les parties ne sont pas elles-mêmes obligatoires : `quality-windows` indique les contextes obligatoires et ne réussit que si chaque cellule `quality` a réussi. Une seule cellule en échec fait donc passer au rouge les six contextes Windows.
 
 Rien d'autre ne conditionne une fusion : ni CodeQL, ni Scorecard, ni pip-audit.
 

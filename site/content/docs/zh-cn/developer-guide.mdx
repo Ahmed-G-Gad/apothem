@@ -2,7 +2,7 @@
 title: "为 Apothem 做贡献：开发者指南"
 description: "按规范模式、frontmatter 要求和校验流程编写规则、命令、子代理、技能和钩子，以维护和扩展 Apothem 生态系统。"
 machineTranslated: true
-sourceHash: "0534538d2df2abc0"
+sourceHash: "95cf550ce46d0a28"
 ---
 
 如何添加或修改规则、命令、子代理、技能、钩子或工具适配器，以及如何测试。[`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
@@ -268,7 +268,6 @@ CI 测量行加分支覆盖率，低于任一下限即失败：
 | --- | --- | --- | --- |
 | engine | `cli`、`harnesses`、`lib`、`hooks`、`statuslines` | 80 | `[tool.coverage.report] fail_under` |
 | conformity | `conformity` | 81 | `[tool.coverage.package-floors]` |
-| audit | `audit` | 70 | `[tool.coverage.package-floors]` |
 
 覆盖率上升时提高下限。绝不为了让某项改动通过而降低下限。本地检查：
 

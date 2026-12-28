@@ -296,6 +296,15 @@ def test_removal_keeps_a_file_with_operator_top_level_keys() -> None:
     assert json.loads(remainder) == {"version": 1, "disableAllHooks": True, "hooks": {}}
 
 
+def test_removal_drops_the_emptied_hooks_key_from_the_users_own_file() -> None:
+    existing = _text(
+        {"version": 1, "x-team": "a", "hooks": {"sessionStart": [_copilot_ours()]}}
+    )
+    remainder = strip_registration(existing, operator_owned=True)
+    assert remainder is not None
+    assert json.loads(remainder) == {"version": 1, "x-team": "a"}
+
+
 @pytest.mark.parametrize("text", ["{ not json", "// c\n{}", "[]", '{"version": "v1"}'])
 def test_removal_leaves_what_it_cannot_read_exactly_as_it_is(text: str) -> None:
     assert strip_registration(text) == text

@@ -2,7 +2,7 @@
 title: "doctor"
 description: "Referensi CLI untuk perintah apothem doctor."
 machineTranslated: true
-sourceHash: "5e7b1dc8e8e06706"
+sourceHash: "9fb9f745d0a2a662"
 ---
 
 Memeriksa semua yang dipasang Apothem di mesin ini: profil bersama, setiap harness yang terpasang,
@@ -24,6 +24,7 @@ apothem doctor [--project PATH] [--quiet|-q] [--verbose|-v]
 | Setiap harness yang terpasang | Harus lulus pemeriksaan yang sama dengan [`verify`](/docs/cli-reference/verify) |
 | Harness yang tidak terpasang | Dilaporkan sebagai `not_installed`; bukan kegagalan |
 | Harness cakupan proyek tanpa `--project` | Dilaporkan sebagai `needs_project`; bukan kegagalan |
+| Instalasi yang folder proyeknya sudah tidak ada | Dilaporkan sebagai `harness.project_missing` jika instalasi itu juga menulis di folder home Anda, beserta `uninstall` yang membuang berkas tersebut; bukan kegagalan |
 | Perintah hook | Setiap perintah yang didaftarkan Apothem harus dapat dimulai (di bawah) |
 | Hook plugin di Windows | Sebuah catatan, `hook.plugin_shell_missing`, ketika plugin Apothem aktif dan Git Bash tidak ditemukan ([perbaikan](/docs/reference/hooks#windows-without-bash)) |
 
@@ -107,7 +108,7 @@ Tautan diikuti untuk berkas di bawah folder home Anda sendiri.
 | `all_ok` | `false` ketika ada pemeriksaan yang gagal |
 | `harnesses[].status` | `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed`, atau `error` |
 | `harnesses[].verified`, `harnesses[].hooks` | Apakah lulus verifikasi, dan `{"probed": N, "failed": [...]}`, atau `null` ketika perintah hook tidak diperiksa; pemeriksaan `hook.unchecked` atau `ledger.unreadable` menyebutkan alasannya |
-| `checks[]` | Satu catatan per pemeriksaan: `code` (seperti `harness.verify_failed`, `harness.stray_begin`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable`, atau kode `profile.*`), `status` (`pass`, `fail`, atau `info`), `harness`, `message`, dan `fix` |
+| `checks[]` | Satu catatan per pemeriksaan: `code` (seperti `harness.verify_failed`, `harness.stray_begin`, `harness.project_missing`, `hook.start_failed`, `hook.unchecked`, `ledger.unreadable`, atau kode `profile.*`), `status` (`pass`, `fail`, atau `info`), `harness`, `message`, dan `fix` |
 
 ```json
 {

@@ -2,7 +2,7 @@
 title: "Apothem에 기여하기: 개발자 가이드"
 description: "표준 스키마, 프런트매터 요구 사항, 검증 절차에 따라 규칙, 명령, 도우미, 스킬, 훅을 작성해 Apothem 생태계를 유지하고 확장합니다."
 machineTranslated: true
-sourceHash: "0534538d2df2abc0"
+sourceHash: "95cf550ce46d0a28"
 ---
 
 규칙, 명령, 도우미, 스킬, 훅, 하니스 어댑터를 추가하거나 바꾸는 방법과 테스트하는
@@ -326,7 +326,6 @@ CI는 라인과 분기 커버리지를 측정하며 각 하한보다 낮으면 �
 | --- | --- | --- | --- |
 | engine | `cli`, `harnesses`, `lib`, `hooks`, `statuslines` | 80 | `[tool.coverage.report] fail_under` |
 | conformity | `conformity` | 81 | `[tool.coverage.package-floors]` |
-| audit | `audit` | 70 | `[tool.coverage.package-floors]` |
 
 커버리지가 오르면 하한을 올리세요. 변경을 통과시키려고 하한을 낮추지 마세요.
 로컬에서 확인하려면 다음을 실행합니다.

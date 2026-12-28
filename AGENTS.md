@@ -158,7 +158,6 @@ src/apothem/
   statuslines/    — statusline definitions (operating-posture renderer)
   templates/      — plan-suite and ledger templates
   schemas/        — YAML/JSON schemas and fixture files
-  audit/          — inventory and drift scanners (build → scan → classify → render)
   benchmarks/     — per-class performance benchmark drivers
   _vendor/        — vendored third-party dependencies (self-contained checkout)
 scripts/          — user / dev / release executables (dev/ holds the audit + validation tooling)

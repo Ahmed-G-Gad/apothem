@@ -187,7 +187,8 @@ its install registered that doctor can trust must start (run with a no-op
 payload); a hook command it cannot trust, or whose install it finds no
 record of, is reported as not checked, with the reason. A harness that is
 not installed is reported, not failed. Project-scope harnesses are checked
-when --project names their root.
+when --project names their root. An install whose project folder is gone is
+reported with the uninstall that removes its files from your home folder.
 
 Related commands:
   harnesses list  List all registered harnesses
