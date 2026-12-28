@@ -20,7 +20,6 @@ import shlex
 from collections.abc import Collection
 from typing import Any, Final
 
-from apothem.lib.install_ledger import OwnedEntry
 from apothem.lib.profile import coerce_profile
 from apothem.lib.profile_projection import mcp_servers_for, render_mcp_standard
 from apothem.lib.python_resolver import resolve_python_bin
@@ -230,26 +229,6 @@ def materialize_native_config(profile: dict[str, Any]) -> str:
     if mcp:
         config["mcpServers"] = mcp
     return json.dumps(config, indent=2, ensure_ascii=False) + "\n"
-
-
-def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
-    """Return the context setting that earlier releases wrote.
-
-    Qwen Code reads ``QWEN.md`` and ``AGENTS.md`` by default. The
-    ``context.fileName`` value replaced that list, so no project's ``AGENTS.md``
-    was loaded.
-
-    Args:
-        profile: Not used; the setting was the same for every profile.
-
-    Returns:
-        The setting, and the mapping that held it.
-    """
-    del profile
-    return (
-        OwnedEntry(("context", "fileName"), "key", "QWEN.md"),
-        OwnedEntry(("context",), "container"),
-    )
 
 
 def drop_co_author_switches(config: dict[str, Any], names: Collection[str]) -> None:

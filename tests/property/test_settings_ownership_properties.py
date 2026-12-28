@@ -164,7 +164,7 @@ def _settings_only(harness_name: str) -> HarnessRules:
         for entry in rules.install
         if entry.mode in {"write_text", "sentinel_merge"}
     ]
-    return replace(rules, install=kept, stale_sweep=[])
+    return replace(rules, install=kept)
 
 
 _ORIGINAL_LOAD_RULES = install_driver.load_rules

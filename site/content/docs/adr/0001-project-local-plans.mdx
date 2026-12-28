@@ -28,9 +28,6 @@ A plan moves through `draft`, `in-progress` and `converged`, or ends as
 to an ADR in this section, and the plan records the ADR's path in its
 `promotes-to` field. Promotion is the only way plan content becomes permanent.
 
-A project that still keeps plans in a `<project-root>/.plans/` folder moves
-them with `apothem migrate-workspace`.
-
 ## Consequences
 
 - Plans sit next to the code they describe and never reach another project.
@@ -50,12 +47,9 @@ them with `apothem migrate-workspace`.
   `/plan` command, which writes only to the project's `.apothem/plans/`.
 - The [plans discipline](/docs/reference/plans-discipline) reference, which
   gives the full rule, the frontmatter schema and the `.gitignore` snippet.
-- [`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace).
 
 ## Sources
 
 - The plans claim in `AGENTS.md` and the
   [plans discipline](/docs/reference/plans-discipline) page, both present in
   the first release commit (2026-07-07).
-- The [changelog](/docs/changelog) entry for the first release, listing `migrate-workspace`
-  among the CLI commands.

@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem 为 OpenAI Codex 设置什么：指令、钩子、代理和共享技能，各自放在哪里，如何放宽技能列表，以及什么会导致文件无法加载。"
 machineTranslated: true
-sourceHash: "2388962e962190dc"
+sourceHash: "735bb6741780917b"
 ---
 
 OpenAI 的 Codex 会得到一个指令区块、钩子、采用其自有 TOML 格式的代理，以及
@@ -17,7 +17,7 @@ apothem install --harness codex
 安装需要 CPython 3.10 或更高版本，找不到时会在写入任何内容之前停止。钩子用完整路径运行该 Python。如果你移动或移除了它，运行
 `apothem update --harness codex`。
 
-**然后信任这些钩子。** 在 Codex 中打开 `/hooks`，信任 Apothem 的钩子。在此之前 Codex 会跳过它们，并在启动时说明。钩子有改动时它会再次询问，因此更新后请查看 `/hooks`（[hooks](https://learn.chatgpt.com/docs/hooks)）。
+**然后信任这些钩子。** 在 Codex 中打开 `/hooks`，信任 Apothem 的钩子。在此之前 Codex 会跳过它们，并在启动时说明。钩子有改动时它会再次询问（[hooks](https://learn.chatgpt.com/docs/hooks)）。
 
 ## 写入的内容
 

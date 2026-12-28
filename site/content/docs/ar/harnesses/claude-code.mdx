@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "ما يُعدّه Apothem لأداة Claude Code: الإضافة بمهاراتها ومساعِديها المفوَّضين، والقواعد والخطّافات والأذونات وشريط الحالة، وأين يذهب كل منها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "5d505be6f4300494"
+sourceHash: "7c06995f7b62cdf8"
 ---
 
 تحصل أداة Claude Code من Anthropic على مجموعة Apothem كاملة: المهارات والمساعِدون المفوَّضون وأنماط
@@ -186,7 +186,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 إذا لم يبدأ خطّاف، أو تعطّل، أو تجاوز مهلته، تمضي الكتابة أو التعديل أو أمر الصدفة
 دون أي رسالة. وإلا لأوقف مسار Python معطوب واحد كل عملك. لكي يُمنع
 بدلًا من ذلك، أضِف `"onFailure": "block"` إلى مُدخَلات `PreToolUse` في
-`settings.json`، وتحقّق بعد كل تحديث من أنها ما زالت هناك. يسمّي
+`settings.json`. يسمّي
 [مرجع الخطّافات](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 أول إصدار من <bdi>Claude Code</bdi> يقرؤها.
 
@@ -222,9 +222,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 - **لتغيير ذلك،** اضبط **Project instructions** في `/config`. ينطبق على كل
   مشاريعك: `claude-md` يقرأ ملفات `CLAUDE.md` فقط، و`claude-md-and-agents-md` يقرأ
   النوعين في كل مكان.
-- **بعض الجلسات لا تقرؤه أبدًا:** عندما تكون الإضافة المدمجة التي تقرؤه متوقفة، وفي
-  بعض الجلسات الأولى بعد الترقية، وفي الإصدارات المبكرة في بعض الجلسات على
-  <bdi>Amazon Bedrock</bdi> أو مع إيقاف القياس عن بُعد. القائمة في صفحة الذاكرة.
+- **بعض الجلسات لا تقرؤه أبدًا،** مثلًا عندما تكون الإضافة المدمجة التي تقرؤه متوقفة. القائمة في صفحة الذاكرة.
 
 ### MCP والمتصفّح وسطح المكتب
 

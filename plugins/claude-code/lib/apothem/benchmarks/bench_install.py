@@ -7,11 +7,10 @@ filesystem mutation).
 
 The sweep resolves each adapter's propagation rules and capability-projection
 warnings — the O(adapter-count) phase of an install-all that reads the shared
-propagation manifest. With the TR-1 manifest-parse cache
-(``load_manifest``'s ``lru_cache``) in place the manifest is parsed once for the
-whole sweep; with the cache reverted each adapter re-parses it, pushing the
-sweep roughly two orders of magnitude over and tripping this budget — the
-regression this benchmark exists to catch.
+propagation manifest. The manifest-parse cache (``load_manifest``'s
+``lru_cache``) parses it once for the whole sweep. Without the cache each adapter
+would parse it again, roughly two orders of magnitude over this budget, which is
+what this benchmark exists to catch.
 """
 
 from __future__ import annotations

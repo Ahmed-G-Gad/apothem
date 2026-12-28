@@ -2,7 +2,7 @@
 title: "Roteiro"
 description: "Roteiro público do Apothem: próximos recursos e melhorias planejadas."
 machineTranslated: true
-sourceHash: "e9939231cd60dd09"
+sourceHash: "899efd89dadd7166"
 ---
 
 {/* apothem:roadmap:start */}
@@ -25,7 +25,7 @@ ferramenta: um perfil compartilhado (`~/.config/apothem/profile.yaml`)
 materializado em configuração nativa de cada harness para os adaptadores
 registrados, operado pela linha de comando `apothem` (`quickstart` · `install` ·
 `update` · `uninstall` · `rollback` · `backups` · `verify` · `status` · `diff` ·
-`harnesses` · `profile` · `doctor` · `migrate-workspace` · `routing` ·
+`harnesses` · `profile` · `doctor` · `adopt` · `routing` ·
 `learning` · `completion`).
 
 | Item | Status | Observações |
@@ -53,7 +53,6 @@ registrados, operado pela linha de comando `apothem` (`quickstart` · `install` 
 | Mais adaptadores de harness | planejado | Novos harnesses à medida que suas convenções de configuração se estabilizem e haja pedidos por eles |
 | Melhorias no schema do perfil | planejado | Mais opções de sobrescrita por harness e diagnósticos de validação mais rigorosos |
 | Validação do perfil no portão de conformidade | planejado | Validar o perfil compartilhado contra seu schema como uma verificação do portão |
-| Versionamento e migração do perfil | em andamento | O perfil tem um campo `schema_version`, e o Apothem recusa um perfil mais novo que ele próprio. A conversão de perfis antigos virá com a próxima versão do schema |
 | `apothem update --watch` | planejado | Materializar novamente a configuração dos harnesses quando o perfil mudar |
 
 ## Longo prazo

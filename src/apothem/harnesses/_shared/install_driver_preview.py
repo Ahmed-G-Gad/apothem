@@ -26,7 +26,7 @@ from .install_driver_types import (
 #: The uniform message every dry-run result carries. A dry run writes nothing,
 #: so the message states only that; the prospective ``outcome`` word
 #: (``created`` / ``updated`` / ``unchanged``) carries the would-this-change
-#: distinction, exactly as the stale-sweep dry-run results already do.
+#: distinction.
 DRY_RUN_MESSAGE: Final[str] = "dry run: no filesystem changes made"
 
 

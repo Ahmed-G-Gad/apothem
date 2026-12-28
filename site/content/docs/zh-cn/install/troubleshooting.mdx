@@ -2,7 +2,7 @@
 title: "故障排查"
 description: "插件、npx 和安装脚本三种途径中常见的 Apothem 安装失败和运行时问题的解决办法。"
 machineTranslated: true
-sourceHash: "8a60e7e0aefd6e82"
+sourceHash: "036022206ed711f0"
 ---
 
 在本页搜索你看到的消息中的文字。路径按默认的 `APOTHEM_HOME`（即 `~/.apothem`）书写；如果你设置了自己的值，换成你的文件夹。
@@ -42,7 +42,7 @@ Apothem 自带其他 Python 依赖，但 `click` 和 `rich` 必须安装在安�
 
 ### 添加插件宿主的插件市场超时
 
-插件宿主添加插件市场的命令会克隆其仓库，30 秒后放弃。在慢速磁盘上（例如 WSL 下的 Windows 驱动器），完整克隆可能耗时更长。之前的完整克隆还可能在后续刷新超时时让插件停留在旧版本。只获取插件需要的两个文件夹：
+插件宿主添加插件市场的命令会克隆其仓库，30 秒后放弃。在慢速磁盘上（例如 WSL 下的 Windows 驱动器），完整克隆可能耗时更长。先移除中断的克隆留下的内容，再只获取插件需要的两个文件夹：
 
 ```bash
 codex plugin marketplace remove apothem

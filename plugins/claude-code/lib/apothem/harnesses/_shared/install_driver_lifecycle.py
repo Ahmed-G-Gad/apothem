@@ -16,7 +16,6 @@ from apothem.lib import install_ledger as install_ledger
 from apothem.lib.error_text import error_text
 from apothem.lib.install_ledger import LedgerRecord
 from apothem.lib.propagation import (
-    HarnessRules,
     InstallEntry,
     resolve_target,
 )
@@ -54,7 +53,7 @@ from .install_driver_removal import (
     _surgical_remove_from_target,
 )
 from .install_driver_retention import apply_retention
-from .install_driver_retire import remove_unshipped
+from .install_driver_retire import left_over_targets, remove_emptied_support_folders
 from .install_driver_shared import UserLevelGate, locked_for_harness
 from .install_driver_treeops import remove_created_dirs
 from .install_driver_types import (
@@ -63,8 +62,9 @@ from .install_driver_types import (
     MaterializationRun,
     _path_text,
     backup_session,
+    member_name,
+    names_left_out,
     resolve_source,
-    skills_sharing_command_target,
 )
 from .install_driver_verify import FidelityResult as FidelityResult
 from .install_driver_verify import _profile_anchor_targets as _profile_anchor_targets
@@ -124,14 +124,14 @@ def run_uninstall(
 
     The latest install record for the harness and root says which single files
     were written, so a manifest that changed since then neither strands nor
-    over-removes them. Folders come from the manifest's install and ``retired``
-    entries and the source, plus what an earlier release wrote for a member that
-    no longer ships (see :func:`~.install_driver_retire.remove_unshipped`); a
-    child the record does not list stays. A record without file digests, or no
-    record at all, proves nothing about the files, so those stay too (see
-    :func:`remove_written` for when that leaves the uninstall unfinished). This
-    harness's records under another spelling of the folder belong to the install
-    (see :func:`one_install`): what they list goes, and they end.
+    over-removes them. Folders come from the manifest's install entries and the
+    source, plus what the record lists that no entry writes now (see
+    :func:`~.install_driver_retire.left_over_targets`); a child the record does
+    not list stays. Without a record nothing shows who wrote the files, so
+    those stay too (see :func:`remove_written` for when that leaves the
+    uninstall unfinished). This harness's records under another spelling of the
+    folder belong to the install (see :func:`one_install`): what they list
+    goes, and they end.
 
     The shared data home (memory, contexts, learning) is backed up and removed
     only when no other harness uses it, at the place the latest install recorded
@@ -242,34 +242,26 @@ def run_uninstall(
     return [*results, *kept]
 
 
-def _remove_retired(
-    rules: HarnessRules,
+def _remove_left_over(
+    targets: list[Path],
     remove: Callable[[Path], MaterializationResult | None],
-    handled: set[str],
-    results: list[MaterializationResult],
     *,
-    roots: tuple[Path | None, Path | None],
+    results: list[MaterializationResult],
+    handled: set[str],
 ) -> None:
-    """Remove what the retired entries name, adding to *results* and *handled*.
+    """Remove *targets* with *remove*, adding to *results* and *handled*.
 
-    A retired entry is no longer installed, but an earlier release wrote it and
-    an install since then may not have run: the record decides what of it goes,
-    as for the install entries.
+    A path in *handled* is passed over. The folders a removal leaves empty in
+    the support tree go too.
     """
-    harness_root, project_root = roots
-    for entry in rules.retired:
-        for target in _generated_targets_for_entry(
-            entry,
-            harness_root=harness_root,
-            project_root=project_root,
-            exclude=rules.exclude,
-        ):
-            if _path_text(target) in handled:
-                continue
-            removal = remove(target)
-            if removal is not None:
-                results.append(removal)
-            handled.add(_path_text(target))
+    for target in targets:
+        if _path_text(target) in handled:
+            continue
+        removal = remove(target)
+        remove_emptied_support_folders(target)
+        if removal is not None:
+            results.append(removal)
+        handled.add(_path_text(target))
 
 
 def _remove_installed(
@@ -294,7 +286,7 @@ def _remove_installed(
     allowed_root = _allowed_write_root(harness_root, project_root)
     # Ledger-driven: the latest install record is the source of truth for what
     # this harness+root actually wrote. ``recorded_paths`` is None when no record
-    # exists (legacy / pre-ledger install) — fall back to removing every manifest
+    # exists (the ledger is gone) — fall back to removing every manifest
     # target. With a record, a single-file manifest target is removed only if it
     # was recorded, so an entry added to the manifest after install is not touched.
     recorded_targets = (
@@ -315,7 +307,6 @@ def _remove_installed(
             harness_name=harness_name,
             harness_root=harness_root,
             project_root=project_root,
-            strict=record is None,
         ),
     )
     gate = UserLevelGate.build(
@@ -368,7 +359,6 @@ def _remove_installed(
                 harness_name=harness_name,
                 allowed_root=allowed_root,
                 recorded=recorded_targets.get(_path_text(target)),
-                earlier_digests=entry.earlier_digests,
                 project_scope=harness_root is None,
             )
             if removal is not None:
@@ -383,40 +373,36 @@ def _remove_installed(
         filtered = set(
             rules.per_directory_filters.get(Path(entry.source.rstrip("/")).name, [])
         )
-        if entry.mode == "command_skills":
-            # A command that shares its name with a skill is left out of the
-            # install (the skill is the sole writer), so it is not this entry's.
-            filtered |= skills_sharing_command_target(entry, rules)
-        # A name the harness uses for its own feature stays in the walk: the
-        # install leaves it out, but an earlier release wrote it, and the
-        # record decides what of it goes.
+        # Nor is a name the install leaves out for this harness: one a skill in
+        # the same folder takes, or one of the harness's own.
+        left_out = names_left_out(entry, rules, harness_name)
         for target in _generated_targets_for_entry(
             entry,
             harness_root=harness_root,
             project_root=project_root,
             exclude=rules.exclude,
         ):
-            if target.name in filtered:
+            if target.name in filtered or member_name(entry, target) in left_out:
                 continue
             removal = remove(target, allowed_root=allowed_root)
             if removal is not None:
                 results.append(removal)
             handled.add(_path_text(target))
 
-    _remove_retired(
+    # What the record lists that no entry writes now. The folders in the home
+    # that installs share are done above, from the record.
+    left_over = left_over_targets(
         rules,
-        functools.partial(remove, allowed_root=allowed_root),
-        handled,
-        results,
-        roots=(harness_root, project_root),
+        recorded_targets.values(),
+        harness_name=harness_name,
+        harness_root=harness_root,
+        project_root=project_root,
     )
-    # What an earlier release wrote for a member that no longer ships.
-    results += remove_unshipped(
-        [entry for entry in (*rules.install, *rules.retired) if not entry.user_level],
+    _remove_left_over(
+        [target for target in left_over if not gate.covers(target)],
         functools.partial(remove, allowed_root=allowed_root),
-        recorded_paths,
-        handled,
-        roots=(harness_root, project_root),
+        results=results,
+        handled=handled,
     )
 
     results.extend(

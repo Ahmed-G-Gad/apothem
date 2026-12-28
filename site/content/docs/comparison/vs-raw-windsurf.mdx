@@ -3,8 +3,8 @@ title: "Apothem vs raw Windsurf config"
 description: "What you write by hand for Windsurf (Devin Desktop) rules, subagents and hooks, what Apothem writes for you, and how to move over."
 ---
 
-Windsurf is now Devin Desktop. It reads rules from `.devin/rules/`, and still loads
-the older `.windsurf/rules/` and `.windsurfrules`
+Windsurf is Devin Desktop. It reads rules from `.devin/rules/`, and also loads
+`.windsurf/rules/` and `.windsurfrules`
 ([rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | What | By hand | With Apothem |
@@ -12,7 +12,7 @@ the older `.windsurf/rules/` and `.windsurfrules`
 | Instructions | Files in `.devin/rules/` | One file, `.devin/rules/apothem-rules.md`, beside yours |
 | Skills and commands | A folder each in `~/.agents/skills/` | Written to `~/.agents/skills/`, one copy for every project and every tool that reads it |
 | Helpers | Files in `.devin/agents/`, with Devin's tool names | Nine files in that folder, converted. The three that need web tools are left out until Devin documents those tool names |
-| Hooks | The `hooks` key in a Devin config file | Two in `.devin/config.local.json`: `SessionStart` and `PostToolUse`. No guard before a tool call, and nothing for the older Cascade mode, which reads `hooks.json` |
+| Hooks | The `hooks` key in a Devin config file | Two in `.devin/config.local.json`: `SessionStart` and `PostToolUse`. No guard before a tool call, and nothing for Cascade mode, which reads `hooks.json` |
 
 Updating, checking and removing work the same way for every tool: see
 [By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says

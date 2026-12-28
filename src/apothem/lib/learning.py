@@ -346,12 +346,7 @@ class LearningStore:
 
         This is the raw durable write. It neither validates *signal* nor
         consults ``enforcement.learning_loop`` — :func:`capture` is the gated
-        entry point that does both, and new signals MUST go through it.
-
-        Appending directly is correct only where the opt-in gate does not
-        apply because the signal was already captured under it: the workspace
-        migration merges previously-captured records, and gating those on the
-        user's *current* flag would silently discard their history.
+        entry point that does both, and every signal MUST go through it.
 
         Args:
             signal: An already-validated signal to persist verbatim.

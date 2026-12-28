@@ -36,8 +36,7 @@ research-review → research-publish → research-disseminate`.
 
 Research suites live under `<project-root>/.apothem/plans/<suite>/` — the sole
 canonical plans home, inside the project you are working in, never under a
-harness's installed location. `apothem migrate-workspace` moves a
-`<project-root>/.plans/` tree there. The snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
+harness's installed location. The snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
 directory. Paper, data, and figure deliverables land at host-natural locations
 (`paper/`, `data/`, `analysis/figures/`), never inside `.apothem/plans/`.
 

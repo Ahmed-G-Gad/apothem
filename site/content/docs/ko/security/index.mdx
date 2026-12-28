@@ -2,7 +2,7 @@
 title: "보안"
 description: "취약점을 신고하고, Apothem 릴리스를 검증하는 방법과 Apothem이 여러분의 컴퓨터에 쓰는 것과 쓰지 않는 것을 설명합니다."
 machineTranslated: true
-sourceHash: "32904c21434d3521"
+sourceHash: "14264ff4f0c1c47f"
 ---
 
 **취약점은** 저장소의 Security 탭에 있는 [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security)으로 **신고하세요.** 공개 이슈에는 올리지 마세요. 이메일 주소, 응답 시간, 지원하는 버전, 메인테이너의 서명 키는 [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)에 있습니다.
@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | 마지막 필드가 위의 지문인 `VALIDSIG` 줄. 키링이 신뢰하더라도 다른 키의 서명은 인정되지 않습니다. |
 | `git cat-file tag` | `type commit`과 `tag vX.Y.Z`. 다른 태그 이름이면 `vX.Y.Z`가 더 오래된 서명 태그를 가리키게 된 것이므로 중단하세요. |
-| `cosign verify-blob` | `Verified OK`. 각 파일과 해당 `<asset>.cosign.bundle`로 반복하세요(1.1까지의 릴리스에서 아카이브와 `SHA256SUMS`는 `<asset>.sig`). |
+| `cosign verify-blob` | `Verified OK`. 각 파일과 해당 `<asset>.cosign.bundle`로 반복하세요. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **cosign과 SLSA만 보지 말고 태그를 확인하세요.** 릴리스 워크플로는 푸시된 어떤 태그의 파일에도 서명하므로, 메인테이너가 서명하지 않은 태그도 유효한 번들과 출처 증명을 받습니다. 태그의 메인테이너 서명과 `--certificate-github-workflow-sha`가 이 틈을 막습니다.

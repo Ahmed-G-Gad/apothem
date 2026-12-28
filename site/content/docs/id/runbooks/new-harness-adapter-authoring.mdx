@@ -2,24 +2,12 @@
 title: "Penulisan adapter harness baru"
 description: "Runbook untuk menulis dan menerbitkan adapter harness Apothem baru."
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 Yang dibutuhkan pull request untuk harness baru, setelah adapternya berfungsi. Tulis adapter lebih dulu dengan [Menulis adapter harness](/docs/examples/authoring-a-harness-adapter).
 
-## 1. Catat teks templat sebelumnya
-
-Ini hanya berlaku jika adapter memasang templat teks biasa (bukan JSON atau YAML) dengan `mode: write_text` dan `ownership_class: operator-owned`. `uninstall` menghapus berkas seperti itu hanya selama berkas itu merupakan salinan tanpa suntingan dari templat yang disertakan Apothem.
-
-Saat Anda mengubah templat setelah sebuah rilis, tambahkan digest SHA-256 dari teks sebelumnya ke daftar `earlier_digests` pada entri manifes dalam perubahan yang sama. Jika tidak, `uninstall` meninggalkan setiap salinan tanpa suntingan yang ditulis rilis sebelumnya.
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-Templat tidak boleh memuat token path `${...}`. `tests/unit/test_template_digests.py` gagal saat ada templat yang disertakan tetapi tidak terhitung.
-
-## 2. Tulis halaman harness
+## 1. Tulis halaman harness
 
 Buat `site/content/docs/harnesses/<slug>.mdx`. Gunakan halaman yang ada sebagai contoh dan bahas:
 
@@ -29,7 +17,7 @@ Buat `site/content/docs/harnesses/<slug>.mdx`. Gunakan halaman yang ada sebagai 
 - apa yang diperiksa gerbang konformitas
 - tabel pemecahan masalah
 
-## 3. Uji
+## 2. Uji
 
 Di `tests/unit/test_<slug>_adapter.py`, periksa setidaknya bahwa instalasi membuat berkas yang diharapkan, bahwa `verify` lulus sesudahnya, dan bahwa pencopotan membuang berkas itu serta mempertahankan teks milik pengguna. Pengujian siklus hidup di `tests/integration/` mengambil adapter dari registri.
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. Buka pull request
+## 3. Buka pull request
 
 - [ ] Setiap berkas di [tabel panduan pengembang](/docs/developer-guide#add-or-change-a-harness-adapter), di antaranya baris `HARNESS_REGISTRY`, `SUPPORTED_HARNESS_COUNT` yang dinaikkan satu, entri keberadaan, dan nilai `harnessId`
 - [ ] Entry point di `pyproject.toml`

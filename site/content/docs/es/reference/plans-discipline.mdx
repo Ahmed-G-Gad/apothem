@@ -2,7 +2,7 @@
 title: "Disciplina de planes: memoria de trabajo local al proyecto"
 description: "Dónde viven los planes (.apothem/plans/ dentro del proyecto), qué guarda e ignora git, qué contiene una carpeta de plan, su frontmatter, su ciclo de vida y las comprobaciones que los mantienen allí."
 machineTranslated: true
-sourceHash: "218bb8671a5c6a09"
+sourceHash: "4ad372c548540557"
 ---
 
 Los planes viven en el proyecto del que tratan, bajo `<project-root>/.apothem/plans/`. Se pueden
@@ -29,8 +29,8 @@ Cuando un plan resuelve una decisión duradera, la decisión se promueve a un AD
 ## 2. Ubicación, visibilidad y nombres
 
 - **Ruta.** `<project-root>/.apothem/plans/` es el único lugar: no una carpeta de configuración de un
-  harness (como `~/.claude/plans/` o `~/.codex/.plans/`), no una carpeta de notas, de escritorio ni
-  temporal. Una antigua `<project-root>/.plans/` se traslada con `apothem migrate-workspace` (§5).
+  harness (como `~/.claude/plans/` o `~/.apothem/plans/`), no una carpeta de notas, de escritorio ni
+  temporal.
 - **El modo de plan propio de una herramienta.** El borrador que el modo de plan de una herramienta
   escribe para sí mismo (Claude Code en `~/.claude/plans`, Gemini CLI en su carpeta temporal, Grok
   Build en tu carpeta personal) se queda donde la herramienta lo pone, y Apothem no cambia ningún
@@ -43,8 +43,7 @@ Cuando un plan resuelve una decisión duradera, la decisión se promueve a un AD
 - **Una carpeta por plan,** `<YYYY-MM-DD>-<kebab-case-slug>/`: la fecha UTC en que se inició y un
   nombre corto. Contiene archivos pequeños, uno por tema, enlazados entre sí por rutas relativas,
   nunca un solo archivo voluminoso. Un espacio de trabajo grande puede agruparlos como
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. Los planes con el nombre antiguo de un solo archivo
-  (`YYYY-MM-DD--<slug>.md`) siguen funcionando.
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`.
 - **Plan rápido.** Un archivo de entrada corto marcado con `kind: quick` (§3): `plan.md` de
   `/plan-spec --quick <slug>`, `brief.md` de `/research-spec --quick <slug>` o `review.md`
   de `/research-review --paper` (carpeta `<YYYY-MM-DD>-review-<paper-slug>/`). Para convertir un
@@ -110,7 +109,7 @@ documentación y las carpetas `paper/`, `data/` y `analysis/figures/` de una sui
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -121,7 +120,7 @@ documentación y las carpetas `paper/`, `data/` y `analysis/figures/` de una sui
   memory/  contexts/  learning/   shared memory, context and learning data
   support/  providers/  backups/  ui-design/
                                   installed support files, provider configs,
-                                  migration backups, design records
+                                  backups, design records
   private/                        your notes that must never be committed
 ```
 
@@ -144,7 +143,7 @@ una suite y qué contiene `_spec/`; no informa todos los archivos sobrantes.
 | `open-items.md` | Cualquier sesión al cerrar | Elementos que quedaron abiertos, con sus responsables |
 | `handoffs/<slug>.md` | Una sesión que inicia una sesión hija | Lo que la hija necesita para empezar |
 | `routing/signals.jsonl` | El hook de llamadas a herramientas | Una [señal de ejecución](/docs/reference/hooks#execution-signals) por llamada a una herramienta |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Copias de trabajo anterior, con un `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | Copias del trabajo sin terminar, con un `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | Qué página documenta cada superficie pública, los datos comprobados y cualquier vacío |
 
 **Qué entra en commits.** Una etapa hace commit de lo que entrega en el proyecto: código y pruebas,
@@ -219,12 +218,11 @@ La promoción es la única forma en que el contenido de un plan se convierte en 
 plan incluido en un commit sigue siendo una nota de trabajo, y nunca se copia entero en el código fuente
 ni en la documentación del proyecto.
 
-## 5. Traer planes antiguos
+## 5. Traer planes
 
-**Desde `.plans/` o almacenes por harness en el proyecto:** ejecuta
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace), primero con `--dry-run` para
-ver qué se movería. Hace una copia de seguridad de lo que toma y nunca sobrescribe un registro en
-conflicto.
+**Desde la carpeta del proyecto:** [`apothem adopt`](/docs/cli-reference/adopt) copia los archivos sueltos de
+planes, especificaciones y notas en `.apothem/adopted/<YYYY-MM-DD>/`. Ejecútalo primero con `--dry-run`
+para ver qué copiaría; nunca sobrescribe un archivo.
 
 **Desde la carpeta de planes propia de un harness** (como `~/.claude/plans/`): ningún comando lo hace.
 A mano:

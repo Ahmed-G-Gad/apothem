@@ -10,7 +10,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -38,13 +38,13 @@ Execute `/release <mode>`. Discover the forge and its release surface per `rules
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -109,7 +109,7 @@ Never buy attention, ask for votes, or post the same promotion in many places. S
 
 ### Mode `next` — The Next Release Cycle
 
-> Moved to `references/step-04-mode-next-the-next-release-cycle.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-mode-next-the-next-release-cycle.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -138,7 +138,7 @@ Never buy attention, ask for votes, or post the same promotion in many places. S
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

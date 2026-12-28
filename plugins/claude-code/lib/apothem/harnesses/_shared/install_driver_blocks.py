@@ -372,10 +372,10 @@ def markers_left(entry: LedgerTarget) -> bool:
 def install_may_be_open(harness_name: str, root: Path) -> bool:
     """Tell whether an install may still be in place at a folder.
 
-    It is closed only when the ledger's latest record there is an ``uninstall``,
-    or a rollback of a known install. A folder the ledger knows nothing about
-    may be open: the install may be older than the ledger, or the ledger lost.
-    What depends on the install keeps counting there.
+    It is closed only when the ledger's latest record there is an
+    ``uninstall``, or a rollback of a known install. A folder the ledger knows
+    nothing about may be open: the ledger may be lost. What depends on the
+    install keeps counting there.
 
     Args:
         harness_name: The adapter's folder name.

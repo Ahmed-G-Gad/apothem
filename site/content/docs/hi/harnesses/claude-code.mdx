@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem Claude Code के लिए क्या सेट अप करता है: स्किल और सबएजेंट वाला प्लगइन, नियम, हुक, अनुमतियाँ और स्टेटस लाइन, हर एक कहाँ जाता है, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "5d505be6f4300494"
+sourceHash: "7c06995f7b62cdf8"
 ---
 
 Anthropic के Claude Code को Apothem का पूरा सेट मिलता है: स्किल, सबएजेंट और आउटपुट
@@ -187,7 +187,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 अगर कोई हुक शुरू न हो सके, क्रैश हो जाए या समय-सीमा पार कर दे, तो लिखना, संपादन या शेल
 कमांड बिना किसी संदेश के आगे बढ़ जाता है। वरना एक टूटा Python पाथ आपका सारा काम रोक
 देता। इसके बजाय रोकने के लिए `settings.json` की `PreToolUse` प्रविष्टियों में
-`"onFailure": "block"` जोड़ें, और हर अपडेट के बाद जाँचें कि वह अब भी वहाँ है।
+`"onFailure": "block"` जोड़ें।
 [hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 में लिखा है कि इसे पढ़ने वाली पहली Claude Code रिलीज़ कौन-सी है।
 
@@ -222,9 +222,7 @@ Claude Code की नई रिलीज़
 - **इसे बदलने के लिए** `/config` में **Project instructions** सेट करें। यह आपके सभी
   प्रोजेक्ट पर लागू होता है: `claude-md` सिर्फ़ `CLAUDE.md` फ़ाइलें पढ़ता है,
   `claude-md-and-agents-md` हर जगह दोनों तरह की।
-- **कुछ सत्र इसे कभी नहीं पढ़ते:** जब इसे पढ़ने वाला बिल्ट-इन प्लगइन बंद हो, अपग्रेड के
-  बाद कुछ पहले सत्रों में, और शुरुआती रिलीज़ में, Amazon Bedrock पर या टेलीमेट्री बंद
-  होने पर कुछ सत्रों में। सूची memory पेज पर है।
+- **कुछ सत्र इसे कभी नहीं पढ़ते,** जैसे जब इसे पढ़ने वाला बिल्ट-इन प्लगइन बंद हो। सूची memory पेज पर है।
 
 ### MCP, ब्राउज़र और डेस्कटॉप
 

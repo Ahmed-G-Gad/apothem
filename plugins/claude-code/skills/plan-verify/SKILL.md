@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /plan-verify — Verify Readiness and Spec Conformance
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -22,7 +22,7 @@ To audit a suite's internal consistency line by line, use `/plan-review`. To bri
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
 
 ## Inputs
 
@@ -45,7 +45,7 @@ The suite path, and a mode:
 
 ### Readiness checks
 
-> Moved to `references/step-01-readiness-checks.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-readiness-checks.md`. MUST read it in full before executing this step.
 
 ### Conformance checks
 

@@ -2,7 +2,7 @@
 title: "Variabel lingkungan pemasang"
 description: "Kendalikan pemasang skrip (tujuan, sumber, harness, profil, verifikasi) dengan variabel lingkungan."
 machineTranslated: true
-sourceHash: "2597418477f840d5"
+sourceHash: "02bc1aed5f62867f"
 ---
 
 Atur variabel ini sebelum menjalankan `install.sh` atau `install.ps1` untuk mengubah apa
@@ -163,8 +163,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` berfungsi sama untuk semuanya. Rilis yang lebih lama bisa
-memuat bug yang sudah diperbaiki rilis berikutnya. Jika Anda tidak mengatur `APOTHEM_REF` dan tetap melihat
+`APOTHEM_ALLOW_DOWNGRADE=1` berfungsi sama untuk semuanya. Jika Anda tidak mengatur `APOTHEM_REF` dan tetap melihat
 penghentian ini, alamat sumber instalasi Anda tidak mencantumkan tag sebaru milik Anda.
 
 Ref seperti `main`, pohon `APOTHEM_SOURCE`, dan home tanpa versi

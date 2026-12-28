@@ -2,7 +2,7 @@
 title: "Arborescence des dossiers"
 description: "Ce que contient chaque dossier du dépôt Apothem, et ce qui va où dans le dossier .apothem/ d'un projet."
 machineTranslated: true
-sourceHash: "ae264fcf47b42296"
+sourceHash: "652da56f2326639a"
 ---
 
 ## Le dépôt
@@ -40,11 +40,11 @@ côté de ces dossiers ; `workspace-tree-grep` dans le
   traces/<run_id>.jsonl        one trace record per step of a run
   handoffs/<slug>.md           one handoff note per child session
   routing/signals.jsonl        one execution signal per tool call
-  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/        work brought in with apothem adopt
   memory/ contexts/ learning/  shared data stores
   support/ providers/ backups/ ui-design/
                                installed support files, provider configs,
-                               migration backups, design records
+                               backups, design records
   private/                     your notes that must never be committed
 ```
 
@@ -81,7 +81,7 @@ Sur Antigravity et OpenCode, demandez à l'assistant de le lire.
 
 ### Dossiers de mémoire
 
-[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+[`apothem adopt`](/docs/cli-reference/adopt)
 copie les mémoires qu'un harnais garde pour le projet :
 
 | Harnais | Dossier lu | Déplacé par |

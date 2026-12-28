@@ -82,13 +82,13 @@ def test_quick_mode_specifies_folder_pattern(command_text: str) -> None:
     """The mode section codifies the ``<YYYY-MM-DD>-<kebab-slug>/plan.md`` layout.
 
     A quick plan is a named folder, the same shape a full suite takes, so it
-    can grow into a suite in place; the old single-file name is gone.
+    can grow into a suite in place. It is never a single file.
     """
     assert "<YYYY-MM-DD>-<kebab-slug>/plan.md" in command_text, (
         "folder pattern not specified verbatim"
     )
     assert "<YYYY-MM-DD>--<kebab-slug>.md" not in command_text, (
-        "the retired single-file name is still documented"
+        "a single-file name is documented"
     )
     assert "kebab-case" in command_text, "kebab-case slug validation not declared"
 

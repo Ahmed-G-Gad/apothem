@@ -161,8 +161,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` does the same for all of them. An older release can
-hold bugs that later ones fixed. If you did not set `APOTHEM_REF` and still see
+`APOTHEM_ALLOW_DOWNGRADE=1` does the same for all of them. If you did not set `APOTHEM_REF` and still see
 this stop, the address you install from lists no tag as new as yours.
 
 A ref such as `main`, an `APOTHEM_SOURCE` tree, and a home with no plain

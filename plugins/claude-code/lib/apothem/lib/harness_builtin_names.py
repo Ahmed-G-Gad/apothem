@@ -179,7 +179,6 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
     ),
     # VS Code chat:
     # https://code.visualstudio.com/docs/agents/reference/ai-features-cheat-sheet
-    # https://code.visualstudio.com/docs/copilot/reference/copilot-vscode-features
     # Copilot CLI:
     # https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
     # (its command table re-read 2026-12-22)
@@ -344,8 +343,8 @@ _BUILTIN_NAMES: dict[str, frozenset[str]] = {
         TRAE-security-review
         """
     ),
-    # https://docs.devin.ai/desktop/cascade/workflows
-    # https://docs.devin.ai/desktop/cascade/skills
+    # https://docs.devin.ai/desktop/cascade
+    # https://docs.devin.ai/desktop/devin-local/customizations
     # https://docs.devin.ai/cli/reference/commands
     # https://docs.devin.ai/cli/changelog/stable.md (read 2026-12-27; share,
     # goal and mouse)

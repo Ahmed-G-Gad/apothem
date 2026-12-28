@@ -2,8 +2,7 @@
 
 This module is the one place a raw profile mapping becomes the normalized
 ``CanonicalProfile`` that every CLI command and harness materializer consumes:
-load a mapping, migrate it forward through the ``schema_version`` chain,
-validate it against the packaged JSON schema, coerce and normalize it, and
+load a mapping, check its ``schema_version``, validate it against the packaged JSON schema, coerce and normalize it, and
 project a per-harness view with ``for_harness()``.
 
 Two concerns are first-class. Validation failures surface as structured
@@ -36,7 +35,7 @@ from jsonschema.exceptions import ValidationError
 
 from apothem.lib.claude_agent_mcp import normalize_grants
 from apothem.lib.error_text import error_text
-from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, current_harness_id
+from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS
 from apothem.schemas import profile_schema_path
 
 DEFAULT_PROFILE_PATH = Path("~/.config/apothem/profile.yaml")
@@ -71,12 +70,6 @@ _CURRENT_SCHEMA_VERSION: Final[int] = 1
 # Most extra validation problems a plain-text diagnostic lists after the first;
 # the JSON ``errors`` array always carries all of them.
 PLAIN_PROBLEM_LIMIT: Final[int] = 10
-
-# Version a profile without ``schema_version`` is read as. Versions start at
-# 1 and every scaffold stamps the version, so a version-less profile is a
-# v1 profile: pinned as a literal, never "whatever the engine supports", so a
-# future v1->v2 migration still runs on it.
-_UNVERSIONED_PROFILE_VERSION: Final[int] = 1
 
 # MCP transports the schema and model both recognize; streamable-http is the
 # modern replacement for sse. The schema↔code cross-check test pins these equal.
@@ -1025,72 +1018,46 @@ def current_schema_version() -> int:
     return _CURRENT_SCHEMA_VERSION
 
 
-# Ordered profile-schema migration chain. Each entry maps a source version N to
-# a callable that returns the profile upgraded to version N+1. The chain is a
-# no-op while only v1 exists; a future v1->v2 migration registers as
-# ``_MIGRATIONS[1] = _migrate_v1_to_v2`` and slots in without touching the
-# driver loop in ``migrate_profile``.
-_MIGRATIONS: dict[int, Callable[[Mapping[str, Any]], Mapping[str, Any]]] = {
-    # 1: _migrate_v1_to_v2,  # registered when schema_version 2 ships.
-}
-
-
-def migrate_profile(
+def check_schema_version(
     profile: Mapping[str, Any], *, profile_path: str | Path = "<memory>"
-) -> Mapping[str, Any]:
-    """Forward-migrate *profile* to the current schema version.
+) -> None:
+    """Refuse a *profile* written for a newer schema version than this engine reads.
 
-    A version-less profile is read as ``_UNVERSIONED_PROFILE_VERSION`` (1) and
-    migrated forward like any other v1 profile. A profile
-    stamped with a version greater than this engine supports is rejected with an
-    upgrade-the-engine diagnostic before any schema validation runs, so a
-    newer-version profile surfaces an actionable message rather than an opaque
-    ``additionalProperties`` error. A non-integer or otherwise malformed
-    ``schema_version`` is left for the jsonschema validator to reject. The v1
-    migration chain is a no-op: the mapping is returned unchanged.
+    The refusal comes before any schema validation, so such a profile gets a
+    message that says what to do rather than an opaque ``additionalProperties``
+    error. A profile without ``schema_version`` is version 1. A version that is
+    not an integer, or is below 1, is left for the schema validator to reject.
 
     Args:
         profile: The raw profile.
         profile_path: The file named in the diagnostic.
 
-    Returns:
-        The profile in the current schema version.
-
     Raises:
         ProfileValidationError: The profile declares a newer version than this engine
             supports.
     """
-    declared = profile.get("schema_version", _UNVERSIONED_PROFILE_VERSION)
-    # bool is an int subclass; treat a non-int (including bool) version as
-    # malformed and let the schema validator emit the precise diagnostic.
-    if isinstance(declared, int) and not isinstance(declared, bool):
-        if declared > _CURRENT_SCHEMA_VERSION:
-            raise ProfileValidationError(
-                ProfileDiagnostic(
-                    code="profile.version_unsupported",
-                    message="The profile is not valid.",
-                    profile_path=str(profile_path),
-                    field="schema_version",
-                    reason=(
-                        f"profile declares schema_version {declared} but this "
-                        f"Apothem supports up to {_CURRENT_SCHEMA_VERSION}"
-                    ),
-                    fix=(
-                        "Upgrade Apothem to a version that supports this "
-                        "profile (the profile was written by a newer Apothem)."
-                    ),
-                )
-            )
-        # A declared version below the first supported one has no migration
-        # entry point; fall through so the schema's minimum-1 constraint
-        # produces the standard diagnostic, mirroring how a non-int version
-        # is deferred to the validator above.
-        if declared >= 1:
-            version = declared
-            while version < _CURRENT_SCHEMA_VERSION:
-                profile = _MIGRATIONS[version](profile)
-                version += 1
-    return profile
+    declared = profile.get("schema_version")
+    # bool is an int subclass, so it is excluded by name.
+    if not isinstance(declared, int) or isinstance(declared, bool):
+        return
+    if declared <= _CURRENT_SCHEMA_VERSION:
+        return
+    raise ProfileValidationError(
+        ProfileDiagnostic(
+            code="profile.version_unsupported",
+            message="The profile is not valid.",
+            profile_path=str(profile_path),
+            field="schema_version",
+            reason=(
+                f"profile declares schema_version {declared} but this "
+                f"Apothem supports up to {_CURRENT_SCHEMA_VERSION}"
+            ),
+            fix=(
+                "Upgrade Apothem to a version that supports this "
+                "profile (the profile was written by a newer Apothem)."
+            ),
+        )
+    )
 
 
 # Bounds on a parsed profile document. A real profile nests about five levels
@@ -1135,82 +1102,6 @@ def _document_shape_problem(document: object) -> str | None:
     return None
 
 
-def _current_harness_names(profile: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Return *profile* with each earlier harness name read as its current id.
-
-    A ``harnesses`` key or an ``exclude_harnesses`` item that names a harness
-    by a name an earlier release used (see
-    :func:`apothem.lib.harness_registry.earlier_harness_ids`) is read as that
-    harness's public id. When the profile also holds the current id, its value
-    is kept and the earlier key's value is dropped; an excluded harness listed
-    under both names is listed once. Anything else, including a value of the
-    wrong type, is left for the schema to judge.
-    """
-    harnesses = profile.get("harnesses")
-    excluded = profile.get("exclude_harnesses")
-    renamed_harnesses = isinstance(harnesses, Mapping) and any(
-        isinstance(key, str) and current_harness_id(key) for key in harnesses
-    )
-    renamed_excluded = isinstance(excluded, list) and any(
-        isinstance(item, str) and current_harness_id(item) for item in excluded
-    )
-    if not renamed_harnesses and not renamed_excluded:
-        return profile
-    result = dict(profile)
-    if renamed_harnesses and isinstance(harnesses, Mapping):
-        current: dict[Any, Any] = {}
-        earlier: dict[str, Any] = {}
-        for key, value in harnesses.items():
-            target = current_harness_id(key) if isinstance(key, str) else None
-            if target is None:
-                current[key] = value
-            else:
-                earlier.setdefault(target, value)
-        for target, value in earlier.items():
-            current.setdefault(target, value)
-        result["harnesses"] = current
-    if renamed_excluded and isinstance(excluded, list):
-        items: list[object] = []
-        mapped: set[str] = set()
-        for item in excluded:
-            target = current_harness_id(item) if isinstance(item, str) else None
-            if target is None:
-                # The same id as an earlier name already gave: listed once.
-                if item not in mapped:
-                    items.append(item)
-            elif target not in items:
-                items.append(target)
-                mapped.add(target)
-        result["exclude_harnesses"] = items
-    return result
-
-
-def _current_assume_present(profile: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Return *profile* with ``install.assume_present`` read by current ids.
-
-    An item naming a harness by an earlier release's name is read as that
-    harness's public id, listed once; anything else is left for the schema.
-    """
-    install = profile.get("install")
-    items = install.get("assume_present") if isinstance(install, Mapping) else None
-    if not isinstance(items, list) or not any(
-        isinstance(item, str) and current_harness_id(item) for item in items
-    ):
-        return profile
-    renamed: list[object] = []
-    for item in items:
-        target = current_harness_id(item) if isinstance(item, str) else None
-        value = target if target is not None else item
-        if value not in renamed:
-            renamed.append(value)
-    result = dict(profile)
-    result["install"] = {
-        **cast("Mapping[str, Any]", install),
-        "assume_present": renamed,
-    }
-    return result
-
-
 def validate_profile(
     profile: Mapping[str, Any], *, profile_path: str | Path = "<memory>"
 ) -> CanonicalProfile:
@@ -1221,7 +1112,7 @@ def validate_profile(
     both checks is reported in one pass.
 
     Args:
-        profile: The raw profile, of any supported schema version.
+        profile: The raw profile.
         profile_path: The file named in the diagnostics.
 
     Returns:
@@ -1236,9 +1127,7 @@ def validate_profile(
         >>> validate_profile(raw).identity.name
         'Ada'
     """
-    profile = migrate_profile(profile, profile_path=profile_path)
-    profile = _current_harness_names(profile)
-    profile = _current_assume_present(profile)
+    check_schema_version(profile, profile_path=profile_path)
     schema = yaml.safe_load(profile_schema_path().read_text(encoding="utf-8"))
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     # Type-stable sort key: an error path mixes str mapping keys with int
@@ -2041,7 +1930,6 @@ __all__ = [
     "coerce_profile",
     "coerce_settings",
     "load_profile_file",
-    "migrate_profile",
     "normalize_harness_id",
     "normalize_language",
     "redact_value",

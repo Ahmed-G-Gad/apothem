@@ -282,7 +282,7 @@ class TestHookMode:
                 {
                     "tool_name": "Write",
                     "tool_input": {
-                        "file_path": ".plans/example/PHASE.md",
+                        "file_path": ".apothem/plans/example/PHASE.md",
                         "content": "---\nphase-id: 99\n---\n# Phase\n",
                     },
                 }

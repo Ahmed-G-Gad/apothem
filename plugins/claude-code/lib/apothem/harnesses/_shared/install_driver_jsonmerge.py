@@ -21,7 +21,7 @@ from apothem.lib.error_text import error_text
 from .install_driver_types import MaterializationResult, _result, _with_detail
 
 #: Substrings that identify an Apothem-managed hook handler when no harness root
-#: is known (the legacy, unscoped check). Covers both the module-invocation
+#: is known (the unscoped check). Covers both the module-invocation
 #: spelling and the installed script-path spelling.
 _APOTHEM_HOOK_MARKERS: tuple[str, ...] = (
     "apothem.hooks.dispatch",
@@ -365,26 +365,15 @@ def _lossy_rewrite(
     )
 
 
-#: YAML headers earlier releases wrote. A file that starts with one holds no
-#: comment of the user's there, and the next rewrite replaces it.
-_RETIRED_YAML_HEADERS: Final[tuple[str, ...]] = (
-    "# hermes configuration — managed by Apothem\n"
-    "# Do not edit manually; run `apothem update --harness hermes` to regenerate.\n",
-)
-
-
 def _yaml_has_operator_comments(existing_text: str, managed_header: str) -> bool:
     """Return True when *existing_text* carries comments Apothem did not write.
 
     Apothem's own leading header (re-prepended on every merge) is not a
-    user comment, so it is ignored when the file starts with it. So is a
-    header an earlier release wrote (:data:`_RETIRED_YAML_HEADERS`).
+    user comment, so it is ignored when the file starts with it.
     """
     body = existing_text
-    for header in (managed_header, *_RETIRED_YAML_HEADERS):
-        if header and body.startswith(header):
-            body = body[len(header) :]
-            break
+    if managed_header:
+        body = body.removeprefix(managed_header)
     return _YAML_COMMENT_RE.search(body) is not None
 
 

@@ -2,7 +2,7 @@
 title: "ロードマップ"
 description: "Apothem の公開ロードマップ。今後の機能と予定している改善。"
 machineTranslated: true
-sourceHash: "e9939231cd60dd09"
+sourceHash: "899efd89dadd7166"
 ---
 
 {/* apothem:roadmap:start */}
@@ -13,7 +13,7 @@ sourceHash: "e9939231cd60dd09"
 
 ## 現在のリリース
 
-現在のリリース系列は、ホストに依存しないハーネス設定マネージャーを提供します。共有プロファイル（`~/.config/apothem/profile.yaml`）を、登録済みアダプター向けのハーネス固有の設定にマテリアライズし、`apothem` コマンドライン（`quickstart` · `install` · `update` · `uninstall` · `rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` · `profile` · `doctor` · `migrate-workspace` · `routing` · `learning` · `completion`）で操作します。
+現在のリリース系列は、ホストに依存しないハーネス設定マネージャーを提供します。共有プロファイル（`~/.config/apothem/profile.yaml`）を、登録済みアダプター向けのハーネス固有の設定にマテリアライズし、`apothem` コマンドライン（`quickstart` · `install` · `update` · `uninstall` · `rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` · `profile` · `doctor` · `adopt` · `routing` · `learning` · `completion`）で操作します。
 
 | 項目 | 状態 | 備考 |
 | ---- | ------ | ----- |
@@ -40,7 +40,6 @@ sourceHash: "e9939231cd60dd09"
 | ハーネスアダプターの追加 | planned | 設定の規約が安定し、利用者の要望があるハーネスを追加 |
 | プロファイルスキーマの拡張 | planned | ハーネスごとの上書き手段を充実させ、検証の診断を厳格化 |
 | コンフォーミティゲートでのプロファイル検証 | planned | 共有プロファイルをスキーマに照らして検証するゲートのチェック |
-| プロファイルのバージョン管理と移行 | in-progress | プロファイルには `schema_version` フィールドがあり、Apothem は自身より新しいプロファイルを拒否します。古いプロファイルの移行は、次のスキーマバージョンで対応します |
 | `apothem update --watch` | planned | プロファイルが変わったら、ハーネスの設定をマテリアライズし直す |
 
 ## より長期の予定

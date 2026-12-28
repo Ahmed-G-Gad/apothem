@@ -19,7 +19,7 @@ shared profile (`~/.config/apothem/profile.yaml`) materialized into
 harness-native configuration for the registered adapters, driven by the
 `apothem` command line (`quickstart` · `install` · `update` · `uninstall` ·
 `rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` ·
-`profile` · `doctor` · `migrate-workspace` · `routing` · `learning` ·
+`profile` · `doctor` · `adopt` · `routing` · `learning` ·
 `completion`).
 
 | Item | Status | Notes |
@@ -47,7 +47,6 @@ harness-native configuration for the registered adapters, driven by the
 | More harness adapters | planned | Additional harnesses as their configuration conventions stabilize and users request them |
 | Profile schema enhancements | planned | Richer per-harness override surfaces and stricter validation diagnostics |
 | Profile validation in the conformity gate | planned | Validate the shared profile against its schema as a gate check |
-| Profile versioning and migration | in-progress | The profile has a `schema_version` field, and Apothem refuses a profile newer than itself. Moving older profiles forward comes with the next schema version |
 | `apothem update --watch` | planned | Re-materialize harness configuration when the profile changes |
 
 ## Longer term

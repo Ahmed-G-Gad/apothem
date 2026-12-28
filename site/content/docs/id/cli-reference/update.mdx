@@ -2,7 +2,7 @@
 title: "update"
 description: "Referensi CLI untuk perintah apothem update."
 machineTranslated: true
-sourceHash: "6dfb146566b0cfc9"
+sourceHash: "79457ed3bef533c4"
 ---
 
 Menulis ulang konfigurasi sebuah harness dari profil Anda saat ini. Jalankan setelah
@@ -28,12 +28,12 @@ Halaman ini membahas perbedaannya.
 - **Folder.** Folder skill, atau folder di dalam berkas pendukung seperti
   `hooks/lib/`, diganti seluruhnya jika ada isinya yang berbeda. Berkas yang Anda tambahkan
   di dalamnya, atau berkas Apothem yang Anda sunting di sana, setelah itu hanya ada di cadangan
-  di bawah `~/.apothem/backups/`. Pindahkan berkas seperti itu sebelum memperbarui.
+  di bawah `~/.apothem/backups/`.
 - **Berkas Anda di samping berkas Apothem.** Berkas dan folder milik Anda yang berada langsung di
   folder tempat Apothem menulis, seperti `.apothem/support/hooks/mine.py`, tidak
   disentuh.
-- **Berkas yang tidak ada lagi di rilis ini.** Pembaruan mencadangkan dan membuang
-  perintah, skill, subagen, aturan, atau berkas pendukung yang ditulis rilis sebelumnya,
+- **Berkas yang tidak ada di rilis ini.** Pembaruan mencadangkan dan membuang
+  perintah, skill, subagen, aturan, atau berkas pendukung yang tidak ada di rilis ini,
   jika catatan instalasi menunjukkan bahwa Apothem menulisnya dan isinya tidak berubah.
   `rollback` mengembalikannya. `--dry-run` dan [`diff`](/docs/cli-reference/diff) tidak
   mencantumkannya. Salinan yang Anda ubah tetap ada disertai peringatan: buang secara

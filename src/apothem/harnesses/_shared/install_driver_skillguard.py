@@ -52,9 +52,8 @@ def unproven_advice(where: str, command: str) -> str:
     return (
         "the Apothem installs that listed it are in folders that are gone, "
         "hold no Apothem files or cannot be read, or they no longer list it. "
-        "It does not hold exactly the files they recorded. Either you made or "
-        "edited it (your own skill), or an earlier release wrote it without "
-        "recording its files. To keep it, leave it where it is: Apothem does "
+        "It does not hold exactly the files they recorded, so you or another "
+        "tool made or edited it. To keep it, leave it where it is: Apothem does "
         "not change it, and the harness stays not verified. To use Apothem's "
         f"version, move it out of {where}, then run {command}"
     )
@@ -221,8 +220,7 @@ class SkillGuard:
     Apothem skill's name that no ledger record lists belongs to the user or
     to another tool (``npx skills`` for one). It is left alone and reported. A
     folder that already matches the emission is adopted, and one the active
-    record of a live install lists (a legacy Codex record included) is replaced
-    with a backup as before.
+    record of a live install lists is replaced with a backup as before.
 
     A record vouches without proof only while its install folder is there and
     still holds Apothem files (:meth:`_live`). Any other record proves less:
@@ -233,14 +231,13 @@ class SkillGuard:
     (:func:`holds_apothem_files`): a deleted project, a removed
     ``CODEX_HOME``, a re-cloned or cleaned project. Such a record counts only
     while the skill folder holds exactly the files it lists, with the content
-    it recorded, and no other file and no link. A record from an earlier
-    release, with no file digests, cannot show that, so it does not count. A
-    folder only such records list is left alone too, with a warning that says
-    so and names the way out (move it out of the skills folder, then update).
-    So is a folder that no current record lists but an earlier install
-    record did: an install that ran again in the same folder after skipping
-    it does not list it, and the folder is no more proven than before, unless
-    it holds exactly what one of those earlier records lists.
+    it recorded, and no other file and no link. A folder only such records list
+    is left alone too, with a warning that says so and names the way out (move
+    it out of the skills folder, then update). So is a folder that no current
+    record lists but an earlier install record did: an install that ran again
+    in the same folder after skipping it does not list it, and the folder is no
+    more proven than before, unless it holds exactly what one of those earlier
+    records lists.
     """
 
     def __init__(

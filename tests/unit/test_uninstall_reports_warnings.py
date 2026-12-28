@@ -45,7 +45,7 @@ class _Adapter:
             dry_run=False,
             results=(
                 _result("updated", "remove", self.output_path, "removed"),
-                _result(self._outcome, "sweep_stale", Path("/old"), "the link /old/x"),
+                _result(self._outcome, "keep", Path("/old"), "the link /old/x"),
             ),
         )
 
@@ -94,7 +94,7 @@ def test_an_error_after_removals_makes_the_uninstall_partial(
     assert envelope["status"] == "partial"
     assert [(r["outcome"], r["operation"]) for r in envelope["results"]] == [
         ("error", "uninstall"),
-        ("error", "sweep_stale"),
+        ("error", "keep"),
     ]
 
 
@@ -105,7 +105,7 @@ class _ManyLinked(_Adapter):
         kept = tuple(
             _result(
                 "warning",
-                "sweep_stale",
+                "keep",
                 Path(f"/old/{name}"),
                 f"/old/{name} is reached through the link /old",
                 detail={"symlink": "/old"},

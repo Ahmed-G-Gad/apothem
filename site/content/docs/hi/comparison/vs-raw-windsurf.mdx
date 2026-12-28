@@ -2,17 +2,17 @@
 title: "Apothem बनाम हाथ से रखा गया Windsurf कॉन्फ़िगरेशन"
 description: "Windsurf (Devin Desktop) के नियमों, सबएजेंट और हुक के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "45b6dd46f8fea57c"
+sourceHash: "9ab692f707a65e24"
 ---
 
-Windsurf अब Devin Desktop है। यह `.devin/rules/` से नियम पढ़ता है, और पुराने `.windsurf/rules/` व `.windsurfrules` भी अब तक लोड करता है ([rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files))।
+Windsurf ही Devin Desktop है। यह `.devin/rules/` से नियम पढ़ता है, और `.windsurf/rules/` व `.windsurfrules` भी लोड करता है ([rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files))।
 
 | क्या | हाथ से | Apothem से |
 | --- | --- | --- |
 | निर्देश | `.devin/rules/` में फ़ाइलें | एक फ़ाइल, `.devin/rules/apothem-rules.md`, आपकी फ़ाइलों के साथ |
 | स्किल और कमांड | `~/.agents/skills/` में हर एक का एक फ़ोल्डर | `~/.agents/skills/` में लिखे जाते हैं, हर प्रोजेक्ट और उसे पढ़ने वाले हर टूल के लिए एक ही कॉपी |
 | सबएजेंट | `.devin/agents/` में फ़ाइलें, Devin के टूल नामों के साथ | उस फ़ोल्डर में नौ फ़ाइलें, रूपांतरित होकर। जिन तीन को वेब टूल चाहिए, वे तब तक छोड़ी जाती हैं जब तक Devin उन टूल नामों का दस्तावेज़ न दे |
-| हुक | Devin कॉन्फ़िग फ़ाइल की `hooks` कुंजी | `.devin/config.local.json` में दो: `SessionStart` और `PostToolUse`। टूल कॉल से पहले चलने वाला कोई गार्ड नहीं, और पुराने Cascade मोड के लिए कुछ नहीं, जो `hooks.json` पढ़ता है |
+| हुक | Devin कॉन्फ़िग फ़ाइल की `hooks` कुंजी | `.devin/config.local.json` में दो: `SessionStart` और `PostToolUse`। टूल कॉल से पहले चलने वाला कोई गार्ड नहीं, और Cascade मोड के लिए कुछ नहीं, जो `hooks.json` पढ़ता है |
 
 अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 

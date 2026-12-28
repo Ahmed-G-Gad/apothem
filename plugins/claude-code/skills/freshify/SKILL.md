@@ -10,7 +10,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -36,13 +36,13 @@ Three operating invariants govern the sweep:
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Confirmation contract; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Confirmation contract; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -61,7 +61,7 @@ Three operating invariants govern the sweep:
 ## Workflow — Six Freshening Stanzas
 
 1. **Cache and stale-artifact sweep.** Read the host's adopted ignore manifest as the source of truth for generated state per `rules/host-discovery.md`, then enumerate every cache and artifact tree it declares — extend the class comprehensively per the "etc." extension rule (coverage databases, type-check / lint / test caches, dependency-resolver caches, rendered-documentation output, temporary scratch, editor swap files, log files, packaging staging). Report each enumerated target. The purge is destructive: route a per-target confirmation per `rules/interactive-questions.md` §6 before any deletion, with the in-place default being "retain, report only." The `--purge-caches` flag pre-authorizes the purge while still recording each target.
-2. **Legacy-narrative and back-reference removal.** Moved to `references/step-02-legacy-narrative-and-back-reference.md`. MUST read it in full before executing this step.
+2. **Legacy-narrative and back-reference removal.** Full text in `references/step-02-legacy-narrative-and-back-reference.md`. MUST read it in full before executing this step.
 3. **Naming uniformity and naturalism-coherence sweep.** Normalize file and folder naming to the host's adopted convention discovered per `rules/host-discovery.md` (kebab-case / snake_case / the host's observed sibling pattern) — every off-convention name across the whole tree is a rename target. Drive narrative jargon to natural, human-authored product prose per `rules/plain-language.md`, and reconcile naming and prose to one coherent voice per `rules/persistent-conventions-vigilance.md`. A rename is destructive at the path level: route a per-target Rename / Move confirmation per the Rename / Move option sets at `rules/interactive-questions-canonical-shapes.md` §5.5 / §5.6 before any rename, with the in-place default being "report only," and propagate every inbound reference (imports, links, registry rows, manifests) in the same change-set per `rules/propagation.md` so the rename leaves no broken reference. The `--normalize-naming` flag pre-authorizes the rename pass while still recording each target and its propagated references.
 4. **Current-version-only facade enforcement.** Drive the public surfaces to a current-version-only state: one current version declaration, narrative that references the current product rather than its history, and a concise current-version changelog entry curated per the host's adopted changelog format. Where that format is cumulative, the released entries of earlier versions are its record and stay. Stale run traces and history narrative are removal candidates. A version-control-history rewrite that strips stale traces is destructive: route a confirmation per `rules/interactive-questions.md` §6 with the in-place default being "leave history intact, freshen the working tree only," and never rewrite a shared branch without explicit user selection. The `--rewrite-history` flag brings the rewrite into scope; it is still confirmed before it runs, with its scope recorded.
 5. **Drive all gates to green.** Discover and run the host's adopted quality gates per `rules/host-discovery.md` — the formatter, the linter, the type-checker, the test runner, the documentation build, and the security scan declared in the manifest and the host's continuous-integration surface. Run the diagnose → root-cause-fix → re-run cycle **across every gate until each one passes** and, where the host defines a scoring surface, sits at its adopted maximum — no gate left red, no gate skipped, no gate softened. The loop is bounded for iteration safety per `rules/planning-techniques.md` §1: the diagnose-fix-rerun cycle caps at the `release.attempt_cap` setting (default 3) root-cause attempts per gate, and a gate still red at the cap is NOT softened or suppressed — it escalates as a blocking finding through the structured-inquiry channel per `rules/interactive-questions.md` §3 with its root-cause diagnosis and a defined retreat (user decision or a `[Deferral]`-with-rationale), never a silent pass. No fix suppresses a gate; every fix addresses the root cause per `rules/operational-mandates.md`.
@@ -94,7 +94,7 @@ Three operating invariants govern the sweep:
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

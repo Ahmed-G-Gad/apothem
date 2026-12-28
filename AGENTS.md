@@ -145,7 +145,7 @@ flowchart TD
 
 ```text
 src/apothem/
-  cli/            — Click CLI (quickstart, install, update, uninstall, verify, status, diff, rollback, backups, migrate-workspace, harnesses, profile, doctor, completion)
+  cli/            — Click CLI (quickstart, install, update, uninstall, verify, status, diff, rollback, backups, adopt, harnesses, profile, doctor, completion)
   harnesses/      — one sub-package per harness adapter (__init__.py adapter class + install/uninstall/update/verify.py; adapters with rendered single-file config also carry materializer.py)
   conformity/     — pre-emission conformity validators
   lib/            — shared internal helpers reused across the subpackages (harness registry, profile model + projection, materializer building blocks, state stores, atomic IO, reporting)
@@ -211,7 +211,7 @@ pre-commit run --all-files
 
 ## Plans Discipline
 
-Planning artifacts are written to <project-root>/.apothem/plans/ — the sole canonical plans home. `apothem migrate-workspace` moves a <project-root>/.plans/ tree there. They are never written to any harness configuration directory (for example `~/.codex/` or `~/.claude/`) and never to a global location. This rule is non-negotiable; §2 of `site/content/docs/reference/plans-discipline.mdx` states it in full.
+Planning artifacts are written to <project-root>/.apothem/plans/ — the sole canonical plans home. They are never written to any harness configuration directory (for example `~/.codex/` or `~/.claude/`) and never to a global location. This rule is non-negotiable; §2 of `site/content/docs/reference/plans-discipline.mdx` states it in full.
 
 The canonical `.gitignore` snippet keeps resumable state committable: plans,
 goals, handoffs, coverage notes, Markdown memory, open items and signals. It

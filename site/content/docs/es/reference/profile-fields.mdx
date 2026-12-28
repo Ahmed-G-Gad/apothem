@@ -273,7 +273,7 @@ La tabla se genera a partir de `src/apothem/schemas/profile.schema.json`.
 | `review.trivial_max_lines` | integer, at least 0 | `5` | Most changed lines in a single-file edit that still counts as trivial, when it changes no public interface and no behavior. A trivial edit gets a short check instead of the full one. |
 | `review.verify_panel` | integer, at least 1 | `3` | Critics on the panel that tries to refute each finding. The research pipeline uses research.verify_panel instead. |
 | `rules` | array | `[]` | Additional rules shared with capable harnesses. |
-| `schema_version` | integer, at least 1 | — | Optional profile-schema version. A profile without it is read as version 1 and migrated forward like any v1 profile; profile scaffolds always write it. A profile stamped with a version greater than the engine supports is rejected with an upgrade-the-engine diagnostic before validation. |
+| `schema_version` | integer, at least 1 | — | Optional profile-schema version. A profile without it is read as version 1; profile scaffolds always write it. A profile stamped with a version greater than the engine supports is rejected with an upgrade-the-engine diagnostic before validation. |
 | `seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED`, `PUBLIC_LAUNCH` | `PERSONAL_USE` | Governance seriousness tier. |
 | `ui` | object | — | Settings for the ui-design skill. |
 | `ui.direction_rounds` | integer, at least 1 | `2` | Most rounds of opening-screen pictures shown for approval before the page is built without one. |

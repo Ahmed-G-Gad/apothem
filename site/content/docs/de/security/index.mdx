@@ -2,7 +2,7 @@
 title: "Sicherheit"
 description: "Wie Sie eine Schwachstelle melden, ein Apothem-Release verifizieren und was Apothem auf Ihrem Rechner schreibt und was nicht."
 machineTranslated: true
-sourceHash: "32904c21434d3521"
+sourceHash: "14264ff4f0c1c47f"
 ---
 
 **Melden Sie eine Schwachstelle** über [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security) im Tab Security des Repositorys, nie in einem öffentlichen Issue. [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) enthält die E-Mail-Adresse, die Antwortzeiten, die unterstützten Versionen und den Signaturschlüssel des Maintainers.
@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | Eine Zeile `VALIDSIG`, deren letztes Feld der Fingerabdruck oben ist. Eine Signatur von einem anderen Schlüssel zählt nicht, auch nicht von einem, dem Ihr Schlüsselbund vertraut. |
 | `git cat-file tag` | `type commit` und `tag vX.Y.Z`. Jeder andere Tag-Name bedeutet, dass `vX.Y.Z` auf ein älteres signiertes Tag gesetzt wurde: Brechen Sie ab. |
-| `cosign verify-blob` | `Verified OK`. Wiederholen Sie das für jede Datei mit ihrer `<asset>.cosign.bundle` (`<asset>.sig` für die Archive und `SHA256SUMS` in Releases bis 1.1). |
+| `cosign verify-blob` | `Verified OK`. Wiederholen Sie das für jede Datei mit ihrer `<asset>.cosign.bundle`. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **Prüfen Sie das Tag, nicht nur cosign und SLSA.** Der Release-Workflow signiert die Dateien jedes gepushten Tags, sodass auch ein vom Maintainer nie signiertes Tag gültige Bundles und Herkunftsnachweise erhält. Die Signatur des Maintainers auf dem Tag und `--certificate-github-workflow-sha` schließen diese Lücke.

@@ -356,8 +356,8 @@ def test_install_sh_help_names_the_flag(tmp_path: Path) -> None:
 def test_update_sh_takes_the_flag_and_ignores_other_arguments(
     args: list[str], allowed: str, warned: str
 ) -> None:
-    # Earlier releases ignored every argument, and callers pass --yes out of
-    # habit, so an unknown argument is ignored with a warning, not refused.
+    # Callers pass --yes out of habit, so an unknown argument is ignored with
+    # a warning, not refused.
     loop = re.search(
         r'^for _arg in "\$@"; do\n.*?^done$', SCRIPTS["update.sh"], re.M | re.S
     )

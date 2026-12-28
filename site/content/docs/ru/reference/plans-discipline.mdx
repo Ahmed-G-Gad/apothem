@@ -2,7 +2,7 @@
 title: "Порядок работы с планами: рабочая память внутри проекта"
 description: "Где лежат планы (.apothem/plans/ в проекте), что git хранит и что игнорирует, что содержит папка плана, его frontmatter, жизненный цикл и проверки, которые удерживают его на месте."
 machineTranslated: true
-sourceHash: "218bb8671a5c6a09"
+sourceHash: "4ad372c548540557"
 ---
 
 Планы лежат в том проекте, к которому относятся, в `<project-root>/.apothem/plans/`. Их можно
@@ -29,9 +29,8 @@ sourceHash: "218bb8671a5c6a09"
 ## 2. Расположение, видимость и имена
 
 - **Путь.** `<project-root>/.apothem/plans/` — единственное место: не папка конфигурации харнесса
-  (например, `~/.claude/plans/` или `~/.codex/.plans/`), не папка заметок, не рабочий стол и не
-  временная папка. Старую папку `<project-root>/.plans/` переносит команда
-  `apothem migrate-workspace` (§5).
+  (например, `~/.claude/plans/` или `~/.apothem/plans/`), не папка заметок, не рабочий стол и не
+  временная папка.
 - **Собственный режим планирования инструмента.** Черновик, который режим планирования
   инструмента пишет для себя (Claude Code — в `~/.claude/plans`, Gemini CLI — в своей временной
   папке, Grok Build — в вашей домашней папке), остаётся там, куда его кладёт инструмент, и
@@ -45,8 +44,7 @@ sourceHash: "218bb8671a5c6a09"
 - **Одна папка на план,** `<YYYY-MM-DD>-<kebab-case-slug>/`: дата начала по UTC и короткое имя. В
   ней лежат небольшие файлы, по одной теме в каждом, ссылающиеся друг на друга относительными
   путями, а не один громоздкий файл. В большой рабочей области их можно группировать как
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. Планы со старым именем из одного файла
-  (`YYYY-MM-DD--<slug>.md`) продолжают работать.
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`.
 - **Быстрый план.** Один короткий входной файл с пометкой `kind: quick` (§3): `plan.md` от
   `/plan-spec --quick <slug>`, `brief.md` от `/research-spec --quick <slug>` или `review.md` от
   `/research-review --paper` (папка `<YYYY-MM-DD>-review-<paper-slug>/`). Чтобы развернуть
@@ -111,7 +109,7 @@ sourceHash: "218bb8671a5c6a09"
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -122,7 +120,7 @@ sourceHash: "218bb8671a5c6a09"
   memory/  contexts/  learning/   shared memory, context and learning data
   support/  providers/  backups/  ui-design/
                                   installed support files, provider configs,
-                                  migration backups, design records
+                                  backups, design records
   private/                        your notes that must never be committed
 ```
 
@@ -145,7 +143,7 @@ sourceHash: "218bb8671a5c6a09"
 | `open-items.md` | Любая сессия при завершении | Пункты, оставшиеся открытыми, с указанием ответственных |
 | `handoffs/<slug>.md` | Сессия, запускающая дочернюю сессию | То, что нужно дочерней, чтобы начать |
 | `routing/signals.jsonl` | Хук вызовов инструментов | По одному [сигналу выполнения](/docs/reference/hooks#execution-signals) на вызов инструмента |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Копии прежней работы и `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | Копии незаконченной работы и `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | Какая страница документирует каждую публичную поверхность, какие факты проверены и какие есть пробелы |
 
 **Что коммитится.** Этап коммитит в проект то, что поставляет: код и тесты, документацию, ADR,
@@ -222,12 +220,11 @@ kind: quick | suite  # quick plans only; see below
 Закоммиченный план остаётся рабочей заметкой и никогда не копируется целиком в исходный код или
 документацию проекта.
 
-## 5. Перенос старых планов
+## 5. Принятие планов
 
-**Из `.plans/` или из хранилищ отдельных харнессов в проекте:** запустите
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace), сначала с `--dry-run`, чтобы
-увидеть, что будет перемещено. Команда делает резервную копию того, что забирает, и никогда не
-перезаписывает конфликтующую запись.
+**Из папки проекта:** [`apothem adopt`](/docs/cli-reference/adopt) копирует отдельные файлы планов, спецификаций
+и заметок в `.apothem/adopted/<YYYY-MM-DD>/`. Сначала запустите команду с `--dry-run`, чтобы увидеть, что
+она скопирует; файлы она никогда не перезаписывает.
 
 **Из собственной папки планов харнесса** (например, `~/.claude/plans/`): такой команды нет. Вручную:
 

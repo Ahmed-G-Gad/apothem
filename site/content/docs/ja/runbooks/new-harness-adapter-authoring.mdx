@@ -2,24 +2,12 @@
 title: "新しいハーネスアダプターの作成"
 description: "新しい Apothem ハーネスアダプターを作成して公開するためのランブックです。"
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 アダプターが動くようになった後で、新しいハーネスのプルリクエストに必要なものです。先に[ハーネスアダプターの作成](/docs/examples/authoring-a-harness-adapter)に従ってアダプターを書いてください。
 
-## 1. 以前のテンプレートの本文を記録する
-
-これは、アダプターがプレーンテキストのテンプレート（JSON や YAML ではないもの）を `mode: write_text` と `ownership_class: operator-owned` でインストールする場合にのみ当てはまります。`uninstall` は、そのようなファイルが Apothem の提供したテンプレートの未編集のコピーである間だけ、削除します。
-
-リリース後にテンプレートを変更するときは、同じ変更で、以前の本文の SHA-256 ダイジェストをマニフェストのエントリーの `earlier_digests` 一覧に追加してください。そうしないと `uninstall` は、以前のリリースが書き込んだ未編集のコピーをすべて残します。
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-テンプレートに `${...}` のパストークンを含めてはいけません。提供するテンプレートが記録されていない場合、`tests/unit/test_template_digests.py` が失敗します。
-
-## 2. ハーネスのページを書く
+## 1. ハーネスのページを書く
 
 `site/content/docs/harnesses/<slug>.mdx` を作成します。既存のページを手本にして、次を扱ってください。
 
@@ -29,7 +17,7 @@ git show <latest release tag>:<template path> | sha256sum
 - コンフォーミティゲートが確認する内容
 - トラブルシューティングの表
 
-## 3. テストする
+## 2. テストする
 
 `tests/unit/test_<slug>_adapter.py` で、少なくとも、インストールが想定どおりのファイルを作成し、その後 `verify` が合格し、アンインストールがそれらを削除してユーザー自身の文章を残すことを確認します。`tests/integration/` のライフサイクルテストは、レジストリからアダプターを拾います。
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. プルリクエストを作成する
+## 3. プルリクエストを作成する
 
 - [ ] [開発者ガイドの表](/docs/developer-guide#add-or-change-a-harness-adapter)にあるすべてのファイル。`HARNESS_REGISTRY` の行、1 増やした `SUPPORTED_HARNESS_COUNT`、presence のエントリー、`harnessId` の値を含む
 - [ ] `pyproject.toml` のエントリーポイント

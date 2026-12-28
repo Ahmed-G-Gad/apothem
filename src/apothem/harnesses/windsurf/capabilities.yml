@@ -3,19 +3,18 @@
 # .devin/mcp_config.json, .devin/mcp_config.local.json and the user file
 # ~/.config/devin/mcp_config.json (operator-owned; the adapter recognizes them
 # but does not author entries). The windsurf
-# harness rebranded to Devin Desktop (OTA 2026-06-02); the adapter delivers a
-# project rules file under the preferred .devin/rules/ surface (which takes
-# precedence over the .windsurf/rules/ backward-compat fallback), installs
+# harness is Devin Desktop; the adapter delivers a project rules file under
+# .devin/rules/, which Devin reads ahead of .windsurf/rules/, installs
 # skills and command skills at the shared user-level ~/.agents/skills/ and the
 # rules and templates corpus at ~/.config/apothem/, and writes nine of
 # Apothem's twelve agents as Devin Local subagents in .devin/agents/ (project
-# scope only; the legacy Cascade agent has no subagents). Devin Local delegates
+# scope only; the Cascade agent has no subagents). Devin Local delegates
 # to subagents natively (docs.devin.ai/cli/subagents), a feature the vendor
 # labels experimental. The adapter registers two hooks for Devin Local
 # (SessionStart and PostToolUse, the events whose additionalContext Devin hands
 # to the model) in the local config file .devin/config.local.json, with the
 # scripts under .apothem/support/windsurf/hooks/; the PreToolUse guards are not
-# registered because Devin documents no context channel there. The legacy
+# registered because Devin documents no context channel there. The
 # Cascade agent reads a different hook format (.devin/hooks.json) that the
 # adapter does not write. The adapter authors no workflow cohort.
 
@@ -28,7 +27,7 @@ custom_command_support: "skills"
 recommended_postfix_rendering: "plain-text"
 long_context_compaction: "profile-managed"
 context_ignore_surface: "not-documented-in-current-pin"
-layered_context_surface: ".devin/rules/*.md directory (preferred; .windsurf/rules/ backward-compat fallback) plus .devin/agents/*.md subagents, .devin/config.local.json hooks with scripts in .apothem/support/windsurf/hooks/, ~/.agents/skills (skills and command skills) and ~/.config/apothem/{rules,templates}"
+layered_context_surface: ".devin/rules/*.md directory (read ahead of .windsurf/rules/) plus .devin/agents/*.md subagents, .devin/config.local.json hooks with scripts in .apothem/support/windsurf/hooks/, ~/.agents/skills (skills and command skills) and ~/.config/apothem/{rules,templates}"
 lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
 hook_learning_capture: "config.local.json-hooks"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"

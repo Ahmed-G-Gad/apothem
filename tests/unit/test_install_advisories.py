@@ -73,7 +73,7 @@ def test_unfinished_work_names_the_adoption_dry_run(
     assert entry["outcome"] == "advisory"
     message = str(entry["message"])
     assert "(notes.md, plan.md, spec.md and 1 more)" in message
-    assert "'apothem migrate-workspace --adopt --dry-run'" in message
+    assert "'apothem adopt --dry-run'" in message
     # With no project the current folder counts only as the root of a checkout.
     monkeypatch.chdir(project)
     assert adoption_advisories(None) == []
@@ -663,7 +663,7 @@ def test_windsurf_hook_registration_names_restricted_mode_and_the_local_file(
     assert "Restricted Mode" in message
     assert "gitignored" in message
     # Devin excludes local config files from git itself (global-vs-local.md,
-    # retrieved 2026-10-28), so the note no longer tells the user to do it.
+    # retrieved 2026-10-28), so the note does not tell the user to do it.
     assert ".git/info/exclude" in message
     assert "keep it out of version control" not in message
     assert "Windows" in message

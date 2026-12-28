@@ -291,7 +291,7 @@ Overrides:
   APOTHEM_ALLOW_UNVERIFIED=1   downgrade an unsigned or unverifiable tag, or
                                one signed by another key, on the clone path
                                to a warning (air-gapped or local use, or a
-                               release that predates tag signing). It never
+                               release whose tag is unsigned). It never
                                relaxes the release path or the check that
                                the signed tag names the release, but since
                                it lets such a tag through, that check
@@ -1450,7 +1450,6 @@ take_lock() {
         "" | *[!0-9]*)
             die "$LOCK_DIR exists but names no running process; an Apothem run may have left it when it was stopped. Check that no Apothem install, update or uninstall is running, remove $LOCK_DIR, then re-run." ;;
     esac
-    # (an earlier installer's lock has no env)
     if [ -f "${LOCK_DIR}/env" ] && [ "$(cat "${LOCK_DIR}/env" 2>/dev/null)" != "$(lock_env)" ]; then
         die "$LOCK_DIR was made by an Apothem run in another environment (such as WSL, Git Bash or a container), so whether its process ${_tl_pid} still runs cannot be checked from here. Wait for that run to finish, then re-run. If no Apothem install, update or uninstall is running anywhere, remove $LOCK_DIR, then re-run."
     fi
@@ -1523,10 +1522,9 @@ CARRY_LIST=".apothem-carried-entries"
 # forced kill left staging folders beside APOTHEM_HOME:
 # .apothem-{extract,clone,old}.<leaf>.*, <leaf> being APOTHEM_HOME's own
 # folder name (another spelling of it where names ignore case; another
-# home's are left out), and those with the earlier names (no leaf), with a
-# note. Only real folders count. Nothing is moved or removed: the message
-# names each folder, what it holds, and what to do; and, when APOTHEM_HOME
-# is missing, its <APOTHEM_HOME>.before-apothem-<time> folders.
+# home's are left out). Only real folders count. Nothing is moved or removed:
+# the message names each folder, what it holds, and what to do; and, when
+# APOTHEM_HOME is missing, its <APOTHEM_HOME>.before-apothem-<time> folders.
 check_leftovers() {
     _lo_parent="$(dirname -- "$APOTHEM_HOME")"
     _lo_leaf="$(basename -- "$APOTHEM_HOME")"
@@ -1535,30 +1533,20 @@ check_leftovers() {
         MINGW* | MSYS* | CYGWIN* | Darwin*) _lo_fold=1 ;;
     esac
     _lo_mine=""
-    _lo_older=""
     for _lo_dir in "$_lo_parent"/.apothem-old.* "$_lo_parent"/.apothem-extract.* "$_lo_parent"/.apothem-clone.*; do
         [ -d "$_lo_dir" ] && [ ! -L "$_lo_dir" ] || continue
         _lo_rest="${_lo_dir##*/}"
         _lo_rest="${_lo_rest#.apothem-*.}"
-        case "$_lo_rest" in
-            *.*)
-                [ -n "${_lo_rest##*.}" ] && same_leaf "${_lo_rest%.*}" "$_lo_leaf" "$_lo_fold" || continue
-                _lo_mine="${_lo_mine}${_lo_dir}
-" ;;
-            *)
-                _lo_older="${_lo_older}${_lo_dir}
-" ;;
-        esac
+        case "$_lo_rest" in *.*) ;; *) continue ;; esac
+        [ -n "${_lo_rest##*.}" ] && same_leaf "${_lo_rest%.*}" "$_lo_leaf" "$_lo_fold" || continue
+        _lo_mine="${_lo_mine}${_lo_dir}
+"
     done
-    [ -n "${_lo_mine}${_lo_older}" ] || return 0
-    _lo_note=" (made by an earlier installer that did not record which home it was for, so it may belong to any Apothem home in ${_lo_parent}: check what it holds before you move or remove it)"
+    [ -n "$_lo_mine" ] || return 0
     _lo_base="${APOTHEM_HOME%"$_lo_leaf"}"
     _lo_list="$(
         printf '%s' "$_lo_mine" | LC_ALL=C sort | while IFS= read -r _lo_dir; do
-            leftover_line "$_lo_dir" 0
-        done
-        printf '%s' "$_lo_older" | LC_ALL=C sort | while IFS= read -r _lo_dir; do
-            printf '%s%s\n' "$(leftover_line "$_lo_dir" 1)" "$_lo_note"
+            leftover_line "$_lo_dir"
         done
         if ! exists "$APOTHEM_HOME"; then
             for _lo_dir in "$_lo_base"*.before-apothem-* "$_lo_base".*.before-apothem-*; do
@@ -1640,11 +1628,10 @@ join_names() {
     LC_ALL=C awk 'NR > 1 { printf ", " } { printf "%s", $0 } END { printf "\n" }'
 }
 
-# leftover_line DIR OLDNAME — print one line saying what the leftover folder
-# DIR holds (see check_leftovers): that it cannot be read, that it is empty,
-# the earlier install in DIR/home, the new source in DIR/<tree> with every
-# entry moved into it from APOTHEM_HOME (from its own home, for OLDNAME 1:
-# an earlier-name folder), or else every name in it. A clone's tree in
+# leftover_line DIR — print one line saying what the leftover folder DIR
+# holds (see check_leftovers): that it cannot be read, that it is empty, the
+# earlier install in DIR/home, the new source in DIR/<tree> with every entry
+# moved into it from APOTHEM_HOME, or else every name in it. A clone's tree in
 # DIR/home while APOTHEM_HOME is there is one a keep-clone swap was keeping.
 # A DIR/home that holds no Apothem install while APOTHEM_HOME is there is a
 # folder that appeared there, which the swap left alone (see swap_in).
@@ -1685,10 +1672,8 @@ leftover_line() {
                 *)
                     if [ -d "$1/$_ll_tree" ] && [ ! -L "$1/$_ll_tree" ]; then
                         _ll_carried="$(leftover_carried "$1" "$_ll_tree" | join_names)"
-                        _ll_from="$APOTHEM_HOME"
-                        if [ "$2" = "1" ]; then _ll_from="the Apothem home it was made for"; fi
                         if [ -n "$_ll_carried" ]; then
-                            printf '%s\n' "$1: the new source that was being installed, in $1/$_ll_tree, with these entries moved into it from ${_ll_from}: $_ll_carried"
+                            printf '%s\n' "$1: the new source that was being installed, in $1/$_ll_tree, with these entries moved into it from ${APOTHEM_HOME}: $_ll_carried"
                         else
                             printf '%s\n' "$1: the new source that was being installed, in $1/$_ll_tree"
                         fi
@@ -1701,10 +1686,9 @@ leftover_line() {
 
 # leftover_carried DIR TREE — print, one per line, the entries a swap moved
 # from APOTHEM_HOME into DIR/TREE: the names DIR's carry list holds that are
-# in TREE; with no carry list (a folder from an earlier installer, or a kill
-# before the swap began), for an archive's staging folder the entries of
-# TREE that its source manifest does not name, and otherwise the engine's
-# data folders TREE holds.
+# in TREE; with no carry list (a kill before the swap began), for an archive's
+# staging folder the entries of TREE that its source manifest does not name,
+# and otherwise the engine's data folders TREE holds.
 leftover_carried() {
     if [ -f "$1/$CARRY_LIST" ] && [ ! -L "$1/$CARRY_LIST" ]; then
         while IFS= read -r _lc_name; do
@@ -2323,12 +2307,12 @@ if [ -z "$SOURCE" ] && { [ "$VERIFY_MODE" = "checksum" ] || [ "$VERIFY_MODE" = "
         # certificate it verified was issued to a run on the signed tag's
         # commit.
         _ck_identity="https://github.com/${COSIGN_IDENTITY_REPO}/.github/workflows/release.yml@refs/tags/${APOTHEM_REF}"
-        # A release may name the same Sigstore bundle SHA256SUMS.sig
-        # (scripts/release/verify-provenance.sh accepts both names).
+        # A release names this Sigstore bundle SHA256SUMS.cosign.bundle or
+        # SHA256SUMS.sig (scripts/release/verify-provenance.sh reads both).
         # shellcheck disable=SC2086
         curl -fsSL $CURL_PROTO "${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}/SHA256SUMS.cosign.bundle" -o "${_ck_tmp}/SHA256SUMS.cosign.bundle" 2>/dev/null \
             || curl -fsSL $CURL_PROTO "${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}/SHA256SUMS.sig" -o "${_ck_tmp}/SHA256SUMS.cosign.bundle" \
-            || die "Could not download SHA256SUMS.cosign.bundle, or SHA256SUMS.sig as early releases name it, from ${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}. Set APOTHEM_VERIFY=signature to check the release tag alone."
+            || die "Could not download SHA256SUMS.cosign.bundle or SHA256SUMS.sig from ${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}. Set APOTHEM_VERIFY=signature to check the release tag alone."
         if cosign verify-blob \
             --bundle "${_ck_tmp}/SHA256SUMS.cosign.bundle" \
             --certificate-identity "$_ck_identity" \

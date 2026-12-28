@@ -1,11 +1,11 @@
 ---
 title: "Windsurf"
-description: "Apothem が Windsurf（現 Devin Desktop）に設定する内容: ルールファイル、サブエージェント、2 つのフックと共有スキル、Devin が他のツールから取り込むもの、起こりうる問題。"
+description: "Apothem が Windsurf（Devin Desktop）に設定する内容: ルールファイル、サブエージェント、2 つのフックと共有スキル、Devin が他のツールから取り込むもの、起こりうる問題。"
 machineTranslated: true
-sourceHash: "2b5c2743750b8fbd"
+sourceHash: "78a91074ce30d737"
 ---
 
-かつて Codeium のものだった Windsurf は、現在は Devin Desktop です。ルールファイル 1 つ、Apothem の 12 個のサブエージェントのうち 9 個、2 つのフック、Apothem のスキルが入ります。このアダプターは一般提供（GA）で、名前は引き続き `windsurf` です。
+Windsurf は Devin Desktop のことです。ルールファイル 1 つ、Apothem の 12 個のサブエージェントのうち 9 個、2 つのフック、Apothem のスキルが入ります。このアダプターは一般提供（GA）で、名前は `windsurf` です。
 
 ## インストール
 
@@ -25,8 +25,8 @@ apothem install --harness windsurf --project /path/to/project
 | `<project>/.apothem/support/windsurf/hooks/` | フックが実行するスクリプト |
 | `~/.agents/skills/` | Apothem のスキルとコマンド（[ホームフォルダー内](/docs/harnesses#skills-in-your-user-home)）と、それらが参照するルールとテンプレート |
 
-- **`.devin/rules/` は、旧来の `.windsurf/rules/` より優先されます。** Apothem はそのフォルダーにも `.windsurfrules` ファイルにも書き込みません。
-- **これらのファイルは Devin Local 向けです。** Devin Local は Devin Desktop と Devin CLI で共通です。Devin Desktop は Cascade の会話を[開始することも開くこともできなくなりました](https://docs.devin.ai/desktop/cascade.md)（2026-12-26 に確認）。
+- **`.devin/rules/` は、`.windsurf/rules/` より優先されます。** Apothem はそのフォルダーにも `.windsurfrules` ファイルにも書き込みません。
+- **これらのファイルは Devin Local 向けです。** Devin Local は Devin Desktop と Devin CLI で共通です。Devin Desktop は Cascade の会話を[開始することも開くこともできません](https://docs.devin.ai/desktop/cascade.md)（2026-12-26 に確認）。
 - **ワークフロー、メモリー、MCP サーバー、共有の `.devin/config.json` はあなたのものです。**
 - **コミットやプルリクエストに入る Devin のクレジットはオフになります。** インストールは、あなたの[ユーザー設定](https://docs.devin.ai/cli/reference/configuration/config-file)に `"attribution": false` を追加します（2026-12-25 に確認）。あなたが設定した値はそのまま残り、最後のアンインストールで Apothem の値が取り除かれます。Devin のフォルダーがまだない場合や、ファイルにコメントがある場合、インストールはそこを変更せず、追加すべき行を表示します。
 

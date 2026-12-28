@@ -50,7 +50,7 @@ def _argvs(world: dict[str, Path]) -> list[list[str]]:
         ["doctor", "--json"],
         ["status", "--json"],
         ["verify", "--harness", "claude-code", "--json"],
-        ["migrate-workspace", "--project", project, "--dry-run", "--json"],
+        ["adopt", "--project", project, "--dry-run", "--json"],
         ["learning", "review", "--project", project, "--json"],
         ["profile", "show", "--json"],
         ["profile", "set", "preferences.style", "concise", "--json"],

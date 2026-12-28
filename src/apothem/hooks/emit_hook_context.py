@@ -278,7 +278,7 @@ _PLAN_STRUCTURE_PHRASES: Final[tuple[str, ...]] = (
 )
 #: A numeric prefix on a suite-root plan file (``pretooluse-bash.md`` Scan 2).
 _SUITE_ROOT_PREFIX_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:\.apothem/plans|\.plans)/[^/\s]+/0\d-[^/\s]+\.md"
+    r"\.apothem/plans/[^/\s]+/0\d-[^/\s]+\.md"
 )
 
 _PLAN_GUARD_MESSAGES: Final[frozenset[str]] = frozenset(
@@ -615,7 +615,7 @@ def _is_inside(target: Path, root: Path) -> bool:
 
 def _in_plans_tree(target: Path) -> bool:
     parts = target.parts
-    return ".plans" in parts or any(
+    return any(
         parts[i] == ".apothem" and parts[i + 1] == "plans"
         for i in range(len(parts) - 1)
     )
@@ -672,10 +672,9 @@ def classify_plan_target(
 ) -> str:
     """Say whether a write may go to its target, by where plans belong.
 
-    Every write inside the project is allowed, also one to a legacy ``.plans/``
-    tree, which the session start offers to migrate. Outside the project a plans
-    tree calls for a redirect. A Markdown file named like a plan, or text shaped
-    like one, gets a soft flag there, unless it lies in an exempt folder.
+    Every write inside the project is allowed. Outside the project a plans tree
+    calls for a redirect. A Markdown file named like a plan, or text shaped like
+    one, gets a soft flag there, unless it lies in an exempt folder.
 
     Args:
         raw_path: The target as the tool call spells it.

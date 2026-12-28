@@ -24,9 +24,9 @@ import pytest
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 INSTALLER: Path = REPO_ROOT / "scripts" / "installer"
 
-# Sentinel markers and PATH-mutation idioms the retired managed-PATH model used.
+# Sentinel markers and idioms of an installer that edits the user's PATH.
 # The self-contained installer carries none of them.
-_RETIRED_PATH_MARKERS: tuple[str, ...] = (
+_MANAGED_PATH_MARKERS: tuple[str, ...] = (
     "# >>> apothem installer (managed PATH) >>>",
     "# <<< apothem installer (managed PATH) <<<",
     'sysconfig.get_path("scripts")',
@@ -59,10 +59,10 @@ def test_installer_invokes_cli_path_independently(name: str) -> None:
 )
 def test_installer_carries_no_managed_path_block(name: str) -> None:
     """The self-contained installer/uninstaller manage no PATH entry — none of
-    the retired managed-PATH markers or PATH-mutation idioms appears."""
+    the managed-PATH markers or PATH-mutation idioms appears."""
     content = _read(name)
-    for marker in _RETIRED_PATH_MARKERS:
-        assert marker not in content, f"{name} carries retired PATH idiom: {marker}"
+    for marker in _MANAGED_PATH_MARKERS:
+        assert marker not in content, f"{name} carries a managed-PATH idiom: {marker}"
 
 
 @pytest.mark.parametrize("name", ["install.sh", "update.sh", "uninstall.sh"])

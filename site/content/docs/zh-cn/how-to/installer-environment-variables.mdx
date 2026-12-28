@@ -2,7 +2,7 @@
 title: "安装脚本的环境变量"
 description: "用环境变量控制安装脚本（目标位置、来源、工具、配置档案、验证）。"
 machineTranslated: true
-sourceHash: "2597418477f840d5"
+sourceHash: "02bc1aed5f62867f"
 ---
 
 在运行 `install.sh` 或 `install.ps1` 前设置这些变量，可以改变它安装什么、安装到哪里，以及如何检查下载内容。[更新](/docs/install/updating#update-an-installer-setup)和[卸载](/docs/install/uninstalling#remove-apothem-itself)脚本读取其中适用于它们的变量。
@@ -128,7 +128,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` 对所有这些脚本起同样作用。较旧的发布版本可能含有后续版本已修复的缺陷。如果你没有设置 `APOTHEM_REF` 却仍遇到这一停止，说明你的安装来源没有列出与你现有版本一样新的标签。
+`APOTHEM_ALLOW_DOWNGRADE=1` 对所有这些脚本起同样作用。如果你没有设置 `APOTHEM_REF` 却仍遇到这一停止，说明你的安装来源没有列出与你现有版本一样新的标签。
 
 `main` 这样的引用、`APOTHEM_SOURCE` 目录树，以及没有纯 `MAJOR.MINOR.PATCH` 版本号的 Apothem
 安装文件夹不做版本比较。[`apothem rollback`](/docs/cli-reference/rollback) 是另一回事：它从备份中还原单个工具的文件，不改变发布版本。

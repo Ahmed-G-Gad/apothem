@@ -69,11 +69,6 @@ def test_restage_verb_positive() -> None:
     assert any(h.signal.startswith("restage-verb") for h in hits)
 
 
-def test_predecessor_brand_positive() -> None:
-    hits = _scan_text("The ClaudeLoom rename happened earlier.")
-    assert any(h.signal.startswith("predecessor-brand") for h in hits)
-
-
 def test_hardening_contextual_positive() -> None:
     hits = _scan_text("The hardening suite ratified COMPLETE.")
     assert any(h.signal.startswith("hardening-context") for h in hits)
@@ -81,7 +76,7 @@ def test_hardening_contextual_positive() -> None:
 
 def test_plan_suite_slug_positive() -> None:
     slug = "-".join(("apothem", "v9.9.9", "launch"))
-    hits = _scan_text(f"Pointer: ~/.claude/.plans/{slug}/PREAMBLE.md.")
+    hits = _scan_text(f"Pointer: ~/.claude/.apothem/plans/{slug}/PREAMBLE.md.")
     assert any(h.signal.startswith("plan-suite-slug") for h in hits)
 
 

@@ -91,25 +91,6 @@ def test_dry_run_refuses_the_same_way(
     assert _error_code(result) == "harness.tool_absent"
 
 
-def test_earlier_name_resolves_before_the_gate(
-    presence_gate: PresenceGate, runner: CliRunner, tmp_path: Path
-) -> None:
-    """A name an earlier release used is gated as the harness it names."""
-    from apothem.lib.harness_registry import earlier_harness_ids
-
-    earlier = earlier_harness_ids()
-    if not earlier:
-        pytest.skip("no earlier harness names are recorded")
-    old_name, current = next(iter(earlier.items()))
-    args = ["install", "--harness", old_name, "--dry-run", "--json"]
-    args += ["--project", str(tmp_path)]
-    result = _invoke(runner, *args)
-    if current == "glm":
-        assert result.exit_code == 0, result.output
-    else:
-        assert _error_code(result) == "harness.tool_absent"
-
-
 def test_named_present_executable_proceeds(
     presence_gate: PresenceGate, runner: CliRunner, tmp_path: Path
 ) -> None:

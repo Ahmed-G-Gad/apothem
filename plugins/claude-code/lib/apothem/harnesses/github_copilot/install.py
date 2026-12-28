@@ -3,7 +3,7 @@
 Materializes the Apothem GitHub Copilot instructions surface into the
 user-supplied project root. The GA repo-wide instructions file is
 ``<project>/.github/copilot-instructions.md`` per
-https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot.
+https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions.
 User-scope is unavailable — Copilot's user-level settings live in IDE
 state (VS Code / JetBrains UI), not a file path the harness can write.
 

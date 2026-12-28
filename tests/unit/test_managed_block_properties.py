@@ -3,20 +3,21 @@
 Each document is built from fragments a user writes (prose, lists with
 tabs, thematic breaks, fences of both kinds and lengths, fences left open,
 closers with an info string, indented code, marker lines quoted in code,
-together or alone), plus zero or one real block in the format v1.5.0 wrote,
-appended as that release appended it. It may start with a byte order mark and
-use CRLF or CR line endings. Merge (with and without an install record) and
-removal must each return one of:
+together or alone), plus zero or one real block. That block is either as the
+merge writes it, or holds the body as it is, so a code fence may stand open in
+it. The document may start with a byte order mark and use CRLF or CR line
+endings. Merge (with and without an install record) and removal must each
+return one of:
 
 * the input, unchanged;
 * the input with only the real block's span changed (replaced by a merge
-  with the block this release writes, taken out by a removal);
+  with the block the merge writes, taken out by a removal);
 * the input plus one appended block, only when the document holds no real
   block, or when it holds one but no install record lists the file and the
-  merge brings a new body (the merge cannot tell a block of Apothem's inside
-  a user's code block from a quoted pair without a record).
+  merge writes another block (the merge cannot tell a block of Apothem's
+  inside a user's code block from a quoted pair without a record).
 
-A re-install of the same body never adds a block, and a document whose
+A merge never adds a block next to the same block, and a document whose
 fragments hold no code, marker or fence above or below the real block always
 has that block replaced.
 """
@@ -101,15 +102,15 @@ _BODIES = [
 _NEW_BODY = "new rules\n- one\n- two"
 
 
-def _v150_block(body: str) -> str:
-    """Return the block v1.5.0 wrote for *body* (its sentinels defused)."""
+def _real_block(body: str) -> str:
+    """Return a block that holds *body* as it is, its sentinels defused."""
     for sentinel in (B, E):
         body = body.replace(sentinel, "&lt;" + sentinel[1:])
     return f"{B}\n{body.strip()}\n{E}\n"
 
 
-def _v150_append(existing: str, block: str) -> str:
-    """Return *existing* with *block* appended as v1.5.0 appended it."""
+def _with_block(existing: str, block: str) -> str:
+    """Return *existing* with *block* appended after one blank line."""
     if not existing.strip():
         return block
     separator = "" if existing.endswith("\n") else "\n"
@@ -127,22 +128,21 @@ class _Doc:
     Attributes:
         text: The document.
         real: The start and end of the real block in *text*, or None.
-        body: What the real block holds, or None.
+        body: The rules the real block is made from, or None.
+        block: The real block with LF endings and no last newline, or None.
         plain: True when no marker stands in the text around the block.
     """
 
     text: str
     real: tuple[int, int] | None
     body: str | None
+    block: str | None
     plain: bool
 
 
 @st.composite
 def _documents(draw: st.DrawFn) -> _Doc:
-    """Draw a file with text, markers in code and, at times, a real block.
-
-    A real block is written as release 1.5.0 wrote it.
-    """
+    """Draw a file with text, markers in code and, at times, a real block."""
     plain_only = draw(st.booleans())
     pool = _PLAIN if plain_only else _PLAIN + _CODE
     before = draw(st.lists(st.sampled_from(pool), max_size=5))
@@ -160,28 +160,29 @@ def _documents(draw: st.DrawFn) -> _Doc:
         text = _JOIN.join(before + after) + "\n"
         if not text.strip():
             text = "Some notes.\n"
-        return _Doc(bom + _eol(text, ending), None, None, plain_only)
+        return _Doc(bom + _eol(text, ending), None, None, None, plain_only)
     head = _JOIN.join(before) + ("\n" if before else "")
     tail = ("\n" + _JOIN.join(after) + "\n") if after else ""
     body = draw(st.sampled_from(_BODIES))
-    written = _v150_append(head, _v150_block(body))
+    block = draw(st.sampled_from([wrap_managed_block(body), _real_block(body)]))
+    written = _with_block(head, block)
     core = written[: len(written) - 1]  # the block without its last newline
     start = len(bom) + len(_eol(written[: written.rindex(B)], ending))
     end = len(bom) + len(_eol(core, ending))
     text = bom + _eol(written + tail, ending)
-    return _Doc(text, (start, end), body, plain_only)
+    return _Doc(text, (start, end), body, block.rstrip("\n"), plain_only)
 
 
 def _appended(text: str, body: str) -> str:
-    """Return *text* with the block this release writes for *body* appended."""
+    """Return *text* with the block the merge writes for *body* appended."""
     separator = "" if text.endswith("\n") else "\n"
     return f"{text}{separator}\n{wrap_managed_block(body)}"
 
 
 def _spliced(doc: _Doc, body: str) -> str:
-    """Return *doc* with its real block replaced by the one this release writes.
+    """Return *doc* with its real block replaced by the one the merge writes.
 
-    That block closes a fence the body leaves open, which v1.5.0's did not.
+    That block closes a fence the body leaves open.
     """
     assert doc.real is not None
     start, end = doc.real
@@ -221,7 +222,7 @@ def _check_merge(doc: _Doc, out: str, body: str, *, recorded: bool) -> None:
     """Check that a merge kept the file, replaced its block or added one at the end.
 
     It may add one only when the file has no block of its own, or has no install
-    record and gets a new rule body.
+    record and gets another block than the one it holds.
     """
     if out == doc.text:
         return
@@ -232,7 +233,8 @@ def _check_merge(doc: _Doc, out: str, body: str, *, recorded: bool) -> None:
     if out == _spliced(doc, body):
         return
     assert not recorded, "a recorded file gained a block next to its own"
-    assert body != doc.body, "a re-install added a second block"
+    wrapped = wrap_managed_block(body).rstrip("\n")
+    assert wrapped != doc.block, "the same block was added a second time"
     assert complete_managed_block(doc.text) is None
     assert out == _appended(doc.text, body), "not a plain append"
 

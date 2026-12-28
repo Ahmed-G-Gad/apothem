@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Что Apothem настраивает для Claude Code: плагин с навыками и помощниками, правила, хуки, разрешения и строку состояния, куда всё это попадает и что может пойти не так."
 machineTranslated: true
-sourceHash: "5d505be6f4300494"
+sourceHash: "7c06995f7b62cdf8"
 ---
 
 Claude Code от Anthropic получает полный набор Apothem: навыки, помощников и
@@ -201,8 +201,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ожидания, запись, правка или команда оболочки выполняется без какого-либо
 сообщения. Иначе один сломанный путь к Python остановил бы всю вашу работу. Чтобы
 вместо этого блокировать, добавьте `"onFailure": "block"` к записям `PreToolUse`
-в `settings.json` и после каждого обновления проверяйте, что это осталось на
-месте. [Справочник по хукам](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+в `settings.json`. [Справочник по хукам](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 называет первый релиз Claude Code, который это читает.
 
 ### Облачные сессии
@@ -238,10 +237,8 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 - **Чтобы изменить это,** задайте **Project instructions** в `/config`. Настройка
   действует на все ваши проекты: `claude-md` читает только файлы `CLAUDE.md`,
   `claude-md-and-agents-md` читает оба вида везде.
-- **Некоторые сессии не читают его никогда:** когда выключен встроенный плагин,
-  который его читает, в некоторых первых сессиях после перехода на новую версию,
-  а в ранних релизах — в некоторых сессиях на Amazon Bedrock или с выключенной
-  телеметрией. Список есть на странице о памяти.
+- **Некоторые сессии не читают его никогда,** например когда выключен встроенный плагин,
+  который его читает. Список есть на странице о памяти.
 
 ### MCP, браузер и рабочий стол
 

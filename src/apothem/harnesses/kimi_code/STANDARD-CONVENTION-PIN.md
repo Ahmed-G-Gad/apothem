@@ -3,99 +3,57 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note (release check, 2026-12-27): `latest` on npm is 2.11.1
-  (2026-12-27), after 2.11.0 (2026-12-23). The changelog and the
-  `moonshotai.github.io` pages were read again, and 2.11.1 was run on a
-  generated project with the model address set to a local recorder, so no model
-  was called: `kimi doctor` passed, the `AGENTS.md` block, all 53 skills and all
-  twelve agents loaded with no warning, and each agent was offered exactly its
-  granted tools (except `WebSearch`, which needs a sign-in). The source was not
-  read again. What the pages say now: an agent body replaces `${base_prompt}`
-  only; the tools reference lists 21 tools, without `WaitFor`, and keeps
-  `ReadMediaFile` for sessions from before `Read` took over media; the hooks
-  page lists 21 events; two official plugins add browser and desktop control.
-- Snapshot note (release check, 2026-12-22): `latest` on npm is 2.10.2
-  (2026-12-21), after 2.9.0, 2.9.1, 2.10.0 and 2.10.1. The changelog, the
-  `moonshotai.github.io` pages and the source at the
-  `@moonshot-ai/kimi-code@2.10.2` tag (`817e5b32b960`) were read and compared
-  with the 2.8.1 tag. Every surface the adapter writes is unchanged: the
-  `AGENTS.md` names and order, the skill and agent folders, the `SKILL.md`
-  parser, the agent-file loader, discovery and roots, the seven agent keys, the
-  six skill keys and the `Agent` tool's delegation rule. New, none of it needing
-  an adapter change: MCP tools load on demand by default (2.9.0); `[[hooks]]`
-  edits apply without a reload (2.10.0); a skill can be turned off with
-  `[[skills.config]]` and MCP configuration edits apply on their own (2.10.1);
-  organization-managed plugin agents outrank every other scope; and the source
-  folders `workspace/` are now named `project/`. Previous 2026-11-28.
-- Snapshot note (full re-read, 2026-11-28): every vendor page cited under
-  Vendor Sources was read again on 2026-11-28 (the `moonshotai.github.io`
-  pages as raw Markdown, the `www.kimi.com` English and Chinese mirrors as
-  HTML, all answering 200 at the cited URL with no redirect), together with the
-  changelog, the npm registry and the source at the
-  `@moonshot-ai/kimi-code@2.8.1` tag (`62402f173c5a`, committed 2026-11-26),
-  compared with the 2.5.2 tag. `latest` on npm is 2.8.1 (2026-11-26), after
-  2.5.3, 2.6.0 to 2.6.3, 2.7.0 to 2.7.3 and 2.8.0; a 2.9.0 canary line is
-  published but not tagged `latest`. Every surface the adapter writes is
-  unchanged: the `AGENTS.md` file names and order (`agent/profile/context.ts`
-  is identical to 2.5.2), the project skill and agent folders, the `SKILL.md`
-  parser (identical), the agent-file loader, discovery and roots (identical),
-  the seven agent frontmatter keys, the built-in tool names and the `Agent`
-  tool's delegation rule. What changed, none of it needing an adapter change:
-  the skills page now documents a flat `<name>.md` skill form at the top of a
-  skills folder (Apothem writes only `<name>/SKILL.md` folders, and the
-  manifest excludes `README.md` and `AGENTS.md`, so no loose `.md` lands
-  there); since 2.6.0 a workspace with several source directories keeps
-  same-name skills from different directories as separate variants instead of
-  dropping all but one (see Open Questions); `AGENTS.md` and project agents are
-  now read from the workspace's primary directory rather than the session's
-  working folder (the same folder for a plain terminal session); 2.6.0 applies
-  `[[permission.rules]]` from `config.toml` and a trusted
-  `.kimi-code/local.toml` when a session starts and makes `primary` an
-  ordinary `[secondary_model]` alias; the hooks page now states that hook rules
-  live only in the user `config.toml` and in local plugins, with no
-  project-level hook file. Previous 2026-11-07.
-- Snapshot note (2.5.x check): `@moonshot-ai/kimi-code@2.5.2` (2026-11-06,
-  tag commit `1c142a007c10`) is the latest release, after 2.5.0 (2026-11-04)
-  and 2.5.1 (2026-11-05). Their release notes and the source at the 2.5.2 tag
-  were read on 2026-11-07. Nothing the adapter relies on changed: the
-  `SKILL.md` parser, the first-name-wins skill discovery, the agent-file
-  loaders and the `Agent` tool description are identical to 2.4.1, and the
-  `AGENTS.md` and skill root orders are unchanged apart from moved lines.
-  2.5.0 merges project skills from a primary directory and remembered
-  additional directories, with the primary winning name conflicts (see the
-  skills item under Open Questions). 2.5.0 also drops the implicit `primary`
-  model choice and ignores `[secondary_model] force` with a warning; the
-  adapter's agent files set no model. Previous 2026-11-03.
-- Snapshot note (release check, 2026-11-03): `@moonshot-ai/kimi-code@2.4.1` (2026-10-30)
-  is the latest release, after 2.4.0 (2026-10-28). Their release notes and the
-  source at the 2.4.1 tag were read on 2026-11-03. The `AGENTS.md`, skills and
-  agent loaders are identical to 2.3.3, and neither release changes a file,
-  folder or setting the adapter relies on. 2.4.1 returns at most 100,000
-  characters or about 25,000 estimated tokens from one `Read`, whichever comes
-  first, where it used to allow up to 500,000 characters (`[read] max_chars`).
-  The largest file Apothem installs, `skills/plan-suite/master-template.md`,
-  has about 71,000 characters, about 19,400 estimated tokens as `Read` shows it
-  with line numbers, so every installed file fits in one call. The
-  `moonshotai.github.io` docs build from the main branch: they already describe
-  later changes, such as a `[secondary_model]` without `force`, and still show
-  the `Read` limit from before 2.4.1, which changed only on the release branch.
-  Where they differ, the facts below follow 2.4.1. Previous 2026-10-27.
-- Snapshot note (agents): the adapter now installs Apothem's agents as Kimi Code
-  sub-agents in `<project>/.kimi-code/agents/`. The agents page, the tools
-  reference, the configuration-files page and the changelog were read on
-  2026-10-27; the other pages keep their 2026-10-24 and 2026-10-03 retrieval
-  dates. Previous 2026-10-24.
+- Read and run on 2026-12-27: the changelog and the `moonshotai.github.io`
+  pages, and 2.11.1, `latest` on npm (2026-12-27), run on a generated project
+  with the model address set to a local recorder, so no model was called:
+  `kimi doctor` passed, the `AGENTS.md` block, all 53 skills and all twelve
+  agents loaded with no warning, and each agent was offered exactly its granted
+  tools (except `WebSearch`, which needs a sign-in). An agent body replaces
+  `${base_prompt}` only; the tools reference lists 21 tools, without `WaitFor`,
+  and has `ReadMediaFile` for sessions whose `Read` does not take media; the
+  hooks page lists 21 events; two official plugins add browser and desktop
+  control.
+- Source: read on 2026-12-22 at the `@moonshot-ai/kimi-code@2.10.2` tag
+  (`817e5b32b960`) for every surface the adapter writes: the `AGENTS.md` names
+  and order, the skill and agent folders, the `SKILL.md` parser, the agent-file
+  loader, discovery and roots, the seven agent keys, the six skill keys and the
+  `Agent` tool's delegation rule. The source has not been read at 2.11.1.
+- The other pages under Vendor Sources were read on 2026-11-28.
+- What the adapter writes: its block in `<project>/AGENTS.md`, skills in
+  `<project>/.kimi-code/skills/`, and Apothem's agents as Kimi Code sub-agents
+  in `<project>/.kimi-code/agents/`.
+- Skills: a flat `<name>.md` at the top of a skills folder is a skill too.
+  Apothem writes only `<name>/SKILL.md` folders, and the manifest leaves out
+  `README.md` and `AGENTS.md`, so no loose `.md` lands there. A skill can be
+  turned off with `[[skills.config]]`. A workspace with several source
+  directories keeps same-name skills from different directories as separate
+  variants (see Open Questions).
+- Workspaces: `AGENTS.md` and project agents are read from the workspace's
+  primary directory, which is the working folder in a plain terminal session.
+  Organization-managed plugin agents outrank every other scope.
+- Configuration: `[[permission.rules]]` from `config.toml` and a trusted
+  `.kimi-code/local.toml` apply when a session starts. `[[hooks]]` and MCP
+  configuration edits apply without a reload. Hook rules live only in the user
+  `config.toml` and in local plugins; there is no project-level hook file.
+  `primary` is an ordinary `[secondary_model]` alias and `force` is ignored with
+  a warning; the adapter's agent files set no model. MCP tools load on demand by
+  default.
+- Reading a file: one `Read` returns at most 100,000 characters or about 25,000
+  estimated tokens, whichever comes first (source at the 2.4.1 tag, read
+  2026-11-03). The largest file Apothem installs,
+  `skills/plan-suite/master-template.md`, has about 71,000 characters, about
+  19,400 estimated tokens as `Read` shows it with line numbers, so every
+  installed file fits in one call.
+- The `moonshotai.github.io` docs build from the vendor's main branch, so they
+  can describe a change before a release has it. Where they differ, the facts
+  below follow the release.
 - vendor-doc-url: <https://moonshotai.github.io/kimi-code/en/>
-- snapshot-date: 2026-12-22
+- snapshot-date: 2026-12-27
 - Canonical docs host: `moonshotai.github.io/kimi-code/en/` (Kimi Code CLI,
-  Moonshot). The earlier `moonshotai.github.io/kimi-cli` host documented the
-  predecessor CLI and is no longer the authority for this adapter. The
-  2026-10-24 refresh read the skills, agents, hooks and config-files pages at
-  `www.kimi.com/code/docs/en/kimi-code-cli/` (see Vendor Sources); the refresh
-  did not establish whether that host replaces the one above. On 2026-11-28
-  both hosts served the same content for the skills, agents, hooks and
-  config-files pages, so the two are mirrors (the `www.kimi.com` pages were not
-  compared again on 2026-12-22).
+  Moonshot). `www.kimi.com/code/docs/en/kimi-code-cli/` is a mirror: both hosts
+  served the same content for the skills, agents, hooks and config-files pages
+  on 2026-11-28. The `moonshotai.github.io/kimi-cli` host documents another,
+  older CLI and is no authority for this adapter.
 - canonical-filename: `AGENTS.md`
 - canonical-schema: free-form Markdown agent instructions (the AGENTS.md
   convention); no frontmatter.
@@ -103,18 +61,15 @@
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source
   exception). The vendor also publishes a changelog with versioned releases
   (latest `@moonshot-ai/kimi-code@2.11.1`, 2026-12-27) and an MIT-licensed
-  repository, `MoonshotAI/kimi-code`, whose agent loader was read at commit
-  `e2ad1dcf21` (2026-10-27), re-read on 2026-11-03 at the
-  `@moonshot-ai/kimi-code@2.4.1` tag (`2c73f3f50af4`, committed 2026-10-30;
-  the loader files are identical) and checked again on 2026-11-07 at the 2.5.2
-  tag (`1c142a007c10`), on 2026-11-28 at the 2.8.1 tag (`62402f173c5a`) and on
-  2026-12-22 at the 2.10.2 tag (`817e5b32b960`) for the facts marked "source" below. Line numbers cite the 2.4.1 tag unless
-  marked. No
+  repository, `MoonshotAI/kimi-code`, whose agent loader was read on 2026-12-22
+  at the 2.10.2 tag (`817e5b32b960`) for the facts marked "source" below. Line
+  numbers cite the `@moonshot-ai/kimi-code@2.4.1` tag (`2c73f3f50af4`, committed
+  2026-10-30) unless marked. No
   vendor-native UI claim is made here.
 
 ## Official Surface Refresh
 
-- Re-pinned 2026-10-27 for the native agents surface. Read that day on the
+- Native agents surface, read 2026-10-27 on the
   vendor's English pages (the agents page and the tools reference as raw
   Markdown) and, for the facts marked "source", in the agent loader of the open
   repository at commit `e2ad1dcf21`:
@@ -155,7 +110,7 @@
   - Agents, model: there is no per-agent model key, and the page says Claude
     Code's `model` key is ignored. A sub-agent inherits the main agent's model or
     uses the global `[secondary_model]` in `config.toml` (configuration page,
-    re-read 2026-11-28): a lone `default_model` pins every sub-agent to that
+    read 2026-11-28): a lone `default_model` pins every sub-agent to that
     model, and a pool of two or more entries lets the main agent pick one per
     spawn through the `model` parameter of `Agent` and `AgentSwarm`. The main
     agent's own model is not an implicit choice; since 2.6.0 it must be listed
@@ -178,11 +133,11 @@
   - Changelog 2.3.2 (2026-10-25): the main agent now handles tasks directly by
     default instead of launching sub-agents on its own; delegation is requested
     in a message, in `AGENTS.md`, in a skill or by an enabled multi-agent mode.
-    The agents page still says the main agent schedules sub-agents automatically.
+    The agents page says the main agent schedules sub-agents automatically.
   - Agents, reload: the project agent roots are watched and reloaded in a running
     session, with a 200 ms debounce (source; the docs state only that
     `config.toml`, `AGENTS.md`, skills and MCP configuration reload).
-- Re-pinned 2026-10-24 for the native skills surface. Read that day on the
+- Native skills surface, read 2026-10-24 on the
   vendor's English and Chinese pages (one vendor, one upstream):
   - Skills, project level: `.kimi-code/skills/` and `.agents/skills/`. The
     project root is the nearest directory containing `.git`, searching upward
@@ -225,11 +180,7 @@
     exactly four fields: `event` (required), `matcher` (optional regular
     expression), `command` (required), `timeout` (optional, seconds, 1 to 600,
     default 30). An extra field makes the config file fail to load.
-  - Facts below that this refresh did not re-read keep their 2026-10-03
-    retrieval date under Vendor Sources.
-- Re-pinned 2026-10-03 to the Kimi Code docs at
-  `moonshotai.github.io/kimi-code/en/`. This resolves the earlier open question
-  about the `.kimi-code/` paths: the current docs place every Kimi Code surface
+- The docs place every Kimi Code surface
   under `.kimi-code/` (project) and `~/.kimi-code/` (user, relocatable with
   `KIMI_CODE_HOME`).
 - Instructions: project instructions live in `AGENTS.md` or
@@ -248,15 +199,15 @@
   2.6.x the "working folder" passed to it is the workspace's primary directory
   (`project/projectInstructions/projectInstructionsService.ts:107-113`
   at 2.10.2), which for a plain terminal session is the folder Kimi Code was
-  started in. The pages read 2026-12-22 still name the same four files and
-  still do not rank the two project files. The adapter keeps
+  started in. The pages, read 2026-12-22, name these four files and
+  do not rank the two project files. The adapter keeps
   writing the project-root `AGENTS.md` managed block (user prose outside
   the sentinels is preserved).
 - Configuration: `~/.kimi-code/config.toml` (runtime settings) and
   `~/.kimi-code/tui.toml` (terminal UI), both moving with `KIMI_CODE_HOME`,
   plus the project-local `<project>/.kimi-code/local.toml` (project permission
   rules, read only in a trusted workspace, and a legacy `additional_dir` list).
-  Operator-owned; the adapter writes none of them (configuration page, re-read
+  Operator-owned; the adapter writes none of them (configuration page, read
   2026-11-28).
 - MCP: `mcp.json` at two levels, `~/.kimi-code/mcp.json` (user) and
   `.kimi-code/mcp.json` (project, overrides same-named user entries; stdio
@@ -268,7 +219,7 @@
   same-named user entry. Edits apply to open sessions on their own while file
   watching is on (2.10.1), and MCP tools load on demand by default (2.9.0,
   `default_deferred`). Operator-owned; the adapter names the project file and
-  authors no entries (MCP page, re-read 2026-12-22).
+  authors no entries (MCP page, read 2026-12-22).
 - Skills: `~/.kimi-code/skills/`, `~/.agents/skills/`, `.kimi-code/skills/`,
   and `.agents/skills/` (`SKILL.md` folders). The adapter writes Apothem's
   skills, and its commands wrapped as skills, to `<project>/.kimi-code/skills/`
@@ -280,7 +231,7 @@
   skill that Apothem's skill lacks is gone) and uninstall removes it, each after
   a timestamped copy under `~/.apothem/backups/`. The install prints no
   collision notice, and `tests/unit/test_kimi_code_native_skills.py` pins this
-  behavior. The skills page, re-read 2026-11-28, also documents a flat form: a
+  behavior. The skills page, read 2026-11-28, also documents a flat form: a
   `<name>.md` file at the top of a skills folder registers as a skill (a
   `<name>/SKILL.md` folder wins over it). The adapter writes only folders, and
   the manifest's `exclude` list keeps `README.md` and `AGENTS.md` out, so it
@@ -314,7 +265,7 @@
   the source text, so the three web agents still name `WebFetch` in prose where
   Kimi Code's tool is `FetchURL`.
 - Hooks: `[[hooks]]` in the user-scope `~/.kimi-code/config.toml`, still
-  limited to `event`, `matcher`, `command` and `timeout` (hooks page, re-read
+  limited to `event`, `matcher`, `command` and `timeout` (hooks page, read
   2026-12-27, 21 events). Hook rules live only in the user `config.toml` and in
   local plugins, with no project-level hook file; administrators can also set
   `[[hooks]]` through organization-managed policy
@@ -335,13 +286,6 @@
   `<project>/.kimi-code/.apothem/support/` subtree and are referenced from the
   `AGENTS.md` anchor. They are never written into `.agents/` or other
   vendor-read directories.
-- Migration: an install from before 2026-10-24 held skills at
-  `<project>/.kimi-code/.apothem/support/skills/`, and every release from v1.0.1
-  to v1.4.0 held the agents at `<project>/.kimi-code/.apothem/support/agents/`.
-  Both paths are in the manifest's `stale-sweep` list: an update removes them
-  (after a backup) and writes the native directories, and an uninstall removes
-  them too, so each skill and each agent is present once and no orphan copy of
-  the agents stays in the support tree.
 - Web fetch (`web_fetch` = **yes**): Kimi Code ships built-in `FetchURL`
   (returns a page's body text) and `WebSearch` tools, both auto-allowed, backed
   by the `moonshot_fetch` and `moonshot_search` services in `config.toml`
@@ -375,7 +319,7 @@ Retrieved 2026-12-27, except the source at its tags and the `www.kimi.com` mirro
   published 2026-12-27)
 - <https://moonshotai.github.io/kimi-code/en/customization/agents.md> (agent
   locations, file format, keys, tool matching, `override`, delegation,
-  priority, organization-managed agents, instruction files; still says sub-agents are scheduled
+  priority, organization-managed agents, instruction files; says sub-agents are scheduled
   automatically)
 - <https://moonshotai.github.io/kimi-code/en/customization/skills.md> (skill
   folders, tiers, frontmatter keys, the flat form, same-name variants across
@@ -436,9 +380,8 @@ Retrieved 2026-11-03.
   2.3.2 delegation default)
 - <https://registry.npmjs.org/@moonshot-ai%2fkimi-code> (the `latest` tag and
   the publish dates of 2.3.3, 2.4.0 and 2.4.1)
-- <https://moonshotai.github.io/kimi-code/en/customization/agents.md> (re-read:
-  unchanged since the 2026-10-27 read; still says sub-agents are scheduled
-  automatically)
+- <https://moonshotai.github.io/kimi-code/en/customization/agents.md> (says
+  sub-agents are scheduled automatically)
 - The `MoonshotAI/kimi-code` repository at the `@moonshot-ai/kimi-code@2.4.1`
   tag (`2c73f3f50af4`): `packages/agent-core-v2/src/agent/profile/context.ts`
   for the `AGENTS.md` order, and the agent and skill loaders, compared with the
@@ -521,12 +464,11 @@ delegation.
   changelog 2.3.2 (2026-10-25) says tasks are handled directly by default and
   delegation must be requested. The `AGENTS.md` block tells the reader to ask for
   a helper by name; revisit when the page and the changelog agree. Source: the
-  `Agent` tool description still says not to launch a subagent unless the user
+  `Agent` tool description says not to launch a subagent unless the user
   explicitly asks, and counts `AGENTS.md` or skill instructions as asking
-  (`agent/tools/agent/agent.md:3`); the agents page, re-read 2026-11-03, still
-  says the main agent schedules sub-agents automatically. Both unchanged on
-  2026-12-22: the page says the same, and `agent.md` at the 2.10.2 tag states
-  the same rule.
+  (`agent/tools/agent/agent.md:3`); the agents page
+  says the main agent schedules sub-agents automatically. Both read 2026-12-22,
+  the source at the 2.10.2 tag.
 - TODO(clarify): whether the `[watch]` switch also governs the reload of project
   agent files. The reload is source-derived (a 200 ms debounce at commit
   `e2ad1dcf21`); the docs state it only for `config.toml`, `AGENTS.md`, skills
@@ -538,7 +480,7 @@ delegation.
   picks up edits to project agent files only through `/reload`
   (`packages/node-sdk/src/sdk-rpc-client-v2.ts:1725-1733`); the first load at
   startup still happens. At the 2.5.2 tag the watcher call sits at
-  `workspaceAgentProfileLoaderService.ts:63-82`, and `/reload` now calls one
+  `workspaceAgentProfileLoaderService.ts:63-82`, and `/reload` calls one
   `program.reload()` (`sdk-rpc-client-v2.ts:1929-1934`); whether that reloads
   the project agent files is not confirmed. At the 2.10.2 tag the watcher is
   set up in `refreshProjectAgentRoots`
@@ -547,8 +489,8 @@ delegation.
   `human/utils/watch.ts:609-616`, and `/reload` calls `reloadProgramForSession`
   (`sdk-rpc-client-v2.ts:2069`), which calls `program.reload`
   (`packages/agent-core-v2/src/app/sessionManager/sessionLookup.ts:28-35`). The
-  configuration page, re-read 2026-12-22, lists `local.toml`, `AGENTS.md`, skills, MCP configuration and
-  `config.toml` as what `[watch]` reloads, still not agent files.
+  configuration page, read 2026-12-22, lists `local.toml`, `AGENTS.md`, skills, MCP configuration and
+  `config.toml` as what `[watch]` reloads, and no agent files.
 - TODO(clarify): hooks. Apothem writes no `[[hooks]]` entry. Three facts decide
   it. (1) The repository has no TOML read-merge-write with a surgical
   uninstall: the shared ownership merge reads and rewrites JSON and YAML, the
@@ -557,7 +499,7 @@ delegation.
   TOML writer is vendored. (2) `~/.kimi-code/config.toml` is user scope and
   moves with `KIMI_CODE_HOME`, while this adapter writes under `--project` and
   the install driver refuses a target outside the project root; the hooks
-  page, re-read 2026-12-22, says hook rules live only in the user `config.toml`
+  page, read 2026-12-22, says hook rules live only in the user `config.toml`
   and in local plugins, with no project-level hook file (administrators can also
   set `[[hooks]]` through organization-managed policy,
   <https://moonshotai.github.io/kimi-code/en/configuration/managed-policy.md>).
@@ -588,8 +530,8 @@ delegation.
   (`features/skill/catalog/fileSkillDiscovery.ts:194-201`), and both project
   folders of one directory carry the same workspace directory
   (`skillRoots.ts:47-51`), so inside one directory the `.kimi-code/skills/`
-  copy is still the only one kept. The page still does not rank the two
-  project folders (re-read 2026-11-28).
+  copy is still the only one kept. The page does not rank the two
+  project folders (read 2026-11-28).
 
 ## Discovery Targets
 
@@ -601,7 +543,7 @@ delegation.
   all fall due together.
 - Permission rules (configuration page
   <https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files>,
-  re-read 2026-11-28): each `[[permission.rules]]` entry has a required
+  read 2026-11-28): each `[[permission.rules]]` entry has a required
   `decision` (`allow`, `deny` or `ask`) and `pattern` (`ToolName` or
   `ToolName(arg-pattern)`), and optional `scope` and `reason`; `deny` wins over
   `ask`, which wins over `allow`. User rules load from the user `config.toml`;

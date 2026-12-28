@@ -346,10 +346,10 @@ scope/short-circuit logic. The invariants a matcher must hold to:
   (`reference-token-grep`) for CLI ergonomics; the on-disk filename is
   underscored (`reference_token_grep.py`). `GREP_MODULES` entries are
   underscored. `_resolve_validator` normalizes both forms.
-- **Plan/scope short-circuits are gate-owned.** `.plans/` paths, out-of-scope
+- **Plan/scope short-circuits are gate-owned.** `.apothem/plans/` paths, out-of-scope
   writes, and harness runtime-state subtrees (`projects/`, `memory/`)
   short-circuit to a silent pass in the orchestrator. A per-Write matcher MUST
-  NOT itself special-case `.plans/`; rely on the gate's `_is_plan_suite_path`
+  NOT itself special-case `.apothem/plans/`; rely on the gate's `_is_plan_suite_path`
   short-circuit.
 - Denylist/schema data a matcher consumes lives in [`../schemas/`](../schemas/),
   never inlined in the module.

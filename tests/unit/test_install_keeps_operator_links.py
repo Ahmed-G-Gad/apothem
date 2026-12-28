@@ -17,12 +17,12 @@ from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared import install_driver_pathsafety as pathsafety
 from apothem.harnesses._shared import install_driver_treeops as treeops
 from apothem.harnesses._shared.install_driver_apply import apply_merge_tree_entries
+from apothem.harnesses._shared.install_driver_keptlinks import kept_link_warnings
 from apothem.harnesses._shared.install_driver_merge import write_text_safely
 from apothem.harnesses._shared.install_driver_planvalidation import make_ignore
 from apothem.harnesses._shared.install_driver_removal import (
     surgically_remove_materialized_config,
 )
-from apothem.harnesses._shared.install_driver_sweep import kept_link_warnings
 from apothem.harnesses.qwen_code import install as qwen_install
 from apothem.lib.propagation import InstallEntry
 
@@ -44,11 +44,11 @@ def _link_folder(link: Path, target: Path) -> None:
 
 @pytest.fixture
 def linked(tmp_path: Path) -> tuple[Path, Path, Path]:
-    """An old folder holding a stale file and a link, and what the link leads to."""
+    """An installed folder holding an old file and a link, and what the link leads to."""
     root = tmp_path / "home" / ".tool"
     old = root / "support" / "alpha"
     old.mkdir(parents=True)
-    (old / "stale.md").write_text("old\n", "utf-8")
+    (old / "old.md").write_text("old\n", "utf-8")
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / "mine.md").write_text("mine\n", "utf-8")
@@ -59,7 +59,7 @@ def linked(tmp_path: Path) -> tuple[Path, Path, Path]:
 def _assert_link_untouched(old: Path, outside: Path) -> None:
     assert (old / "notes" / "mine.md").read_text("utf-8") == "mine\n"
     assert [path.name for path in outside.iterdir()] == ["mine.md"]
-    assert not (old / "stale.md").exists()
+    assert not (old / "old.md").exists()
 
 
 def test_a_changed_support_folder_is_copied_around_a_link(
@@ -169,8 +169,9 @@ def test_a_native_config_install_passes_on_the_warning_about_a_kept_link(
 ) -> None:
     config = tmp_path / "home" / ".tool" / "settings.json"
     qwen_install.install(config, {})
-    link = config.parent / "apothem" / "rules" / "notes"
-    assert link.parent.is_dir()
+    link = config.parent / "skills" / "plan-suite" / "notes"
+    skill = link.parent / "SKILL.md"
+    skill.write_text("edited\n", encoding="utf-8")  # so the folder is written again
     _link_folder(link, tmp_path / "outside")
     run = qwen_install.install(config, {})
     assert str(link) in [note.path for note in run.warnings]

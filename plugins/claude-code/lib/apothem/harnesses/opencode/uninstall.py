@@ -15,7 +15,6 @@ from apothem.harnesses.opencode.materializer import (
     _default_spellings,
     materialize_native_config,
     relocated_entries,
-    retired_entries,
 )
 from apothem.lib import atomic_io, home_write_guard, install_ledger
 from apothem.lib.error_text import error_text
@@ -29,21 +28,18 @@ _SCHEMA: str = "https://opencode.ai/config.json"
 # The native ``opencode.json`` is rendered by the materializer rather than the
 # manifest, so it is cleaned surgically: only the entries the install ledger
 # records as Apothem's (``$schema`` and ``instructions`` when Apothem added
-# them, the MCP servers it wrote) are stripped from the parsed user JSON —
-# user keys, user MCP servers and user ``instructions`` entries
-# survive — and the file is deleted only when Apothem created it and nothing
-# user-authored remains. An install recorded before ownership tracking also
-# loses the ``instructions`` glob earlier releases wrote, and an MCP server
-# converted to OpenCode 2's ``mcp.servers`` shape goes, as a whole, when its
-# ``mcp.<name>`` is gone and it matches what Apothem wrote
-# (``relocated_entries``). The pre-mutation file
-# is copied into the Apothem backup root; no whole-file ``.bak`` sibling is
-# left beside the user's file. The manifest support subtree is then cleaned
-# child-by-child by the shared driver.
+# them, the MCP servers it wrote) are stripped from the parsed user JSON — user
+# keys, user MCP servers and user ``instructions`` entries survive — and the
+# file is deleted only when Apothem created it and nothing user-authored
+# remains. An MCP server converted to OpenCode 2's ``mcp.servers`` shape goes,
+# as a whole, when its ``mcp.<name>`` is gone and it matches what Apothem wrote
+# (``relocated_entries``). The pre-mutation file is copied into the Apothem
+# backup root; no whole-file ``.bak`` sibling is left beside the user's file.
+# The manifest support subtree is then cleaned child-by-child by the shared
+# driver.
 _uninstall = make_native_config_uninstall(
     _HARNESS_NAME,
     materialize_native_config,
-    retired_fn=retired_entries,
     relocated_fn=relocated_entries,
 )
 

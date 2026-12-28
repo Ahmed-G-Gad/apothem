@@ -2,7 +2,7 @@
 title: "Безопасность"
 description: "Как сообщить об уязвимости, как проверить релиз Apothem и что Apothem запишет и не запишет на вашем компьютере."
 machineTranslated: true
-sourceHash: "32904c21434d3521"
+sourceHash: "14264ff4f0c1c47f"
 ---
 
 **Сообщайте об уязвимости** через [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security) на вкладке Security репозитория и никогда в публичном issue. В [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) есть адрес электронной почты, сроки ответа, поддерживаемые версии и ключ подписи сопровождающего.
@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | Строку `VALIDSIG`, последнее поле которой — отпечаток выше. Подпись другим ключом не считается, даже если ваша связка ключей ему доверяет. |
 | `git cat-file tag` | `type commit` и `tag vX.Y.Z`. Любое другое имя тега означает, что `vX.Y.Z` направили на более старый подписанный тег: остановитесь. |
-| `cosign verify-blob` | `Verified OK`. Повторите для каждого файла с его `<asset>.cosign.bundle` (`<asset>.sig` для архивов и `SHA256SUMS` в релизах до 1.1 включительно). |
+| `cosign verify-blob` | `Verified OK`. Повторите для каждого файла с его `<asset>.cosign.bundle`. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **Проверяйте тег, а не только cosign и SLSA.** Workflow релиза подписывает файлы любого отправленного тега, поэтому тег, который сопровождающий никогда не подписывал, всё равно получает действительные bundle и provenance. Этот пробел закрывают подпись сопровождающего на теге и `--certificate-github-workflow-sha`.

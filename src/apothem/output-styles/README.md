@@ -32,7 +32,7 @@ Every shipped style also sets `keep-coding-instructions: true`. A style changes 
 ## Conventions
 
 - One flat `.md` file per style; kebab-case filenames.
-- A style never takes the name of a style a harness ships itself (`Default`, `Concise` and the others in `tests/unit/test_output_style_frontmatter.py`). A renamed style's old file name goes in `src/apothem/lib/retired-names.yaml`, so an update removes the old copy.
+- A style never takes the name of a style a harness ships itself (`Default`, `Concise` and the others in `tests/unit/test_output_style_frontmatter.py`).
 - A style supplements the `baseline.md` floor; it never weakens a behavioral mandate. Disclosure-ledger markers and other mandate-required surfaces are preserved under every style.
 
 ## Operating in this folder

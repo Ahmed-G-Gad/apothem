@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-disseminate — Dissemination & Impact
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -38,13 +38,13 @@ Read the publication record in full. Compose the preprint announcement (the prep
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -75,23 +75,23 @@ Read the publication record in full. Compose the preprint announcement (the prep
 
 ### Phase 1 — Ingest the Publication Record & Preprint Plan
 
-> Moved to `references/step-01-ingest-the-publication-record-preprint.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-ingest-the-publication-record-preprint.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — FAIR Archival Deposit & Public Artifacts (R8)
 
-> Moved to `references/step-02-fair-archival-deposit-public-artifacts.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-fair-archival-deposit-public-artifacts.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Reach, Impact Tracking & the Registered-Report Path (R10)
 
-> Moved to `references/step-03-reach-impact-tracking-the-registered.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-reach-impact-tracking-the-registered.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Adversarial Verification & Readiness Checklist
 
-> Moved to `references/step-04-adversarial-verification-readiness.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-adversarial-verification-readiness.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
-> Moved to `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -117,13 +117,13 @@ Read the publication record in full. Compose the preprint announcement (the prep
 
 ## Output
 
-> Moved to `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
+> Full text in `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

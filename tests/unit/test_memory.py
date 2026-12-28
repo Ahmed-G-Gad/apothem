@@ -20,7 +20,7 @@ def _fixture_record() -> MemoryRecord:
     return MemoryRecord(
         id="rec-0001",
         title="Plans live at the project root",
-        body="Plan suites are written under <project-root>/.plans/ and gitignored.",
+        body="Plan suites are written under <project-root>/.apothem/plans/.",
         kind="convention",
         created="2026-06-09T12:00:00Z",
         tags=("plans", "layout"),

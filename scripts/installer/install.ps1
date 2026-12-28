@@ -1762,11 +1762,10 @@ function Get-LeftoverEntry {
 # Get-CarriedEntry DIR TREE - the entries a swap moved from APOTHEM_HOME
 # into TREE, the new tree in the staging folder DIR. The run that made DIR
 # listed them in DIR's $CarryList before its first move; those still in
-# TREE are named, in the list's order. With no list (a folder an earlier
-# installer made, or a kill before the list was written), an archive's tree
-# names what its .apothem-source-entries manifest does not list, and any
-# other tree names the engine's data folders it holds, sorted by their
-# bytes.
+# TREE are named, in the list's order. With no list (a kill before it was
+# written), an archive's tree names what its .apothem-source-entries manifest
+# does not list, and any other tree names the engine's data folders it holds,
+# sorted by their bytes.
 function Get-CarriedEntry {
     param([string]$Dir, [string]$Tree)
     $CeListItem = Get-Item -LiteralPath (Join-Path $Dir $CarryList) -Force -ErrorAction SilentlyContinue
@@ -1784,18 +1783,15 @@ function Get-CarriedEntry {
     return , (Get-SortedName $CeNames)
 }
 
-# Get-LeftoverLine DIR OLDNAME - one line saying what the leftover folder DIR
-# holds (see Assert-NoLeftover; mirrors install.sh's leftover_line). Names
-# are sorted by their bytes and joined with ", ". OLDNAME marks a folder
-# whose name does not say which APOTHEM_HOME it was made for, whose
-# entries came from that home, not necessarily from this one. A clone's
-# tree in DIR\home while APOTHEM_HOME is in place is one a clone swap was
-# keeping (APOTHEM_HOME being there is taken to mean that the new install
-# had moved in). A DIR\home that holds no Apothem install while
-# APOTHEM_HOME is in place is a folder that appeared there, which the run
-# left alone.
+# Get-LeftoverLine DIR - one line saying what the leftover folder DIR holds
+# (see Assert-NoLeftover; mirrors install.sh's leftover_line). Names are
+# sorted by their bytes and joined with ", ". A clone's tree in DIR\home while
+# APOTHEM_HOME is in place is one a clone swap was keeping (APOTHEM_HOME being
+# there is taken to mean that the new install had moved in). A DIR\home that
+# holds no Apothem install while APOTHEM_HOME is in place is a folder that
+# appeared there, which the run left alone.
 function Get-LeftoverLine {
-    param([string]$Dir, [bool]$OldName)
+    param([string]$Dir)
     $LlNames = Get-LeftoverEntry $Dir
     if ($null -eq $LlNames) {
         $LlText = "${Dir}: could not be read (check its owner and permissions)"
@@ -1822,14 +1818,10 @@ function Get-LeftoverLine {
                 $LlText = "${Dir}: the new source that was being installed, in $LlTree"
                 $LlCarried = Get-CarriedEntry $Dir $LlTree
                 if ($LlCarried.Count -gt 0) {
-                    $LlFrom = if ($OldName) { 'the Apothem home it was made for' } else { $ApothemHome }
-                    $LlText += ", with these entries moved into it from ${LlFrom}: $($LlCarried -join ', ')"
+                    $LlText += ", with these entries moved into it from ${ApothemHome}: $($LlCarried -join ', ')"
                 }
             }
         }
-    }
-    if ($OldName) {
-        $LlText += " (made by an earlier installer that did not record which home it was for, so it may belong to any Apothem home in $(Split-Path -Parent $ApothemHome): check what it holds before you move or remove it)"
     }
     return $LlText
 }
@@ -1844,12 +1836,9 @@ function Get-LeftoverLine {
 # them, so they are there only after a forced kill or a power loss. Only
 # real folders count, only this APOTHEM_HOME's (the install lock keeps any
 # other run on it from using them now; another APOTHEM_HOME's run may be
-# using its own), and folders an earlier installer made, whose names hold
-# no <name>, which are reported with a note that they may belong to any
-# Apothem home in that folder. They may hold the earlier install or its
-# data, so nothing is moved or removed here: the folder lines go to the
-# error stream, one per line, this home's first, then the older ones, each
-# group sorted by the names' bytes, and the run stops with what to do.
+# using its own). They may hold the earlier install or its data, so nothing
+# is moved or removed here: the folder lines go to the error stream, one per
+# line, sorted by the names' bytes, and the run stops with what to do.
 # When APOTHEM_HOME itself is missing, the folders it may have been moved
 # into (<APOTHEM_HOME>.before-apothem-<time>) are named too. Where file
 # names ignore case, a folder made for the same home spelled with other
@@ -1860,7 +1849,6 @@ function Assert-NoLeftover {
     $LoLeaf = Split-Path -Leaf $ApothemHome
     $LoAside = '^(.*)\.before-apothem-[0-9]{14}(-[0-9]+)?\z'
     $LoMine = New-Object 'System.Collections.Generic.List[string]'
-    $LoOld = New-Object 'System.Collections.Generic.List[string]'
     $LoAsides = New-Object 'System.Collections.Generic.List[string]'
     foreach ($LoItem in @(Get-ChildItem -LiteralPath $LoParent -Force -ErrorAction SilentlyContinue)) {
         if (-not (Test-RealFolder $LoItem)) { continue }
@@ -1871,9 +1859,7 @@ function Assert-NoLeftover {
             # it is the home's folder name, dots and all.
             $LoRest = $LoName.Substring($LoPrefix.Length)
             $LoDot = $LoRest.LastIndexOf('.')
-            if ($LoDot -lt 0) {
-                $LoOld.Add($LoName)
-            } elseif ($LoDot -lt $LoRest.Length - 1 -and (Test-SameLeaf $LoRest.Substring(0, $LoDot) $LoLeaf)) {
+            if ($LoDot -ge 0 -and $LoDot -lt $LoRest.Length - 1 -and (Test-SameLeaf $LoRest.Substring(0, $LoDot) $LoLeaf)) {
                 $LoMine.Add($LoName)
             }
         }
@@ -1881,12 +1867,10 @@ function Assert-NoLeftover {
             if (Test-SameLeaf $Matches[1] $LoLeaf) { $LoAsides.Add($LoName) }
         }
     }
-    if ($LoMine.Count + $LoOld.Count -eq 0) { return }
+    if ($LoMine.Count -eq 0) { return }
     $LoLines = New-Object 'System.Collections.Generic.List[string]'
-    foreach ($LoGroup in @(@($LoMine.ToArray(), $false), @($LoOld.ToArray(), $true))) {
-        $LoNames = Get-SortedName ([string[]]$LoGroup[0])
-        foreach ($LoName in $LoNames) { $LoLines.Add((Get-LeftoverLine (Join-Path $LoParent $LoName) $LoGroup[1])) }
-    }
+    $LoNames = Get-SortedName $LoMine.ToArray()
+    foreach ($LoName in $LoNames) { $LoLines.Add((Get-LeftoverLine (Join-Path $LoParent $LoName))) }
     if (-not (Test-Entry $ApothemHome)) {
         $LoAsideNames = Get-SortedName $LoAsides.ToArray()
         foreach ($LoName in $LoAsideNames) {
@@ -2998,12 +2982,12 @@ if (-not $Source -and ($VerifyMode -eq 'checksum' -or $VerifyMode -eq 'release')
             # tag's commit.
             $CkIdentity = "https://github.com/$CosignIdentityRepo/.github/workflows/release.yml@refs/tags/$ApothemRef"
             $CkBundle = Join-Path $CkTmp 'SHA256SUMS.cosign.bundle'
-            # Early releases published the same Sigstore bundle as
-            # SHA256SUMS.sig (scripts/release/verify-provenance.sh accepts both).
+            # A release names this Sigstore bundle SHA256SUMS.cosign.bundle or
+            # SHA256SUMS.sig (scripts/release/verify-provenance.sh reads both).
             try { Save-Download "$ApothemReleaseBase/$ApothemRef/SHA256SUMS.cosign.bundle" $CkBundle }
             catch {
                 try { Save-Download "$ApothemReleaseBase/$ApothemRef/SHA256SUMS.sig" $CkBundle }
-                catch { Write-Fail "Could not download SHA256SUMS.cosign.bundle, or SHA256SUMS.sig as early releases name it, from $ApothemReleaseBase/$ApothemRef ($($_.Exception.Message)). Set APOTHEM_VERIFY=signature to check the release tag alone." }
+                catch { Write-Fail "Could not download SHA256SUMS.cosign.bundle or SHA256SUMS.sig from $ApothemReleaseBase/$ApothemRef ($($_.Exception.Message)). Set APOTHEM_VERIFY=signature to check the release tag alone." }
             }
             # cosign reports on stderr, which PowerShell before 7.2 turns into
             # a terminating error under 'Stop' once redirected, so the
@@ -3353,13 +3337,11 @@ if (-not $DryRun) {
     $BinDir = if ($env:APOTHEM_BIN_DIR) { $env:APOTHEM_BIN_DIR } else { $DefaultBinDir }
     $Shim = Join-Path $BinDir 'apothem.cmd'
     # Only a regular file Apothem wrote is replaced (uninstall.ps1 tells one by
-    # the same two lines); any other file, folder or link stays as it is.
+    # the same line); any other file, folder or link stays as it is.
     $Found = Get-Item -LiteralPath $Shim -Force -ErrorAction SilentlyContinue
     if ($Found) {
         $ShimText = if ($Found.PSIsContainer -or $Found.LinkType) { '' } else { Get-Content -LiteralPath $Shim -Raw -ErrorAction SilentlyContinue }
-        $ShimForeign = -not ($ShimText -and (
-            ($ShimText -match '(?m)^rem Apothem entry-point shim \(generated by install\.ps1\)\.\r?$') -or
-            ($ShimText -match '(?m)^"[^"]*"\s+-m apothem %\*')))
+        $ShimForeign = $ShimText -notmatch '(?m)^rem Apothem entry-point shim \(generated by install\.ps1\)\.\r?$'
     }
     if ($ShimForeign) {
         Write-Warn "$Shim was not written by Apothem and is left as it is - use the self-contained form below."

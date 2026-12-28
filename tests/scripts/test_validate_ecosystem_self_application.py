@@ -34,12 +34,11 @@ def _check(root: Path) -> tuple[int, str]:
     return reporter.failed, stream.getvalue()
 
 
-@pytest.mark.parametrize("home", [".apothem/plans", ".plans"])
 @pytest.mark.parametrize(
     "file", ["_inputs/forge.md", "_spec/spec.md", "plan.md"], ids=lambda f: f[:6]
 )
-def test_each_documented_layout_passes(tmp_path: Path, home: str, file: str) -> None:
-    path = tmp_path / home / "2026-01-01-topic" / file
+def test_each_documented_layout_passes(tmp_path: Path, file: str) -> None:
+    path = tmp_path / ".apothem/plans/2026-01-01-topic" / file
     path.parent.mkdir(parents=True)
     path.write_text("x\n", encoding="utf-8")
 

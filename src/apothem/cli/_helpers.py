@@ -435,13 +435,11 @@ def _invoke_with_project(
 ) -> object:
     """Invoke *fn* passing ``project=`` only when its signature accepts it.
 
-    Backward-compatible bridge: existing user-scope adapters declare
-    ``install(self, profile)`` / ``uninstall(self)`` and do not accept
-    a ``project`` parameter. Project-scope adapters declare
-    ``install(self, profile, project=None)`` and similar. Introspection
-    via ``inspect.signature`` lets the CLI thread the user-supplied
-    project root to the adapters that consume it without breaking the
-    older signatures.
+    A user-scope adapter declares ``install(self, profile)`` and
+    ``uninstall(self)``, with no ``project`` parameter. A project-scope
+    adapter declares ``install(self, profile, project=None)`` and similar.
+    Reading the signature with ``inspect.signature`` lets the CLI hand the
+    project root only to the adapters that take it.
     """
     try:
         sig = inspect.signature(fn)
@@ -965,7 +963,7 @@ def _load_adapter_for_entry(entry: HarnessRegistryEntry) -> _Adapter:
             message="Apothem could not load a harness adapter.",
             field="harness",
             reason=f"{entry.public_id}: {error_text(exc)}",
-            fix="Reinstall Apothem, then run the command again.",
+            fix="Run the installer, then run the command again.",
         ) from exc
 
 
@@ -1063,8 +1061,7 @@ def _profile_scaffold_text() -> str:
 
     Every scaffold writer (``profile init``, ``profile edit`` on a missing
     file, ``quickstart``, and a first ``install``) goes through here, so each
-    new profile records the schema version it was written for and a later
-    migration can tell it apart from a newer one.
+    new profile records the schema version it was written for.
     """
     import yaml
 

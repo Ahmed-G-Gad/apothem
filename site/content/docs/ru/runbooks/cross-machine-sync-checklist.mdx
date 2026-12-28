@@ -2,7 +2,7 @@
 title: "Чек-лист проверки переноса на другой компьютер"
 description: "Порядок проверки того, что адаптер Claude Code правильно устанавливается, проходит проверки и удаляется на новом компьютере, с полной проверкой переносимости."
 machineTranslated: true
-sourceHash: "785544f6b6b279c8"
+sourceHash: "1e46dd5b2a182c95"
 ---
 
 Выполните это на втором, чистом компьютере, чтобы убедиться, что Apothem там устанавливается, проходит свои проверки и удаляется. Чек-лист относится к адаптеру Claude Code; что проверять для других инструментов, сказано на [страницах харнессов](/docs/harnesses).
@@ -21,7 +21,7 @@ sourceHash: "785544f6b6b279c8"
 | Оболочка | `bash --version` или `$PSVersionTable.PSVersion` | Любая `sh`; PowerShell 5.1 или новее |
 | Claude Code | `claude --version` | Установлен, или задайте `APOTHEM_INCLUDE_ABSENT=1`, чтобы пропустить проверку инструмента |
 | `gpg` и [ключ сопровождающего](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | Нужны только для раздела 3 |
-| Нет прежней установки | `ls "$HOME/.apothem"` | "No such file or directory". Если папка есть, сначала сделайте резервную копию. |
+| Папка свободна | `ls "$HOME/.apothem"` | "No such file or directory" |
 
 ## 2. Установка из клона
 

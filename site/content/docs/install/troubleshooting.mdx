@@ -65,9 +65,8 @@ and add it again before `/plugin install apothem@apothem`.
 
 The plugin host's command that adds a marketplace clones its repository and
 gives up after 30 seconds. A full clone can take longer on a slow disk, such as
-a Windows drive under WSL. An earlier full clone can also leave the plugin at an
-old version when a later refresh times out. Fetch only the two folders the
-plugin needs:
+a Windows drive under WSL. Remove what a cut-short clone left, then fetch only
+the two folders the plugin needs:
 
 ```bash
 codex plugin marketplace remove apothem

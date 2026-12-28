@@ -435,13 +435,13 @@ class TestFindActiveSuite:
     """
 
     def test_returns_none_when_no_plans_dir(self, tmp_path: Path) -> None:
-        assert ssb.find_active_suite(tmp_path / ".plans") is None
+        assert ssb.find_active_suite(tmp_path / "plans") is None
 
     @pytest.mark.parametrize("newer_first", [False, True])
     def test_picks_most_recent_suite(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, newer_first: bool
     ) -> None:
-        plans = tmp_path / ".plans"
+        plans = tmp_path / "plans"
         # The filesystem decides the order iterdir lists the two suites, so
         # pin it both ways: the newer suite must win whether it comes first
         # (a later, older entry is passed over) or last (it replaces the best).
@@ -475,7 +475,7 @@ class TestFindActiveSuite:
         assert ssb.find_active_suite(plans) == newer
 
     def test_ignores_incomplete_suites(self, tmp_path: Path) -> None:
-        plans = tmp_path / ".plans"
+        plans = tmp_path / "plans"
         incomplete = plans / "incomplete"
         incomplete.mkdir(parents=True)
         (incomplete / "PROGRESS.md").write_text("x", encoding="utf-8")
@@ -504,41 +504,16 @@ class TestBuildContext:
         (suite / "PLAN-NOTES.md").write_text("", encoding="utf-8")
         return suite
 
-    def test_legacy_suite_is_read_when_the_canonical_tree_is_empty(
-        self, tmp_path: Path
-    ) -> None:
-        # Every install creates an empty .apothem/plans/, so the folder's
-        # existence must not hide a legacy suite that has not been migrated.
-        project = tmp_path / "project"
-        (project / ".apothem" / "plans").mkdir(parents=True)
-        self._suite(project / ".plans", "legacy-suite")
-
-        context = ssb.build_context(tmp_path / "installed", None, project)
-
-        assert "legacy-suite" in context
-        assert "No active plan suite detected" not in context
-        assert "apothem migrate-workspace" in context
-
-    def test_canonical_suite_wins_and_legacy_tree_still_gets_the_notice(
+    def test_the_summary_names_the_suite_in_the_plans_tree(
         self, tmp_path: Path
     ) -> None:
         project = tmp_path / "project"
         self._suite(project / ".apothem" / "plans", "new-suite")
-        self._suite(project / ".plans", "old-suite")
 
         context = ssb.build_context(tmp_path / "installed", None, project)
 
         assert "new-suite" in context
-        assert "old-suite" not in context
-        assert "apothem migrate-workspace" in context
-
-    def test_no_migration_notice_without_a_legacy_tree(self, tmp_path: Path) -> None:
-        project = tmp_path / "project"
-        self._suite(project / ".apothem" / "plans", "new-suite")
-
-        context = ssb.build_context(tmp_path / "installed", None, project)
-
-        assert "migrate-workspace" not in context
+        assert ssb.ADOPT_COMMAND not in context
 
     def test_full_context_assembly(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -1605,9 +1580,9 @@ class TestOpenItems:
 class TestAdoptionNotice:
     """The one-line suggestion to adopt work begun outside Apothem.
 
-    The hook only names the dry run; it never moves a file. Covers a legacy
-    ``.plans/`` tree, loose plan files at the root, a memory index kept for
-    the project, an adopted project, and the plan-suite override.
+    The hook only names the dry run; it never moves a file. Covers loose plan
+    files at the root, a memory index kept for the project, an adopted project,
+    and the plan-suite override.
     """
 
     @pytest.fixture(autouse=True)
@@ -1623,17 +1598,6 @@ class TestAdoptionNotice:
         (project / "README.md").write_text("x", encoding="utf-8")
         assert ssb.adoption_notice(project) == []
 
-    def test_legacy_tree_names_the_dry_run(self, tmp_path: Path) -> None:
-        project = tmp_path / "project"
-        (project / ".plans").mkdir(parents=True)
-        (project / ".apothem").mkdir()
-
-        [line] = ssb.adoption_notice(project)
-
-        assert "a legacy .plans/ folder" in line
-        assert ssb.ADOPT_COMMAND in line
-        assert "nothing changes" in line
-
     def test_loose_plan_files_count_only_before_adoption(self, tmp_path: Path) -> None:
         project = tmp_path / "project"
         project.mkdir()
@@ -1643,6 +1607,8 @@ class TestAdoptionNotice:
         [line] = ssb.adoption_notice(project)
 
         assert "plan, spec or notes files at the root" in line
+        assert ssb.ADOPT_COMMAND in line
+        assert "nothing changes" in line
         assert "and 2 more" in line
         assert "notes.md" not in line
         (project / ".apothem" / "plans").mkdir(parents=True)
@@ -1719,13 +1685,14 @@ class TestAdoptionNotice:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         project = tmp_path / "project"
-        (project / ".plans").mkdir(parents=True)
+        project.mkdir()
+        (project / "PLAN.md").write_text("x", encoding="utf-8")
         monkeypatch.setenv("LLM_PLAN_SUITES_DIR", str(tmp_path / "suites"))
         assert ssb.adoption_notice(project) == []
 
     def test_hook_never_moves_anything(self, tmp_path: Path) -> None:
         project = tmp_path / "project"
-        (project / ".plans" / "suite").mkdir(parents=True)
+        project.mkdir()
         (project / "PLAN.md").write_text("x", encoding="utf-8")
         before = sorted(p.relative_to(project) for p in project.rglob("*"))
 

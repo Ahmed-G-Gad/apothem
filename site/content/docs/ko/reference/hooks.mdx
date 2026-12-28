@@ -2,7 +2,7 @@
 title: "훅"
 description: "Apothem의 훅이 세션 시작, 도구 호출 전후, 세션 종료 때 하는 일, 어느 하니스에서 동작하는지, 조정하거나 끄는 방법, 잘못될 수 있는 것을 설명합니다."
 machineTranslated: true
-sourceHash: "e10df75eead2b3c4"
+sourceHash: "b18fa1d4c74df0a5"
 ---
 
 훅은 어시스턴트가 세션을 시작하거나, 도구를 호출하거나, 멈출 때 실행됩니다. Apothem의 훅은
@@ -233,14 +233,12 @@ Windsurf(Devin Local)에서는 훅이, Apothem이 세션 시작 훅을 등록하
 `memory.consolidate_after_sessions`번 지나면 한 줄이 메모리 정리를 요청합니다. 어시스턴트는 메모리를
 바꾸기 전에 묻습니다.
 
-### Apothem 도입 이전의 작업
+### 프로젝트의 끝나지 않은 작업
 
-프로젝트에 레거시 `.plans/` 폴더가 있으면 한 줄이 나옵니다. `.apothem/adopted/`로 무언가를 가져오기
-전까지는, 프로젝트 루트에 계획, 명세, 메모 파일이 있거나 Claude Code, Gemini CLI, Qwen Code가 그
-프로젝트용으로 보관하는 메모리가 있을 때도 나옵니다. 이 줄은
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)을
-제안합니다. 훅은 아무것도 옮기지 않습니다. 이 줄은 프로젝트당 한 번 나오고, 줄에 적히는 대상이 바뀔
-때만 다시 나옵니다.
+`.apothem/adopted/`에 무언가가 들어가기 전까지, 프로젝트 루트에 계획, 명세, 메모 파일이 있거나 Claude
+Code, Gemini CLI, Qwen Code가 그 프로젝트용으로 보관하는 메모리가 있으면 한 줄이
+[`apothem adopt --dry-run`](/docs/cli-reference/adopt)을 제안합니다. 훅은 아무것도 복사하지
+않습니다. 이 줄은 프로젝트당 한 번 나오고, 줄에 적히는 대상이 바뀔 때만 다시 나옵니다.
 
 ### 지식 베이스 드리프트
 

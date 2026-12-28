@@ -2,7 +2,7 @@
 title: "متغيّرات بيئة المثبِّت"
 description: "تحكَّم في مثبِّت السكربت (الوجهة والمصدر والمساعد البرمجي والملف التعريفي والتحقّق) بواسطة متغيّرات البيئة."
 machineTranslated: true
-sourceHash: "2597418477f840d5"
+sourceHash: "02bc1aed5f62867f"
 ---
 
 اضبط هذه المتغيّرات قبل أن تشغّل `install.sh` أو `install.ps1` لتغيّر ما
@@ -161,8 +161,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` يفعل الشيء نفسه لها جميعًا. قد يحوي الإصدار الأقدم
-أخطاء أصلحتها إصدارات لاحقة. وإذا لم تضبط `APOTHEM_REF` وما زلت ترى
+`APOTHEM_ALLOW_DOWNGRADE=1` يفعل الشيء نفسه لها جميعًا. إذا لم تضبط `APOTHEM_REF` وما زلت ترى
 هذا التوقف، فالعنوان الذي تثبِّت منه لا يعرض وسمًا بحداثة وسمك.
 
 لا تُقارَن المراجع مثل `main`، ولا شجرة `APOTHEM_SOURCE`، ولا مجلد تثبيت Apothem ليست له نسخة

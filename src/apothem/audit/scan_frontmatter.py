@@ -2,8 +2,8 @@
 
 Why this scan exists. Agents, commands, skills, output-styles, and
 several plan-artifact classes carry YAML frontmatter at the head of
-each file. Per-class schemas have not yet been ratified at the time of
-this scan, so the check is heuristic-driven: walk every artifact in a
+each file. The check is heuristic-driven and needs no per-class schema:
+walk every artifact in a
 class, sample the dominant key set and key order, and flag any sibling
 that diverges. The scan also flags any TOML-style frontmatter
 (``+++...+++``) because the discovered convention across every existing

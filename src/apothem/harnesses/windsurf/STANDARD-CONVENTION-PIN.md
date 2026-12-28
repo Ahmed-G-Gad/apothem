@@ -3,8 +3,8 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note (2026-12-27, Devin CLI 3000.18.13 and Devin Desktop 3.18.13): the CLI was run without an account on a copy of what the adapter writes, and the pages on computer use in Devin Local, Adaptive, plugins, the import settings and both changelogs were read. Run facts: `devin doctor` finds no failure and loads all nine subagents, `devin rules list` shows `apothem-rules` as always on, and `devin skills list` loads all 72 skills with no parse error. Changes: the desktop value of `computer_use`, how Devin reads Claude Code's `allowed-tools` and `disable-model-invocation`, `web_search`, Adaptive, and the plugin formats Devin reads. Not run, because it needs an account: the hooks in a live session and a plugin install.
-- Snapshot note: every page this pin cites was re-read on 2026-12-26 from the raw Markdown it serves, with both changelogs up to CLI v3000.18.13 and Desktop v3.18.13 (2026-12-25). The Cascade skills, hooks, memories, `AGENTS.md` and MCP addresses redirect to the Customizations page, web search to the Cascade (legacy) page and the Devin Local page to the Overview; the workspace-rules page answers 404.
+- Read and run on 2026-12-27 (Devin CLI 3000.18.13 and Devin Desktop 3.18.13): the CLI was run without an account on a copy of what the adapter writes, and the pages on computer use in Devin Local, Adaptive, plugins, the import settings and both changelogs were read. Run facts: `devin doctor` finds no failure and loads all nine subagents, `devin rules list` shows `apothem-rules` as always on, and `devin skills list` loads all 72 skills with no parse error. The sections below hold what the pages say on the desktop value of `computer_use`, how Devin reads Claude Code's `allowed-tools` and `disable-model-invocation`, `web_search`, Adaptive, and the plugin formats Devin reads. Not run, because it needs an account: the hooks in a live session and a plugin install.
+- Read on 2026-12-26: every other page this pin cites, from the raw Markdown it serves, with both changelogs up to CLI v3000.18.13 and Desktop v3.18.13 (2026-12-25). The Cascade skills, hooks, memories, `AGENTS.md` and MCP addresses redirect to the Customizations page, web search to the Cascade (legacy) page and the Devin Local page to the Overview; the workspace-rules page answers 404.
 - Adapter source: `src/apothem/harnesses/windsurf/`
 - Evidence level: vendor-doc pinned (living docs at `docs.devin.ai`; no-immutable-source exception). No vendor-native UI claim is made here.
 
@@ -129,7 +129,7 @@
   what Kiro loads. Setting `"read_config_from": {"kiro": false}` in
   `~/.config/devin/config.json` (`%APPDATA%\devin\config.json` on Windows)
   stops the Kiro import; the harness registry page says so.
-- Skill frontmatter (re-read 2026-12-26,
+- Skill frontmatter (read 2026-12-26,
   <https://docs.devin.ai/cli/extensibility/skills/creating-skills.md> and
   <https://docs.devin.ai/cli/extensibility/skills/overview.md>): the CLI
   creating-skills page lists `name`, `description`, `argument-hint` ("Hint shown
@@ -187,8 +187,7 @@
   without `allowed-tools` would give them every tool. The hold is the `exclude`
   set of the `devin_agents` row in `AGENT_EMITTERS`, and a file you wrote in
   `.devin/agents/` under one of those names is never read, replaced or removed.
-  An agent added to that set after a
-  release shipped it needs a `stale-sweep` entry in the same change. The adapter
+  The adapter
   never writes `model` (the default subagent model is router-selected and is not
   the parent's), `max-nesting`, `maxTurns`, `version`, `updated` or
   `portability`, nor `.agents/agents/` (shared with Kimi Code, whose tool names
@@ -367,7 +366,7 @@ the CLI's format is Devin Local's.
   the default (fail open).
 - Local config is excluded from git by Devin itself: "Local config files are
   automatically excluded from git via `.git/info/exclude`"
-  (<https://docs.devin.ai/cli/reference/configuration/global-vs-local.md>, re-read
+  (<https://docs.devin.ai/cli/reference/configuration/global-vs-local.md>, read
   2026-12-26), and the precedence table calls `.devin/config.local.json`
   "Personal, gitignored". The registration therefore stays out of the
   repository without any edit to `.gitignore`, which Apothem does not make.
@@ -376,7 +375,7 @@ the CLI's format is Devin Local's.
   The changelog says Windsurf-format command and write hooks fire on GPT models
   (v3000.11.92) and `post_setup_worktree` runs for Local sessions (Desktop v3.8.20),
   so some are read; no page says which (the Customizations page and the CLI's
-  Windsurf import name none, re-read 2026-12-26). The adapter does not rely on it.
+  Windsurf import name none, read 2026-12-26). The adapter does not rely on it.
 - TODO(clarify): whether Devin trims or caps `additionalContext`; the SessionStart
   bootstrap is a few kilobytes.
 

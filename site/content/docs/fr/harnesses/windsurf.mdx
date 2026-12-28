@@ -1,13 +1,13 @@
 ---
 title: "Windsurf"
-description: "Ce qu'Apothem met en place pour Windsurf, devenu Devin Desktop : un fichier de règles, des sous-agents, deux hooks et des skills partagés, ce que Devin importe d'autres outils, et ce qui peut mal tourner."
+description: "Ce qu'Apothem met en place pour Windsurf (Devin Desktop) : un fichier de règles, des sous-agents, deux hooks et des skills partagés, ce que Devin importe d'autres outils, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "2b5c2743750b8fbd"
+sourceHash: "78a91074ce30d737"
 ---
 
-Windsurf, autrefois de Codeium, est maintenant Devin Desktop. Il reçoit un fichier de règles, neuf des
+Windsurf, c'est Devin Desktop. Il reçoit un fichier de règles, neuf des
 douze sous-agents d'Apothem, deux hooks et les skills d'Apothem. L'adaptateur est en disponibilité
-générale (GA) et utilise toujours le nom `windsurf`.
+générale (GA) et s'appelle `windsurf`.
 
 ## Installer
 
@@ -28,10 +28,10 @@ apothem install --harness windsurf --project /path/to/project
 | `<project>/.apothem/support/windsurf/hooks/` | Les scripts qu'exécutent les hooks |
 | `~/.agents/skills/` | Les skills et commandes d'Apothem, [dans votre dossier personnel](/docs/harnesses#skills-in-your-user-home), avec les règles et modèles de fichiers qu'ils citent |
 
-- **`.devin/rules/` l'emporte sur l'ancien `.windsurf/rules/`.** Apothem n'écrit ni dans ce
+- **`.devin/rules/` l'emporte sur `.windsurf/rules/`.** Apothem n'écrit ni dans ce
   dossier ni dans un fichier `.windsurfrules`.
 - **Ces fichiers sont pour Devin Local,** que partagent Devin Desktop et la CLI de Devin. Devin
-  Desktop [ne démarre et n'ouvre plus](https://docs.devin.ai/desktop/cascade.md) les conversations
+  Desktop [ne démarre ni n'ouvre](https://docs.devin.ai/desktop/cascade.md) de conversations
   Cascade (page lue le 26 décembre 2026).
 - **Les workflows, les mémoires, les serveurs MCP et le `.devin/config.json` partagé sont à vous.**
 - **La mention de Devin dans les commits et les pull requests est désactivée.** L'installation ajoute

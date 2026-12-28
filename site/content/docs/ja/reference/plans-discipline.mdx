@@ -2,7 +2,7 @@
 title: "プランの規律: プロジェクト内の作業メモリー"
 description: "プランを置く場所（プロジェクトの .apothem/plans/）、git が保持するものと無視するもの、プランフォルダーの中身、フロントマター、ライフサイクル、その場所を守るチェックを説明します。"
 machineTranslated: true
-sourceHash: "218bb8671a5c6a09"
+sourceHash: "4ad372c548540557"
 ---
 
 プランは、その対象となるプロジェクトの `<project-root>/.apothem/plans/` に置きます。別のマシンのセッションが続きから再開できるように、コミットできます。非公開の状態はコミットできません。このページの指示は、特に断りがない限り、すべて必須（MUST）です。理由は [ADR 0008](/docs/adr/0008-committable-workspace-state) に記録されています。
@@ -23,10 +23,10 @@ sourceHash: "218bb8671a5c6a09"
 
 ## 2. 場所、可視性、命名
 
-- **パス。** `<project-root>/.apothem/plans/` が唯一の置き場所です。ハーネスの設定フォルダー（`~/.claude/plans/` や `~/.codex/.plans/` など）でも、メモ用フォルダー、デスクトップ、一時フォルダーでもありません。古い `<project-root>/.plans/` は `apothem migrate-workspace` で移動します（§5）。
+- **パス。** `<project-root>/.apothem/plans/` が唯一の置き場所です。ハーネスの設定フォルダー（`~/.claude/plans/` や `~/.apothem/plans/` など）でも、メモ用フォルダー、デスクトップ、一時フォルダーでもありません。
 - **ツール自身のプランモード。** ツールのプランモードが自分用に書く草稿（Claude Code では `~/.claude/plans`、Gemini CLI では一時フォルダー、Grok Build ではホームフォルダー）は、ツールが置いた場所に残ります。Apothem はそのための設定を変更しません。あなたが残すと決めるまで、それはこのページでいうプランではありません。セッションの後も残すプランは、`.apothem/plans/` に保存します。Kiro の `.kiro/specs/` のように、ある作業にツール自身の仕様書を使う場合は、その作業をそこに置いてください。Apothem がその作業に 2 つ目のプランを書くことはありません。
 - **非公開の状態は git の対象外。** プロジェクトの `.gitignore` に §6 の行を入れます。`/plan-spec`、`/plan-generate`、`/research-ideate`、`/research-spec`、レビュー系のコマンドは、行がなければ追加します。
-- **プランごとに 1 フォルダー。** `<YYYY-MM-DD>-<kebab-case-slug>/` とし、開始した UTC の日付と短い名前を付けます。中には、1 つの関心事につき 1 つの小さなファイルを置き、相対パスで相互にリンクします。大きな 1 ファイルにはしません。大きなワークスペースでは `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` のようにまとめてもかまいません。古い単一ファイル名（`YYYY-MM-DD--<slug>.md`）のプランは、そのまま使えます。
+- **プランごとに 1 フォルダー。** `<YYYY-MM-DD>-<kebab-case-slug>/` とし、開始した UTC の日付と短い名前を付けます。中には、1 つの関心事につき 1 つの小さなファイルを置き、相対パスで相互にリンクします。大きな 1 ファイルにはしません。大きなワークスペースでは `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` のようにまとめてもかまいません。
 - **クイックプラン。** `kind: quick` を付けた短いエントリーファイル 1 つです（§3）。`/plan-spec --quick <slug>` の `plan.md`、`/research-spec --quick <slug>` の `brief.md`、または `/research-review --paper` の `review.md`（フォルダーは `<YYYY-MM-DD>-review-<paper-slug>/`）です。`plan.md` をその場でスイートに広げるには、そのフォルダーに対して `/plan-spec` を実行します。
 - **完全なスイート。** `PREAMBLE.md`、`MASTER-PLAN.md`、`PROGRESS.md`、`PLAN-NOTES.md`、`phases/NN-topic/`、`_spec/`、`_inputs/`、`_outputs/` で構成します。
 - **`_spec/`** のエントリーは `spec.md` です。要件、受け入れ基準、ほかのすべてのファイルを挙げた表を含みます。そのほかに、`mission.md`（依頼内容を一字一句そのまま）、付録ごとに 1 ファイル（`consideration-log.md`、`potency-map.md`、`preservation-audit.md`、`expertise-gap-log.md`、`question-resolution-audit.md`）、`spec.md` に収まらなくなったセクション、任意の `mockups/`、`diagrams/`、`supporting/`、`citations/` フォルダーを置きます。ファイルは kebab-case の Markdown です。プランスイートのチェックは、`spec.md` に挙げられていないファイルを報告します。
@@ -68,7 +68,7 @@ sourceHash: "218bb8671a5c6a09"
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -79,7 +79,7 @@ sourceHash: "218bb8671a5c6a09"
   memory/  contexts/  learning/   shared memory, context and learning data
   support/  providers/  backups/  ui-design/
                                   installed support files, provider configs,
-                                  migration backups, design records
+                                  backups, design records
   private/                        your notes that must never be committed
 ```
 
@@ -98,7 +98,7 @@ sourceHash: "218bb8671a5c6a09"
 | `open-items.md` | 締めくくり時の各セッション | 残された項目と担当者 |
 | `handoffs/<slug>.md` | 子セッションを開始するセッション | 子が作業を始めるのに必要なもの |
 | `routing/signals.jsonl` | ツール呼び出しフック | ツール呼び出しごとに 1 件の[実行シグナル](/docs/reference/hooks#execution-signals) |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | 以前の作業のコピーと `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | 未完了の作業のコピーと `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | 公開している各機能をどのページが説明しているか、確認した事実、不足 |
 
 **コミットするもの。** ステージは、プロジェクトに納める成果物をコミットします。コードとテスト、ドキュメント、ADR、変更履歴のエントリー、リリース記録です。ここにあるファイルを自分からコミットすることはありません。あなたが指示すると、それらだけのコミットにします。
@@ -156,9 +156,9 @@ kind: quick | suite  # quick plans only; see below
 
 昇格は、プランの内容が長く残る記録になる唯一の方法です。コミットしたプランも作業メモであることに変わりはなく、プロジェクト自身のソースやドキュメントに丸ごとコピーすることはありません。
 
-## 5. 古いプランを取り込む
+## 5. プランを取り込む
 
-**`.plans/` や、プロジェクト内のハーネスごとの保存先から:** [`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace) を実行します。先に `--dry-run` を付けて、何が移動されるかを確認してください。取り込むものはバックアップされ、競合する記録を上書きすることはありません。
+**プロジェクトフォルダーから:** [`apothem adopt`](/docs/cli-reference/adopt) は、プラン、仕様書、メモのファイルを `.apothem/adopted/<YYYY-MM-DD>/` にコピーします。先に `--dry-run` を付けて、何がコピーされるかを確認してください。ファイルを上書きすることはありません。
 
 **ハーネス独自のプランフォルダー**（`~/.claude/plans/` など）**から:** これを行うコマンドはありません。手作業で行います。
 

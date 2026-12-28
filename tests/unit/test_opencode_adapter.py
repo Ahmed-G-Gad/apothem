@@ -13,20 +13,14 @@ import yaml
 
 import apothem
 import apothem.harnesses.opencode as opencode_pkg
-import apothem.harnesses.opencode.materializer as opencode_materializer
 from apothem.harnesses import HarnessAdapter
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver_retire import load_retired_names
 from apothem.harnesses.opencode import OpenCodeAdapter
 from apothem.harnesses.opencode.materializer import (
-    LEGACY_RULES_GLOB,
-    RETIRED_ALWAYS_ON_RULES,
     instruction_entries,
     profile_document_instruction,
 )
-from apothem.lib import install_ledger
 from apothem.lib.frontmatter import field_value
-from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
 _ADAPTER_DIR = Path(opencode_pkg.__file__).resolve().parent
 
@@ -210,95 +204,11 @@ def test_installed_rules_leave_out_the_bindings_section(
         assert copy.split("\n---\n", 1)[0] == source.split("\n---\n", 1)[0], name
 
 
-def _write_legacy_install(target: Path, config: dict[str, object]) -> None:
-    """Write *config* plus the install record an earlier release left."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
-    install_ledger.append_record(
-        LedgerRecord.create(
-            harness="opencode",
-            root=target.parent,
-            kind="install",
-            targets=(LedgerTarget(str(target), "write_text", "operator-owned"),),
-        )
-    )
-
-
-def _legacy_config() -> dict[str, object]:
-    return {
-        "$schema": "https://opencode.ai/config.json",
-        "instructions": ["CONTRIBUTING.md", LEGACY_RULES_GLOB],
-        "model": "anthropic/operator-model",
-    }
-
-
-@pytest.mark.parametrize("action", ["install", "update"])
-def test_install_and_update_replace_the_legacy_glob(
-    adapter: OpenCodeAdapter, isolated_home: Path, action: str
-) -> None:
-    _write_legacy_install(adapter.output_path, _legacy_config())
-
-    getattr(adapter, action)({})
-
-    config = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert config["instructions"] == [
-        "CONTRIBUTING.md",
-        *instruction_entries(),
-    ]
-    assert config["model"] == "anthropic/operator-model"
-
-
-def test_update_drops_an_owned_legacy_glob(
-    adapter: OpenCodeAdapter,
-    isolated_home: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # An install that recorded ownership of the glob (it added it) loses it on
-    # update; the user's entry added afterwards survives.
-    with monkeypatch.context() as patch:
-        patch.setattr(
-            opencode_materializer,
-            "instruction_entries",
-            lambda: [LEGACY_RULES_GLOB],
-        )
-        adapter.install({})
-    config = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert config["instructions"] == [LEGACY_RULES_GLOB]
-    config["instructions"].append("CONTRIBUTING.md")
-    adapter.output_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
-
-    adapter.update({})
-
-    config = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert config["instructions"] == [
-        "CONTRIBUTING.md",
-        *instruction_entries(),
-    ]
-
-
-def test_uninstall_removes_the_legacy_glob(
-    adapter: OpenCodeAdapter, isolated_home: Path
-) -> None:
-    _write_legacy_install(adapter.output_path, _legacy_config())
-
-    adapter.uninstall()
-
-    remaining = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert remaining == {
-        "instructions": ["CONTRIBUTING.md"],
-        "model": "anthropic/operator-model",
-    }
-
-
-# Rules that moved from always-on to on-demand
+# Always-on and on-demand rules
 #
 # The four core rules and the rule index are the only rules whose frontmatter
 # sets ``alwaysApply: true``. OpenCode scopes no rule by path, so every other
-# rule is read on demand through the index; the 24 that earlier releases listed
-# in ``instructions`` by path must leave that list, whatever the install record
-# says. Those this release ships stay installed; the rest are listed in
-# ``lib/retired-names.yaml``, so an update removes the copies an earlier
-# release wrote.
+# rule is read on demand through the index.
 
 _CORE_RULES = (
     "agnostic-posture",
@@ -313,17 +223,6 @@ def _rule_entry(name: str) -> str:
     return f"~/.config/opencode/.apothem/support/rules/{name}.md"
 
 
-def _earlier_instructions() -> list[str]:
-    """The ``instructions`` list the release before this one wrote."""
-    names = sorted(
-        [
-            *_CORE_RULES,
-            *(entry.rsplit("/", 1)[1][:-3] for entry in RETIRED_ALWAYS_ON_RULES),
-        ]
-    )
-    return [profile_document_instruction(), *(_rule_entry(name) for name in names)]
-
-
 def test_instructions_are_the_profile_the_core_rules_and_the_index() -> None:
     assert instruction_entries() == [
         profile_document_instruction(),
@@ -331,116 +230,17 @@ def test_instructions_are_the_profile_the_core_rules_and_the_index() -> None:
     ]
 
 
-def _shipped_demoted_rules() -> list[str]:
-    """The entries of the list whose rule this release still ships."""
-    return [
-        entry
-        for entry in RETIRED_ALWAYS_ON_RULES
-        if (_RULES_SRC / entry.rsplit("/", 1)[1]).is_file()
-    ]
-
-
-def test_the_retired_list_names_24_rules_that_ship_on_demand_or_not_at_all() -> None:
-    assert len(RETIRED_ALWAYS_ON_RULES) == 24
-    assert len(set(RETIRED_ALWAYS_ON_RULES)) == 24
-    assert not set(RETIRED_ALWAYS_ON_RULES) & set(instruction_entries())
-    assert len(_earlier_instructions()) == 29  # the profile plus 28 rules
-    assert len(_shipped_demoted_rules()) == 21
-    unshipped = set(load_retired_names()["rules"])
-    for entry in RETIRED_ALWAYS_ON_RULES:
-        name = entry.rsplit("/", 1)[1]
-        assert entry == _rule_entry(name[:-3])
-        if entry not in _shipped_demoted_rules():
-            # Not shipped: listed, so an update removes the copy it left.
-            assert name in unshipped, name
-            continue
-        # Shipped: its frontmatter says on-demand.
-        assert name not in unshipped, name
-        assert (field_value(_RULES_SRC / name, "alwaysApply") or "") == "false", name
-        assert (field_value(_RULES_SRC / name, "pathFilter") or "").strip(), name
-
-
-def test_every_demoted_rule_is_still_installed_for_reading(
+def test_every_on_demand_rule_is_installed_for_reading(
     adapter: OpenCodeAdapter, isolated_home: Path
 ) -> None:
     adapter.install({})
     support_rules = adapter.output_path.parent / ".apothem" / "support" / "rules"
-    installed = {path.stem for path in support_rules.glob("*.md")}
-    assert _INDEX_RULE in installed
-    for entry in _shipped_demoted_rules():
-        assert entry.rsplit("/", 1)[1][:-3] in installed, entry
-
-
-@pytest.mark.parametrize("action", ["install", "update"])
-def test_an_owned_record_of_the_earlier_list_is_replaced(
-    adapter: OpenCodeAdapter,
-    isolated_home: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    action: str,
-) -> None:
-    # The earlier release recorded ownership of every entry it listed. The next
-    # install strips those and writes the profile plus the core and the index;
-    # the user's entry and keys survive.
-    with monkeypatch.context() as patch:
-        patch.setattr(
-            opencode_materializer, "instruction_entries", _earlier_instructions
-        )
-        adapter.install({})
-    config = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert config["instructions"] == _earlier_instructions()
-    config["instructions"].append("CONTRIBUTING.md")
-    config["model"] = "anthropic/operator-model"
-    adapter.output_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
-
-    getattr(adapter, action)({})
-
-    config = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert config["instructions"] == ["CONTRIBUTING.md", *instruction_entries()]
-    assert not set(RETIRED_ALWAYS_ON_RULES) & set(config["instructions"])
-    assert config["model"] == "anthropic/operator-model"
-    assert config["$schema"] == "https://opencode.ai/config.json"
-
-
-@pytest.mark.parametrize("action", ["install", "update"])
-def test_a_record_that_predates_ownership_loses_the_retired_rules(
-    adapter: OpenCodeAdapter, isolated_home: Path, action: str
-) -> None:
-    # Without ownership entries the install cannot tell the earlier release's
-    # explicit paths from a user's own, so the retired list removes them.
-    _write_legacy_install(
-        adapter.output_path,
-        {
-            "$schema": "https://opencode.ai/config.json",
-            "instructions": ["CONTRIBUTING.md", *_earlier_instructions()],
-            "model": "anthropic/operator-model",
-        },
-    )
-
-    getattr(adapter, action)({})
-
-    config = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert config["instructions"] == ["CONTRIBUTING.md", *instruction_entries()]
-    assert not set(RETIRED_ALWAYS_ON_RULES) & set(config["instructions"])
-    assert config["model"] == "anthropic/operator-model"
-
-
-def test_uninstall_removes_the_retired_rules_from_a_legacy_record(
-    adapter: OpenCodeAdapter, isolated_home: Path
-) -> None:
-    _write_legacy_install(
-        adapter.output_path,
-        {
-            "instructions": ["CONTRIBUTING.md", *_earlier_instructions()],
-            "model": "anthropic/operator-model",
-        },
-    )
-
-    adapter.uninstall()
-
-    remaining = json.loads(adapter.output_path.read_text(encoding="utf-8"))
-    assert not set(RETIRED_ALWAYS_ON_RULES) & set(remaining["instructions"])
-    assert "CONTRIBUTING.md" in remaining["instructions"]
-    assert remaining["model"] == "anthropic/operator-model"
+    installed = {path.name for path in support_rules.glob("*.md")}
+    shipped = {path.name for path in _RULES_SRC.glob("*.md")} - {"README.md"}
+    assert installed == shipped
+    for name in shipped - {f"{rule}.md" for rule in (*_CORE_RULES, _INDEX_RULE)}:
+        assert field_value(_RULES_SRC / name, "alwaysApply") == "false", name
+        assert (field_value(_RULES_SRC / name, "pathFilter") or "").strip(), name
 
 
 def test_uninstall_removes_every_always_on_entry(

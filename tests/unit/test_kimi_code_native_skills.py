@@ -3,9 +3,7 @@
 Skills and commands (installed as skills) land in Kimi Code's native project
 skills directory, ``<project>/.kimi-code/skills/``, and agents in its native
 project agents directory, ``<project>/.kimi-code/agents/``. Hooks stay out of
-Kimi Code's own locations, and an install made with the earlier layout (skills
-in the support tree) is migrated by ``update`` and cleaned by ``uninstall``. The
-agents move from the support tree is covered by
+Kimi Code's own locations. The agents are covered by
 ``tests/integration/test_kimi_devin_agents_roundtrip.py``.
 """
 
@@ -97,19 +95,6 @@ Mine.
 
 def _backed_up_operator_files() -> list[Path]:
     return list(install_driver.BACKUP_ROOT.rglob(_OPERATOR_FILE))
-
-
-def _revert_to_support_tree_layout(project: Path) -> Path:
-    """Rebuild the layout an install made before the native directory left.
-
-    The earlier release wrote the same skill directories to
-    ``.kimi-code/.apothem/support/skills/``; moving the native directory there
-    reproduces its disk state.
-    """
-    legacy = project / _SUPPORT_SKILLS
-    legacy.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(project / _NATIVE_SKILLS), str(legacy))
-    return legacy
 
 
 @pytest.fixture
@@ -244,44 +229,6 @@ def test_install_is_idempotent(adapter: KimiCodeAdapter, project: Path) -> None:
     assert second == first
 
 
-# update: migration from the support-tree layout
-
-
-def test_update_migrates_support_tree_skills_to_the_native_directory(
-    adapter: KimiCodeAdapter, project: Path
-) -> None:
-    adapter.install({}, project=project)
-    legacy = _revert_to_support_tree_layout(project)
-    assert not (project / _NATIVE_SKILLS).exists()
-
-    adapter.update({}, project=project)
-
-    assert not legacy.exists()
-    for name in _source_skills():
-        assert (project / _NATIVE_SKILLS / name / "SKILL.md").is_file(), name
-    # Each skill is present once, so Kimi Code loads none of them twice.
-    names = [path.parent.name for path in _skill_files(project)]
-    assert len(names) == len(set(names))
-    anchor = (project / "AGENTS.md").read_text(encoding="utf-8")
-    assert ".apothem/support/skills" not in anchor
-
-
-def test_update_backs_up_the_swept_support_tree_skills(
-    adapter: KimiCodeAdapter, project: Path
-) -> None:
-    adapter.install({}, project=project)
-    legacy = _revert_to_support_tree_layout(project)
-    marker = legacy / "legacy-only-skill" / "SKILL.md"
-    marker.parent.mkdir()
-    marker.write_text("---\nname: legacy-only-skill\n---\n", encoding="utf-8")
-
-    adapter.update({}, project=project)
-
-    assert not marker.exists()
-    backups = list(install_driver.BACKUP_ROOT.rglob("legacy-only-skill"))
-    assert backups, "the swept directory must be backed up first"
-
-
 # uninstall
 
 
@@ -326,24 +273,6 @@ def test_uninstall_removes_an_empty_native_skills_directory_it_created(
     assert not (project / _NATIVE_SKILLS).exists()
 
 
-def test_uninstall_over_the_support_tree_layout_removes_its_skills(
-    adapter: KimiCodeAdapter, project: Path
-) -> None:
-    # An install from before the move, uninstalled without an update in between:
-    # no install entry targets the support-tree skills directory any longer.
-    adapter.install({}, project=project)
-    legacy = _revert_to_support_tree_layout(project)
-    assert legacy.is_dir()
-
-    adapter.uninstall(project=project)
-
-    assert not legacy.exists()
-    assert not (project / _KIMI / ".apothem").exists()
-    assert _skill_files(project) == []
-    backups = list(install_driver.BACKUP_ROOT.rglob("SKILL.md"))
-    assert backups, "the swept directory must be backed up first"
-
-
 def test_uninstall_is_a_noop_for_a_project_without_an_install(
     adapter: KimiCodeAdapter, project: Path
 ) -> None:
@@ -367,20 +296,6 @@ def test_verify_passes_after_install_and_fails_without_the_skills(
     shutil.rmtree(project / _NATIVE_SKILLS)
 
     assert adapter.verify(project=project) is False
-
-
-def test_support_tree_layout_reads_installed_but_unverified_until_updated(
-    adapter: KimiCodeAdapter, project: Path
-) -> None:
-    adapter.install({}, project=project)
-    _revert_to_support_tree_layout(project)
-
-    assert adapter.is_installed(project=project) is True
-    assert adapter.verify(project=project) is False
-
-    adapter.update({}, project=project)
-
-    assert adapter.verify(project=project) is True
 
 
 def test_preview_reports_the_native_directory_and_writes_nothing(
@@ -427,19 +342,6 @@ def test_manifest_never_writes_a_shared_or_user_scope_root() -> None:
         assert entry.target.startswith("${PROJECT_ROOT}/"), entry.target
         assert ".agents" not in entry.target, entry.target
         assert not entry.target.endswith(".toml"), entry.target
-
-
-def test_manifest_sweeps_the_support_tree_skills_and_agents_directories() -> None:
-    rules = propagation.load_manifest()["kimi_code"]
-
-    assert ".kimi-code/.apothem/support/skills" in rules.stale_sweep
-    assert ".kimi-code/.apothem/support/agents" in rules.stale_sweep
-    # The sweep never names a live install target.
-    live = {
-        entry.target.removeprefix("${PROJECT_ROOT}/").rstrip("/")
-        for entry in rules.install
-    }
-    assert not live & set(rules.stale_sweep)
 
 
 def test_registry_records_the_native_skills_surface() -> None:

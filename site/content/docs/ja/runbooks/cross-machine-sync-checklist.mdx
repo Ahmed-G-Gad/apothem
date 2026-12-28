@@ -2,7 +2,7 @@
 title: "マシン間同期の検証チェックリスト"
 description: "新しいホストで Claude Code アダプターが正しくインストール、検証、アンインストールされることを、移植性のチェックを含めて確認する手順です。"
 machineTranslated: true
-sourceHash: "785544f6b6b279c8"
+sourceHash: "1e46dd5b2a182c95"
 ---
 
 2 台目の新しいマシンでこの手順を実行し、Apothem がそこでインストールでき、チェックに合格し、アンインストールできることを確認します。対象は Claude Code アダプターです。ほかのツールで何を確認するかは、[ハーネスのページ](/docs/harnesses)を参照してください。
@@ -21,7 +21,7 @@ sourceHash: "785544f6b6b279c8"
 | シェル | `bash --version` または `$PSVersionTable.PSVersion` | 任意の `sh`。PowerShell は 5.1 以降 |
 | Claude Code | `claude --version` | インストール済み。ない場合は `APOTHEM_INCLUDE_ABSENT=1` を設定してツールの確認を飛ばす |
 | `gpg` と[メンテナーの鍵](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | セクション 3 でのみ必要 |
-| 以前のインストールがないこと | `ls "$HOME/.apothem"` | "No such file or directory"。存在する場合は、先にバックアップする |
+| フォルダーが空いていること | `ls "$HOME/.apothem"` | "No such file or directory" |
 
 ## 2. クローンからインストールする
 

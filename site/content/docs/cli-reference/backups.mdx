@@ -26,7 +26,7 @@ keeps:
 
 - the newest `N` backup sets;
 - the records of the newest `N` installs still in place in each install folder,
-  and every later record (an older install can no longer be rolled back by id);
+  and every later record (an older install cannot be rolled back by id);
 - every backup set that a kept record needs, and the one that a rollback of the
   latest install restores from, so that rollback always works (`--verbose` prints
   `kept (still referenced)`);

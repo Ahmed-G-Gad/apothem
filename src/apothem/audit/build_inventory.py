@@ -92,7 +92,6 @@ PATH_PREFIX_CLASSES: Final[dict[str, str]] = {
     "assets": CLASS_SCAFFOLDING,
     ".github": CLASS_SCAFFOLDING,
     "packaging": CLASS_SCAFFOLDING,
-    ".plans": CLASS_PLAN_ARTIFACT,
 }
 
 # The plans home. The other folders of ``.apothem`` hold other state, so its

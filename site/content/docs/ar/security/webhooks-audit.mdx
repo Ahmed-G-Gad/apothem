@@ -2,7 +2,7 @@
 title: "تدقيق Webhooks"
 description: "لا يملك Apothem أي webhook، وهذا ما يجب أن يستوفيه أي webhook جديد: سرّ، وفحوص توقيع، وتدوير، ومُدخَلة هنا."
 machineTranslated: true
-sourceHash: "412294834aa5d9fd"
+sourceHash: "57da79182dbb675d"
 ---
 
 **لا يحتوي المستودع على أي webhook** (بحسب واجهة GitHub البرمجية في 2026-12-22). وهو يتبع حساب مستخدم، فلا توجد أيضًا webhooks على مستوى مؤسسة. تعمل الأتمتة في <bdi>GitHub Actions</bdi>، ولا يشملها فحص **Webhooks** في <bdi>OpenSSF Scorecard</bdi>.
@@ -29,4 +29,4 @@ gh api repos/ahmed-g-gad/apothem/hooks
 ## المراجع
 
 - [<bdi>OpenSSF Scorecard</bdi>: فحص Webhooks](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub: أمان webhooks](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
+- [GitHub: أمان webhooks](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)

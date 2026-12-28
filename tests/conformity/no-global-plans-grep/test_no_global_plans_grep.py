@@ -49,7 +49,7 @@ def _commit_all(repo: Path, message: str) -> None:
 
 
 def test_clean_repo_with_no_plans_passes(tmp_path: Path) -> None:
-    """A repo without any tracked .plans/ path returns passed=True."""
+    """A repo without any tracked plans path returns passed=True."""
     _git_init(tmp_path)
     (tmp_path / "README.md").write_text("# repo\n", encoding="utf-8")
     (tmp_path / "src").mkdir()
@@ -80,45 +80,29 @@ def test_gitignored_plans_directory_passes(tmp_path: Path) -> None:
     assert result.tracked_count == 2
 
 
-def test_tracked_top_level_plans_path_fails(tmp_path: Path) -> None:
-    """A .plans/ directory committed at the root is a finding."""
+def test_tracked_nested_plans_path_fails(tmp_path: Path) -> None:
+    """A plans tree committed below the root is a finding."""
     _git_init(tmp_path)
-    plans_dir = tmp_path / ".plans"
-    plans_dir.mkdir()
-    (plans_dir / "draft.md").write_text("# leaked plan\n", encoding="utf-8")
-    _commit_all(tmp_path, "init with leaked .plans/")
+    nested = tmp_path / "subdir" / ".apothem" / "plans"
+    nested.mkdir(parents=True)
+    (nested / "draft.md").write_text("# nested leaked plan\n", encoding="utf-8")
+    _commit_all(tmp_path, "init with a nested plans tree")
     result = _MOD.check(tmp_path)
     assert result.passed is False
     assert len(result.findings) == 1
-    assert result.findings[0].path == ".plans/draft.md"
+    assert result.findings[0].path == "subdir/.apothem/plans/draft.md"
     assert "tracked in git" in result.findings[0].detail
 
 
-def test_tracked_nested_plans_path_fails(tmp_path: Path) -> None:
-    """A nested .plans/ path (subdir/.plans/foo) is also a finding."""
-    _git_init(tmp_path)
-    nested = tmp_path / "subdir" / ".plans"
-    nested.mkdir(parents=True)
-    (nested / "draft.md").write_text("# nested leaked plan\n", encoding="utf-8")
-    _commit_all(tmp_path, "init with nested leaked .plans/")
-    result = _MOD.check(tmp_path)
-    assert result.passed is False
-    assert len(result.findings) == 1
-    assert result.findings[0].path == "subdir/.plans/draft.md"
-
-
 def test_lookalike_paths_do_not_match(tmp_path: Path) -> None:
-    """Paths like docs/plans-discipline.md or my.plans/x are NOT
-    findings — the path-segment regex requires `.plans/` as a full
-    directory name.
-    """
+    """A path that only resembles the plans tree is not a finding."""
     _git_init(tmp_path)
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "plans-discipline.md").write_text(
         "# plans discipline\n", encoding="utf-8"
     )
     (tmp_path / "myplans").mkdir()
-    (tmp_path / "myplans" / "x.md").write_text("# not .plans\n", encoding="utf-8")
+    (tmp_path / "myplans" / "x.md").write_text("# notes\n", encoding="utf-8")
     _commit_all(tmp_path, "init with lookalike paths")
     result = _MOD.check(tmp_path)
     assert result.passed is True
@@ -126,21 +110,25 @@ def test_lookalike_paths_do_not_match(tmp_path: Path) -> None:
 
 
 def test_multiple_tracked_plans_paths_all_flagged(tmp_path: Path) -> None:
-    """Every tracked .plans/ path is reported; counts are accurate."""
+    """Every tracked path of a misplaced plans tree is reported."""
     _git_init(tmp_path)
-    plans_dir = tmp_path / ".plans"
-    plans_dir.mkdir()
+    plans_dir = tmp_path / "docs" / ".apothem" / "plans"
+    plans_dir.mkdir(parents=True)
     (plans_dir / "a.md").write_text("a\n", encoding="utf-8")
     (plans_dir / "b.md").write_text("b\n", encoding="utf-8")
-    nested = tmp_path / "modules" / ".plans"
+    nested = tmp_path / "modules" / ".apothem" / "plans"
     nested.mkdir(parents=True)
     (nested / "c.md").write_text("c\n", encoding="utf-8")
-    _commit_all(tmp_path, "init with three leaked .plans/")
+    _commit_all(tmp_path, "init with three misplaced plans")
     result = _MOD.check(tmp_path)
     assert result.passed is False
     assert len(result.findings) == 3
     flagged = {f.path for f in result.findings}
-    assert flagged == {".plans/a.md", ".plans/b.md", "modules/.plans/c.md"}
+    assert flagged == {
+        "docs/.apothem/plans/a.md",
+        "docs/.apothem/plans/b.md",
+        "modules/.apothem/plans/c.md",
+    }
 
 
 def test_main_cli_returns_exit_zero_on_pass(tmp_path: Path) -> None:
@@ -153,11 +141,12 @@ def test_main_cli_returns_exit_zero_on_pass(tmp_path: Path) -> None:
 
 
 def test_main_cli_returns_exit_two_on_findings(tmp_path: Path) -> None:
-    """The CLI entry point returns EXIT_FAIL (2) when .plans/ is tracked."""
+    """The CLI entry point returns EXIT_FAIL (2) when a misplaced plan is tracked."""
     _git_init(tmp_path)
-    (tmp_path / ".plans").mkdir()
-    (tmp_path / ".plans" / "x.md").write_text("x\n", encoding="utf-8")
-    _commit_all(tmp_path, "init with .plans/")
+    plans_dir = tmp_path / "sub" / ".apothem" / "plans"
+    plans_dir.mkdir(parents=True)
+    (plans_dir / "x.md").write_text("x\n", encoding="utf-8")
+    _commit_all(tmp_path, "init with a misplaced plan")
     rc = _MOD._main([str(_GREP_PATH), str(tmp_path)])
     assert rc == _MOD.EXIT_FAIL
 

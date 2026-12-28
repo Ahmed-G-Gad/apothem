@@ -23,7 +23,7 @@ allowlist and nothing else:
   does on Claude Code, where a denial wins over a grant; Gemini CLI has no deny
   list, so that server gets no entry, and the install reports it.
 * The entries come from the source's own tool grant, never from a rendered file,
-  so a re-install adds nothing and the result is stable.
+  so a second install adds nothing and the result is stable.
 
 The grants reach the converter through a context variable of their own, set by
 the Gemini CLI adapter for the length of one install pass. It is separate from the

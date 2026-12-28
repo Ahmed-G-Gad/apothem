@@ -508,10 +508,9 @@ def _gone_then_edited(profile: Path, tmp_path: Path) -> tuple[Path, Path]:
     return edited.parent, _project(tmp_path, "b")
 
 
-def test_verify_names_both_causes_of_an_unproven_folder(
+def test_verify_says_what_an_unproven_folder_is_and_how_to_replace_it(
     profile: Path, tmp_path: Path
 ) -> None:
-    """The user's own skill is one cause, an earlier release the other."""
     alpha, project = _gone_then_edited(profile, tmp_path)
     _install(profile, "grok-build", project)
     code, payload = _json(
@@ -520,8 +519,7 @@ def test_verify_names_both_causes_of_an_unproven_folder(
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
     message = " ".join(str(row["user_level"]["message"]).split())
-    assert "Either you made or edited it (your own skill)" in message
-    assert "or an earlier release wrote it without recording its files" in message
+    assert "you or another tool made or edited it" in message
     assert "To keep it, leave it where it is" in message
     assert "the harness stays not verified" in message
     assert alpha.is_dir()

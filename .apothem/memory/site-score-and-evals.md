@@ -24,8 +24,9 @@ by design: the SLSA generator must be referenced by tag.
 
 ## Paid trigger evals
 
-- The `Evals` workflow needs the variable `RUN_PAID_EVALS` and the secret `ANTHROPIC_API_KEY`. Neither was set on
-  2026-12-04. `evals/README.md` has the local route.
-- Ask the maintainer for a cost ceiling before every run. In December 2026 a case cost about $0.15.
+- The `Evals` workflow needs the variable `RUN_PAID_EVALS` and the secret `ANTHROPIC_API_KEY`. A cloud session can
+  read neither: ask the maintainer. `evals/README.md` has the local route, the cost of a run (about $23 on
+  2026-12-27) and the cases that do not always pass.
+- Ask the maintainer for a cost ceiling before every run.
 - Measure `main` first. Single runs are noisy, so repeat a failing case before you act on it. Pass `--scaffold`.
-- Shorter descriptions lost triggers. Keep phrases a user would type, and "use proactively" on subagents.
+- A shorter description loses triggers. Keep phrases a user would type, and "use proactively" on subagents.

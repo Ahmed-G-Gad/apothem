@@ -2,7 +2,7 @@
 title: "Roadmap"
 description: "Öffentliche Roadmap von Apothem – kommende Funktionen und geplante Verbesserungen."
 machineTranslated: true
-sourceHash: "e9939231cd60dd09"
+sourceHash: "899efd89dadd7166"
 ---
 
 {/* apothem:roadmap:start */}
@@ -26,7 +26,7 @@ ein gemeinsames Profil (`~/.config/apothem/profile.yaml`), das für die registri
 Adapter in Konfiguration im nativen Format des jeweiligen Harness materialisiert wird,
 gesteuert über die `apothem`-Befehlszeile (`quickstart` · `install` · `update` ·
 `uninstall` · `rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` ·
-`profile` · `doctor` · `migrate-workspace` · `routing` · `learning` ·
+`profile` · `doctor` · `adopt` · `routing` · `learning` ·
 `completion`).
 
 | Punkt | Status | Anmerkungen |
@@ -54,7 +54,6 @@ gesteuert über die `apothem`-Befehlszeile (`quickstart` · `install` · `update
 | Weitere Harness-Adapter | planned | Zusätzliche Harnesses, sobald sich ihre Konfigurationskonventionen stabilisieren und Nutzer danach fragen |
 | Erweiterungen des Profilschemas | planned | Mehr Möglichkeiten zum Überschreiben je Harness und strengere Diagnosen bei der Validierung |
 | Profilvalidierung im Konformitäts-Gate | planned | Das gemeinsame Profil als Gate-Prüfung gegen sein Schema validieren |
-| Versionierung und Migration des Profils | in-progress | Das Profil hat ein Feld `schema_version`, und Apothem lehnt ein Profil ab, das neuer ist als es selbst. Die Überführung älterer Profile kommt mit der nächsten Schemaversion |
 | `apothem update --watch` | planned | Die Harness-Konfiguration neu materialisieren, wenn sich das Profil ändert |
 
 ## Langfristig

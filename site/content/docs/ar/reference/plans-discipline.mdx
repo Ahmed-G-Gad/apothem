@@ -2,7 +2,7 @@
 title: "انضباط الخطط — ذاكرة عمل محلية للمشروع"
 description: "أين تعيش الخطط (.apothem/plans/ في المشروع)، وما يحفظه git وما يتجاهله، وما يحويه مجلد الخطة، وبياناته التمهيدية، ودورة حياته، والفحوص التي تُبقيه هناك."
 machineTranslated: true
-sourceHash: "218bb8671a5c6a09"
+sourceHash: "4ad372c548540557"
 ---
 
 تعيش الخطط في المشروع الذي تخصّه، تحت `<project-root>/.apothem/plans/`. ويمكن
@@ -28,8 +28,7 @@ sourceHash: "218bb8671a5c6a09"
 ## 2. الموقع والظهور والتسمية
 
 - **المسار.** `<project-root>/.apothem/plans/` هو المكان الوحيد: لا مجلد تهيئة مساعد برمجي
-  (مثل `~/.claude/plans/` أو `~/.codex/.plans/`)، ولا مجلد ملاحظات أو سطح مكتب أو مجلد مؤقت.
-  ويُنقَل المجلد الأقدم `<project-root>/.plans/` بالأمر `apothem migrate-workspace` (§5).
+  (مثل `~/.claude/plans/` أو `~/.apothem/plans/`)، ولا مجلد ملاحظات أو سطح مكتب أو مجلد مؤقت.
 - **وضع التخطيط في الأداة نفسها.** المسوّدة التي يكتبها وضع التخطيط في أداة لنفسه (<bdi>Claude Code</bdi> في
   `~/.claude/plans`، و<bdi>Gemini CLI</bdi> في مجلده المؤقت، و<bdi>Grok Build</bdi> في مجلدك الرئيسي) تبقى حيث تضعها
   الأداة، ولا يغيّر Apothem أي إعداد لها. وليست خطة بالمعنى المقصود في هذه الصفحة حتى تحتفظ بها:
@@ -40,8 +39,7 @@ sourceHash: "218bb8671a5c6a09"
 - **مجلد واحد لكل خطة،** `<YYYY-MM-DD>-<kebab-case-slug>/`: تاريخ بدئها بتوقيت UTC واسم
   قصير. يحوي ملفات صغيرة، لكلٍّ منها شأن واحد، يربط بعضها ببعض بمسارات نسبية، لا ملفًا ضخمًا
   واحدًا أبدًا. ويجوز لمساحة عمل كبيرة أن تجمعها بصيغة
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. وتظل الخطط ذات الاسم الأقدم المكوَّن من ملف
-  واحد (`YYYY-MM-DD--<slug>.md`) تعمل.
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`.
 - **الخطة السريعة.** ملف مدخل واحد قصير موسوم بالقيمة `kind: quick` (§3): `plan.md` من
   `/plan-spec --quick <slug>`، أو `brief.md` من `/research-spec --quick <slug>`، أو `review.md`
   من `/research-review --paper` (المجلد `<YYYY-MM-DD>-review-<paper-slug>/`). ولتنمية ملف
@@ -104,7 +102,7 @@ sourceHash: "218bb8671a5c6a09"
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -115,7 +113,7 @@ sourceHash: "218bb8671a5c6a09"
   memory/  contexts/  learning/   shared memory, context and learning data
   support/  providers/  backups/  ui-design/
                                   installed support files, provider configs,
-                                  migration backups, design records
+                                  backups, design records
   private/                        your notes that must never be committed
 ```
 
@@ -138,7 +136,7 @@ sourceHash: "218bb8671a5c6a09"
 | `open-items.md` | أي جلسة عند ختامها | البنود المتروكة مفتوحة، مع أصحابها |
 | `handoffs/<slug>.md` | جلسة تبدأ جلسة فرعية | ما تحتاج إليه الجلسة الفرعية لتبدأ |
 | `routing/signals.jsonl` | خطّاف استدعاء الأدوات | [إشارة تنفيذ](/docs/reference/hooks#execution-signals) واحدة لكل استدعاء أداة |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | نسخ من العمل السابق، مع `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | نسخ من العمل غير المنجَز، مع `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | أي صفحة توثّق كل سطح عام، والحقائق المفحوصة، وأي ثغرة |
 
 **ما يُودَع.** تُودِع المرحلة في المشروع ما تسلّمه: الشيفرة والاختبارات،
@@ -209,11 +207,11 @@ kind: quick | suite  # quick plans only; see below
 الترقية هي الطريقة الوحيدة التي يصير بها محتوى الخطة سجلًا دائمًا. فالخطة المودَعة تظل
 ملاحظة عمل، ولا تُنسَخ كاملةً أبدًا إلى مصدر المشروع نفسه أو توثيقه.
 
-## 5. نقل الخطط الأقدم
+## 5. ضمّ الخطط
 
-**من `.plans/` أو من مخازن خاصة بكل مساعد برمجي داخل المشروع:** شغِّل
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace)، مع `--dry-run` أولًا لترى
-ما سيُنقَل. ينسخ احتياطيًا ما يأخذه ولا يكتب أبدًا فوق سجل متعارض.
+**من مجلد المشروع:** ينسخ [`apothem adopt`](/docs/cli-reference/adopt) ملفات الخطط والمواصفات والملاحظات
+المتفرّقة إلى `.apothem/adopted/<YYYY-MM-DD>/`. شغِّله أولًا مع `--dry-run` لترى ما سينسخه؛ ولا يكتب أبدًا
+فوق ملف.
 
 **من مجلد الخطط الخاص بمساعد برمجي** (مثل `~/.claude/plans/`): لا يفعل هذا أي أمر. افعله
 يدويًا:

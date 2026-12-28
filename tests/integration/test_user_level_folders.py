@@ -115,7 +115,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         shutil.copy(real / source, package / source)
         anchor = InstallEntry(source, target, "sentinel_merge", "operator-owned")
         custom[name] = HarnessRules(
-            install=[*_user_entries(), anchor], exclude=_EXCLUDE, stale_sweep=[]
+            install=[*_user_entries(), anchor], exclude=_EXCLUDE
         )
     source = "harnesses/codex/templates/AGENTS.md"
     (package / source).parent.mkdir(parents=True, exist_ok=True)
@@ -124,7 +124,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         source, "${HARNESS_ROOT}/AGENTS.md", "sentinel_merge", "operator-owned"
     )
     custom["codex"] = HarnessRules(
-        install=[*_user_entries(), codex_anchor], exclude=_EXCLUDE, stale_sweep=[]
+        install=[*_user_entries(), codex_anchor], exclude=_EXCLUDE
     )
 
     original = install_driver.load_rules
@@ -391,11 +391,10 @@ def test_a_folder_that_already_matches_is_adopted(world: Path, tmp_path: Path) -
     assert _adapter("grok-build").verify(project=project) is True
 
 
-def _legacy_codex_record(path: Path) -> None:
-    """Record a pre-USER_HOME Codex install that listed *path* through ``..``."""
+def _record_codex_skill(path: Path) -> None:
+    """Record a Codex install, whose root is there, that lists *path*."""
     root = _codex_root()
     root.mkdir(parents=True, exist_ok=True)
-    legacy = root / ".." / ".agents" / "skills" / path.name
     install_ledger.append_record(
         LedgerRecord.create(
             harness="codex",
@@ -403,21 +402,21 @@ def _legacy_codex_record(path: Path) -> None:
             kind="install",
             targets=(
                 LedgerTarget(
-                    str(legacy), "native_skills", "apothem-owned", outcome="created"
+                    str(path), "native_skills", "apothem-owned", outcome="created"
                 ),
             ),
         )
     )
 
 
-def test_a_folder_a_legacy_codex_record_lists_is_replaced_with_a_backup(
+def test_a_folder_a_codex_record_lists_is_replaced_with_a_backup(
     world: Path, tmp_path: Path
 ) -> None:
     project = _project(tmp_path, "a")
     old = _skills() / "alpha" / "SKILL.md"
     old.parent.mkdir(parents=True)
     old.write_text("old codex copy\n", "utf-8")
-    _legacy_codex_record(old.parent)
+    _record_codex_skill(old.parent)
     preview = _adapter("grok-build").preview({}, project=project)
     by_path = {Path(r.path): r for r in preview.results}
     assert by_path[_skills()].outcome == "updated"
@@ -472,7 +471,7 @@ def test_a_deleted_project_does_not_vouch_for_a_folder_edited_since(
     run = _install("grok-build", _project(tmp_path, "b"))
     conflicts = [r for r in run.results if r.operation == "skill_conflict"]
     assert [Path(r.path) for r in conflicts] == [skill.parent]
-    assert "you made or edited it" in conflicts[0].message
+    assert "you or another tool made or edited it" in conflicts[0].message
     assert conflicts[0].backup_path is None
     assert _tree(skill.parent) == before
 
@@ -528,7 +527,7 @@ def test_a_deleted_project_still_vouches_for_a_folder_as_it_wrote_it(
 def test_a_deleted_root_whose_record_has_no_digests_vouches_for_nothing(
     world: Path, tmp_path: Path
 ) -> None:
-    """A record from an earlier release, with no file digests, proves nothing."""
+    """A record that lists no files of the folder proves nothing about them."""
     folder = _skills() / "alpha"
     folder.mkdir(parents=True)
     (folder / "SKILL.md").write_text("old copy\n", "utf-8")
@@ -547,7 +546,6 @@ def test_a_deleted_root_whose_record_has_no_digests_vouches_for_nothing(
     run = _install("grok-build", _project(tmp_path, "b"))
     conflicts = [r for r in run.results if r.operation == "skill_conflict"]
     assert [Path(r.path) for r in conflicts] == [folder]
-    assert "without recording its files" in conflicts[0].message
     assert (folder / "SKILL.md").read_text("utf-8") == "old copy\n"
 
 
@@ -558,7 +556,7 @@ def test_restoring_a_home_backup_never_writes_into_the_project(
     old = _skills() / "alpha" / "SKILL.md"
     old.parent.mkdir(parents=True)
     old.write_text("old codex copy\n", "utf-8")
-    _legacy_codex_record(old.parent)
+    _record_codex_skill(old.parent)
     run = _install("grok-build", project)
     replaced = next(r for r in run.results if Path(r.path) == _skills() / "alpha")
     stamp = Path(replaced.backup_path or "").relative_to(install_driver.BACKUP_ROOT)
@@ -576,7 +574,7 @@ def test_a_default_codex_install_keeps_its_backup_layout(
     old = _skills() / "alpha" / "SKILL.md"
     old.parent.mkdir(parents=True)
     old.write_text("old codex copy\n", "utf-8")
-    _legacy_codex_record(old.parent)
+    _record_codex_skill(old.parent)
     run = _install_codex()
     # run is the pass-through of finalize_install
     replaced = next(r for r in run.results if Path(r.path) == _skills() / "alpha")
@@ -584,7 +582,7 @@ def test_a_default_codex_install_keeps_its_backup_layout(
     assert key.parts[2:] == (".agents", "skills", "alpha")
 
 
-def test_a_rules_only_era_record_removes_nothing_in_the_home(
+def test_a_record_of_a_rules_file_alone_removes_nothing_in_the_home(
     world: Path, tmp_path: Path
 ) -> None:
     project = _project(tmp_path, "a")

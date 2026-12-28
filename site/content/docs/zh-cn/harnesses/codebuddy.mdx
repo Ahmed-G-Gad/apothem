@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Apothem 在项目中为 Tencent CodeBuddy 设置什么：一个规则文件、子代理、两个需复查的钩子和共享技能，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "3af8eff951366642"
+sourceHash: "605bedc51cf5e988"
 ---
 
 Tencent 的 CodeBuddy（其 IDE 自 5.1 版起名为 WorkBuddy Code）会在你的项目中得到一个规则文件、子代理和两个钩子，并在用户主目录中得到 Apothem 的技能。CodeBuddy Code（命令行工具）和 CodeBuddy IDE 读取相同的规则和子代理文件夹。此适配器已正式可用（GA）。
@@ -72,7 +72,7 @@ apothem install --harness codebuddy --project /path/to/project
 - **工具运行前没有防护检查。** CodeBuddy 没有记载 `PreToolUse` 钩子可以向模型传递文本，而 Apothem 的防护检查正是靠此工作。对写入、编辑、shell 命令和提问的检查，以及会话结束规程，在这里都不运行。
 - **钩子放在本地设置文件中，** 因为它们引用了你机器上的路径。CodeBuddy 的文档称它会自行把 `.codebuddy/settings.local.json` 添加到 `.gitignore`。确认这一点，并确认 `.apothem/` 也已列入。
 - **在 Windows 上，CodeBuddy 通过 Git Bash 运行钩子，** 而不是 cmd 或 PowerShell。如果它提示，安装 Git for Windows。
-- **更新后再次查看 `/hooks`。** 文档没有说明改动过的钩子是否需要重新复查。
+- **改动过的钩子可能需要重新复查。** 文档没有说明；`/hooks` 会显示它是否运行。
 - **CodeBuddy 的 `disableAllHooks` 设置项**会关闭所有钩子，包括你的。
 
 ## 问题与解决办法

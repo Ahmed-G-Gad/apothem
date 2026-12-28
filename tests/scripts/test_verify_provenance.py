@@ -67,7 +67,7 @@ def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
     return fake_bin, log
 
 
-def _release_dir(tmp_path: Path, *, legacy_archive_sigs: bool = True) -> Path:
+def _release_dir(tmp_path: Path, *, archive_sigs: bool = True) -> Path:
     """Lay out a release asset set shaped like the published one."""
     assets = tmp_path / "assets"
     assets.mkdir()
@@ -78,7 +78,7 @@ def _release_dir(tmp_path: Path, *, legacy_archive_sigs: bool = True) -> Path:
         (assets / name).write_bytes(name.encode())
     for name in (wheel, sdist):
         (assets / f"{name}.cosign.bundle").write_text("{}", encoding="utf-8")
-    suffix = ".sig" if legacy_archive_sigs else ".cosign.bundle"
+    suffix = ".sig" if archive_sigs else ".cosign.bundle"
     sums = "".join(
         f"{hashlib.sha256(name.encode()).hexdigest()}  {name}\n" for name in archives
     )
@@ -285,7 +285,7 @@ def test_slsa_layer_uses_the_single_provenance_and_mixed_case_source(
 
 def test_accepts_new_style_archive_bundles(tmp_path: Path) -> None:
     fake_bin, log = _fake_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     assert _run(assets, fake_bin).returncode == 0
     assert len(_calls(log, "verify-blob")) == 5
 
@@ -293,7 +293,7 @@ def test_accepts_new_style_archive_bundles(tmp_path: Path) -> None:
 def test_signed_sbom_is_verified_and_a_provenance_subject(tmp_path: Path) -> None:
     """New releases build, sign and hash the SBOM with the distributions."""
     fake_bin, log = _fake_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     (assets / "sbom.cdx.json").write_text("{}", encoding="utf-8")
     (assets / "sbom.cdx.json.cosign.bundle").write_text("{}", encoding="utf-8")
     assert _run(assets, fake_bin).returncode == 0
@@ -302,8 +302,8 @@ def test_signed_sbom_is_verified_and_a_provenance_subject(tmp_path: Path) -> Non
     assert "sbom.cdx.json" in slsa
 
 
-def test_unsigned_legacy_sbom_is_skipped(tmp_path: Path) -> None:
-    """Releases up to v1.1.0 shipped an unsigned SBOM outside the provenance."""
+def test_an_unsigned_sbom_is_skipped(tmp_path: Path) -> None:
+    """An SBOM without a signature is neither verified nor in the provenance."""
     fake_bin, log = _fake_bin(tmp_path)
     assets = _release_dir(tmp_path)
     (assets / "sbom.cdx.json").write_text("{}", encoding="utf-8")
@@ -316,7 +316,7 @@ def test_unsigned_legacy_sbom_is_skipped(tmp_path: Path) -> None:
 def test_signed_vsix_is_verified(tmp_path: Path) -> None:
     """The release signs the VS Code extension; its bundle must verify."""
     fake_bin, log = _fake_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     (assets / "apothem.vsix").write_bytes(b"vsix")
     (assets / "apothem.vsix.cosign.bundle").write_text("{}", encoding="utf-8")
     assert _run(assets, fake_bin).returncode == 0
@@ -326,7 +326,7 @@ def test_signed_vsix_is_verified(tmp_path: Path) -> None:
 def test_vsix_is_a_provenance_subject(tmp_path: Path) -> None:
     """The build job hashes dist/*, the .vsix included, into the provenance."""
     fake_bin, log = _fake_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     (assets / "apothem.vsix").write_bytes(b"vsix")
     (assets / "apothem.vsix.cosign.bundle").write_text("{}", encoding="utf-8")
     assert _run(assets, fake_bin).returncode == 0
@@ -393,7 +393,7 @@ def test_a_full_run_names_every_layer(tmp_path: Path) -> None:
 def test_a_missing_manifest_is_named_as_skipped(tmp_path: Path) -> None:
     """A partial run must not read as a verified release."""
     fake_bin, _ = _fake_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     (assets / "SHA256SUMS").unlink()
     (assets / "SHA256SUMS.cosign.bundle").unlink()
     result = _run(assets, fake_bin)
@@ -428,7 +428,7 @@ def test_a_missing_tool_is_named_as_skipped(tmp_path: Path) -> None:
 def test_require_all_fails_a_partial_check(tmp_path: Path) -> None:
     """--require-all lets a caller trust the exit status alone."""
     fake_bin, _ = _fake_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     (assets / "SHA256SUMS").unlink()
     (assets / "SHA256SUMS.cosign.bundle").unlink()
     result = _run(assets, fake_bin, "--require-all", "--tag", TAG)
@@ -740,7 +740,7 @@ def test_ps1_full_run_names_every_layer(tmp_path: Path) -> None:
 
 def test_ps1_missing_manifest_is_a_partial_check(tmp_path: Path) -> None:
     fake_bin, _ = _fake_ps_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     (assets / "SHA256SUMS").unlink()
     (assets / "SHA256SUMS.cosign.bundle").unlink()
     result = _run_ps(assets, fake_bin)
@@ -771,7 +771,7 @@ def test_ps1_missing_tool_is_a_partial_check(tmp_path: Path) -> None:
 
 def test_ps1_require_all_fails_a_partial_check(tmp_path: Path) -> None:
     fake_bin, _ = _fake_ps_bin(tmp_path)
-    assets = _release_dir(tmp_path, legacy_archive_sigs=False)
+    assets = _release_dir(tmp_path, archive_sigs=False)
     (assets / "SHA256SUMS").unlink()
     (assets / "SHA256SUMS.cosign.bundle").unlink()
     result = _run_ps(assets, fake_bin, "-RequireAll", "-Tag", TAG)

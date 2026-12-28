@@ -62,15 +62,6 @@ def test_style_name_is_not_a_built_in(style: Path) -> None:
     assert style.stem not in _BUILT_IN_STYLES
 
 
-@pytest.mark.parametrize("old", ["default.md", "concise-engineer.md"])
-def test_a_renamed_style_is_cleaned_up_on_update(old: str) -> None:
-    retired = yaml.safe_load(
-        (_PKG / "lib" / "retired-names.yaml").read_text(encoding="utf-8")
-    )
-    assert old in retired["sources"]["output-styles"]
-    assert not (_STYLES_DIR / old).exists()
-
-
 def test_schema_types_keep_coding_instructions_as_boolean() -> None:
     schema = json.loads(_SCHEMA.read_text(encoding="utf-8"))
     bad = {"name": "X", "description": "Y", "keep-coding-instructions": "yes"}

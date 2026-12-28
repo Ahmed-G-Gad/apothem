@@ -2,7 +2,7 @@
 
 Every harness adapter's ``install.py`` propagates the Apothem convention
 surface by the same recipe: load the harness's rules from the canonical
-manifest, sweep stale top-level paths from earlier install layouts, then
+manifest, remove what the last install wrote and this one does not, then
 apply each install entry in declaration order (``write_text`` entries write
 a single template with backup/merge safeguards; ``replace_tree`` entries
 refresh a directory under the manifest's exclude globs and per-directory
@@ -36,7 +36,6 @@ from .install_driver_agent_apply import apply_codex_agents as apply_codex_agents
 from .install_driver_agent_apply import apply_gemini_agents as apply_gemini_agents
 from .install_driver_agent_apply import apply_opencode_agents as apply_opencode_agents
 from .install_driver_agent_apply import apply_qwen_agents as apply_qwen_agents
-from .install_driver_apply import _COHORT_DOC_FILES as _COHORT_DOC_FILES
 from .install_driver_apply import apply_antigravity_rules as apply_antigravity_rules
 from .install_driver_apply import apply_claude_rules as apply_claude_rules
 from .install_driver_apply import apply_command_skills as apply_command_skills
@@ -52,9 +51,6 @@ from .install_driver_backup import _guarded_unlink as _guarded_unlink
 from .install_driver_backup import _install_lock_path as _install_lock_path
 from .install_driver_backup import _ledger_targets as _ledger_targets
 from .install_driver_backup import _replace_path as _replace_path
-from .install_driver_backup import _reserve_unique_backup as _reserve_unique_backup
-from .install_driver_backup import _sibling_backup_path as _sibling_backup_path
-from .install_driver_backup import _unique_path as _unique_path
 from .install_driver_backup import _write_file_atomically as _write_file_atomically
 from .install_driver_backup import backup_existing as backup_existing
 from .install_driver_backup import backup_file_to_sibling as backup_file_to_sibling
@@ -63,10 +59,6 @@ from .install_driver_backup import finalize_install as finalize_install
 from .install_driver_backup import record_install as record_install
 from .install_driver_backup import restore_backup as restore_backup
 from .install_driver_backup import write_bytes_safely as write_bytes_safely
-from .install_driver_converters import (
-    _OPENCODE_PERMISSION_MAP as _OPENCODE_PERMISSION_MAP,
-)
-from .install_driver_converters import _QWEN_TOOL_MAP as _QWEN_TOOL_MAP
 from .install_driver_converters import _agent_body as _agent_body
 from .install_driver_converters import _agent_description as _agent_description
 from .install_driver_converters import _agent_name as _agent_name
@@ -79,30 +71,22 @@ from .install_driver_converters import (
     _native_markdown_command_text as _native_markdown_command_text,
 )
 from .install_driver_converters import _opencode_agent_text as _opencode_agent_text
-from .install_driver_converters import (
-    _opencode_permission_lines as _opencode_permission_lines,
-)
 from .install_driver_converters import _qwen_agent_text as _qwen_agent_text
-from .install_driver_converters import _qwen_approval_mode as _qwen_approval_mode
 from .install_driver_converters import (
     _strip_leading_html_comment as _strip_leading_html_comment,
 )
 from .install_driver_converters import (
     _strip_markdown_frontmatter as _strip_markdown_frontmatter,
 )
-from .install_driver_converters import _toml_multiline_string as _toml_multiline_string
-from .install_driver_converters import _toml_string as _toml_string
 from .install_driver_converters import _yaml_list as _yaml_list
 from .install_driver_converters import _yaml_scalar as _yaml_scalar
 from .install_driver_datahome import _remove_data_home as _remove_data_home
 from .install_driver_evidence import _native_config_parses as _native_config_parses
-from .install_driver_jsonmerge import _APOTHEM_HOOK_MARKERS as _APOTHEM_HOOK_MARKERS
 from .install_driver_jsonmerge import (
     CONFIG_UNPARSEABLE_CODE as CONFIG_UNPARSEABLE_CODE,
 )
 from .install_driver_jsonmerge import _dedupe_json_list as _dedupe_json_list
 from .install_driver_jsonmerge import _leading_comment_block as _leading_comment_block
-from .install_driver_jsonmerge import _merge_hook_entry as _merge_hook_entry
 from .install_driver_jsonmerge import _merge_hooks as _merge_hooks
 from .install_driver_jsonmerge import _merge_json_settings as _merge_json_settings
 from .install_driver_jsonmerge import _merge_json_values as _merge_json_values
@@ -134,9 +118,6 @@ from .install_driver_merge import (
     _apply_operator_owned_file as _apply_operator_owned_file,
 )
 from .install_driver_merge import _merged_json_text as _merged_json_text
-from .install_driver_merge import (
-    _operator_owned_merge_text as _operator_owned_merge_text,
-)
 from .install_driver_merge import _operator_owned_preview as _operator_owned_preview
 from .install_driver_merge import _unified_diff as _unified_diff
 from .install_driver_merge import (
@@ -153,7 +134,6 @@ from .install_driver_merge import render_content_tokens as render_content_tokens
 from .install_driver_merge import write_text_safely as write_text_safely
 from .install_driver_ownership import _merge_native_content as _merge_native_content
 from .install_driver_pathsafety import _allowed_write_root as _allowed_write_root
-from .install_driver_pathsafety import _existing_chain as _existing_chain
 from .install_driver_pathsafety import (
     _filesystem_is_case_insensitive as _filesystem_is_case_insensitive,
 )
@@ -174,24 +154,10 @@ from .install_driver_planvalidation import (
     _validate_install_plan as _validate_install_plan,
 )
 from .install_driver_planvalidation import (
-    _validate_ownership_class as _validate_ownership_class,
-)
-from .install_driver_planvalidation import _validate_source as _validate_source
-from .install_driver_planvalidation import (
     generated_targets_for_entry as generated_targets_for_entry,
 )
 from .install_driver_planvalidation import load_rules as load_rules
 from .install_driver_planvalidation import make_ignore as make_ignore
-from .install_driver_removal import _drop_owned_top_keys as _drop_owned_top_keys
-from .install_driver_removal import (
-    _remove_apothem_hook_handlers as _remove_apothem_hook_handlers,
-)
-from .install_driver_removal import _remove_apothem_hooks as _remove_apothem_hooks
-from .install_driver_removal import (
-    _remove_apothem_list_items as _remove_apothem_list_items,
-)
-from .install_driver_removal import _remove_apothem_values as _remove_apothem_values
-from .install_driver_removal import _strip_apothem_json as _strip_apothem_json
 from .install_driver_removal import _strip_apothem_yaml as _strip_apothem_yaml
 from .install_driver_removal import (
     _surgical_remove_from_target as _surgical_remove_from_target,
@@ -207,21 +173,10 @@ from .install_driver_retention import list_backup_timestamps as list_backup_time
 from .install_driver_retention import prune_history as prune_history
 from .install_driver_reversal import capture_missing_dirs as capture_missing_dirs
 from .install_driver_reversal import rollback_install as rollback_install
-from .install_driver_shared import _protected_targets as _protected_targets
-from .install_driver_skill_emission import (
-    _installed_reference_note as _installed_reference_note,
-)
-from .install_driver_sweep import sweep_stale as sweep_stale
 from .install_driver_treeops import (
     _directory_contents_equal as _directory_contents_equal,
 )
 from .install_driver_treeops import _iter_relative_files as _iter_relative_files
-from .install_driver_treeops import (
-    _single_file_directory_matches as _single_file_directory_matches,
-)
-from .install_driver_treeops import (
-    _write_single_file_directory as _write_single_file_directory,
-)
 from .install_driver_treeops import remove_created_dirs as remove_created_dirs
 from .install_driver_treeops import replace_tree as replace_tree
 from .install_driver_types import _INSTALL_ENTRY_MODES as _INSTALL_ENTRY_MODES
@@ -310,7 +265,6 @@ __all__ = [
     "run_install",
     "run_uninstall",
     "surgically_remove_materialized_config",
-    "sweep_stale",
     "verify_install",
     "write_bytes_safely",
     "write_text_safely",

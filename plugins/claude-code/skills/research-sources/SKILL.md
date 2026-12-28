@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-sources — Systematic Source Collection
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -26,13 +26,13 @@ With no spec yet, use research with --depth light. Does not synthesize.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -77,23 +77,23 @@ Emit the blocked line, name the absent artifact, and halt. Do not invent a theor
 
 ### Phase 1 — Spec Ingest & Sub-Query Decomposition
 
-> Moved to `references/step-01-spec-ingest-sub-query-decomposition.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-spec-ingest-sub-query-decomposition.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Parallel Discovery Dispatch
 
-> Moved to `references/step-02-parallel-discovery-dispatch.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-parallel-discovery-dispatch.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Dedup, Rank, Screen
 
-> Moved to `references/step-03-dedup-rank-screen.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-dedup-rank-screen.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Per-Source Extraction with Provenance
 
-> Moved to `references/step-04-per-source-extraction-with-provenance.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-per-source-extraction-with-provenance.md`. MUST read it in full before executing this step.
 
 ### Phase 4b — Comparator / Baseline Provenance Ledger
 
-> Moved to `references/step-05-comparator-baseline-provenance-ledger.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-comparator-baseline-provenance-ledger.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Ledger Emission & Pre-Emission Gate
 
@@ -133,13 +133,13 @@ R3 (falsifiability), R5 (plan frozen before evidence), R7 (evidence strength), R
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
 ## Examples
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 

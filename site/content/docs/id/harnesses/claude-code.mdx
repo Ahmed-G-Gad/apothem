@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Yang disiapkan Apothem untuk Claude Code: plugin dengan skill dan agen pembantunya, aturan, hook, izin, dan baris status, tempat masing-masing, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "5d505be6f4300494"
+sourceHash: "7c06995f7b62cdf8"
 ---
 
 Claude Code milik Anthropic mendapat set lengkap Apothem: skill, agen pembantu, dan gaya
@@ -190,7 +190,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 Jika hook tidak bisa dimulai, crash, atau kehabisan waktu, penulisan, suntingan, atau perintah shell tetap
 berlanjut tanpa pesan. Jika tidak begitu, satu path Python yang rusak akan menghentikan semua pekerjaan Anda. Agar
 memblokir, tambahkan `"onFailure": "block"` pada entri `PreToolUse` di
-`settings.json`, dan periksa setelah setiap pembaruan bahwa baris itu masih ada.
+`settings.json`.
 [Referensi hook](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 menyebut rilis Claude Code pertama yang membacanya.
 
@@ -227,9 +227,8 @@ di bawahnya dimuat saat Claude Code membaca berkas di dalamnya dan folder itu ti
 - **Untuk mengubahnya,** atur **Project instructions** di `/config`. Pengaturan ini berlaku untuk semua
   proyek Anda: `claude-md` hanya membaca berkas `CLAUDE.md`, `claude-md-and-agents-md` membaca
   kedua jenis di mana saja.
-- **Beberapa sesi tidak pernah membacanya:** saat plugin bawaan yang membacanya nonaktif, pada
-  sebagian sesi pertama setelah peningkatan versi, dan, pada rilis awal, pada sebagian sesi di
-  Amazon Bedrock atau dengan telemetri nonaktif. Halaman memori memuat daftarnya.
+- **Beberapa sesi tidak pernah membacanya,** misalnya saat plugin bawaan yang membacanya
+  nonaktif. Halaman memori memuat daftarnya.
 
 ### MCP, browser, dan desktop
 

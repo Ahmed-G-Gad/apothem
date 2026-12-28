@@ -2,7 +2,7 @@
 title: "브랜치 보호"
 description: "Apothem의 main 브랜치 보호: 현재 설정, 필수 상태 검사, 아직 추가해야 하는 검사를 설명합니다."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main`은 GitHub의 클래식 브랜치 보호 규칙으로 보호됩니다. 저장소에는 ruleset이 없습니다. 아래 설정은 2026-12-22에 GitHub API에서 읽은 현재 설정입니다. 계획되었지만 적용되지 않은 설정은 [보류 중인 메인테이너 변경](#보류-중인-메인테이너-변경)에만 나옵니다.
@@ -37,7 +37,7 @@ GitHub은 각 설정을 [About protected branches](https://docs.github.com/en/re
 
 ## 단독 메인테이너 모델
 
-저장소의 메인테이너는 한 명이며, GitHub은 작성자가 [자신의 풀 리퀘스트를 승인](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)할 수 없게 합니다. 승인을 요구하면 메인테이너의 모든 풀 리퀘스트가 막히므로, 규칙은 0을 요구하고 `enforce_admins`를 끈 상태로 둡니다.
+저장소의 메인테이너는 한 명이며, GitHub은 작성자가 [자신의 풀 리퀘스트를 승인](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)할 수 없게 합니다. 승인을 요구하면 메인테이너의 모든 풀 리퀘스트가 막히므로, 규칙은 0을 요구하고 `enforce_admins`를 끈 상태로 둡니다.
 
 두 번째 메인테이너가 합류하면 설정은 최소 승인 하나, 최신 푸시 승인, CODEOWNERS 검토, `enforce_admins` 켜기가 됩니다. [단독 메인테이너 병합 절차](/docs/runbooks/solo-maintainer-merge)는 승인을 요구하고 관리자에게도 적용하는 규칙에만 해당합니다.
 

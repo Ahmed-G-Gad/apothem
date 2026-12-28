@@ -23,19 +23,13 @@ JSON Schema files validating the YAML frontmatter of Apothem artifact classes.
 The shared profile carries an optional top-level `schema_version` integer
 (minimum `1`). The contract is additive and forward-compatible:
 
-- **Optional, read as version 1 when absent.** A version-less profile is a
-  version 1 profile (pinned as a literal, not the engine's current version),
-  so a future v1 to v2 migration still runs on it; existing profiles need no
-  edit. Every scaffold (`profile init`, `quickstart`, a first `install`)
-  writes `schema_version` explicitly.
+- **Optional, read as version 1 when absent.** Every scaffold (`profile init`,
+  `quickstart`, a first `install`) writes `schema_version` explicitly.
 - **Current version is `1`.** The engine constant `_CURRENT_SCHEMA_VERSION` in
   [`../lib/profile.py`](../lib/profile.py) is the source of truth.
-- **Additive migration shim.** `migrate_profile` runs at the top of
-  `validate_profile`, before schema validation. It forward-migrates a profile
-  to the current version through an ordered, append-only migration chain. The
-  v1 chain is a no-op — the profile is returned unchanged.
-- **Newer-than-supported is rejected early.** A profile stamped with a
-  `schema_version` greater than the engine supports raises a
+- **Newer-than-supported is rejected early.** `check_schema_version` runs at
+  the top of `validate_profile`, before schema validation. A profile stamped
+  with a `schema_version` greater than the engine supports raises a
   `profile.version_unsupported` diagnostic — "the profile was written by a
   newer Apothem; upgrade the engine" — instead of an opaque
   `additionalProperties` error. A non-integer `schema_version` is left for the

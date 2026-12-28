@@ -2,7 +2,7 @@
 title: "Ajustes"
 description: "Qué agrega apothem install al settings.json de Claude Code, cómo se fusiona con tus propias entradas y qué elimina la desinstalación."
 machineTranslated: true
-sourceHash: "abe6cf50a05da8a8"
+sourceHash: "259c7d1b4745de13"
 ---
 
 `apothem install --harness claude-code` agrega lo siguiente a
@@ -22,8 +22,8 @@ La instalación fusiona sus entradas en tu archivo en lugar de reemplazarlo, y r
   siempre se conserva, y Claude Code aplica las denegaciones antes que los permisos.
 - **Hooks:** tus manejadores se quedan. Un manejador cuenta como de Apothem solo cuando ejecuta un script
   que Apothem instaló bajo la raíz del harness, así que uno que llama a otro `hooks/dispatch.py` es tuyo.
-- **Reinstalación o actualización:** reemplaza solo lo que Apothem agregó la última vez. Una entrada que
-  Apothem ya no incluye desaparece; una entrada que agregaste se queda.
+- **Cada instalación y actualización:** reemplaza solo lo que Apothem agregó la última vez. Una entrada que
+  no está en esta versión desaparece; una entrada que agregaste se queda.
 - **Desinstalación:** elimina solo las entradas registradas. Una regla tuya igual a una de Apothem, como
   `Bash(sudo:*)` en `deny` antes de la primera instalación, se queda. El archivo se borra solo cuando Apothem lo
   creó y no queda nada tuyo.

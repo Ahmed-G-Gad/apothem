@@ -2,7 +2,7 @@
 title: "Runbook del ciclo de publicación"
 description: "Flujo completo de publicación, desde los controles locales hasta la publicación en npm, pasando por el GitHub Release firmado."
 machineTranslated: true
-sourceHash: "448d36749f97194e"
+sourceHash: "35a7ca9821c86276"
 ---
 
 Cómo lanzar `vX.Y.Z`, desde un `main` en verde hasta una versión publicada y comprobada. Si un paso falla, ve a la [sección 6](#6-recuperación-ante-fallos).
@@ -235,17 +235,7 @@ Conoce los límites antes de elegirla:
 - Ese entorno no tiene política de ramas ni de etiquetas, así que cualquier ref que apruebes puede obtener ese token. Antes de limitarlo a etiquetas `v*.*.*`, comprueba qué despachan `release.yml` y `publish-npm.yml`.
 - Renombrar o mover el repositorio cambia el subject y rompe la credencial sin ninguna advertencia. Copia el subject nuevo desde el registro de `Azure/login`.
 
-### 2.5 Actualizar la referencia fijada de los digests de las plantillas
-
-En el siguiente cambio a `main`, define `_LATEST_RELEASE` y `_LATEST_RELEASE_DIGESTS` en `tests/unit/test_template_digests.py` con la versión publicada nueva y el digest de cada plantilla de texto plano que incluyó:
-
-```bash
-git show vX.Y.Z:<template path> | sha256sum
-```
-
-Si cambió una plantilla, agrega también su digest anterior a `earlier_digests` de la entrada del manifiesto. El job de CI `release-preflight` falla hasta que esto se haga.
-
-### 2.6 Actualizar las insignias, el sitio y la prueba rápida de los canales
+### 2.5 Actualizar las insignias, el sitio y la prueba rápida de los canales
 
 CI en el commit de publicación se ejecutó antes de que existiera la etiqueta, así que la insignia de versión publicada todavía nombra la versión anterior. Cuando npm y el Marketplace estén listos, ejecuta esto en orden. Cada uno debe tener éxito antes del siguiente: el sitio copia las insignias, y la prueba rápida instala desde el sitio y los registros.
 
@@ -261,7 +251,7 @@ curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 
 Una ejecución nueva puede tardar unos segundos en aparecer, así que comprueba que `gh run watch` siga la que acabas de iniciar. El último comando imprime JSON cuyo `message` es `vX.Y.Z`.
 
-### 2.7 Publicar los avisos de seguridad que corrige la versión
+### 2.6 Publicar los avisos de seguridad que corrige la versión
 
 Hazlo solo después de que `npm view @ahmed-g-gad/apothem version` imprima `X.Y.Z`. Enumera los borradores:
 

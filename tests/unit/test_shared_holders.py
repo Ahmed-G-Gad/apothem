@@ -133,12 +133,11 @@ def test_a_root_that_no_longer_exists_is_stale(tmp_path: Path, skill: Path) -> N
 
 
 def test_dotdot_spellings_share_a_key(tmp_path: Path, skill: Path) -> None:
-    # Codex records written before ${USER_HOME} name the folder through
-    # <root>/.codex/..; the key folds it.
-    legacy = user_home() / ".codex" / ".." / ".agents" / "skills" / "alpha"
-    _install("codex", tmp_path / ".codex", legacy)
+    # A path spelled through <root>/.codex/.. names the same folder.
+    spelled = user_home() / ".codex" / ".." / ".agents" / "skills" / "alpha"
+    _install("codex", tmp_path / ".codex", spelled)
     assert holder_index().holders_of(skill)
-    assert path_key(legacy) == path_key(skill)
+    assert path_key(spelled) == path_key(skill)
 
 
 @pytest.mark.skipif(os.name != "nt", reason="path case folds only on Windows")
@@ -160,7 +159,7 @@ def test_holder_labels_name_the_harness_and_root(tmp_path: Path, skill: Path) ->
 def _gate(root: Path) -> UserLevelGate:
     """Return the gate that decides on shared skills for a Grok Build project."""
     return UserLevelGate.build(
-        HarnessRules(install=[_SKILLS], exclude=[], stale_sweep=[]),
+        HarnessRules(install=[_SKILLS], exclude=[]),
         harness_name="grok_build",
         root=root,
         harness_root=None,
@@ -195,7 +194,7 @@ def test_the_gate_removes_the_target_of_the_last_holder(
 def test_a_record_that_lacks_the_path_removes_nothing(
     tmp_path: Path, skill: Path
 ) -> None:
-    # A record from before the folder was managed, or none at all, must never
+    # A record that does not list the folder, or none at all, must never
     # let an uninstall delete a user's same-named folder.
     rules_only = _install("grok_build", tmp_path / "a", tmp_path / "a" / ".cursor")
     removed: list[Path] = []
@@ -228,17 +227,17 @@ def test_the_index_is_empty_without_any_ledger() -> None:
     assert holder_index() == HolderIndex()
 
 
-def test_a_legacy_codex_record_is_released_through_its_dotdot_paths(
+def test_a_record_is_released_through_its_dotdot_paths(
     tmp_path: Path, skill: Path
 ) -> None:
-    # A record written before ${USER_HOME} lists Codex's skills as
-    # <root>/.codex/../.agents/skills/x; uninstalling it still finds the folder.
+    # A record that lists a skill as <root>/.codex/../.agents/skills/x still
+    # finds the folder on uninstall.
     root = user_home() / ".codex"
-    legacy = root / ".." / ".agents" / "skills" / "alpha"
-    mine = _install("codex", root, legacy)
+    spelled = root / ".." / ".agents" / "skills" / "alpha"
+    mine = _install("codex", root, spelled)
     removed: list[Path] = []
     gate = UserLevelGate.build(
-        HarnessRules(install=[_SKILLS], exclude=[], stale_sweep=[]),
+        HarnessRules(install=[_SKILLS], exclude=[]),
         harness_name="codex",
         root=root,
         harness_root=root,

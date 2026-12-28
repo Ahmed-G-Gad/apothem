@@ -4,21 +4,16 @@ Writes the canonical ``settings.json`` template and the ``rules/`` folder at
 the harness root, and writes and registers the Apothem plugin, which carries
 the agents, the skills (command prompts are rendered in as skills) and the
 output styles under the ``apothem:`` prefix, as a plugin manager install does
-(:mod:`apothem.harnesses.claude_code.plugin`). The bare copies earlier
-releases wrote to ``agents/``, ``skills/`` and ``output-styles/`` are retired;
-a top-level ``commands/`` directory is swept per the propagation manifest's
-stale-sweep list. The install is self-contained: the hook dispatcher and the
-conformity gate are materialized under the harness root's shared ``.apothem/``
-working directory (``.apothem/support/hooks/`` and ``.apothem/support/conformity/``
-with the sibling ``.apothem/support/schemas/`` fixtures)
-and invoked by absolute path from ``settings.json``; no pip-installed
-package is required. No ``src/apothem/`` mirror is produced; flat-copied
-source trees found at the harness root are swept on every install per the
-propagation manifest's stale-sweep list. The shared profile is projected into
+(:mod:`apothem.harnesses.claude_code.plugin`). The install is self-contained:
+the hook dispatcher and the conformity gate are materialized under the harness
+root's shared ``.apothem/`` working directory (``.apothem/support/hooks/`` and
+``.apothem/support/conformity/`` with the sibling ``.apothem/support/schemas/``
+fixtures) and invoked by absolute path from ``settings.json``; no pip-installed
+package is required. The shared profile is projected into
 ``~/.claude/CLAUDE.md`` as a sentinel-delimited Apothem managed block — user
 prose outside the sentinels is preserved verbatim — so the Apothem governance
-surface reaches Claude Code through that managed block, the propagated ``rules/``
-tree, and the SessionStart hook. Delegates install logic to
+surface reaches Claude Code through that managed block, the propagated
+``rules/`` tree, and the SessionStart hook. Delegates install logic to
 :mod:`apothem.harnesses.claude_code.install`.
 
 Plugin-alone capability

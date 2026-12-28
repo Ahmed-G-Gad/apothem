@@ -2,7 +2,7 @@
 title: "インストーラーの環境変数"
 description: "スクリプトインストーラー（インストール先、ソース、ハーネス、プロファイル、verify）を環境変数で制御します。"
 machineTranslated: true
-sourceHash: "2597418477f840d5"
+sourceHash: "02bc1aed5f62867f"
 ---
 
 インストールするもの、インストール先、ダウンロードの確認方法を変えるには、`install.sh` または `install.ps1` を実行する前に次の変数を設定します。[更新](/docs/install/updating#update-an-installer-setup)スクリプトと[アンインストール](/docs/install/uninstalling#remove-apothem-itself)スクリプトは、それぞれに関係する変数を読みます。
@@ -124,7 +124,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` は、これらすべてで同じ働きをします。古いリリースには、後のリリースで修正されたバグが含まれることがあります。`APOTHEM_REF` を設定していないのにこの停止が起きる場合は、インストール元のアドレスに、あなたのものと同じくらい新しいタグがありません。
+`APOTHEM_ALLOW_DOWNGRADE=1` は、これらすべてで同じ働きをします。`APOTHEM_REF` を設定していないのにこの停止が起きる場合は、インストール元のアドレスに、あなたのものと同じくらい新しいタグがありません。
 
 `main` のような ref、`APOTHEM_SOURCE` のツリー、単純な `MAJOR.MINOR.PATCH` 形式のバージョンがないインストール先フォルダーは、比較しません。[`apothem rollback`](/docs/cli-reference/rollback) は別の機能です。1 つのハーネスのファイルをバックアップから復元し、リリースは変更しません。
 

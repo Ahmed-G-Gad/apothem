@@ -14,7 +14,6 @@ import json
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 
@@ -667,13 +666,11 @@ def test_cleaning_a_moved_workspace_keeps_the_operators_text(
 
 @pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["lf", "crlf"])
 @pytest.mark.parametrize("note", ["", "\nMy own note.\n"], ids=["alone", "with-text"])
-@pytest.mark.parametrize("recorded", [True, False], ids=["recorded", "from-2.0.0"])
 def test_a_rollback_puts_the_block_back_in_the_workspace_an_update_left(
     adapter: OpenClawAdapter,
     home: Path,
     monkeypatch: pytest.MonkeyPatch,
     note: str,
-    recorded: bool,
     newline: str,
 ) -> None:
     monkeypatch.setattr(install_driver, "BACKUP_ROOT", home.parent / "backups")
@@ -691,8 +688,6 @@ def test_a_rollback_puts_the_block_back_in_the_workspace_an_update_left(
     harness_root = _config_path(home).parent
     record = install_ledger.current_install_record("open_claw", root=harness_root)
     assert record is not None
-    if not recorded:
-        record = replace(record, removed=None)
 
     install_driver.rollback_install(
         record, harness_name="open_claw", harness_root=harness_root
@@ -1480,7 +1475,7 @@ def test_a_relative_workspace_variable_is_not_expanded(home: Path) -> None:
     assert any("not an absolute path" in note for note in notes)
 
 
-def test_a_retired_rules_file_is_not_listed_in_the_new_record(
+def test_a_rules_file_the_config_moved_away_from_leaves_the_record(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
     old = _workspace(home / "ws-a")
@@ -1496,36 +1491,6 @@ def test_a_retired_rules_file_is_not_listed_in_the_new_record(
     listed = {Path(target.path) for target in record.targets}
     assert old / RULES_FILE_RELATIVE not in listed
     assert new / RULES_FILE_RELATIVE in listed
-
-
-def test_an_install_recorded_without_digests_still_uninstalls_cleanly(
-    adapter: OpenClawAdapter, home: Path
-) -> None:
-    # A record from before digests (#220): the rules file and openclaw.json are
-    # removed surgically, not through the byte-for-byte digest check, so the
-    # uninstall finishes instead of keeping them as unproven.
-    workspace = _workspace(home / ".openclaw" / "workspace")
-    _write_config(home, {"gateway": {"port": 1}})
-    adapter.install({})
-    ledger = install_ledger.ledger_path("open_claw")
-    records = [
-        json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()
-    ]
-    for record in records:
-        for target in record.get("targets", []):
-            target.pop("digest", None)
-            target.pop("files", None)
-    ledger.write_text(
-        "".join(json.dumps(record) + "\n" for record in records), encoding="utf-8"
-    )
-
-    run = adapter.uninstall()
-
-    assert not [r for r in run.results if r.detail.get("kept_reason")]
-    assert not (workspace / "apothem").exists()
-    assert (workspace / "AGENTS.md").read_text(encoding="utf-8") == _AGENT_OWN
-    assert _config(home) == {"gateway": {"port": 1}}
-    assert install_ledger.read_records("open_claw")[-1].kind == "uninstall"
 
 
 # Follow-up to the #228 merge review
@@ -2129,7 +2094,7 @@ def _update_json() -> tuple[int, dict[str, object]]:
     return result.exit_code, envelope
 
 
-def test_an_update_that_retires_a_file_says_verify_fails_until_the_marker_goes(
+def test_an_update_that_moves_the_file_says_verify_fails_until_the_marker_goes(
     adapter: OpenClawAdapter, home: Path
 ) -> None:
     """The reason is the update's own, not the one an uninstall gives.

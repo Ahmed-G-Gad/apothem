@@ -2,7 +2,7 @@
 title: "update"
 description: "Referencia de la CLI para el comando apothem update."
 machineTranslated: true
-sourceHash: "6dfb146566b0cfc9"
+sourceHash: "79457ed3bef533c4"
 ---
 
 Vuelve a escribir la configuración de un harness a partir de tu perfil actual.
@@ -29,13 +29,13 @@ tu carpeta personal y da forma a su JSON como lo hace
   soporte como `hooks/lib/`, se reemplaza entera cuando algo en ella es distinto.
   Un archivo que hayas agregado dentro de ella, o un archivo de Apothem que hayas
   editado ahí, queda entonces solo en la copia de seguridad bajo
-  `~/.apothem/backups/`. Saca esos archivos antes de actualizar.
+  `~/.apothem/backups/`.
 - **Tus archivos junto a los de Apothem.** Tus archivos y carpetas que estén
   directamente en una carpeta donde Apothem escribe, como
   `.apothem/support/hooks/mine.py`, no se tocan.
-- **Archivos que esta versión ya no tiene.** La actualización hace una copia de
-  seguridad y elimina un comando, skill, subagente, regla o archivo de soporte que
-  escribió una versión anterior, si el registro de instalación muestra que Apothem lo
+- **Archivos que no están en esta versión.** La actualización hace una copia de
+  seguridad y elimina un comando, skill, subagente, regla o archivo de soporte que esta versión
+  no tiene, si el registro de instalación muestra que Apothem lo
   escribió y no ha cambiado. `rollback` lo vuelve a poner. Ni `--dry-run` ni
   [`diff`](/docs/cli-reference/diff) lo listan. Una copia que hayas cambiado se queda
   con una advertencia: elimínala a mano si ya no la quieres. En una carpeta personal

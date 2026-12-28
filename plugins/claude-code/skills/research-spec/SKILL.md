@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-spec — Frame the Research Question
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -30,13 +30,13 @@ Read the question or notes in full. Triple-extract the implicit **claim**, **sco
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -74,7 +74,7 @@ Emit the blocked line, name the absent ideation artifact, and halt. Do not inven
 
 ## Mode: `--quick` (Lightweight Research Brief)
 
-> Moved to `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
+> Full text in `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
 
 ---
 
@@ -90,11 +90,11 @@ Emit the blocked line, name the absent ideation artifact, and halt. Do not inven
 
 ### Phase 1 — Discovery & Extraction
 
-> Moved to `references/step-01-discovery-extraction.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-discovery-extraction.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Aims Hierarchy, Question Framing & Hypothesis Crystallization (R3 Falsifiability, R10)
 
-> Moved to `references/step-02-aims-hierarchy-question-framing.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-aims-hierarchy-question-framing.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Scope & Criteria Drawing
 
@@ -102,11 +102,11 @@ Draw the scope with **explicit inclusion criteria** (what the study covers) and 
 
 ### Phase 4 — Success Metrics & Glossary
 
-> Moved to `references/step-04-success-metrics-glossary.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-success-metrics-glossary.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Question-Resolution Sweep & Emission
 
-> Moved to `references/step-05-question-resolution-sweep-emission.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-question-resolution-sweep-emission.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -142,13 +142,13 @@ Draw the scope with **explicit inclusion criteria** (what the study covers) and 
 
 ## Example — Default framing run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

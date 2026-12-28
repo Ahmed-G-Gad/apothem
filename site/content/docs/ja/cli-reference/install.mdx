@@ -2,7 +2,7 @@
 title: "install"
 description: "apothem install コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "6882b035ede1db7b"
+sourceHash: "0775b26dfc8a14b3"
 ---
 
 プロファイルから、1 つのツール向け、またはマシンで見つかったすべてのツール向けに、Apothem の設定を書き込みます。変更後に書き直すには、[`update`](/docs/cli-reference/update) を使います。
@@ -129,7 +129,7 @@ Apothem は、自分のものだと示せないスキルフォルダーを置き
 
 ## 機能に関する注記
 
-インストールは 2 種類の行を出力します。`Warning:` は直すべきことを示します。`Note:` は助言で、書き込む内容は変わりません。JSON 出力では両方とも `warnings` に入り、助言には `"outcome": "advisory"` が付きます。その 1 つは、git が追跡していない未完了のプラン、仕様書、メモのファイルがプロジェクトフォルダーにある場合に、[`migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) を示す注記です。
+インストールは 2 種類の行を出力します。`Warning:` は直すべきことを示します。`Note:` は助言で、書き込む内容は変わりません。JSON 出力では両方とも `warnings` に入り、助言には `"outcome": "advisory"` が付きます。その 1 つは、git が追跡していない未完了のプラン、仕様書、メモのファイルがプロジェクトフォルダーにある場合に、[`adopt --dry-run`](/docs/cli-reference/adopt) を示す注記です。
 
 ### 変更せずに残されるファイル
 

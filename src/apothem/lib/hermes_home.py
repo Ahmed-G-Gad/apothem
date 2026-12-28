@@ -117,21 +117,3 @@ def hermes_home_source() -> str:
     if _configured():
         return f"set by {HERMES_HOME_ENV}"
     return f"the Hermes default; {HERMES_HOME_ENV} is not set"
-
-
-def unread_hermes_home(home: Path) -> Path | None:
-    """Return ``<home>/.hermes`` where Hermes never reads it, else ``None``.
-
-    That is on native Windows with ``HERMES_HOME`` unset: Hermes reads only
-    ``%LOCALAPPDATA%\\hermes`` there. With the variable set, or on another
-    platform, the folder can be a home the user chose, so it is not returned.
-
-    Args:
-        home: The user's home folder.
-
-    Returns:
-        The folder's path, whether or not it exists, or None.
-    """
-    if sys.platform != "win32" or _configured():
-        return None
-    return home / ".hermes"

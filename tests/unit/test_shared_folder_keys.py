@@ -39,6 +39,7 @@ from apothem.harnesses._shared import (
 )
 from apothem.harnesses._shared.install_driver_shared import holder_index, path_key
 from apothem.lib import home_write_guard, install_ledger
+from apothem.lib.harness_materializer import APOTHEM_BLOCK_BEGIN, APOTHEM_BLOCK_END
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.lib.propagation import user_home
 
@@ -382,47 +383,34 @@ def test_an_uninstall_removes_what_only_the_other_spelling_lists(
     assert _ended("codex", real / ".codex", linked / ".codex")
 
 
+#: A whole marker pair that is not Apothem's block.
+_OTHER_BLOCK = f"{APOTHEM_BLOCK_BEGIN}\nmine\n{APOTHEM_BLOCK_END}\n".encode()
+
+
 def test_closing_an_unfinished_uninstall_ends_the_other_spelling_too(
     homes: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # An uninstall under the link stops unfinished on a file only the record
-    # under the real spelling lists (an earlier release recorded it without
-    # digests), so it ends neither record, and that file still counts as the
-    # install. Once the file is gone, the check that closes the unfinished
-    # uninstall ends the record under the real spelling too, so no record is
-    # left holding the shared folders.
+    # An uninstall under the link stops unfinished on an instruction file that
+    # holds two whole blocks, so it ends neither record, and that file still
+    # counts as the install. Once the file is gone, the check that closes the
+    # unfinished uninstall ends the record under the real spelling too, so no
+    # record is left holding the shared folders.
     real, linked = homes
     _install_codex_under_both_spellings(real, linked, monkeypatch)
-    extra = real / ".agents" / "skills" / "zz-probe"
-    extra.mkdir()
-    (extra / "SKILL.md").write_bytes(b"# probe\n")
-    current = install_ledger.current_install_record("codex", root=real / ".codex")
-    assert current is not None
-    probe = LedgerTarget(
-        path=str(extra),
-        mode="native_skills",
-        ownership_class="apothem-owned",
-        outcome="created",
-    )
-    install_ledger.append_record(
-        LedgerRecord.create(
-            harness="codex",
-            root=real / ".codex",
-            kind="install",
-            targets=(*current.targets, probe),
-        )
-    )
+    anchor = real / ".codex" / "AGENTS.md"
+    with anchor.open("ab") as stream:
+        stream.write(b"\n" + _OTHER_BLOCK)
     _spell_home(monkeypatch, linked)
     result = CliRunner().invoke(main, ["uninstall", "--harness", "codex", "--yes"])
     assert result.exit_code == 2, result.output
     unfinished = install_ledger.unfinished_uninstall("codex", root=linked / ".codex")
     assert unfinished is not None, result.output
     assert install_ledger.current_install_record("codex", root=real / ".codex")
-    assert extra.exists()
+    assert anchor.exists()
     assert install_driver.detect_install("codex", harness_root=linked / ".codex")
     assert not _ended("codex", real / ".codex")
 
-    shutil.rmtree(extra)
+    anchor.unlink()
 
     assert not install_driver.detect_install("codex", harness_root=linked / ".codex")
     assert _ended("codex", real / ".codex", linked / ".codex")
@@ -897,19 +885,19 @@ def test_a_case_sensitive_folder_keeps_two_cases_apart(tmp_path: Path) -> None:
     assert not install_driver_keys.same_folder(folder / "Proj", folder / "proj")
 
 
-def test_a_legacy_codex_record_still_folds_when_codex_is_a_link(
+def test_a_dotdot_spelling_still_folds_when_the_folder_is_a_link(
     tmp_path: Path,
 ) -> None:
-    # Records written before ${USER_HOME} spell the skills through ~/.codex/..;
-    # the spelling is folded before any link is followed, so a linked ~/.codex
-    # does not move the key to the folder beside where the link leads.
+    # A path spelled through ~/.codex/.. is folded before any link is followed,
+    # so a linked ~/.codex does not move the key to the folder beside where the
+    # link leads.
     home = user_home()
     _link(home / ".codex", tmp_path / "elsewhere" / "deep" / "codex")
     skill = home / ".agents" / "skills" / "alpha"
-    legacy = f"{home / '.codex'}{os.sep}..{os.sep}.agents{os.sep}skills{os.sep}alpha"
-    _record("codex", home / ".codex", legacy)
+    spelled = f"{home / '.codex'}{os.sep}..{os.sep}.agents{os.sep}skills{os.sep}alpha"
+    _record("codex", home / ".codex", spelled)
 
-    assert path_key(legacy) == path_key(skill)
+    assert path_key(spelled) == path_key(skill)
     assert [h.harness for h in holder_index().holders_of(skill)] == ["codex"]
 
 

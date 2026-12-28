@@ -52,7 +52,7 @@ Operational bodies live at the (Companion Sub-Rule Anchor) sibling rule, demand-
 | `adopted/<YYYY-MM-DD>/` | Work adopted mid-task (below), with its `REPORT.md`. |
 | `memory/`, `contexts/`, `learning/` | The shared data stores. |
 | `private/` | Notes and files that must never be committed (below). |
-| `support/`, `providers/`, `backups/`, `ui-design/` | Installed support files, provider configs, migration backups, design records. |
+| `support/`, `providers/`, `backups/`, `ui-design/` | Installed support files, provider configs, backups, design records. |
 
 Apothem's own repository also generates `.audit/` (the scan results of `src/apothem/audit/`, gitignored and rebuilt on demand). It is build output of this repository, not a workspace folder.
 
@@ -100,7 +100,7 @@ Apothem's own repository also generates `.audit/` (the scan results of `src/apot
 
 **Open items.** `open-items.md` is a Markdown list, one open item per line: `- [ ] <item> — owner: <who> — since: <YYYY-MM-DD>`. An item stays until it is done, then its line is checked (`- [x]`) or removed; a session reads the file at start and after compaction and appends what it leaves open at close (`rules/session-closure.md`). An item that needs the user's decision says so in its text.
 
-**Adopting work in flight.** When Apothem joins a task already in progress, its loose plan, spec and notes files and the harness memories kept for the project are brought under `adopted/<YYYY-MM-DD>/` with `apothem migrate-workspace --adopt` (dry run first with `--dry-run`); sources are copied, and removed only after the user confirms. The next plan or goal starts from the adopted files and keeps new state in the folders above.
+**Adopting work in flight.** When Apothem joins a task already in progress, its loose plan, spec and notes files and the harness memories kept for the project are brought under `adopted/<YYYY-MM-DD>/` with `apothem adopt` (dry run first with `--dry-run`); sources are copied, and removed only after the user confirms. The next plan or goal starts from the adopted files and keeps new state in the folders above.
 
 ## Disclosure surface
 

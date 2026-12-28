@@ -10,7 +10,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -42,13 +42,13 @@ The orchestration method lives in `rules/agent-orchestration.md` §5 and `rules/
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -80,7 +80,7 @@ The workflow is granted to identify any defect a hand-off's verification reveals
 
 1. **Frame** — Read `<project-root>/.apothem/signals.md` when it exists and offer each open signal as new intent (`rules/stage-files.md` §1); a run the user has opted into taking signals takes up the oldest open one itself (`rules/agent-orchestration-patterns.md` §7.5.1). When `<project-root>/.apothem/adopted/` exists, read the `REPORT.md` in its newest dated folder and start from the files it lists: work already under way is input, not something to plan again. Read the mission, extract intent, settle entry-point and scope ambiguity from the files, then by asking when it stays open, state the planning outcome, and record the beyond-mission grant's scope. When the `orchestration.interactive_planning` setting is on (the default), interview the user before decomposing a large plan and let `/plan-spec` run its brief interview; when it is off, frame from the mission text alone and record each assumption in the concept brief for the user to review. Raw mission, brief or notes → entry at `plan-spec`; existing suite → resume stage from manifests / PROGRESS.md / `--from`. **Resume check:** on an existing suite, compare PROGRESS.md, the Handoff Manifest and the run trace (`<project-root>/.apothem/traces/<suite-folder-name>.jsonl`) with what is on disk; a stage whose output is missing, half-written or older than its input is re-run from its start, and the mismatch is reported before dispatch.
 2. **Decompose the pipeline** — Map the mission onto the stage chain `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance) → /plan-doc → /plan-verify (closing)`. Each stage is a workflow work-item whose return contract is its Handoff Manifest. Mark `plan-design` conditional on the architecture-bearing flag carried in the generation / review hand-off. `plan-verify` runs three times: in readiness mode before `plan-execute`, in conformance mode after each executed phase, and in closing mode after `plan-doc`. `plan-doc` runs once the conformance verdict reads `CONFORMS`; the closing check is the final gate.
-3. **Dispatch stages (opt-in gated)** Moved to `references/step-03-dispatch-stages-opt-in-gated.md`. MUST read it in full before executing this step.
+3. **Dispatch stages (opt-in gated)** Full text in `references/step-03-dispatch-stages-opt-in-gated.md`. MUST read it in full before executing this step.
 4. **Verify each hand-off (refute-by-default)** — Before a downstream stage consumes an upstream manifest, run a panel of refute-by-default critics, sized by the `review.verify_panel` setting (`--verify-panel` overrides it for one run), over the hand-off across distinct lenses (spec-fidelity, internal consistency, gate-attestation presence, cross-stage non-contradiction). The hand-off survives only on a non-refute majority. A failed Sequence Gate or a refuted hand-off halts and surfaces — never silently proceeds.
 5. **Remediate** — Apply surviving findings at their root (re-invoke the owning stage to fix; never patch the manifest). Each stage gets at most the `review.round_cap` setting's remediation rounds (`--max-rounds` overrides it for one run); a hand-off still refuted at the cap halts the run as BLOCKED with the residual findings and their owning stages, per `rules/planning-techniques.md` §1. Remediate disclosed beyond-mission defects. Integrate in the main loop.
 6. **Synthesize & self-check** — When the closing check after `plan-doc` reads `CONFORMS` in `{suite}/_outputs/verify/closing.md` (or the run halts at the `plan-execute` hand-off), synthesize the run in a single pass, release raw stage output, run the workflow's fifteen-bar gate over the result surface, record the attestation, and emit the single recommended next move.
@@ -112,7 +112,7 @@ The workflow is granted to identify any defect a hand-off's verification reveals
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

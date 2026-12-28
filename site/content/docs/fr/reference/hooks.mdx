@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Ce que font les hooks d'Apothem au début d'une session, avant et après les appels d'outils et à la fin d'une session, sur quel harnais, comment les régler ou les faire taire, et ce qui peut mal se passer."
 machineTranslated: true
-sourceHash: "e10df75eead2b3c4"
+sourceHash: "b18fa1d4c74df0a5"
 ---
 
 Les hooks s'exécutent quand l'assistant démarre une session, appelle un outil ou s'arrête. Ceux d'Apothem
@@ -240,13 +240,12 @@ Une ligne demande un nettoyage de la mémoire quand un index de mémoire, celui 
 dépasse `memory.index_max_lines` lignes, une fois par taille, ou après `memory.consolidate_after_sessions` nouvelles sessions. L'assistant demande avant de
 changer la moindre mémoire.
 
-### Travail antérieur à Apothem
+### Travail inachevé dans le projet
 
-Quand un projet contient un ancien dossier `.plans/`, ou, tant que rien n'a été adopté dans
-`.apothem/adopted/`, des fichiers de plan, de spécification ou de notes à sa racine ou une mémoire que Claude Code,
-Gemini CLI ou Qwen Code garde pour lui, une ligne suggère
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
-Le hook ne déplace rien. La ligne s'affiche une fois par projet, et de nouveau seulement quand ce qu'elle nomme change.
+Tant que `.apothem/adopted/` est vide, une ligne suggère [`apothem adopt --dry-run`](/docs/cli-reference/adopt)
+quand un projet contient des fichiers de plan, de spécification ou de notes à sa racine, ou une mémoire que
+Claude Code, Gemini CLI ou Qwen Code garde pour lui. Le hook ne copie rien. La ligne s'affiche une fois par
+projet, et de nouveau seulement quand ce qu'elle nomme change.
 
 ### Dérive d'une base de connaissances
 

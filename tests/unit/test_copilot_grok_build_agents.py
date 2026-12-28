@@ -514,7 +514,6 @@ def test_the_registry_rows_pair_each_mode_with_its_renderer(
     assert row.renderer is render
     assert row.target_extension == extension
     assert row.exclude == frozenset()
-    assert row.remove_stale_markdown is False
     source = Path("agents/code-reviewer.md")
     expected = "code-reviewer.agent.md" if extension else "code-reviewer.md"
     assert row.target_name(source) == expected

@@ -1,0 +1,132 @@
+---
+title: "adopt"
+description: "Referensi CLI untuk perintah apothem adopt."
+machineTranslated: true
+sourceHash: "f716cd35d357475a"
+---
+
+Menyalin pekerjaan yang belum selesai ke folder `.apothem/` proyek, agar sesi berikutnya
+menemukannya di satu tempat.
+
+## Sinopsis
+
+```
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
+```
+
+Perintah ini bekerja di folder `--project`, atau folder saat ini.
+
+## Yang disalin
+
+- **Berkas kerja lepas** yang berada langsung di folder proyek, berdasarkan nama: `plan.md`, `plans.md`,
+  `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
+  `notes.md`, `todo.md`, `progress.md`, `handoff.md`, `open-items.md`, nama yang berakhiran
+  `-plan.md`, `-spec.md`, atau `-notes.md` (atau dengan `_` sebagai pengganti `-`), dan nama yang berakhiran
+  `.plan.md`. Kapitalisasi tidak berpengaruh. `--pattern` menggantikan daftar ini. Berkas yang dilacak git
+  tidak pernah diadopsi; ketika git tidak dapat mencantumkan apa yang dilacaknya, tidak ada berkas proyek yang diadopsi.
+- **Memori yang disimpan harness untuk proyek ini** di folder pribadi.
+  [Folder memori](/docs/reference/directory-tree#memory-folders) mencantumkan harness dan path-nya.
+
+Selama belum ada yang diadopsi, `apothem install` menyebut simulasi itu ketika menemukan berkas seperti ini. Di tempat
+hook berjalan, awal sesi juga menyebutnya, termasuk untuk memori.
+
+Tautan tidak diikuti, dan berkas bernama `.env*`, `*.pem`, `*.key`, atau `id_*` tidak pernah
+diadopsi, apa pun polanya. Sebuah catatan menyebut masing-masing yang ditinggalkan.
+
+**Ke mana salinan ditaruh.** `.apothem/adopted/<YYYY-MM-DD>/`: berkas di bawah `files/`, memori di bawah
+`memories/<harness>/`, dan `REPORT.md` yang mencantumkan setiap sumber beserta salinannya.
+
+**Berkas asli Anda tetap ada.** Dengan `--move`, setiap berkas proyek yang diadopsi dibuang setelah semua salinan
+dibuat, laporan ditulis, dan salinannya memiliki isi yang sama. Ia bertanya lebih dulu kecuali Anda
+menambahkan `--yes`; dengan `--json`, ia menolak tanpa `--yes`. Memori tidak pernah dibuang, karena
+harness masih membacanya.
+
+**Git harus mengabaikan `.apothem/adopted/`.** Memori bersifat pribadi, sehingga di repositori git tidak ada yang
+disalin sampai `.gitignore` folder proyek mencakupnya.
+[Blok lengkapnya](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+mencakupnya, dan memungkinkan rencana di-commit. Dua baris ini juga mencakupnya, dan menjaga semuanya di luar git:
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+Ia juga tidak menyalin apa pun ketika `.apothem/`, `adopted/`, atau folder bertanggal adalah tautan.
+
+**Menjalankannya lagi aman.** Berkas yang sudah diadopsi dengan isi yang sama dilewati. Berkas
+yang berubah sejak hari sebelumnya disalin ke folder hari yang baru; berkas yang berubah pada hari yang sama
+dicantumkan sebagai konflik dan dibiarkan apa adanya. Berkas yang tidak dapat disalin atau dibuang dicantumkan
+di bawah `failed`, dan sisanya tetap diproses.
+
+## Opsi
+
+| Opsi | Deskripsi |
+|---|---|
+| `--project PATH` | Folder tempat bekerja (bawaan: folder saat ini). |
+| `--dry-run` | Laporkan apa yang akan terjadi; jangan tulis apa pun. |
+| `--move` | Buang setiap berkas proyek yang diadopsi setelah salinannya diperiksa. |
+| `--yes` | Dengan `--move`: buang tanpa bertanya. |
+| `--pattern GLOB` | Pola nama berkas yang dipakai sebagai pengganti daftar bawaan; dapat diulang. |
+| `--quiet`, `-q` | Cetak hanya kesalahan. |
+| `--verbose`, `-v` | Diterima demi konsistensi; tidak mencetak tambahan apa pun. |
+| `--format plain\|json` | Format keluaran (bawaan: `plain`). |
+| `--json` | Singkatan untuk `--format json`. |
+| `--no-color` | Nonaktifkan kode warna ANSI dalam keluaran. |
+| `-h`, `--help` | Tampilkan bantuan lalu keluar. |
+
+## Keluaran JSON
+
+```json
+{
+  "schema_version": 1,
+  "command": "adopt",
+  "status": "success",
+  "base": "/home/example/project",
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
+  "conflicts": [],
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
+}
+```
+
+- Setiap entri dalam `adopted`, `skipped`, dan `conflicts` memiliki `kind`, `origin`, `source`, dan
+  `target`. `moved` mendaftar sumber yang dibuang; setiap entri dalam `failed` memiliki `path` dan `reason`.
+- `report` bernilai `null` ketika tidak ada laporan yang ditulis. `status` bernilai `partial` ketika ada
+  berkas yang gagal.
+- `--dry-run` memberikan `base`, `"dry_run": true`, `notes`, dan daftar `adoptable` dengan kunci entri
+  yang sama dan, dengan `--move`, path `would_remove`.
+
+## Contoh
+
+```bash
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
+```
+
+## Kode keluar
+
+| Kode | Arti |
+|---|---|
+| 0 | Selesai, atau tidak ada yang perlu diadopsi. |
+| 1 | Kesalahan yang dapat diperkirakan: folder proyek yang buruk, atau adopsi yang gagal atau ditolak. |
+| 2 | Sebagian berkas tidak dapat disalin atau dibuang; sisanya diadopsi. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, nilai opsi hilang atau tidak valid, atau `--yes` tanpa `--move`. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
+
+## Lihat juga
+
+- [apothem status](/docs/cli-reference/status): keadaan instalasi dan penyimpangan (drift)
+- [Disiplin rencana](/docs/reference/plans-discipline): apa yang masuk ke `.apothem/`

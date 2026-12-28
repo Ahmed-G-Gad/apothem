@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem が Claude Code 向けに設定するもの: スキルとサブエージェントを含むプラグイン、ルール、フック、権限、ステータスライン、それぞれの置き場所と起こりうる問題。"
 machineTranslated: true
-sourceHash: "5d505be6f4300494"
+sourceHash: "7c06995f7b62cdf8"
 ---
 
 Anthropic の Claude Code には、Apothem の全セットが入ります。スキル、サブエージェント、出力スタイルはプラグインとして、加えてルール、フック、権限、そしてあなたの `CLAUDE.md` 内のブロックです。このアダプターは一般提供（GA）です。
@@ -117,7 +117,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 
 ### ガードを実行できない場合
 
-フックが起動できない、クラッシュする、またはタイムアウトした場合、書き込み、編集、シェルコマンドはメッセージなしでそのまま実行されます。そうしないと、Python のパスが 1 つ壊れただけで作業がすべて止まってしまうためです。代わりにブロックするには、`settings.json` の `PreToolUse` エントリーに `"onFailure": "block"` を追加し、更新のたびに残っていることを確認してください。この指定を読み取る最初の Claude Code リリースは[フックのリファレンス](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)に記載されています。
+フックが起動できない、クラッシュする、またはタイムアウトした場合、書き込み、編集、シェルコマンドはメッセージなしでそのまま実行されます。そうしないと、Python のパスが 1 つ壊れただけで作業がすべて止まってしまうためです。代わりにブロックするには、`settings.json` の `PreToolUse` エントリーに `"onFailure": "block"` を追加してください。この指定を読み取る最初の Claude Code リリースは[フックのリファレンス](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)に記載されています。
 
 ### クラウドセッション
 
@@ -133,7 +133,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 
 - **2 つの Apothem ブロックが読み込まれることがあります。** `~/.claude/CLAUDE.md` のものと、[Kimi Code](/docs/harnesses/kimi-code) のインストールがプロジェクトの `AGENTS.md` に書き込むものです。
 - **変更するには**、`/config` の **Project instructions** を設定してください。すべてのプロジェクトに適用されます。`claude-md` は `CLAUDE.md` ファイルだけを読み、`claude-md-and-agents-md` はどこでも両方の種類を読みます。
-- **読み込まれないセッションもあります。** このファイルを読む組み込みプラグインが無効な場合、アップグレード直後の一部のセッション、そして初期のリリースでは、Amazon Bedrock 上やテレメトリを無効にした一部のセッションです。一覧は memory のページにあります。
+- **読み込まれないセッションもあります。** たとえば、このファイルを読む組み込みプラグインが無効な場合です。一覧は memory のページにあります。
 
 ### MCP、ブラウザー、デスクトップ
 

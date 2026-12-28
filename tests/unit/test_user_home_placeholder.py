@@ -252,7 +252,6 @@ def test_plan_validation_fails_on_a_residual_placeholder(tmp_path: Path) -> None
             InstallEntry("rules/", "${HARNESS_ROOT}/rules/", "merge_tree_entries")
         ],
         exclude=[],
-        stale_sweep=[],
     )
     errors = _validate_install_plan(
         rules, root=tmp_path, harness_root=None, project_root=tmp_path

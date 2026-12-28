@@ -1,9 +1,7 @@
 """Shared building blocks for per-harness materializers.
 
-These helpers cover profile-to-Markdown field extraction and the legacy
-managed-YAML body shape retained for compatibility tests. Current harness
-materializers that target strict vendor schemas should emit only documented
-keys instead of using the generic managed body.
+These helpers read the profile's fields for a Markdown body, and write, find
+and remove the managed block Apothem keeps in a file that is the user's.
 """
 
 from __future__ import annotations
@@ -62,7 +60,7 @@ def wrap_managed_block(body: str) -> str:
 
     The wrapped form is the unit Apothem writes into an operator-owned
     Markdown anchor. The body is stripped of surrounding blank lines so the
-    block is byte-stable across re-installs (idempotency depends on the
+    block is byte-stable across installs (idempotency depends on the
     wrapped form being identical for identical bodies). Sentinels inside the
     body are neutralized first, so profile text cannot split the block. A code
     fence the body leaves open (a profile rule that opens one and never closes
@@ -1084,11 +1082,10 @@ def _marker_lines(text: str) -> list[_Marker]:
       the lines between, read as Markdown, leave that END marker in code and
       another BEGIN/END pair follows, no block is certain (rule 3, see
       :func:`uncertain_pairs`). With no pair after them, they are a whole
-      block even when the END marker reads as code: that is how a block an
-      earlier release wrote reads when a profile rule left a fence open in it
-      (:func:`wrap_managed_block` closes it), and it is also how a BEGIN
-      marker that lost its END marker reads above an END marker quoted in code
-      further down, which then closes it.
+      block even when the END marker reads as code. A block whose text lost
+      the line that closes a fence reads so (:func:`wrap_managed_block` writes
+      that line), and so does a BEGIN marker that lost its END marker above an
+      END marker quoted in code further down, which then closes it.
     - Every other line is read in turn, a BEGIN marker in code included: a
       marker pair inside one code block is a quoted example and marks nothing,
       and a BEGIN marker quoted in code never pairs with an END marker outside
@@ -1307,37 +1304,26 @@ def uncertain_block(text: str) -> tuple[int, int | None] | None:
     return first.begin.line, holder.fence
 
 
-def _earlier_wrap(body: str) -> str:
-    """Return the block releases before this one wrote for *body*.
-
-    They did not close a fence the body leaves open (see :func:`_close_fence`).
-    """
-    safe = defuse_sentinels(body.strip())
-    return f"{APOTHEM_BLOCK_BEGIN}\n{safe}\n{APOTHEM_BLOCK_END}\n"
-
-
 def _held_back(text: str, body: str, *, recorded: bool) -> bool:
     """Return True when a merge of *body* must leave *text* as it is.
 
     *text* holds no whole block, and either a marker pair in it already reads
-    as the block for *body*, as this release or an earlier one wrote it (each
-    line compared without its surrounding whitespace, so a re-install adds no
-    second block), or a pair is there that may be Apothem's block: a pair's END
-    marker is hidden in code with another pair after it, or an install
-    recorded a block in this file. A BEGIN marker outside code that starts no
-    pair changes nothing: it may be what is left of Apothem's block or a line
-    of the user's, and a pair in code may be a quote of theirs or
-    Apothem's recorded block inside a code block of theirs.
+    as the block for *body* (each line compared without its surrounding
+    whitespace, so a second install adds no second block), or a pair is there that
+    may be Apothem's block: a pair's END marker is hidden in code with another
+    pair after it, or an install recorded a block in this file. A BEGIN marker
+    outside code that starts no pair changes nothing: it may be what is left of
+    Apothem's block or a line of the user's, and a pair in code may be a quote
+    of theirs or Apothem's recorded block inside a code block of theirs.
     """
     lines, pairs, scan = _read(text)
     if not pairs or any(marker.paired for marker in scan.markers):
         return False
-    wants = [
-        [line.strip() for line in form.rstrip("\n").split("\n")]
-        for form in (wrap_managed_block(body), _earlier_wrap(body))
+    wanted = [
+        line.strip() for line in wrap_managed_block(body).rstrip("\n").split("\n")
     ]
     for begin, end in pairs.items():
-        if [line.strip() for line in lines.texts[begin : end + 1]] in wants:
+        if [line.strip() for line in lines.texts[begin : end + 1]] == wanted:
             return True
     if scan.unclear:
         return True
@@ -1564,10 +1550,9 @@ def _merge_frontmatter_block(
     - It opens with the user's own frontmatter: that frontmatter governs the
       file, so the block (without Apothem's frontmatter) is folded in as for a
       plain body.
-    - Anything else (empty, user prose, or a legacy install whose
-      frontmatter sat inside the block): any existing block is removed and the
-      frontmatter-first unit is written at the top, with the user prose
-      moved below it.
+    - Anything else (empty, user prose, or a block without the frontmatter
+      above it): any existing block is removed and the frontmatter-first unit
+      is written at the top, with the user prose moved below it.
 
     A text with two or more whole blocks, or with no whole block and a marker
     pair that may be Apothem's block, is returned unchanged, as
@@ -1749,46 +1734,6 @@ def _render_extra_rules_block(rules: list[str]) -> str:
         return ""
     body = "\n".join(f"- {r}" for r in rules)
     return f"\n\n## Custom Rules\n\n{body}"
-
-
-def build_yaml_managed_config(profile: dict[str, Any], header: str) -> str:
-    """Render the canonical ``apothem_managed`` YAML config body.
-
-    Retained for compatibility with earlier generic materializers. The body
-    carries the apothem-managed sentinel, the full identity + preferences
-    sub-dicts (a role or language only when the profile sets one), the seriousness band, and an
-    optional rules list.
-
-    Args:
-        profile: The profile, as a raw dict or a projection of one.
-        header: Text put before the YAML as it is, such as a comment block that ends in
-            a newline.
-
-    Returns:
-        *header* followed by the YAML document.
-    """
-    normalized = coerce_profile(profile).to_dict()
-    identity = normalized["identity"]
-    preferences = normalized["preferences"]
-    rules: list[str] = normalized["rules"]
-
-    config: dict[str, Any] = {
-        "apothem_managed": True,
-        "identity": {
-            "name": identity.get("name", ""),
-            **({"role": identity["role"]} if "role" in identity else {}),
-            "email": identity.get("email", ""),
-        },
-        "preferences": {
-            key: preferences[key] for key in ("language", "style") if key in preferences
-        },
-        "apothem_support": "apothem",
-        "seriousness": normalized["seriousness"],
-    }
-    if rules:
-        config["rules"] = rules
-
-    return header + yaml.safe_dump(config, default_flow_style=False, allow_unicode=True)
 
 
 #: Public names for the Markdown reader the fix advice in

@@ -1,4 +1,4 @@
-"""A write of plan-shaped content to a non-``.plans/`` global-ecosystem
+"""A write of plan-shaped content to a global-ecosystem
 location triggers the soft-flag verdict.
 
 Filename heuristics (``*plan*.md`` / ``*notes*.md`` / ``*draft*.md``) and

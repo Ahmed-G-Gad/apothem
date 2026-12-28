@@ -2,24 +2,12 @@
 title: "Criação de um novo adaptador de harness"
 description: "Runbook para criar e publicar um novo adaptador de harness do Apothem."
 machineTranslated: true
-sourceHash: "8aa64885beabf8fa"
+sourceHash: "1dce1938b05f203c"
 ---
 
 O que um pull request para um novo harness precisa, depois que o adaptador funciona. Primeiro escreva o adaptador com [Criação de um adaptador de harness](/docs/examples/authoring-a-harness-adapter).
 
-## 1. Registre o texto anterior do modelo
-
-Isso só se aplica quando o adaptador instala um modelo de texto puro (não JSON nem YAML) com `mode: write_text` e `ownership_class: operator-owned`. `uninstall` só apaga um arquivo desses enquanto ele é uma cópia não editada de um modelo que o Apothem distribuiu.
-
-Quando você mudar o modelo depois de uma versão publicada, adicione o resumo SHA-256 do texto anterior à lista `earlier_digests` da entrada no manifesto, na mesma mudança. Caso contrário, `uninstall` deixa todas as cópias não editadas que a versão anterior gravou.
-
-```bash
-git show <latest release tag>:<template path> | sha256sum
-```
-
-O modelo não pode conter nenhum token de caminho `${...}`. `tests/unit/test_template_digests.py` falha quando um modelo distribuído não é contabilizado.
-
-## 2. Escreva a página do harness
+## 1. Escreva a página do harness
 
 Crie `site/content/docs/harnesses/<slug>.mdx`. Use uma página existente como modelo e cubra:
 
@@ -29,7 +17,7 @@ Crie `site/content/docs/harnesses/<slug>.mdx`. Use uma página existente como mo
 - o que o portão de conformidade verifica
 - uma tabela de solução de problemas
 
-## 3. Teste
+## 2. Teste
 
 Em `tests/unit/test_<slug>_adapter.py`, verifique pelo menos que uma instalação cria os arquivos esperados, que `verify` passa depois dela e que uma desinstalação os remove e mantém o texto do próprio usuário. Os testes de ciclo de vida em `tests/integration/` pegam o adaptador do registro.
 
@@ -41,7 +29,7 @@ PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-## 4. Abra o pull request
+## 3. Abra o pull request
 
 - [ ] Todos os arquivos da [tabela do guia do desenvolvedor](/docs/developer-guide#add-or-change-a-harness-adapter), entre eles a linha em `HARNESS_REGISTRY`, `SUPPORTED_HARNESS_COUNT` aumentado em um, a entrada de presença e o valor `harnessId`
 - [ ] O ponto de entrada em `pyproject.toml`

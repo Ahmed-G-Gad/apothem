@@ -3,9 +3,8 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note (2026-12-27): the Z.ai and ZCode pages were read again; no endpoint was called. Added pages: <https://docs.z.ai/devpack/notice/api-key-management>, <https://docs.z.ai/devpack/tool/codex> and <https://docs.z.ai/devpack/tool/others>.
+- Read on 2026-12-27: the Z.ai and ZCode pages under Vendor Sources, and beside them <https://docs.z.ai/devpack/notice/api-key-management>, <https://docs.z.ai/devpack/tool/codex> and <https://docs.z.ai/devpack/tool/others>. No endpoint was called. The `zai-org/ZCode` repository was read on 2026-11-28. The ZCode documentation site says where ZCode keeps its own configuration (see Official Surface Refresh).
 - Keys (key guide of October 16, 2026): standard keys and Coding Plan keys are separate, and the kind of key decides the billing, not the address. Plan quota needs a key from Personal Coding Plan or Team Coding Plan and a tool the plan supports; a standard key is billed per use; keys made earlier keep their old rules.
-- Snapshot note: every source under Vendor Sources was re-read on 2026-12-26, except the `zai-org/ZCode` repository, last read on 2026-11-28. Every claim below holds as written, and the ZCode documentation site now answers where ZCode keeps its own configuration (see Official Surface Refresh).
 - Adapter source: `src/apothem/harnesses/glm/`
 - Evidence level: adapter-local projection; no vendor-native coding-tool UI claim is made here. The adapter configures GLM as a model backend. ZCode, Z.ai's first-party coding tool, is recorded as vendor context only and is not an adapter target.
 
@@ -52,10 +51,7 @@
   for the maintainer.
 - Template text: the
   uninstall deletes an unedited file Apothem created when it equals the current
-  template or matches a digest in the manifest entry's `earlier_digests` list,
-  which holds the SHA-256 digest of each earlier shipped template (v1.0.1 to
-  v1.1.0, v1.2.0 to v1.2.2, and v1.3.0 to v1.6.0). A change to the template
-  adds the previous digest in the same change-set.
+  template or still has the SHA-256 the install record holds.
 - GLM (Z.ai) is configured here as a **model backend**. An
   Anthropic-compatible or OpenAI-compatible coding agent is pointed at GLM by
   setting backend environment variables.
@@ -88,7 +84,7 @@
 ## Model Mapping Conflict
 
 Z.ai's statements about the Anthropic-compatible role-to-model mapping and the
-compaction window disagree. The pin records all four and claims none (re-read
+compaction window disagree. The pin records all four and claims none (read
 2026-12-26):
 
 - The manual `settings.json` example on `docs.z.ai/devpack/tool/claude` maps

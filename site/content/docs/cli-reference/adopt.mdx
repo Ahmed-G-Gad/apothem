@@ -1,0 +1,129 @@
+---
+title: "adopt"
+description: "CLI reference for the apothem adopt command."
+---
+
+Copy unfinished work into the project's `.apothem/` folder, so the next session finds it in
+one place.
+
+## Synopsis
+
+```
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
+```
+
+It works in the `--project` folder, or the current one.
+
+## What it copies
+
+- **Loose working files** directly in the project folder, by name: `plan.md`, `plans.md`,
+  `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
+  `notes.md`, `todo.md`, `progress.md`, `handoff.md`, `open-items.md`, names ending in
+  `-plan.md`, `-spec.md` or `-notes.md` (or with `_` instead of `-`), and names ending in
+  `.plan.md`. Case does not matter. `--pattern` replaces this list. A file git tracks is
+  never adopted; when git cannot list what it tracks, no project file is.
+- **The memories a harness keeps for this project** in a private folder.
+  [Memory folders](/docs/reference/directory-tree#memory-folders) lists the harnesses and paths.
+
+Until something was adopted, `apothem install` names the dry run when it finds such files. Where hooks run,
+the session start names it too, also for memories.
+
+Links are not followed, and files named `.env*`, `*.pem`, `*.key` or `id_*` are never
+adopted, whatever the pattern. A note names each one left out.
+
+**Where copies go.** `.apothem/adopted/<YYYY-MM-DD>/`: files under `files/`, memories under
+`memories/<harness>/`, and a `REPORT.md` that lists each source and its copy.
+
+**Your originals stay.** With `--move`, each adopted project file is removed once every copy
+is made, the report is written and its copy has the same content. It asks first unless you
+add `--yes`; under `--json` it refuses without `--yes`. Memories are never removed, because
+the harness still reads them.
+
+**Git must ignore `.apothem/adopted/`.** Memories are private, so in a git repository nothing is
+copied until the project folder's `.gitignore` covers it. The
+[full block](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+does, and lets plans be committed. These two lines do too, and keep everything out of git:
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+It also copies nothing when `.apothem/`, `adopted/` or the dated folder is a link.
+
+**Running it again is safe.** A file already adopted with the same content is skipped. One
+changed since an earlier day is copied into the new day's folder; one changed the same day is
+listed as a conflict and left as it is. A file that cannot be copied or removed is listed
+under `failed`, and the rest go on.
+
+## Options
+
+| Option | Description |
+|---|---|
+| `--project PATH` | Folder to work in (default: the current one). |
+| `--dry-run` | Report what would happen; write nothing. |
+| `--move` | Remove each adopted project file after its copy is checked. |
+| `--yes` | With `--move`: remove without asking. |
+| `--pattern GLOB` | A file-name pattern to use in place of the default list; repeatable. |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
+| `--format plain\|json` | Output format (default: `plain`). |
+| `--json` | Shorthand for `--format json`. |
+| `--no-color` | Disable ANSI color codes in output. |
+| `-h`, `--help` | Show help and exit. |
+
+## JSON output
+
+```json
+{
+  "schema_version": 1,
+  "command": "adopt",
+  "status": "success",
+  "base": "/home/example/project",
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
+  "conflicts": [],
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
+}
+```
+
+- Each entry in `adopted`, `skipped` and `conflicts` has `kind`, `origin`, `source` and
+  `target`. `moved` lists the removed sources; each entry in `failed` has `path` and `reason`.
+- `report` is `null` when no report was written. `status` is `partial` when a file failed.
+- `--dry-run` gives `base`, `"dry_run": true`, `notes` and an `adoptable` list with the same
+  entry keys and, with `--move`, the `would_remove` paths.
+
+## Examples
+
+```bash
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
+```
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Done, or nothing to adopt. |
+| 1 | Expected error: a bad project folder, or an adoption that failed or was refused. |
+| 2 | Some files could not be copied or removed; the rest were adopted. |
+| 64 | Usage error: an unknown option or command, a missing or invalid option value, or `--yes` without `--move`. Under `--json` the error is a JSON envelope with code `cli.usage`. |
+
+## See also
+
+- [apothem status](/docs/cli-reference/status): install state and drift
+- [Plans discipline](/docs/reference/plans-discipline): what goes in `.apothem/`

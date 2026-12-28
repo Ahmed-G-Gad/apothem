@@ -2,7 +2,7 @@
 title: "セキュリティ"
 description: "脆弱性の報告方法、Apothem のリリースの検証方法、Apothem があなたのマシンに書き込むものと書き込まないものを説明します。"
 machineTranslated: true
-sourceHash: "32904c21434d3521"
+sourceHash: "14264ff4f0c1c47f"
 ---
 
 **脆弱性の報告**は、リポジトリの Security タブの [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security) で行ってください。公開の Issue には決して書かないでください。[`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) に、メールアドレス、対応時間、サポート対象のバージョン、メンテナーの署名鍵があります。
@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | 最後のフィールドが上記のフィンガープリントである `VALIDSIG` の行。別の鍵の署名は、キーリングが信頼するものでも数えない。 |
 | `git cat-file tag` | `type commit` と `tag vX.Y.Z`。ほかのタグ名の場合、`vX.Y.Z` が古い署名済みタグに向けられているため、中止する。 |
-| `cosign verify-blob` | `Verified OK`。各ファイルを、その `<asset>.cosign.bundle`（1.1 までのリリースのアーカイブと `SHA256SUMS` は `<asset>.sig`）で繰り返し確認する。 |
+| `cosign verify-blob` | `Verified OK`。各ファイルを、その `<asset>.cosign.bundle`で繰り返し確認する。 |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **cosign と SLSA だけでなく、タグも確認してください。** リリースワークフローは、プッシュされたどのタグのファイルにも署名するため、メンテナーが一度も署名していないタグにも、有効なバンドルと provenance が付きます。タグへのメンテナーの署名と `--certificate-github-workflow-sha` が、この隙間を埋めます。

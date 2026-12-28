@@ -202,7 +202,7 @@ def test_an_operator_file_counts_only_while_it_shows_apothem_s_part(
         )
 
     assert skillguard.holds_apothem_files(root, record("operator-owned", digest))
-    # An earlier release recorded no digest: the name alone proves nothing.
+    # Without a digest, the name alone proves nothing.
     assert not skillguard.holds_apothem_files(root, record("operator-owned", None))
     # A file Apothem owns counts while it is there.
     assert skillguard.holds_apothem_files(root, record("apothem-owned", None))

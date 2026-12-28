@@ -177,6 +177,9 @@ _UNINSTALL = "apothem.cli._cmd_uninstall"
 
 #: Every root command, keyed by the name it is invoked as.
 ROOT_COMMANDS: Mapping[str, LazyCommand] = {
+    "adopt": LazyCommand(
+        "apothem.cli._cmd_adopt", "Copy unfinished work into .apothem/adopted/."
+    ),
     "backups": LazyCommand(
         "apothem.cli._cmd_backups",
         "Manage Apothem's install backups and install records.",
@@ -207,10 +210,6 @@ ROOT_COMMANDS: Mapping[str, LazyCommand] = {
     "learning": LazyCommand(
         "apothem.cli._cmd_learning",
         "Review what the opt-in learning loop captured.",
-    ),
-    "migrate-workspace": LazyCommand(
-        "apothem.cli._cmd_migrate_workspace",
-        "Move an older workspace to the .apothem/ layout.",
     ),
     "profile": LazyCommand(
         "apothem.cli._cmd_profile", "Manage the shared Apothem profile."

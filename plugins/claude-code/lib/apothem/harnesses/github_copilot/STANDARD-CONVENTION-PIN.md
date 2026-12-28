@@ -3,14 +3,14 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note (2026-12-27, Copilot CLI 1.0.129, the latest release): the hooks reference, the CLI command, plugin and configuration-folder references, the custom-agents reference, the computer use and browser use pages, the plugin marketplace pages and the VS Code hooks, Local hooks, custom agent and plugin pages were read, and the CLI was run without an account on what the adapter writes (local JSON-RPC calls and `copilot help`). Run facts: all 72 skills and 12 agents load with no warning; the three hooks load only once the folder is trusted; a shell command that exits non-zero is a successful tool call; `x.agent.md` wins over `x.md`. Changes: the desktop value of `computer_use`, folder trust, the exit code in a shell result, what the Local agent does with the hook file, and the Claude Code marketplace that Copilot CLI also reads.
-- Snapshot note (2026-12-22): the CLI changelog from 1.0.118 to 1.0.129 (published 2026-12-18) was searched by keyword, and the CLI command reference (<https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>, its command, skill and custom agent tables) and the CLI add-skills page were read; every other source keeps its 2026-11-28 reading. Changes found: the reference documents the skill keys `argument-hint`, `user-invocable` and `disable-model-invocation` and the order of the agent folders, the CLI warns when skill information does not fit its budget, and trusted workspaces load `.copilot/skills/` and `.copilot/mcp-config.json` (see the agents, skills and MCP entries under Official Surface Refresh).
-- Snapshot note (re-read): every page under Vendor Sources was re-read on 2026-11-28, plus the CLI add-skills page and the CLI changelog through 1.0.117 (2026-11-27, raw file). Corrections: the CLI reads more instruction files (user-level `~/.copilot/copilot-instructions.md` and `~/.copilot/instructions/`, `.claude/CLAUDE.md`, `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`) and path-specific files take an `excludeAgent` key; the skills pages document `license` and `allowed-tools` (tools Copilot may use without asking) besides `name` and `description`; agent id clashes now have documented winners (CLI: personal over repository; GitHub: repository over organization over enterprise) and CLI ids of agents in subfolders join the folder with `--`; VS Code's agent reference now names the keys each harness accepts (the Copilot harness does not accept `agents`, `handoffs`, `argument-hint` or `advancedOptions`) and adds `skills`, `strict-tools-list`, `github` and `advancedOptions`; the hooks reference now gives one load order, says which events have no PascalCase alias, and documents `timeout`, `http` and `prompt` entries and managed policies that block repository hooks; VS Code's Local harness is deprecated and is removed in February 2027. Previous 2026-10-28.
-- Snapshot note (2026-11-29 follow-ups): the CLI add-skills page, the custom-agents reference and the VS Code custom-agent file reference were read again. `allowed-tools` now maps to the native key in `conversion_losses`, and the two open questions on the cloud agent's unlisted keys and `tools: []` are resolved from the docs (see the agents and skills entries under Official Surface Refresh).
-- Snapshot note (hooks): the adapter now registers hooks in `<project>/.github/hooks/apothem.json`. The hooks reference was re-read on 2026-10-28, and the VS Code hooks pages and the Copilot CLI changelog on 2026-10-27. Previous 2026-10-28 (review) and 2026-10-27.
-- Snapshot note (review): the tool aliases table of the custom-agents reference was re-read on 2026-10-28 for the `web` and `todo` cloud-agent notes and the `agent` alias. Previous 2026-10-27.
-- Snapshot note (agents): the adapter now installs Apothem's agents as custom agent profiles in `<project>/.github/agents/`. The custom-agents reference and how-to pages, the CLI config-directory reference, the VS Code agent pages and the Copilot CLI changelog were read on 2026-10-27 (the changelog from its raw file, whole). Previous 2026-10-24.
-- Snapshot note: the adapter now installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`. Refreshed against `docs.github.com/en/copilot`. Corrections: Copilot has user-defined commands (prompt files in `.github/prompts/*.prompt.md`, run as `/name` in Copilot Chat) and repository agent files (`.github/agents/*.agent.md`), and MCP can be configured in a custom agent profile as well as in repository settings, the IDE, and the Copilot CLI. Code review reads instructions from the pull request's head branch and no longer documents a fixed character cap. Previous 2026-06-25.
+- Read and run on 2026-12-27 (Copilot CLI 1.0.129, the latest release): the hooks reference, the CLI command, plugin and configuration-folder references, the custom-agents reference, the computer use and browser use pages, the plugin marketplace pages and the VS Code hooks, Local hooks, custom agent and plugin pages were read, and the CLI was run without an account on what the adapter writes (local JSON-RPC calls and `copilot help`). All 72 skills and 12 agents load with no warning; the three hooks load only once the folder is trusted; a shell command that exits non-zero is a successful tool call; `x.agent.md` wins over `x.md`. The sections below hold what the pages say on the desktop value of `computer_use`, folder trust, the exit code in a shell result, what the Local agent does with the hook file, and the Claude Code marketplace that Copilot CLI also reads.
+- Read on 2026-12-22: the CLI command reference (<https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>, its command, skill and custom agent tables) and the CLI add-skills page. The CLI changelog was read to 1.0.117 and searched by keyword from 1.0.118 to 1.0.129 (published 2026-12-18). Every other source under Vendor Sources was read on 2026-11-28.
+- What the adapter writes: hooks in `<project>/.github/hooks/apothem.json`, Apothem's agents as custom agent profiles in `<project>/.github/agents/`, skills and command skills in the shared `~/.agents/skills/`, and the rules and templates corpus in `~/.config/apothem/`.
+- Instruction files: the CLI also reads user-level `~/.copilot/copilot-instructions.md` and `~/.copilot/instructions/`, `.claude/CLAUDE.md` and the folders in `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`. Path-specific files take an `excludeAgent` key. Code review reads instructions from the pull request's head branch, and the docs give no fixed character cap.
+- Skills: the skills pages document `license` and `allowed-tools` (tools Copilot may use without asking) besides `name` and `description`, and the command reference adds `argument-hint`, `user-invocable` and `disable-model-invocation`. `conversion_losses` maps `allowed-tools` to the native key. The CLI warns when skill information does not fit its budget. Trusted workspaces load `.copilot/skills/` and `.copilot/mcp-config.json` (see the agents, skills and MCP entries under Official Surface Refresh).
+- Agents: an id clash has a documented winner (CLI: personal over repository; GitHub: repository over organization over enterprise), and the CLI joins a subfolder to the id with `--`. VS Code's agent reference names the keys each harness accepts (the Copilot harness does not accept `agents`, `handoffs`, `argument-hint` or `advancedOptions`) and documents `skills`, `strict-tools-list`, `github` and `advancedOptions`. What the cloud agent does with unlisted keys and with `tools: []` is under Official Surface Refresh.
+- Hooks: the reference gives one load order, says which events have no PascalCase alias, and documents `timeout`, `http` and `prompt` entries and managed policies that block repository hooks. VS Code's Local harness is deprecated, with its removal set for February 2027.
+- Commands and MCP: users define commands as prompt files (`.github/prompts/*.prompt.md`, run as `/name` in Copilot Chat). MCP can be configured in a custom agent profile, in repository settings, in the IDE and in the Copilot CLI.
 - Adapter source: `src/apothem/harnesses/github_copilot/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
 
@@ -42,7 +42,7 @@
   hooks, and CLI plugins are also documented. The adapter authors no prompt
   file or plugin; it writes the agent profiles described next and the hook file
   described in the hooks section.
-- Agent profiles (read 2026-11-28; previous 2026-10-27): the repository folder is
+- Agent profiles (read 2026-11-28): the repository folder is
   `.github/agents/<name>.agent.md`; the CLI and VS Code also accept a plain `.md`.
   VS Code also reads `~/.copilot/agents/` for the Copilot harness and the Claude
   format in `.claude/agents/` (workspace) and `~/.claude/agents/` (its Claude
@@ -69,8 +69,8 @@
   agents). Four keys the first reading missed: `include-custom-instructions` (CLI
   1.0.86), `model-policy` (1.0.83), `deferred-tool-loading` (1.0.52) and
   `reasoning-effort` (VS Code, Copilot harness). GitHub's configuration reference
-  (re-read 2026-11-28) still lists only the ten keys above. VS Code's agent file
-  reference (re-read 2026-11-28) lists, for the Copilot schema, `model-policy`,
+  (read 2026-11-28) still lists only the ten keys above. VS Code's agent file
+  reference (read 2026-11-28) lists, for the Copilot schema, `model-policy`,
   `reasoning-effort`, `hooks`, `skills`, `deferred-tool-loading`,
   `strict-tools-list` (leave out standard required tools the list does not name),
   `include-custom-instructions` and `github` (GitHub MCP `toolsets` and
@@ -86,11 +86,11 @@
   group: `execute` (Bash, shell, powershell), `read` (Read, NotebookRead), `edit`
   (Edit, MultiEdit, Write, NotebookEdit), `search` (Grep, Glob), `agent`
   (custom-agent, Task), `web` (WebSearch, WebFetch) and `todo` (TodoWrite). MCP
-  tools are written `server/tool` or `server/*` (re-read 2026-11-28). The CLI
+  tools are written `server/tool` or `server/*` (read 2026-11-28). The CLI
   gives an agent that declares `search` or `web` the matching tools (changelog
   1.0.107), and 1.0.117 (2026-11-27) adds "explicit tool exposure so custom agents
   can opt in to tools", which no reference page describes yet. The cloud agent
-  does not honor `web` and `todo` (still "not currently applicable", re-read
+  does not honor `web` and `todo` (still "not currently applicable", read
   2026-11-28); the `web` alias covers both WebSearch and WebFetch, so the
   three agents that search the web (citation-auditor, fact-checker,
   research-scout) can read and search files there but can neither search the web
@@ -125,19 +125,19 @@
   `x.agent.md` won.
 - TODO(clarify): which project folder the cloud agent and VS Code prefer, and
   which of `x.md` and `x.agent.md` they use.
-- Resolved 2026-11-29 (unlisted keys): the adapter writes only `name`,
+- Unlisted keys: the adapter writes only `name`,
   `description` and `tools`, three keys the custom-agents reference lists
   (<https://docs.github.com/en/copilot/reference/custom-agents-configuration>,
   read 2026-11-29), so how the cloud agent treats a key it does not list does not
   affect the install. The reference states the handling for two listed keys only
   (`argument-hint` and `handoffs` "are ignored to ensure compatibility" on
   GitHub.com) and nothing for unknown keys; the CLI warns on them (changelog
-  0.0.415). Where the cloud agent reads profiles from is answered by the
+  0.0.415). Where the cloud agent reads profiles from is on the
   create-custom-agents page (`.github/agents/` in the repository) and the
   reference's repository, organization and enterprise levels, with a repository
   agent taking precedence over an organization one and that over an enterprise
   one.
-- Resolved 2026-11-29 (`tools: []`): the custom-agents reference says "Use an
+- `tools: []` (read 2026-11-29): the custom-agents reference says "Use an
   empty list (`tools: []`) to disable all tools for the agent" and, in its tools
   processing section, "An empty tools list (`tools: []`) disables all tools".
   The VS Code custom-agent file reference (read 2026-11-29) says Copilot
@@ -148,7 +148,7 @@
   `tools: []` only for an agent that loses every alias, and no Apothem agent does
   today. The CLI's 1.0.117 entry ("Add explicit tool exposure so custom agents
   can opt in to tools") names no key and no change to an empty list; TODO(clarify):
-  re-read the reference when the CLI documents that option.
+  read the reference when the CLI documents that option.
 - Skills: the agent-skills page lists `~/.agents/skills/` among the personal
   skill locations, so the adapter writes Apothem's skills, plus its commands
   wrapped as skills, to that one user-level copy shared with Codex, Grok Build,
@@ -163,7 +163,7 @@
   read 2026-12-22; the reference's table of skill locations does not list it).
   The CLI add-skills page
   (<https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills>,
-  re-read 2026-12-22) documents `name` and `description` (required) and
+  read 2026-12-22) documents `name` and `description` (required) and
   `license` and `allowed-tools` (optional); "you can use the `allowed-tools`
   field to list the tools Copilot may use without asking for confirmation each
   time", a tool not listed is prompted for, and "In Copilot CLI, omitting a tool
@@ -197,7 +197,7 @@
   Copilot CLI warns when skill information is shortened or omitted because it
   exceeds the prompt budget, and `SKILL_CHAR_BUDGET` adjusts the limit. No page
   read gives the default.
-- MCP (re-read 2026-11-28): configured in repository settings for the cloud agent,
+- MCP (read 2026-11-28): configured in repository settings for the cloud agent,
   in IDE configuration, in the Copilot CLI (`~/.copilot/mcp-config.json`, and from 1.0.129
   `.copilot/mcp-config.json` in a trusted workspace), or in a
   custom agent profile (`mcp-servers`; VS Code's Copilot schema also has `github`). The adapter
@@ -205,7 +205,7 @@
 
 ## Hooks
 
-Re-read 2026-11-28 (<https://docs.github.com/en/copilot/reference/hooks-reference>,
+Read 2026-11-28 (<https://docs.github.com/en/copilot/reference/hooks-reference>,
 the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
 2026-10-28 and 2026-10-27.
 
@@ -331,9 +331,9 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
   PascalCase event. The reference states the output field names only for
   `agentStop`, so the adapter registers the camelCase names, whose output fields
   the reference lists.
-- Resolved 2026-11-28: the PascalCase aliases (see Events) and the CLI load order
-  (see Files) are now documented; because every entry runs, the adapter does not
-  depend on the order.
+- The reference documents the PascalCase aliases (see Events) and the CLI load
+  order (see Files). Every entry runs, so the adapter does not depend on the
+  order.
 
 ## Web-Fetch / Browser-Retrieval Surface
 
@@ -348,8 +348,8 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
   authors no tool config.
 - Evidence: vendor-doc-url
   <https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli>;
-  snapshot-id living docs; retrieved 2026-11-28 (previous 2026-10-19); the page
-  still names `web_fetch` and both flags.
+  snapshot-id living docs; retrieved 2026-11-28; the page
+  names `web_fetch` and both flags.
 
 ## Tool Presence Signals
 
@@ -368,13 +368,13 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
 
 ## Vendor Sources
 
-Every source re-read 2026-11-28 unless a later date is given (previous retrievals 2026-10-02 to 2026-10-28).
+Every source read 2026-11-28 unless a later date is given (previous retrievals 2026-10-02 to 2026-10-28).
 
 - <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> (instruction files)
 - <https://docs.github.com/en/copilot/tutorials/customize-code-review> (code review and instruction length)
 - <https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions> (Copilot CLI instructions, including `~/.copilot/` and `.claude/CLAUDE.md`)
 - <https://docs.github.com/en/copilot/concepts/customizations/agent-skills> (skills; the folder the adapter writes)
-- <https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills> (`SKILL.md` keys `name`, `description`, `license`, `allowed-tools`; added 2026-11-28, re-read 2026-12-22)
+- <https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills> (`SKILL.md` keys `name`, `description`, `license`, `allowed-tools`; added 2026-11-28, read 2026-12-22)
 - <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference> (the CLI's slash commands, skill keys and locations, and agent folder order; those tables read 2026-12-22)
 - <https://docs.github.com/en/copilot/tutorials/customization-library/prompt-files/your-first-prompt-file> (prompt files)
 - <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/create-custom-agents> (agent profiles in `.github/agents/`, the folder the adapter writes agents to)
@@ -403,7 +403,7 @@ Every source re-read 2026-11-28 unless a later date is given (previous retrieval
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic in Copilot CLI, starting in the background at about 80% of the window, and on request with `/compact`; other clients differ, and the Xcode IDE has none. Evidence: <https://docs.github.com/en/copilot/concepts/prompting-and-context/context-management>, read 2026-12-25.
-- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>, <https://docs.github.com/en/copilot/concepts/auto-model-selection>, <https://docs.github.com/en/copilot/reference/custom-agents-configuration> and <https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference>, read 2026-12-26.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>, <https://docs.github.com/en/copilot/concepts/models/auto-model-selection>, <https://docs.github.com/en/copilot/reference/custom-agents-configuration> and <https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

@@ -235,13 +235,12 @@ One line asks for a memory clean-up when a memory index, the tool's own or the s
 `memory.index_max_lines` lines, once per size, or after `memory.consolidate_after_sessions` new
 sessions. The assistant asks before it changes any memory.
 
-### Work from before Apothem
+### Unfinished work in the project
 
-When a project holds a legacy `.plans/` folder, or, until something was adopted into `.apothem/adopted/`,
-plan, spec or notes files at its root or memory that Claude Code, Gemini CLI or Qwen Code keeps for it, one
-line suggests
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
-The hook moves nothing. The line shows once per project, and again only when what it names changes.
+Until something is in `.apothem/adopted/`, one line suggests [`apothem adopt --dry-run`](/docs/cli-reference/adopt)
+when a project holds plan, spec or notes files at its root, or memory that Claude Code, Gemini CLI or
+Qwen Code keeps for it. The hook copies nothing. The line shows once per project, and again only when
+what it names changes.
 
 ### Knowledge-base drift
 

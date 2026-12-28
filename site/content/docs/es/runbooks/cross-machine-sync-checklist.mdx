@@ -2,7 +2,7 @@
 title: "Lista de verificación de sincronización entre máquinas"
 description: "Procedimiento de verificación para confirmar que el adaptador de Claude Code se instala, se valida y se desinstala correctamente en un equipo nuevo, con comprobaciones completas de portabilidad."
 machineTranslated: true
-sourceHash: "785544f6b6b279c8"
+sourceHash: "1e46dd5b2a182c95"
 ---
 
 Ejecútala en una segunda máquina, nueva, para comprobar que Apothem se instala, pasa sus comprobaciones y se desinstala allí. Cubre el adaptador de Claude Code; las [páginas de harness](/docs/harnesses) indican qué comprobar en las demás herramientas.
@@ -21,7 +21,7 @@ Dos carpetas se confunden con facilidad:
 | Una shell | `bash --version` o `$PSVersionTable.PSVersion` | Cualquier `sh`; PowerShell 5.1 o posterior |
 | Claude Code | `claude --version` | Instalado, o define `APOTHEM_INCLUDE_ABSENT=1` para omitir la comprobación de la herramienta |
 | `gpg` y la [clave del responsable del mantenimiento](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | Se necesita solo para la sección 3 |
-| Ninguna instalación anterior | `ls "$HOME/.apothem"` | "No such file or directory". Si existe, primero haz una copia de seguridad. |
+| La carpeta está libre | `ls "$HOME/.apothem"` | "No such file or directory" |
 
 ## 2. Instalar desde un clon
 

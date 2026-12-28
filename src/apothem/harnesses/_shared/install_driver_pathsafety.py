@@ -227,7 +227,7 @@ def _linkable_ancestors(path: Path, floor: Path) -> list[Path]:
     return bases
 
 
-#: The one link test the write guard, the sweeps and the reversal share (see
+#: The one link test the write guard, the removals and the reversal share (see
 #: :func:`apothem.lib.links.is_link`); the clean-slate routine uses it too.
 _is_link = is_link
 
@@ -643,21 +643,3 @@ def _holds_content(target: Path) -> bool:
     walk = _walk_without_links(target)
     # A folder the walk cannot read may hold files, so it counts as content.
     return bool(walk.files or walk.unreadable)
-
-
-def _stale_path_proves_install(stale: Path) -> bool:
-    """Return True when an earlier layout's folder still holds Apothem's files.
-
-    The manifest's ``stale-sweep`` list names paths earlier releases wrote. One
-    that holds content under the Apothem-owned ``.apothem/`` subtree (or sits
-    inside it) is the same kind of evidence as a current target there: an
-    install exists in the earlier layout, and an uninstall or update has work
-    to do on it, even when the current layout's targets are gone. A stale
-    path that is a link (a junction on Windows) is the user's, not
-    Apothem's, and is not followed.
-    """
-    if _is_link(stale):
-        return False
-    if _APOTHEM_SUBTREE in stale.parts:
-        return _holds_content(stale)
-    return _holds_content(stale / _APOTHEM_SUBTREE)

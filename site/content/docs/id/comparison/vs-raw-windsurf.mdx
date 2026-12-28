@@ -2,11 +2,11 @@
 title: "Apothem vs konfigurasi mentah Windsurf"
 description: "Yang Anda tulis manual untuk aturan, subagen, dan hook Windsurf (Devin Desktop), yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "45b6dd46f8fea57c"
+sourceHash: "9ab692f707a65e24"
 ---
 
-Windsurf kini bernama Devin Desktop. Alat ini membaca aturan dari `.devin/rules/`, dan masih memuat
-`.windsurf/rules/` serta `.windsurfrules` yang lebih lama
+Windsurf adalah Devin Desktop. Alat ini membaca aturan dari `.devin/rules/`, dan juga memuat
+`.windsurf/rules/` serta `.windsurfrules`
 ([berkas aturan](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | Apa | Manual | Dengan Apothem |
@@ -14,7 +14,7 @@ Windsurf kini bernama Devin Desktop. Alat ini membaca aturan dari `.devin/rules/
 | Instruksi | Berkas di `.devin/rules/` | Satu berkas, `.devin/rules/apothem-rules.md`, di samping milik Anda |
 | Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
 | Agen pembantu | Berkas di `.devin/agents/`, dengan nama alat Devin | Sembilan berkas di folder itu, sudah dikonversi. Tiga yang memerlukan alat web tidak disertakan sampai Devin mendokumentasikan nama alat tersebut |
-| Hook | Kunci `hooks` di berkas konfigurasi Devin | Dua di `.devin/config.local.json`: `SessionStart` dan `PostToolUse`. Tidak ada penjaga sebelum pemanggilan alat, dan tidak ada apa pun untuk mode Cascade lama, yang membaca `hooks.json` |
+| Hook | Kunci `hooks` di berkas konfigurasi Devin | Dua di `.devin/config.local.json`: `SessionStart` dan `PostToolUse`. Tidak ada penjaga sebelum pemanggilan alat, dan tidak ada apa pun untuk mode Cascade, yang membaca `hooks.json` |
 
 Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
 [Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan

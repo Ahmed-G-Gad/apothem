@@ -1,35 +1,24 @@
-"""What an install pass removed because its release no longer writes it there.
+"""What an install pass removed because it no longer writes it.
 
-An install or update takes out a file an earlier release wrote and this one
-does not (see :mod:`~.install_driver_retire`), after a backup. That path is no
-longer installed, so the install record leaves it out of ``targets`` and lists
-it in ``removed`` with its backup. Rollback reads that list to put each path
-back.
-
-A record written by release 2.0.0 or earlier has no such list. :func:`removed_by`
-then works it out from the install before it and the backup set of the pass.
+An install or update takes out a file the last one wrote and this one does not
+(see :mod:`~.install_driver_retire`), after a backup. That path is no longer
+installed, so the install record leaves it out of ``targets`` and lists it in
+``removed`` with its backup. Rollback reads that list to put each path back.
 :func:`still_missing` names what the restored install wrote and is still gone.
 """
 
 from __future__ import annotations
 
-import contextlib
 import os
 import shutil
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Final
 
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.error_text import error_text
-from apothem.lib.harness_materializer import whole_blocks
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 
-from .install_driver_backup import (
-    _backup_relative_path,
-    write_bytes_safely,
-)
-from .install_driver_blockfiles import without_block
+from .install_driver_backup import write_bytes_safely
 from .install_driver_digests import file_digest, folder_digests
 from .install_driver_pathsafety import (
     _is_link,
@@ -37,25 +26,18 @@ from .install_driver_pathsafety import (
 )
 from .install_driver_shared import UserLevelGate
 from .install_driver_types import RESTORE_REMOVED, MaterializationResult, _result
-from .install_driver_written import _proof
 
 #: Detail key on a ``restore_backup`` row that restored nothing because the
-#: path is in the way or its backup is gone; the CLI reports it as a warning.
+#: path is in the way; the CLI reports it as a warning.
 LEFT_IN_PLACE = "left_in_place"
-
-
-#: The mode of a target that is a managed block in a file.
-_BLOCK_MODE: Final[str] = "sentinel_merge"
 
 
 def _restore_missing(
     recorded: LedgerTarget, *, root: Path, harness_name: str, allowed_root: Path
 ) -> list[MaterializationResult]:
-    """Copy back each file of a swept path's backup that is missing now.
+    """Copy back each file of a removed path's backup that is missing now.
 
-    Releases 1.0.1 to 1.5.0 swept folders that held a user's own files
-    (``~/.claude/commands``, ``~/.codex/rules``). Rolling such an install back
-    writes every file the sweep took that is not there now, atomically, and
+    It writes every file of the backup that is not there now, atomically, and
     keeps every file that is, so nothing on disk is replaced. Each file written
     is its own ``created`` row, so a partly failed restore counts as a partial
     rollback and names what it wrote. A file that cannot be written (the path
@@ -64,18 +46,7 @@ def _restore_missing(
     backup, so the rollback record keeps it referenced.
     """
     target = Path(recorded.path)
-    backup = Path(str(recorded.backup_ref)) if recorded.backup_ref else None
-    if backup is None or not backup.exists():
-        return [
-            _result(
-                "skipped",
-                "restore_backup",
-                target,
-                "left in place: Apothem no longer sweeps this path and its "
-                "backup is gone, so nothing was restored there",
-                detail={LEFT_IN_PLACE: "backup-gone"},
-            )
-        ]
+    backup = Path(str(recorded.backup_ref))
     in_the_way = _in_the_way(target, backup)
     if in_the_way is not None:
         return [
@@ -274,13 +245,17 @@ def _restore_one(
                 backup_path=backup,
             )
         ]
-    if backup.is_dir() and target.is_dir() and recorded.files is None:
+    if _in_the_way(target, backup) is not None:
+        return _restore_missing(
+            recorded, root=root, harness_name=harness_name, allowed_root=allowed_root
+        )
+    if backup.is_dir() and recorded.files is None:
         # The pass left no folder here, so this one is the user's.
         there = folder_digests(target)
         if folder_digests(backup).items() <= there.items():
             return []
         return [_kept(target, backup)]
-    if backup.is_dir() or _in_the_way(target, backup) is not None:
+    if backup.is_dir():
         return _restore_missing(
             recorded, root=root, harness_name=harness_name, allowed_root=allowed_root
         )
@@ -327,74 +302,6 @@ def _kept(target: Path, backup: Path) -> MaterializationResult:
     )
 
 
-def removed_by(
-    record: LedgerRecord,
-    prior: LedgerRecord | None,
-    *,
-    gate: UserLevelGate,
-    allowed_root: Path,
-) -> tuple[LedgerTarget, ...]:
-    """Return what a recorded install pass removed, each with its backup.
-
-    A record that lists its removals is taken at its word. One from before that
-    list existed is compared with the install it replaced: a path that only that
-    one lists was removed by this pass when the pass's backups hold it as that
-    install wrote it, or, for a managed block, with a block.
-
-    Args:
-        record: The pass.
-        prior: The install it replaced, or None.
-        gate: The harness's user-level folders.
-        allowed_root: The folder no other write may leave.
-
-    Returns:
-        The removed paths, in the order *prior* lists them.
-    """
-    if record.removed is not None:
-        return record.removed
-    if prior is None:
-        return ()
-    sets = _backup_sets(record)
-    listed = {target.path for target in record.targets}
-    found: list[LedgerTarget] = []
-    for target in prior.targets:
-        if target.path in listed:
-            continue
-        boundary = gate.boundary if gate.covers(target.path) else allowed_root
-        with gate.scope_for(target.path):
-            relative = _backup_relative_path(Path(target.path), boundary)
-        backup = next(
-            (base / relative for base in sets if _holds(base / relative, target)), None
-        )
-        if backup is not None:
-            found.append(_as_left(target, backup))
-    return tuple(found)
-
-
-def _as_left(target: LedgerTarget, backup: Path) -> LedgerTarget:
-    """Return the removal of *target*, as a pass that recorded it would list it."""
-    path = Path(target.path)
-    digest: str | None = None
-    left: dict[str, str] | None = None
-    if backup.is_dir():
-        # Only a file Apothem did not write kept the folder in place.
-        if folder_digests(backup) != _proof(target):
-            left = {}
-    elif path.is_file() and target.mode == _BLOCK_MODE:
-        with contextlib.suppress(OSError, UnicodeDecodeError):
-            before = backup.read_text(encoding="utf-8")
-            if path.read_text(encoding="utf-8") == without_block(path, before):
-                digest = file_digest(path)
-    return LedgerTarget(
-        path=target.path,
-        mode=target.mode,
-        ownership_class=target.ownership_class,
-        backup_ref=str(backup),
-        digest=digest,
-        files=left,
-    )
-
-
 def still_missing(
     record: LedgerRecord,
     prior: LedgerRecord | None,
@@ -403,9 +310,8 @@ def still_missing(
     """Warn about each file of the earlier install that a rollback left absent.
 
     Rolling a pass back puts the install before it in place again, so its files
-    should be there. One can be gone without a backup of the pass: a release
-    that took none removed it, another install's update removed a folder both
-    used, or the user did.
+    should be there. One can be gone without a backup of the pass: another
+    install's update removed a folder both used, or the user did.
 
     Args:
         record: The pass that is rolled back, whose own paths are left out.
@@ -430,9 +336,7 @@ def still_missing(
             detail={LEFT_IN_PLACE: "no-backup"},
         )
         for target in prior.targets
-        if target.path not in handled
-        and target.mode != "sweep_stale"
-        and not os.path.lexists(target.path)
+        if target.path not in handled and not os.path.lexists(target.path)
     ]
 
 
@@ -457,92 +361,9 @@ def install_before(record: LedgerRecord) -> LedgerRecord | None:
     return active[position - 1] if position else None
 
 
-def _backup_sets(record: LedgerRecord) -> list[Path]:
-    """Return the backup folders the pass *record* describes may have written.
-
-    A pass writes one set, so a folder its targets name is the answer. A pass
-    that only removed files names none: then it is a folder stamped between the
-    end of the pass recorded before it, at any root, and its own end, that no
-    other record names. A set stamped in the very second that earlier pass
-    ended counts, since the two cannot be told apart; what is taken from it is
-    still checked against the record (see :func:`_holds`).
-    """
-    from apothem.harnesses._shared import install_driver
-
-    backup_root = install_driver.BACKUP_ROOT
-    named = _named_sets(record)
-    if named:
-        return named
-    try:
-        others = [
-            other
-            for other in install_ledger.read_records(record.harness)
-            if other.install_id != record.install_id
-        ]
-    except (OSError, install_ledger.LedgerError):
-        return []
-    taken = {folder for other in others for folder in _named_sets(other)}
-    first = max(
-        (o.timestamp for o in others if o.timestamp < record.timestamp), default=""
-    )
-    return [
-        folder
-        for stamp in install_driver.list_backup_timestamps(record.harness)
-        if _stamp(first) <= stamp[:15] <= _stamp(record.timestamp)
-        and (folder := backup_root / stamp / record.harness) not in taken
-    ]
-
-
-def _named_sets(record: LedgerRecord) -> list[Path]:
-    """Return the backup folders the targets of *record* name, without repeats."""
-    from apothem.harnesses._shared import install_driver
-
-    backup_root = install_driver.BACKUP_ROOT
-    sets: dict[Path, None] = {}
-    for target in (*record.targets, *(record.removed or ())):
-        if target.backup_ref:
-            try:
-                parts = Path(target.backup_ref).relative_to(backup_root).parts
-            except ValueError:
-                continue
-            sets.setdefault(backup_root.joinpath(*parts[:2]))
-    return list(sets)
-
-
-def _stamp(timestamp: str) -> str:
-    """Return a record's ISO timestamp as a backup folder spells it, to the second."""
-    return timestamp[:19].replace("-", "").replace(":", "")
-
-
-def _holds(backup: Path, target: LedgerTarget) -> bool:
-    """Return True when *backup* is a copy of what an install wrote as *target*.
-
-    One recorded file must match. A file with a managed block may also hold the
-    user's text or other line endings, so a block in the backup is enough where
-    the restore can compare the text around it with the file still there, or
-    where the backup holds no other text.
-    """
-    if any(
-        file_digest(backup / name if name else backup) == digest
-        for name, digest in (_proof(target) or {}).items()
-    ):
-        return True
-    if target.mode != _BLOCK_MODE:
-        return False
-    try:
-        text = backup.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return False
-    return bool(whole_blocks(text)) and (
-        Path(target.path).is_file()
-        or not without_block(Path(target.path), text).strip()
-    )
-
-
 __all__ = [
     "LEFT_IN_PLACE",
     "install_before",
-    "removed_by",
     "restore_removed",
     "still_missing",
 ]

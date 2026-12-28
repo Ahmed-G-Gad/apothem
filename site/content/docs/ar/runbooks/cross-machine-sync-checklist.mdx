@@ -2,7 +2,7 @@
 title: "قائمة التحقّق من المزامنة بين الأجهزة"
 description: "إجراء للتأكّد من أن محوِّل Claude Code يثبِّت ويتحقّق ويلغي التثبيت على نحو صحيح في مضيف جديد، مع فحوص كاملة لقابلية النقل."
 machineTranslated: true
-sourceHash: "785544f6b6b279c8"
+sourceHash: "1e46dd5b2a182c95"
 ---
 
 شغِّل هذا على جهاز ثانٍ جديد لتفحص أن Apothem يثبَّت فيه ويجتاز فحوصه ويُلغى تثبيته. يغطّي محوِّل <bdi>Claude Code</bdi>؛ وتذكر [صفحات المساعدات البرمجية](/docs/harnesses) ما تفحصه في الأدوات الأخرى.
@@ -21,7 +21,7 @@ sourceHash: "785544f6b6b279c8"
 | صدفة | `bash --version` أو `$PSVersionTable.PSVersion` | أي `sh`؛ <bdi>PowerShell 5.1</bdi> أو أحدث |
 | <bdi>Claude Code</bdi> | `claude --version` | مثبَّت، أو اضبط `APOTHEM_INCLUDE_ABSENT=1` لتتخطّى فحص الأداة |
 | `gpg` و[مفتاح المشرف على المشروع](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | لازمان للقسم 3 فقط |
-| لا تثبيت سابق | `ls "$HOME/.apothem"` | <bdi>"No such file or directory"</bdi>. إن كان موجودًا فانسخه احتياطيًا أولًا. |
+| المجلد غير مستعمَل | `ls "$HOME/.apothem"` | <bdi>"No such file or directory"</bdi> |
 
 ## 2. التثبيت من نسخة مستنسَخة
 

@@ -2,7 +2,7 @@
 title: "Pohon hierarki direktori"
 description: "Isi setiap folder repositori Apothem, dan apa ditaruh di mana dalam folder .apothem/ sebuah proyek."
 machineTranslated: true
-sourceHash: "ae264fcf47b42296"
+sourceHash: "652da56f2326639a"
 ---
 
 ## Repositori
@@ -40,11 +40,11 @@ sebelah folder-folder ini; `workspace-tree-grep` di
   traces/<run_id>.jsonl        one trace record per step of a run
   handoffs/<slug>.md           one handoff note per child session
   routing/signals.jsonl        one execution signal per tool call
-  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/        work brought in with apothem adopt
   memory/ contexts/ learning/  shared data stores
   support/ providers/ backups/ ui-design/
                                installed support files, provider configs,
-                               migration backups, design records
+                               backups, design records
   private/                     your notes that must never be committed
 ```
 
@@ -80,7 +80,7 @@ dan OpenCode, minta asisten membacanya.
 
 ### Folder memori
 
-[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+[`apothem adopt`](/docs/cli-reference/adopt)
 menyalin memori yang disimpan harness untuk proyek tersebut:
 
 | Harness | Folder yang dibaca | Dipindahkan oleh |

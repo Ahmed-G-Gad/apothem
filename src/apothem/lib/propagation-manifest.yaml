@@ -35,19 +35,6 @@
 #                      `${HARNESS_ROOT}` as the placeholder for the
 #                      harness's native config root resolved at install
 #                      time.
-#                      A `write_text` entry that is `operator-owned` and
-#                      targets a plain-text file (not `.json`, `.yaml` or
-#                      `.yml`) may carry `earlier_digests`: the SHA-256
-#                      digests of every earlier release's copy of the
-#                      template (`apothem.lib.propagation.text_digest`,
-#                      taken over LF-folded text). An uninstall deletes a
-#                      file Apothem created when it equals the current
-#                      template or matches one of these digests. Record the
-#                      previous digest in the same change that edits the
-#                      template; the template must carry no `${...}` path
-#                      token, since an install-specific rendering has no
-#                      fixed digest. tests/unit/test_template_digests.py
-#                      fails when a released template is not accounted for.
 #                      `${PROJECT_ROOT}` is the user-supplied project
 #                      root, and `${USER_HOME}` is the user home.
 #                      A `${USER_HOME}` target is a user-level folder, shared
@@ -70,22 +57,6 @@
 #       exclude:      Glob patterns excluded from every directory copy.
 #                      Matched against entry basenames within each
 #                      directory the adapter walks.
-#       stale-sweep:   Harness-root-relative paths swept on every install:
-#                      each is backed up, then removed (a link in it is
-#                      left in place with a warning). List only a
-#                      path in Apothem's own namespace that a release
-#                      installed into, never a folder a user or the tool
-#                      also writes (~/.claude/commands, ~/.codex/rules).
-#       retired:       Install entries an earlier release applied and this one
-#                      no longer does, in the install-entry shape. Each must be
-#                      apothem-owned, outside the user home, and use a mode
-#                      that writes one file or folder per source member
-#                      (`apothem.lib.propagation.RETIRABLE_MODES`). An install
-#                      removes what one wrote, member by member, as far as the
-#                      install record shows Apothem wrote it and the user did
-#                      not change it, together with what it wrote for a
-#                      member lib/retired-names.yaml lists as no longer
-#                      shipped; an uninstall walks them too.
 #       plugin:        Source folders whose content the install delivers in a
 #                      plugin it writes and registers rather than through an
 #                      install entry (Claude Code: harnesses/claude_code/
@@ -111,8 +82,8 @@
 # manifest directly through `apothem.lib.propagation.load_manifest` —
 # the manifest IS the install contract, not a specification awaiting
 # implementation. The adapter's install / plan logic iterates the
-# `claude_code` install list, exclude globs, stale-sweep entries, and
-# per-directory filters resolved from this file.
+# `claude_code` install list, exclude globs, and per-directory filters
+# resolved from this file.
 
 version: 1
 
@@ -130,8 +101,7 @@ harnesses:
       # registers the Apothem plugin with Claude Code instead (see
       # harnesses/claude_code/plugin.py), so they load as /apothem:<name> and
       # apothem:<agent>, as a plugin manager install loads them, and never take
-      # a name Claude Code uses for its own command or skill. The `retired`
-      # list below removes the bare copies earlier releases wrote.
+      # a name Claude Code uses for its own command or skill.
       # Claude Code reads only `paths:` from a rule; claude_rules renders the
       # corpus pathFilter as that list so path-scoped rules stop loading at launch,
       # and leaves the closing `## Bindings` section out of each copy.
@@ -181,29 +151,6 @@ harnesses:
       - "skills/"
       - "output-styles/"
 
-    # What earlier releases wrote under bare names and the plugin now carries.
-    # An install removes each copy the install record shows Apothem wrote and
-    # the user did not change (backed up first); an uninstall walks them too.
-    # output-styles stays a Claude Code-only cohort: the plugin's default
-    # output-styles/ folder carries it, and no other harness has the primitive.
-    retired:
-      - source: "agents/"
-        target: "${HARNESS_ROOT}/agents/"
-        mode: claude_agents
-        ownership_class: apothem-owned
-      - source: "commands/"
-        target: "${HARNESS_ROOT}/skills/"
-        mode: command_skills
-        ownership_class: apothem-owned
-      - source: "skills/"
-        target: "${HARNESS_ROOT}/skills/"
-        mode: native_skills
-        ownership_class: apothem-owned
-      - source: "output-styles/"
-        target: "${HARNESS_ROOT}/output-styles/"
-        mode: merge_tree_entries
-        ownership_class: apothem-owned
-
     # Per-directory entry exclusions for every tree operation.
     # README.md and AGENTS.md are excluded because the convention
     # directories (agents/, rules/, skills/, statuslines/,
@@ -221,11 +168,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep: []
 
     # Per-directory filename exclusions. The package __init__ is import
     # machinery with no on-disk role in the support subtree; the renderer
@@ -302,8 +244,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    stale-sweep: []
-
     per-directory-filters: {}
 
   codex:
@@ -365,11 +305,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep: []
-
     # A command sharing a source skill's name is left to the skill; see the
     # claude_code entry.
     per-directory-filters: {}
@@ -379,9 +314,8 @@ harnesses:
     # plugins from ~/.gemini/config/plugins/<name>/ (current CLI releases do,
     # and the Antigravity App and IDE load the same folder). Apothem installs
     # a named plugin at ~/.gemini/config/plugins/apothem/ and keeps non-native
-    # support cohorts beneath that plugin instead of reviving the tree Apothem
-    # kept in ~/.gemini/antigravity/ before its first release. That folder is
-    # the Antigravity App's data folder, so nothing writes or removes there.
+    # support cohorts beneath that plugin. ~/.gemini/antigravity/ is the
+    # Antigravity App's data folder, so nothing writes or removes there.
     install:
       - source: "harnesses/antigravity/templates/GEMINI.md"
         target: "${HARNESS_ROOT}/GEMINI.md"
@@ -437,19 +371,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    stale-sweep:
-      # ~/.gemini/antigravity/ is not swept: it is the Antigravity App's data
-      # folder and holds the App's MCP OAuth tokens (mcp_oauth_tokens.json),
-      # session transcripts (brain/), legacy global skills (skills/) and
-      # sidecar_data/.
-      - "../.antigravity/profile.yaml"
-      # The plugin folder before the move to ~/.gemini/config/plugins/. An
-      # October 2026 CLI issue report found a plugin staged there neither
-      # listed nor loaded, so an install, update or uninstall backs it up and
-      # removes it whole, with the older doubled-segment machinery folders
-      # (apothem/templates, apothem/hooks) that sat inside it.
-      - "antigravity-cli/plugins/apothem"
-
     # A command sharing a source skill's name is left to the skill; see the
     # claude_code entry.
     per-directory-filters: {}
@@ -504,17 +425,12 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep: []
-
     per-directory-filters: {}
 
   github_copilot:
     # GitHub Copilot's repo-wide instructions surface is
     # <project>/.github/copilot-instructions.md (per
-    # https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot).
+    # https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions).
     # User-scope: none — Copilot's user-level settings live in IDE
     # state (VS Code / JetBrains UI), not a file path the harness can
     # write. Project-scope only per pin §1.6. The optional per-glob
@@ -612,19 +528,13 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    stale-sweep: []
-
     per-directory-filters: {}
 
   windsurf:
-    # The windsurf harness rebranded to Devin Desktop (OTA 2026-06-02). The
-    # vendor's current docs (docs.devin.ai) make <project>/.devin/rules/*.md the
-    # PREFERRED workspace-rules surface, which TAKES PRECEDENCE over the retained
-    # backward-compat fallback at <project>/.windsurf/rules/*.md. Apothem writes
-    # the canonical target into .devin/rules/ so the merged rules file is never
-    # silently shadowed by any .devin/rules/ content the user already keeps.
-    # The legacy single-file .windsurfrules target stays excluded. Windsurf /
-    # Devin workflows (<project>/.windsurf/workflows/) are user-authored;
+    # The windsurf harness is Devin Desktop. The vendor's docs (docs.devin.ai)
+    # prefer <project>/.devin/rules/*.md for workspace rules, and Devin also
+    # loads <project>/.windsurf/rules/*.md and .windsurfrules. Apothem writes
+    # only to .devin/rules/. Windsurf / Devin workflows (<project>/.windsurf/workflows/) are user-authored;
     # memories (~/.codeium/windsurf/memories/) are machine-local; both are out
     # of Apothem's adapter scope. The harness slug stays "windsurf". The adapter
     # at src/apothem/harnesses/windsurf/ opts into the project-scope contract
@@ -659,7 +569,7 @@ harnesses:
         ownership_class: operator-owned
       # Devin Local reads subagents from <project>/.devin/agents/<name>.md
       # (https://docs.devin.ai/cli/subagents.md, retrieved 2026-10-27); the
-      # legacy Cascade agent has no subagents. devin_agents writes each agent
+      # Cascade agent has no subagents. devin_agents writes each agent
       # with name, description and an allowed-tools list of lowercase Devin tool
       # names (Bash is exec), and never model or max-nesting. The three agents
       # that need web tools (citation-auditor, fact-checker, research-scout) are
@@ -728,8 +638,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    stale-sweep: []
 
     per-directory-filters: {}
 
@@ -851,15 +759,6 @@ harnesses:
         mode: native_hooks
         ownership_class: operator-owned
 
-    # An earlier release kept the hook scripts in this support folder. An
-    # install, update or uninstall removes what it wrote there, as far as the
-    # install record shows Apothem wrote it.
-    retired:
-      - source: "hooks/"
-        target: "${PROJECT_ROOT}/.apothem/support/cursor/hooks/"
-        mode: merge_tree_entries
-        ownership_class: apothem-owned
-
     exclude:
       - "__pycache__"
       - ".mypy_cache"
@@ -867,8 +766,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    stale-sweep: []
 
     per-directory-filters: {}
 
@@ -926,11 +823,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep: []
-
     # A command sharing a source skill's name is left to the skill; see the
     # claude_code entry.
     per-directory-filters: {}
@@ -974,12 +866,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep:
-      - "apothem/rules"
 
     per-directory-filters: {}
 
@@ -1028,12 +914,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep:
-      - "apothem/rules"
 
     per-directory-filters: {}
 
@@ -1085,12 +965,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep:
-      - "apothem/rules"
-
     # A command sharing a source skill's name is left to the skill; see the
     # claude_code entry.
     per-directory-filters: {}
@@ -1137,12 +1011,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep:
-      - "apothem/rules"
 
     # A command sharing a source skill's name is left to the skill; see the
     # claude_code entry.
@@ -1198,9 +1066,7 @@ harnesses:
       # description, tools, disallowedTools) and the tool names Kimi Code
       # matches (WebFetch becomes FetchURL, TodoWrite becomes TodoList), one
       # <name>.md per agent; it never writes override, model or subagents.
-      # Earlier releases kept the agents in the support tree, which the
-      # stale-sweep below retires. A same-named file the user wrote is
-      # backed up first.
+      # A same-named file the user wrote is backed up first.
       # TODO(clarify): the Kimi Code changelog of 2026-10-25 says it launches
       # sub-agents only when delegation is requested, while the agents page says
       # the main agent schedules them automatically.
@@ -1220,16 +1086,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    # Only folders in Apothem's own namespace that a release installed into.
-    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
-    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
-    stale-sweep:
-      - ".kimi-code/.apothem/support/skills"
-      - ".kimi-code/.apothem/support/agents"
-    # Releases v1.0.1-v1.2.2 wrote skills, and v1.0.1-v1.4.0 agents, under the
-    # support tree. The install writes both to the native
-    # <project>/.kimi-code/{skills,agents}/.
 
     # A command sharing a source skill's name is left to the skill; see the
     # claude_code entry.
@@ -1286,8 +1142,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    stale-sweep: []
 
     per-directory-filters: {}
 
@@ -1381,8 +1235,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    stale-sweep: []
-
     per-directory-filters: {}
 
   kiro:
@@ -1426,9 +1278,7 @@ harnesses:
       # category tags (read, write, shell, web, subagent) in which the source
       # tool grant and denials are already folded, and never model, permissions,
       # excludedTools, resources, mcpServers, hooks or the CLI 2.x allowedTools.
-      # No release shipped a Kiro agents entry (v1.0.1 to v1.4.0), so there is
-      # nothing to retire and the stale-sweep list stays empty. A same-named file
-      # the user wrote is backed up first. Project scope only: the user folder
+      # A same-named file the user wrote is backed up first. Project scope only: the user folder
       # ~/.kiro/agents/ stays unwritten. A V3 interactive CLI session loads
       # project agents only after the user trusts the folder (CLI 2.33).
       # The Built-in tools page (https://kiro.dev/docs/tools/, read 2026-10-28)
@@ -1480,8 +1330,6 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    stale-sweep: []
 
     per-directory-filters: {}
 
@@ -1547,8 +1395,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    stale-sweep: []
-
     per-directory-filters: {}
 
   zed:
@@ -1596,8 +1442,6 @@ harnesses:
       - "README.md"
       - "AGENTS.md"
 
-    stale-sweep: []
-
     per-directory-filters: {}
 
   glm:
@@ -1621,23 +1465,14 @@ harnesses:
     # write_text as an operator-owned valid-TOML backend config: an
     # operator-owned target in a format Apothem cannot merge into is written
     # only when absent (create-if-missing) and never overwritten afterwards;
-    # uninstall removes it only when Apothem created it and it is still the
-    # unedited template or an unedited copy of an earlier release's template
-    # (earlier_digests). The adapter at src/apothem/harnesses/glm/ opts into
+    # uninstall removes it only when Apothem created it and nobody edited it.
+    # The adapter at src/apothem/harnesses/glm/ opts into
     # the project-scope contract (requires_project = True).
     install:
       - source: "harnesses/glm/templates/glm.toml"
         target: "${PROJECT_ROOT}/.apothem/providers/glm.toml"
         mode: write_text
         ownership_class: operator-owned
-        # Earlier releases' copies of glm.toml, so uninstall also removes an
-        # unedited file those releases wrote: v1.0.1 to v1.1.0, then v1.2.0
-        # to v1.2.2, then v1.3.0 to v1.6.0, then v2.0.0.
-        earlier_digests:
-          - "6cb35635c4b74bf83c4f0abd1800a4676ffba5d4c8165e18e73c53dc4cad787d"
-          - "12b32d3e8dfb53d85b8ac702e6d335a6617a140bf66015cc2f18a7a4a302fc10"
-          - "bbea03200583fb815a36c50fd0b093ea120b1bdcf7e79d85fbf404b2ff261a31"
-          - "347e0bacbed33e837227cc93fc02d09d1fb8517c114cde3d73ede8b840b711f2"
 
     exclude:
       - "__pycache__"
@@ -1646,7 +1481,5 @@ harnesses:
       - "*.pyc"
       - "README.md"
       - "AGENTS.md"
-
-    stale-sweep: []
 
     per-directory-filters: {}

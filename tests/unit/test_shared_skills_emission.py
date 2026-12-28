@@ -99,7 +99,6 @@ def installed(tmp_path_factory: pytest.TempPathFactory) -> Iterator[_Installed]:
     combined = HarnessRules(
         install=[*user_entries, *grok_build_rules.install],
         exclude=grok_build_rules.exclude,
-        stale_sweep=[],
     )
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(

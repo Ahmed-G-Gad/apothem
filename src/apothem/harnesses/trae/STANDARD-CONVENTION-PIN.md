@@ -3,19 +3,18 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note: every page cited below was re-read on 2026-12-26 from the document JSON the pages ship (the site renders its text in the browser, so a plain text extractor sees no body, and its `llms.txt` and `.md` variants redirect to a landing page). No page had changed since 2026-11-28: the English pages carry `updated_at` 2026-11-06 and the English changelog 2026-11-12, newest entry TRAE v3.6.13 of 2026-10-31; the Chinese-edition skills page carries 2026-11-18, the Subagents page 2026-10-09 and the changelog 2026-11-25, newest entry TRAE v3.4.21 of 2026-11-17. Every claim below holds as written.
-- Snapshot note (2026-12-27): both editions' pages were read again; Trae was not run. Newest releases: TRAE v3.6.13 (English changelog) and TRAE CN v3.4.21 (Chinese changelog). Facts that only a Chinese page states are marked so below. Added sources: <https://docs.trae.cn/ide_built-in-workflows>, <https://docs.trae.cn/ide_computer-use>, <https://docs.trae.cn/ide_auto-run-and-security>, <https://docs.trae.cn/ide_rules> and <https://docs.trae.cn/ide_trae-built-in-models>.
+- Read on 2026-12-26 and 2026-12-27: every page cited below, from the document JSON the pages ship (the site renders its text in the browser, so a plain text extractor sees no body, and its `llms.txt` and `.md` variants redirect to a landing page). The English pages carry `updated_at` 2026-11-06 and the English changelog 2026-11-12, newest entry TRAE v3.6.13 of 2026-10-31; the Chinese-edition skills page carries 2026-11-18, the Subagents page 2026-10-09 and the changelog 2026-11-25, newest entry TRAE v3.4.21 of 2026-11-17. Trae was not run. Facts that only a Chinese page states are marked so below. Also read: <https://docs.trae.cn/ide_built-in-workflows>, <https://docs.trae.cn/ide_computer-use>, <https://docs.trae.cn/ide_auto-run-and-security>, <https://docs.trae.cn/ide_rules> and <https://docs.trae.cn/ide_trae-built-in-models>.
 - Folder trust (Chinese page only): from TRAE CN v3.4.18 (2026-11-10) a project folder that is not trusted loads none of its rules, skills, commands or hooks; global skills still load. The English pages do not mention it.
 - Rules size (Chinese page only): all rule files together, `AGENTS.md`, `CLAUDE.md` and `CLAUDE.local.md` included, may not exceed 32K bytes. The adapter's file is about 9.5K.
 - Adapter source: `src/apothem/harnesses/trae/`
-- Evidence level: every cited page (rules, skills, commands, Subagents, built-in Agent, custom agents, hooks overview and configuration reference, MCP overview, Add MCP servers, the all-new TRAE notice, both changelogs and the Chinese-edition skills and Subagents pages) re-read 2026-12-26 (living docs; no-immutable-source exception). The `Trae-AI/TRAE` repository lists no IDE source, so `docs.trae.ai` is the only primary source. No vendor-native UI claim is made here.
+- Evidence level: every cited page (rules, skills, commands, Subagents, built-in Agent, custom agents, hooks overview and configuration reference, MCP overview, Add MCP servers, the all-new TRAE notice, both changelogs and the Chinese-edition skills and Subagents pages) read 2026-12-26 (living docs; no-immutable-source exception). The `Trae-AI/TRAE` repository lists no IDE source, so `docs.trae.ai` is the only primary source. No vendor-native UI claim is made here.
 
 ## Official Surface Refresh
 
 - Config-root note: the Trae workspace rules directory is `.trae/rules/`
   (project scope); global rules live under `~/.trae/user_rules`
   (`%userprofile%/.trae/user_rules` on Windows), and the rules directory reads
-  subfolders up to three levels deep. Re-checked
+  subfolders up to three levels deep. Checked
   2026-12-26 against <https://docs.trae.ai/ide/rules>, which names no
   `project_rules.md` anchor. The page also reads a `.trae/rules/` folder
   (and an `AGENTS.md`) inside any project subfolder, applied when files in
@@ -23,7 +22,7 @@
   the Agent window by writing Markdown files into `.trae/rules/`. The adapter is project-scope and writes only a dedicated
   `<project>/.trae/rules/apothem-rules.md` file; it never clobbers other rule
   files in that directory or the global rules.
-- Rule activation (re-checked 2026-12-26, same page): a project rule's
+- Rule activation (checked 2026-12-26, same page): a project rule's
   application mode is carried by its frontmatter `alwaysApply` property
   (`true` for Always Apply), with `description` (intelligent apply) or `globs`
   (file-pattern apply) for the other modes. The template emits
@@ -36,7 +35,7 @@
   shared capability matrix were set accordingly.
 - Workspace rules are a `.trae/rules/*.md` directory of Markdown files, not a
   single file; `layered_context_surface` matches.
-- Skills (re-read 2026-12-26): project skills live in `.trae/skills/` and
+- Skills (read 2026-12-26): project skills live in `.trae/skills/` and
   global skills in `~/.trae/skills/` (`%userprofile%/.trae/skills` on Windows),
   each defined by a `SKILL.md`. The cross-tool `.agents/skills/` folder is read
   only after the setting `Enable .agents Skills Directory` is switched on, and
@@ -51,7 +50,7 @@
   not list. The shared emission also sets `allowed-tools`, `argument-hint` and a
   `metadata` map; probe Trae with the full set before a release and, if it
   rejects extras, change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
-- Skills user folder (both editions' pages re-read 2026-12-26): the editions
+- Skills user folder (both editions' pages read 2026-12-26): the editions
   disagree. The English
   skills page (`docs.trae.ai`) gives `~/.trae/skills` (`%userprofile%/.trae/skills`
   on Windows); the Chinese-edition skills page (`docs.trae.cn`, TRAE CN) gives
@@ -64,7 +63,7 @@
   TODO(clarify): whether a TRAE CN install other than the personal edition reads
   `~/.trae/skills`; the changelog entry limits the compatibility to the personal
   edition.
-- Commands (re-read 2026-12-26): Trae has a native command surface, added in
+- Commands (read 2026-12-26): Trae has a native command surface, added in
   v3.5.54 (2026-04-28). Project commands live in `.trae/commands/` (nested up
   to three levels, v3.5.56) and global commands in `~/.trae/commands/`
   (`%userprofile%/.trae/commands` on Windows), one `<name>.md` per command
@@ -85,7 +84,7 @@
   hold and a skill folder does. Writing both would list
   each command twice. Re-check when the page shows a command file's
   frontmatter.
-- Agents (re-read 2026-12-26): a subagent is one Markdown file with YAML
+- Agents (read 2026-12-26): a subagent is one Markdown file with YAML
   frontmatter (standard YAML, no BOM) and the system prompt as the body. The
   project folder is `{project_folder}/.trae/agents/<name>.md`, corroborated by
   the changelog entry for v3.5.67 (2026-06-17). A project subagent overrides a
@@ -140,7 +139,7 @@
   the Create Agent panel with a prompt, MCP servers and built-in tools, and
   the page names no file for them. The project `.trae/skills/` folder stays
   operator-owned.
-- MCP and custom agents (re-read 2026-12-26 from the document JSON the pages
+- MCP and custom agents (read 2026-12-26 from the document JSON the pages
   ship): the MCP overview (`updated_at` 2026-10-22) names the stdio, SSE and
   Streamable HTTP transports. The Add MCP servers page (`updated_at`
   2026-11-06) adds servers from the MCP settings or a raw `mcp.json`, and a
@@ -149,7 +148,7 @@
   2026-11-06) matches the item above. The Add MCP servers page also scopes
   global servers added from the Agent window as Local or Cloud, and the
   Project MCP switch is an IDE-window setting.
-- Hooks (re-read 2026-12-26 from the hooks overview and the hook configuration
+- Hooks (read 2026-12-26 from the hooks overview and the hook configuration
   reference, both `updated_at` 2026-11-06; hooks arrived in v3.5.66): global
   hooks live in `~/.trae/hooks.json` (`%userprofile%/.trae/hooks.json` on
   Windows) and project hooks in `<project>/.trae/hooks.json`. The file is
@@ -163,7 +162,7 @@
   `~/.claude/settings.json`, `.claude/settings.json` and
   `.claude/settings.local.json` behind a switch, and runs hooks in a sandbox or
   locally by a setting. The adapter authors no hooks.
-- Lifecycle (re-read 2026-12-26): TraeWork and TraeCode were merged into the
+- Lifecycle (read 2026-12-26): TraeWork and TraeCode were merged into the
   all-new TRAE, one app with an Agent mode (the Agent window) and an IDE mode,
   on desktop, web and mobile. The English changelog's newest entry is v3.6.13
   (2026-10-31). The rules, skills, commands, MCP and hooks pages document both
@@ -200,25 +199,25 @@
 ## Vendor Sources
 
 - <https://docs.trae.ai/ide/rules> (rules directories, activation, nesting;
-  re-read 2026-12-26)
-- <https://docs.trae.ai/ide/skills> (skills; re-read 2026-12-26, the folder the adapter writes)
-- <https://docs.trae.ai/ide/slash-commands> (native commands in `.trae/commands/` and `~/.trae/commands/`; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/subagents> (subagent file format, keys, tool vocabulary, project and user folders; re-read 2026-12-26, the folder the adapter writes agents to)
-- <https://docs.trae.ai/ide/built-in-agent> (the built-in Agent invokes custom agents and Markdown subagents; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/automate-actions-with-hooks> (hook events, global and project hooks, Claude Code import; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/hook-configuration-reference> (`hooks.json` paths, format, matcher tool names; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/traework-to-traecode-data-migration> (TraeWork and TraeCode merged into the all-new TRAE; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/changelog> (v3.5.67 adds the `.trae/agents` directory and its switch; v3.5.66 adds hooks; v3.5.54 adds commands; re-read 2026-12-26)
-- <https://docs.trae.cn/ide_skills#991b40ad> (Chinese-edition skills page, its skills-folder section: global skills at `~/.trae-cn/skills`, and no `~/.trae/skills`; re-read 2026-12-26)
-- <https://docs.trae.cn/ide_changelog#70a158ea> (Chinese-edition changelog, the 2026-06-04 entry: TRAE CN v3.3.63, global skills directories compatible with the international edition, personal edition only; the 2026-06-17 entry, v3.3.67, loads `.trae/agents` behind the Beta switch; re-read 2026-12-26)
-- <https://docs.trae.cn/ide_subagents> (Chinese-edition Subagents page: the feature is usually on by default, user folder `~/.trae-cn/agents/`; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/agent> (custom agents created in the UI, no file surface; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/model-context-protocol> (MCP overview, transports; re-read 2026-12-26)
-- <https://docs.trae.ai/ide/add-mcp-servers> (adding servers, project `.trae/mcp.json` behind the Project MCP switch; re-read 2026-12-26)
+  read 2026-12-26)
+- <https://docs.trae.ai/ide/skills> (skills; read 2026-12-26, the folder the adapter writes)
+- <https://docs.trae.ai/ide/slash-commands> (native commands in `.trae/commands/` and `~/.trae/commands/`; read 2026-12-26)
+- <https://docs.trae.ai/ide/subagents> (subagent file format, keys, tool vocabulary, project and user folders; read 2026-12-26, the folder the adapter writes agents to)
+- <https://docs.trae.ai/ide/built-in-agent> (the built-in Agent invokes custom agents and Markdown subagents; read 2026-12-26)
+- <https://docs.trae.ai/ide/automate-actions-with-hooks> (hook events, global and project hooks, Claude Code import; read 2026-12-26)
+- <https://docs.trae.ai/ide/hook-configuration-reference> (`hooks.json` paths, format, matcher tool names; read 2026-12-26)
+- <https://docs.trae.ai/ide/traework-to-traecode-data-migration> (TraeWork and TraeCode merged into the all-new TRAE; read 2026-12-26)
+- <https://docs.trae.ai/ide/changelog> (v3.5.67 adds the `.trae/agents` directory and its switch; v3.5.66 adds hooks; v3.5.54 adds commands; read 2026-12-26)
+- <https://docs.trae.cn/ide_skills#991b40ad> (Chinese-edition skills page, its skills-folder section: global skills at `~/.trae-cn/skills`, and no `~/.trae/skills`; read 2026-12-26)
+- <https://docs.trae.cn/ide_changelog#70a158ea> (Chinese-edition changelog, the 2026-06-04 entry: TRAE CN v3.3.63, global skills directories compatible with the international edition, personal edition only; the 2026-06-17 entry, v3.3.67, loads `.trae/agents` behind the Beta switch; read 2026-12-26)
+- <https://docs.trae.cn/ide_subagents> (Chinese-edition Subagents page: the feature is usually on by default, user folder `~/.trae-cn/agents/`; read 2026-12-26)
+- <https://docs.trae.ai/ide/agent> (custom agents created in the UI, no file surface; read 2026-12-26)
+- <https://docs.trae.ai/ide/model-context-protocol> (MCP overview, transports; read 2026-12-26)
+- <https://docs.trae.ai/ide/add-mcp-servers> (adding servers, project `.trae/mcp.json` behind the Project MCP switch; read 2026-12-26)
 
 ## Discovery Targets
 
-- Discovery target: mcp_servers by 2027-10-15 — re-read the Trae skills, agents,
+- Discovery target: mcp_servers by 2027-10-15 — read the Trae skills, agents,
   and MCP pages, confirm the claims above, and re-review whether Apothem should
   render the profile's MCP inventory into `.trae/mcp.json` or keep naming it as
   operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP

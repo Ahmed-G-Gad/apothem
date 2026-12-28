@@ -37,8 +37,7 @@ from pathlib import Path
 from typing import Final
 
 #: The Apothem-owned shared working-directory name. The sole canonical
-#: project-local plans home is ``<project-root>/.apothem/plans``;
-#: ``apothem migrate-workspace`` moves a ``<project-root>/.plans`` tree there.
+#: project-local plans home is ``<project-root>/.apothem/plans``.
 _APOTHEM_SUBTREE: Final[str] = ".apothem"
 _PLANS_CHILD: Final[str] = "plans"
 
@@ -252,8 +251,7 @@ def canonical_plans_dir(project_root: Path) -> Path:
 
     Apothem keeps its working state in a single shared
     ``<project-root>/.apothem`` directory; the sole canonical plans tree is
-    ``<project-root>/.apothem/plans``. ``apothem migrate-workspace`` moves a
-    ``<project-root>/.plans`` tree there.
+    ``<project-root>/.apothem/plans``.
 
     :func:`resolve_project_root` finds the root (git ascent, then a walk up
     from the working folder); this helper only names the canonical plans
@@ -273,11 +271,9 @@ def is_canonical_project_plans_dir(candidate: Path, project_root: Path) -> bool:
     """Return True iff *candidate* is the canonical project-local plans directory.
 
     The sole canonical project-local plans directory is
-    ``<project-root>/.apothem/plans``. Any other plans-shaped directory — a
-    ``<project-root>/.plans``, a stray ``.plans`` nested elsewhere, or an
-    ``.apothem/plans`` under a different root such as a harness-config root or
-    the user home — is NOT canonical and remains subject to the global-plans
-    deny.
+    ``<project-root>/.apothem/plans``. An ``.apothem/plans`` under a different
+    root, such as a harness-config root or the user home, is NOT canonical and
+    remains subject to the global-plans deny.
 
     The comparison is by resolved path so a relative *candidate* and an absolute
     *project_root* compare correctly.

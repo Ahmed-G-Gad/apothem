@@ -275,8 +275,7 @@ def test_staged_diff_argv_turns_diff_relative_off_before_the_subcommand(
 
 
 def test_exit_constants_follow_the_cohort_contract() -> None:
-    # The cohort exit contract is EXIT_PASS == 0, EXIT_FAIL == 2 — the legacy
-    # `return 1` on findings is retired.
+    # The cohort exit contract is EXIT_PASS == 0, EXIT_FAIL == 2.
     assert _MOD.EXIT_PASS == 0
     assert _MOD.EXIT_FAIL == 2
 

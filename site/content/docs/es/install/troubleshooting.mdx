@@ -2,7 +2,7 @@
 title: "Solución de problemas"
 description: "Soluciones para fallas comunes de instalación y problemas de ejecución de Apothem en las vías del plugin, npx y el instalador."
 machineTranslated: true
-sourceHash: "8a60e7e0aefd6e82"
+sourceHash: "036022206ed711f0"
 ---
 
 Busca en esta página las palabras del mensaje que ves. Las rutas suponen el valor
@@ -66,9 +66,8 @@ agrégalo de nuevo antes de `/plugin install apothem@apothem`.
 
 El comando del anfitrión de plugins que agrega un marketplace clona su repositorio y se
 rinde después de 30 segundos. Un clon completo puede tardar más en un disco lento, como una
-unidad de Windows bajo WSL. Un clon completo anterior también puede dejar el plugin en una
-versión antigua cuando una actualización posterior agota el tiempo. Descarga solo las dos
-carpetas que necesita el plugin:
+unidad de Windows bajo WSL. Quita lo que dejó un clon interrumpido y
+descarga solo las dos carpetas que necesita el plugin:
 
 ```bash
 codex plugin marketplace remove apothem

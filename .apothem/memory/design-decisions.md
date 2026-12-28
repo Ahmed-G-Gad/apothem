@@ -21,7 +21,8 @@ metadata:
   commit equals the tag's commit.
 - **Install records.** A record counts only when its folder exists and holds Apothem files. Uninstall acts only on
   the folder it is given.
-- **Stale files.** Never add a whole-folder `stale-sweep` entry for a folder that a user or a vendor tool also writes.
+- **No notes about earlier versions** (2026-12-27). Text, redirects, changelog lines and harness pins state what holds
+  now. General text on how to update, roll back and uninstall stays.
 - **Defaults.** Learning from past sessions is off. Software-only tools stay. The assistant restates the request.
   An install turns off AI credit lines where the harness has such a setting. On Windows without Git Bash, the plugin
   lets tool calls continue.

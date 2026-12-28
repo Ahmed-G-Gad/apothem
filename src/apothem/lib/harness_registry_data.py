@@ -1350,8 +1350,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         # OpenCode falls back to ~/.claude/CLAUDE.md only when no
         # <config dir>/AGENTS.md exists, and skips it when
         # OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1 or OPENCODE_DISABLE_CLAUDE_CODE=1
-        # is set (the OpenCode Instructions page, which the old rules page
-        # redirects to, re-read 2026-11-28). The config dir is
+        # is set (the OpenCode Instructions page, read 2026-11-28). The config dir is
         # OPENCODE_CONFIG_DIR when set, else $XDG_CONFIG_HOME/opencode, so
         # ~/.config/opencode by default (the v1.19.5 source). OpenCode 1 has
         # the fallback; OpenCode 2 gained it in v2.3.1 (2026-11-18), after

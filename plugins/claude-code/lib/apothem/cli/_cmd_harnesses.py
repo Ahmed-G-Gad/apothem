@@ -300,7 +300,7 @@ def harnesses_show(
                 message="Apothem could not check the harness.",
                 field="harness",
                 reason=f"{entry.public_id}: {type(exc).__name__}: {error_text(exc)}",
-                fix="Reinstall Apothem, then run the command again.",
+                fix="Run the installer, then run the command again.",
             ).to_dict(),
         )
         return

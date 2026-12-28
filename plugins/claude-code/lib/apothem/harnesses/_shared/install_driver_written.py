@@ -15,7 +15,6 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from apothem.lib.install_ledger import LedgerTarget
-from apothem.lib.next_command import ANY_UNINSTALL, ANY_UPDATE
 
 from .install_driver_backup import backup_existing
 from .install_driver_blocks import whole_block_left
@@ -39,24 +38,17 @@ from .install_driver_types import (
 #: wrote them as they are now (newline-joined paths).
 KEPT_FILES = "kept_files"
 
-#: ``detail`` key of a removal: the files it kept that sit at a name this
-#: release writes but differ from it, under an install an earlier release
-#: recorded without digests (newline-joined paths).
-KEPT_DIFFERING = "kept_differing"
-
 #: ``detail`` key of a failed removal: the files Apothem wrote that it could
 #: not remove (newline-joined paths).
 STUCK_FILES = "stuck_files"
 
-#: Kept reasons ``apothem update`` settles: files this release cannot show are
-#: Apothem's or not, under an install an earlier release recorded without
-#: digests (``no-digests``) or with no install record at all (``no-record``).
-#: The update records them; a second uninstall then finishes. A path kept after
-#: a finished uninstall (``no-active-install``) is not one: no install is left
-#: to finish. Each leaves the uninstall unfinished (see
+#: The kept reason ``apothem update`` settles: a file that no install record
+#: shows is Apothem's or not. The update records it, and a second uninstall then
+#: finishes. A path kept after a finished uninstall (``no-active-install``) is
+#: not one: no install is left to finish. It leaves the uninstall unfinished (see
 #: :data:`install_driver_outcome.UNFINISHED_REASONS`); the ``detail`` key is
 #: :data:`~install_driver_types.KEPT_REASON`.
-UNPROVEN_REASONS: frozenset[str] = frozenset({"no-digests", "no-record"})
+NO_RECORD = "no-record"
 
 
 def _proof(entry: LedgerTarget | None) -> dict[str, str] | None:
@@ -140,20 +132,16 @@ def _kept_whole(
 
 
 def _through_link(
-    target: Path, link: Path, proof: dict[str, str] | None, *, legacy: bool
+    target: Path, link: Path, proof: dict[str, str] | None
 ) -> MaterializationResult:
     """Return the warning for a target reached through *link*.
 
     It blocks the uninstall while files *proof* shows are Apothem's are behind
-    the link, or, under an install an earlier release recorded (*legacy*),
-    files at names this release writes: the tool still loads them. Otherwise
-    the target stays and the uninstall completes.
+    the link: the tool still loads them. Otherwise the target stays and the
+    uninstall completes.
     """
-    blocked = proof is not None and (
-        bool(_written_now(target, proof)) or (legacy and _named_by(target, proof))
-    )
     detail = {"symlink": _path_text(link)}
-    if blocked:
+    if proof is not None and _written_now(target, proof):
         detail["blocked"] = "1"
     return _result(
         "warning",
@@ -248,42 +236,19 @@ def _remove_empty_folders(target: Path) -> None:
                 folder.rmdir()
 
 
-def _kept_detail(
-    target: Path, kept: list[Path], legacy_proof: dict[str, str] | None
-) -> dict[str, str]:
-    """Return the ``detail`` that names the files kept in the folder *target*.
-
-    Under an install an earlier release recorded (*legacy_proof*, what this
-    release writes there), a kept file at a name this release writes is
-    ``kept_differing`` and makes the uninstall unfinished; every other kept
-    file is the user's or changed (``kept_files``).
-    """
-    differing = [
-        path
-        for path in kept
-        if legacy_proof is not None
-        and path.relative_to(target).as_posix() in legacy_proof
-    ]
-    others = [path for path in kept if path not in differing]
-    detail: dict[str, str] = {}
-    if others:
-        detail[KEPT_FILES] = "\n".join(_path_text(path) for path in others)
-    if differing:
-        detail[KEPT_DIFFERING] = "\n".join(_path_text(path) for path in differing)
-        detail[KEPT_REASON] = "no-digests"
-    return detail
+def _kept_detail(kept: list[Path]) -> dict[str, str]:
+    """Return the ``detail`` that names the files in *kept*; empty for none."""
+    return {KEPT_FILES: "\n".join(map(_path_text, kept))} if kept else {}
 
 
-def _kept_folder(
-    target: Path, legacy_proof: dict[str, str] | None
-) -> MaterializationResult | None:
+def _kept_folder(target: Path) -> MaterializationResult | None:
     """Return the result for a folder in which nothing is Apothem's as it is now.
 
-    Nothing is removed. The folder's files are named in the result's
-    ``detail`` (see :func:`_kept_detail`), and its links and unreadable
-    folders as ``kept_links``; :func:`kept_file_warnings` and the link
-    warnings report them. A folder that holds no file goes, with the empty
-    folders in it (it holds nothing of anyone's); one that stays is reported.
+    Nothing is removed. The result's ``detail`` names the folder's files as
+    ``kept_files``, and its links and unreadable folders as ``kept_links``;
+    :func:`kept_file_warnings` and the link warnings report them. A folder that
+    holds no file goes, with the empty folders in it (it holds nothing of
+    anyone's); one that stays is reported.
     """
     walk = _walk_without_links(target)
     if not walk.files and not walk.links and not walk.unreadable:
@@ -298,7 +263,7 @@ def _kept_folder(
         f"{target} was kept",
         detail={
             **kept_links_detail([*walk.links, *walk.unreadable]),
-            **_kept_detail(target, walk.files, legacy_proof),
+            **_kept_detail(walk.files),
         },
     )
 
@@ -321,13 +286,8 @@ def remove_written(
     the user added or changed, a target the record does not list, and anything
     behind a link. The target is backed up first.
 
-    A target recorded without digests is compared with what this release writes
-    there. A file with those bytes goes. One at a name Apothem writes that
-    differs stays and leaves the uninstall unfinished (``kept_reason``
-    ``no-digests``): ``apothem update`` records it, and a second uninstall then
-    finishes. The files kept in a folder are named in the result's ``detail``,
-    as ``kept_differing`` for those and ``kept_files`` for the rest, and
-    :func:`kept_file_warnings` reports them.
+    The files kept in a folder are named in the result's ``detail`` as
+    ``kept_files``, and :func:`kept_file_warnings` reports them.
 
     Args:
         target: The file or folder.
@@ -336,10 +296,9 @@ def remove_written(
         install_root: The folder the harness is installed in.
         harness_name: The harness the backups are filed under.
         allowed_root: The folder no write may leave; None takes it from *install_root*.
-        expected: Gives the digests this release writes at a path (see
-            :func:`install_driver_expected.expected_digests`). Without it, as in a
-            rollback, a target recorded without digests stays with a warning that says
-            only that.
+        expected: Gives the digests an install writes at a path (see
+            :func:`install_driver_expected.expected_digests`). It is asked only after a
+            finished uninstall.
         installs_ended: Counts only when no install is in place. True when the latest
             record here is a finished uninstall. The target is then compared with
             *expected*, with no install-time token filled, so a file that names an
@@ -357,10 +316,9 @@ def remove_written(
     allowed = _write_boundary(allowed_root, install_root)
     entry = None if recorded is None else recorded.get(_path_text(target))
     proof = _proof(entry)
-    legacy = proof is None and entry is not None and expected is not None
     ended = recorded is None and installs_ended
     # Before the link check, so Apothem's files behind a link are found.
-    if (legacy or (ended and os.path.lexists(target))) and expected is not None:
+    if ended and expected is not None and os.path.lexists(target):
         proof = expected(target)
     target_error = _validate_target_path(
         target, allowed_root=allowed, operation="remove_existing"
@@ -369,7 +327,7 @@ def remove_written(
         link = _unsafe_symlink(target, allowed)
         if link is None:
             return target_error
-        return _through_link(target, link, proof, legacy=legacy)
+        return _through_link(target, link, proof)
     if not target.exists():
         return None
     written = [] if proof is None else _written_now(target, proof)
@@ -377,20 +335,16 @@ def remove_written(
         files = _files_in(target)
         if ended and files == []:
             # A folder that holds no file holds nothing of anyone's.
-            return _kept_folder(target, None)
+            return _kept_folder(target)
         return _kept_whole(
-            target,
-            *_why_kept(recorded, entry, expected, ended=installs_ended),
-            files=files,
+            target, *_why_kept(recorded, entry, ended=installs_ended), files=files
         )
     if not written and target.is_file():
-        if legacy and _named_by(target, proof):
-            return _kept_whole(target, "no-digests", _EARLIER_RELEASE)
         return _kept_whole(
             target, "changed", "it is not what Apothem wrote (changed or yours)"
         )
     if not written:
-        return _kept_folder(target, proof if legacy else None)
+        return _kept_folder(target)
     backup = backup_existing(
         target,
         install_root=install_root,
@@ -409,12 +363,8 @@ def remove_written(
         kept_files, kept_links = _remove_matching(target, written)
     stuck = [path for path in written if os.path.lexists(path)]
     # A file Apothem wrote that would not go is named as stuck, never as a
-    # kept file of the user's or one that differs.
-    kept = _kept_detail(
-        target,
-        [path for path in kept_files if path not in stuck],
-        proof if legacy else None,
-    )
+    # kept file of the user's.
+    kept = _kept_detail([path for path in kept_files if path not in stuck])
     if stuck:
         return _result(
             "error",
@@ -439,7 +389,6 @@ def remove_written(
 def _why_kept(
     recorded: Mapping[str, LedgerTarget] | None,
     entry: LedgerTarget | None,
-    expected: Callable[[Path], dict[str, str] | None] | None,
     *,
     ended: bool,
 ) -> tuple[str, str]:
@@ -450,12 +399,10 @@ def _why_kept(
     if recorded is None and ended:
         return "no-active-install", _NO_ACTIVE_INSTALL
     if recorded is None:
-        return "no-record", "no install record shows whether Apothem wrote it"
+        return NO_RECORD, "no install record shows whether Apothem wrote it"
     if entry is None:
         return "unrecorded", "the install record does not list it"
-    if expected is None:
-        return "no-digests", _ROLLBACK_UNCHECKED
-    return "no-digests", _EARLIER_RELEASE_UNSHIPPED
+    return "unrecorded", "the install record holds no checksum of it"
 
 
 #: Why a path stays when no install is recorded here after a finished uninstall.
@@ -464,56 +411,13 @@ _NO_ACTIVE_INSTALL = (
     "writes; remove it by hand if you no longer want it"
 )
 
-#: Why a path an earlier release recorded stays when this release writes
-#: nothing there to compare it with.
-_EARLIER_RELEASE_UNSHIPPED = (
-    "the install record (made by an earlier release) cannot show it is "
-    "Apothem's, and this release writes nothing there to compare it with; "
-    f"copy it first if you edited it, then run {ANY_UPDATE}, then "
-    f"{ANY_UNINSTALL} again"
-)
-
-#: Why a path an earlier release recorded stays after a rollback, which
-#: compares nothing with this release.
-_ROLLBACK_UNCHECKED = (
-    "an earlier release recorded it without digests, so rollback cannot tell "
-    "it is Apothem's, and it stays"
-)
-
-#: Why a file an earlier release recorded stays, and the next step.
-_EARLIER_RELEASE = (
-    "the install record (made by an earlier release) cannot show it is "
-    "Apothem's, and it differs from what this release writes; apothem update "
-    "overwrites it with this release's file (after a backup), so copy it first "
-    f"if you edited it, then run {ANY_UPDATE}, then {ANY_UNINSTALL} again"
-)
-
-#: The same for files kept in a folder.
-_EARLIER_RELEASE_FILES = (
-    "the install record (made by an earlier release) cannot show they are "
-    "Apothem's; apothem update overwrites them with this release's files "
-    f"(after a backup), so copy any you edited first, then run {ANY_UPDATE}, "
-    f"then {ANY_UNINSTALL} again"
-)
-
-
-def _named_by(target: Path, proof: dict[str, str]) -> bool:
-    """Return True when *proof* lists the name of a file at *target*."""
-    if target.is_file():
-        return "" in proof
-    files = _walk_without_links(target).files
-    return any(path.relative_to(target).as_posix() in proof for path in files)
-
 
 def kept_file_warnings(
     results: list[MaterializationResult],
 ) -> list[MaterializationResult]:
-    """Return a warning for each kind of file a removal kept in a folder.
+    """Return a warning for each folder in which a removal kept files.
 
-    A file at a name this release writes that differs, under an install an
-    earlier release recorded (``kept_differing``), gets the earlier-release
-    warning; any other kept file is the user's or changed
-    (``kept_files``). Each warning names its files in ``detail``
+    They are the user's or changed. Each warning names its files in ``detail``
     (``kept_files``). A result that is itself a warning already reports its
     target and is skipped, so nothing is reported twice.
 
@@ -527,23 +431,11 @@ def kept_file_warnings(
     for result in results:
         if result.outcome == "warning":
             continue
-        folder = Path(result.path)
-        differing = _paths(result.detail.get(KEPT_DIFFERING, ""))
         kept = _paths(result.detail.get(KEPT_FILES, ""))
-        if differing:
-            warnings.append(
-                _kept_whole(
-                    folder,
-                    "no-digests",
-                    f"{len(differing)} file(s) in it differ from what this "
-                    f"release writes; {_EARLIER_RELEASE_FILES}",
-                    files=differing,
-                )
-            )
         if kept:
             warnings.append(
                 _kept_whole(
-                    folder,
+                    Path(result.path),
                     "changed",
                     f"{len(kept)} file(s) in it are not what Apothem wrote "
                     "(changed or yours)",
@@ -567,13 +459,13 @@ def still_written(entry: LedgerTarget) -> bool:
         entry: The file, as the install record lists it.
 
     Returns:
-        True also for a path that exists and was recorded without digests.
+        True also for a path that exists and has no checksum in the record.
     """
     if entry.mode == "sentinel_merge":
         return whole_block_left(entry)
     proof = _proof(entry)
     if proof is None:
-        # An earlier release recorded no digests: the path is the evidence,
-        # and the removal that follows still checks each file's content.
+        # A file that could not be read has no checksum: the path is then the
+        # evidence.
         return os.path.lexists(entry.path)
     return bool(_written_now(Path(entry.path), proof))

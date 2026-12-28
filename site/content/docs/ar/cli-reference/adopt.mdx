@@ -1,0 +1,130 @@
+---
+title: "adopt"
+description: "مرجع سطر الأوامر لأمر apothem adopt."
+machineTranslated: true
+sourceHash: "f716cd35d357475a"
+---
+
+ينسخ العمل غير المنجَز إلى مجلد `.apothem/` في المشروع، لتجده الجلسة التالية في مكان واحد.
+
+## صيغة الأمر
+
+```
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
+```
+
+يعمل في مجلد `--project`، أو المجلد الحالي.
+
+## ما ينسخه
+
+- **ملفات العمل المتفرّقة** الموجودة مباشرةً في مجلد المشروع، بالاسم: `plan.md` و`plans.md`
+  و`master-plan.md` و`spec.md` و`specs.md` و`requirements.md` و`roadmap.md` و`tasks.md`
+  و`notes.md` و`todo.md` و`progress.md` و`handoff.md` و`open-items.md`، والأسماء المنتهية بأحد هذه:
+  `-plan.md` أو `-spec.md` أو `-notes.md` (أو مع `_` بدل `-`)، والأسماء المنتهية بأحد هذه:
+  `.plan.md`. ولا تهمّ حالة الأحرف. ويستبدل `--pattern` هذه القائمة. والملف الذي يتتبّعه git
+  لا يُتبنّى أبدًا؛ وحين لا يستطيع git سرد ما يتتبّعه، لا يُتبنّى أي ملف من المشروع.
+- **الذاكرات التي يحفظها مساعد برمجي لهذا المشروع** في مجلد خاص.
+  وتسرد [مجلدات الذاكرة](/docs/reference/directory-tree#memory-folders) المساعدات البرمجية والمسارات.
+
+إلى أن يُتبنّى شيء، يذكر `apothem install` التشغيل التجريبي حين يجد مثل هذه الملفات. وحيث تعمل الخطّافات،
+يذكره بدء الجلسة أيضًا، وكذلك حين يجد ذاكرات.
+
+لا تُتَّبع الروابط، ولا تُتبنّى أبدًا الملفات المسمّاة `.env*` أو `*.pem` أو `*.key` أو `id_*`،
+مهما كان النمط. وتسمّي ملاحظةٌ كلَّ ملف تُرِك.
+
+**أين تذهب النسخ.** `.apothem/adopted/<YYYY-MM-DD>/`: الملفات تحت `files/`، والذاكرات تحت
+`memories/<harness>/`، وملف `REPORT.md` يسرد كل مصدر ونسخته.
+
+**ملفاتك الأصلية تبقى.** مع `--move` يُزال كل ملف مشروع متبنّى بعد إنجاز كل النسخ،
+وكتابة التقرير، وتطابق محتوى نسخته. ويسأل أولًا ما لم
+تضِف `--yes`؛ ومع `--json` يرفض دون `--yes`. أما الذاكرات فلا تُزال أبدًا، لأن
+المساعد البرمجي ما زال يقرؤها.
+
+**يجب أن يتجاهل git المجلد `.apothem/adopted/`.** الذاكرات خاصة، لذا لا يُنسَخ شيء في مستودع git
+حتى يشمله ملف `.gitignore` في مجلد المشروع. وتشمله
+[الكتلة الكاملة](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)،
+وتتيح إيداع الخطط. ويشمله هذان السطران أيضًا، ويُبقيان كل شيء خارج git:
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+ولا ينسخ شيئًا كذلك حين يكون `.apothem/` أو `adopted/` أو المجلد المؤرَّخ رابطًا.
+
+**تشغيله مرة أخرى آمن.** الملف المتبنّى أصلًا بالمحتوى نفسه يُتخطّى. والملف الذي
+تغيّر منذ يوم سابق يُنسَخ إلى مجلد اليوم الجديد؛ والذي تغيّر في اليوم نفسه
+يُدرَج تعارضًا ويُترَك كما هو. والملف الذي يتعذّر نسخه أو إزالته يُدرَج
+تحت `failed`، ويستمرّ الباقي.
+
+## الخيارات
+
+| الخيار | الوصف |
+|---|---|
+| `--project PATH` | المجلد الذي يعمل فيه (الافتراضي: الحالي). |
+| `--dry-run` | يبلّغ بما سيحدث؛ ولا يكتب شيئًا. |
+| `--move` | يزيل كل ملف مشروع متبنّى بعد فحص نسخته. |
+| `--yes` | مع `--move`: يزيل دون سؤال. |
+| `--pattern GLOB` | نمط لأسماء الملفات يُستعمَل بدل القائمة الافتراضية؛ قابل للتكرار. |
+| `--quiet`, `-q` | يطبع الأخطاء فقط. |
+| `--verbose`, `-v` | مقبول للاتساق؛ ولا يطبع شيئًا إضافيًا. |
+| `--format plain\|json` | صيغة الخرج (الافتراضي: `plain`). |
+| `--json` | اختصار `--format json`. |
+| `--no-color` | يعطّل رموز ألوان ANSI في الخرج. |
+| `-h`, `--help` | يعرض المساعدة ويخرج. |
+
+## مخرجات JSON
+
+```json
+{
+  "schema_version": 1,
+  "command": "adopt",
+  "status": "success",
+  "base": "/home/example/project",
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
+  "conflicts": [],
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
+}
+```
+
+- لكل مُدخَلة في `adopted` و`skipped` و`conflicts` القيم `kind` و`origin` و`source` و`target`.
+  وتسرد `moved` المصادر التي أُزيلت؛ ولكل مُدخَلة في `failed` القيمتان `path` و`reason`.
+- يكون `report` هو `null` حين لا يُكتَب تقرير. ويكون `status` هو `partial` حين يفشل ملف.
+- يعطي `--dry-run` القيم `base` و`"dry_run": true` و`notes`، وقائمة `adoptable` بمفاتيح المُدخَلات
+  نفسها، ومع `--move` مسارات `would_remove`.
+
+## أمثلة
+
+```bash
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
+```
+
+## رموز الخروج
+
+| الرمز | المعنى |
+|---|---|
+| 0 | تمّ، أو لا شيء يُتبنّى. |
+| 1 | خطأ متوقَّع: مجلد مشروع سيّئ، أو تبنٍّ فاشل أو مرفوض. |
+| 2 | تعذّر نسخ بعض الملفات أو إزالتها؛ وتُبنّي الباقي. |
+| 64 | خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار ناقصة أو غير صالحة، أو `--yes` دون `--move`. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
+
+## انظر أيضًا
+
+- [apothem status](/docs/cli-reference/status): حالة التثبيت والانحراف
+- [انضباط الخطط](/docs/reference/plans-discipline): ما يوضع في `.apothem/`

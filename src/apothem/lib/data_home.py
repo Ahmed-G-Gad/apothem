@@ -259,8 +259,7 @@ def plans_root(*, base: Path, directory_name: str = ".apothem") -> Path:
     directory is not created.
 
     Consumed by the statusline renderer (:mod:`apothem.statuslines.render`) to
-    resolve the plans tree; a legacy ``<project-root>/.plans`` tree is no longer
-    canonical — users upgrade it via ``apothem migrate-workspace``.
+    resolve the plans tree.
 
     Args:
         base: The base directory the working directory sits beneath — the

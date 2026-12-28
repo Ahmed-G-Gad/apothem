@@ -2,7 +2,7 @@
 title: "Variables d'environnement du programme d'installation"
 description: "Contrôlez le script d'installation (destination, source, harnais, profil, vérification) avec des variables d'environnement."
 machineTranslated: true
-sourceHash: "2597418477f840d5"
+sourceHash: "02bc1aed5f62867f"
 ---
 
 Définissez ces variables avant d'exécuter `install.sh` ou `install.ps1` pour changer ce qui est
@@ -163,8 +163,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` fait de même pour tous ces scripts. Une version plus ancienne peut
-contenir des bugs que les suivantes ont corrigés. Si vous n'avez pas défini `APOTHEM_REF` et que le
+`APOTHEM_ALLOW_DOWNGRADE=1` fait de même pour tous ces scripts. Si vous n'avez pas défini `APOTHEM_REF` et que le
 script s'arrête quand même ainsi, l'adresse d'où vous installez ne liste aucun tag aussi récent que le vôtre.
 
 Une référence comme `main`, une arborescence `APOTHEM_SOURCE` et un dossier sans version

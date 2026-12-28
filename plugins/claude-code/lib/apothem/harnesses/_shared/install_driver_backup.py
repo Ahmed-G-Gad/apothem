@@ -206,7 +206,7 @@ def _skip_links(folder: str, names: list[str]) -> set[str]:
 def _unreadable(path: Path) -> bool:
     """Return True when *path* is a folder that cannot be listed.
 
-    The backup leaves it out rather than failing; the sweep keeps such a
+    The backup leaves it out rather than failing; a removal keeps such a
     folder in place with a warning, so nothing in it is lost.
     """
     if not path.is_dir():

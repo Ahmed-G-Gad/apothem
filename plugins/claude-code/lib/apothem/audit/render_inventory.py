@@ -252,20 +252,18 @@ def render_narrative_surface_section(inventory: dict[str, object]) -> list[str]:
 
 def _parts_in_plans_tree(path: str) -> list[str]:
     """Return the parts of *path* below its plans tree; the suite is the first."""
-    for tree in (".apothem/plans/", ".plans/"):
-        if path.startswith(tree):
-            return path.removeprefix(tree).split("/")
-    return []
+    tree = ".apothem/plans/"
+    return path.removeprefix(tree).split("/") if path.startswith(tree) else []
 
 
 def render_plan_suites_section(inventory: dict[str, object]) -> list[str]:
     """Emit the recursive plan-artifact sub-section.
 
-    The plans tree (``.apothem/plans/``, or a legacy ``.plans/``) holds one
-    folder per plan suite. Per suite, this section emits the suite name, total
-    file count, total bytes, and a per-suite-root file list (the
-    top-level Markdown documents at each suite's root directory, not
-    the deep nested-folder tree which is enumerated only in aggregate).
+    The plans tree, ``.apothem/plans/``, holds one folder per plan suite. Per
+    suite, this section emits the suite name, total file count, total bytes, and
+    a per-suite-root file list (the top-level Markdown documents at each suite's
+    root directory, not the deep nested-folder tree which is enumerated only in
+    aggregate).
 
     Args:
         inventory: The payload :func:`load_inventory` returned.
@@ -289,8 +287,7 @@ def render_plan_suites_section(inventory: dict[str, object]) -> list[str]:
         "",
         " ".join(
             (
-                "Every plan suite under `.apothem/plans/`, or a legacy `.plans/`, is",
-                "enumerated below. The plan",
+                "Every plan suite under `.apothem/plans/` is enumerated below. The plan",
                 "suites are project-local working memory. They may be committed,",
                 "but release archives leave them out.",
                 "Per suite, the table records suite name, total",

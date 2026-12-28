@@ -3,16 +3,14 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note (2026-12-27): Hermes Agent v1.1.1 was run offline on an installed home (`skills list`, `config check`, `plugins validate`), and the skills, configuration and catalog pages were read again. Hermes does not read `disable-model-invocation`: its system prompt lists every enabled skill (`agent/prompt_builder.py` at the v1.1.1 tag), so the emission starts the description of a manual-only skill with "Only when the user asks for it:", inside the 60 characters shown. Hermes can edit a skill in an external folder; `skills.write_approval` makes it ask.
-- Snapshot note (instructions for every session, 2026-12-25): the command-line, configuration, personality and context-files pages and the source at the v1.0.8 tag were read for a file or setting Hermes loads in every session; see Session Instructions.
-- Snapshot note (configuration page, 2026-12-25): the live configuration page was read in full, every section, through its source on the `main` branch of the vendor repository; a line-by-line comparison found that text on the live page. It agrees with what the adapter writes, which sets none of the behavior keys listed under Long Context and Compaction. Two facts were new here. The web tools work without a search-provider key (see Web fetch below), so `capabilities.yml` `web_fetch` is now `yes`. The skill list shows the model only the first characters of each description (see Skill list below).
-- Snapshot note: re-read on 2026-12-22 for release v1.0.8 on the live docs at `hermesagent.com/docs`, whose source is `apps/docs/content/en/` in `github.com/NousResearch/hermes-agent`; the docs moved to that host from `hermes-agent.nousresearch.com`. Every claim below still holds. A skill whose name matches a built-in slash command gets no `/<name>` of its own, `quick_commands` take only the `exec` and `alias` types, and the `web` toolset (`web_search` and `web_extract`) and the `browser` toolset are pinned for the web-fetch cell. A remote MCP server that speaks SSE needs `transport: sse`; Hermes reads no `type` key. On 2026-11-28 the skills page settled the two open questions on name clashes and frontmatter keys, and `hermes import-agent claude-code` was found to come from the `agent-importers` plugin. Skills and context files were re-checked against the live Hermes docs on 2026-10-24; the rest was refreshed against the Hermes docs at commit `1c56fed0480e67ffd56675d10862e607fb61a55b` of `github.com/NousResearch/hermes-agent` (configuration, MCP, skills, hooks, context files, slash commands). Corrections: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`, not an `auxiliary.mcp` block; `skills.external_dirs` is a documented key for extra skill directories, which the adapter now points at its support skills directory; and `skills.config` stores per-skill settings rather than a package list. Previous 2026-10-03 at that commit.
+- Read and run on 2026-12-27: Hermes Agent v1.1.1 was run offline on an installed home (`skills list`, `config check`, `plugins validate`), and the skills, configuration and catalog pages were read. Hermes does not read `disable-model-invocation`: its system prompt lists every enabled skill (`agent/prompt_builder.py` at the v1.1.1 tag), so the emission starts the description of a manual-only skill with "Only when the user asks for it:", inside the 60 characters shown. Hermes can edit a skill in an external folder; `skills.write_approval` makes it ask.
+- Docs: `hermesagent.com/docs`, whose source is `apps/docs/content/en/` in `github.com/NousResearch/hermes-agent`, read on 2026-12-22 for release v1.0.8.
+- Instructions for every session (read 2026-12-25): the command-line, configuration, personality and context-files pages and the source at the v1.0.8 tag were read for a file or setting Hermes loads in every session; see Session Instructions.
+- Configuration page (read in full on 2026-12-25, through its source on the vendor's `main` branch): it agrees with what the adapter writes, which sets none of the behaviour keys listed under Long Context and Compaction. The web tools work without a search-provider key (see Web fetch below), and the skill list shows the model only the first characters of each description (see Skill list below).
+- Configuration keys: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`. A remote MCP server that speaks SSE needs `transport: sse`; Hermes reads no `type` key. `skills.external_dirs` lists extra skill directories, and the adapter points it at its support skills directory. `skills.config` stores per-skill settings. `quick_commands` take only the `exec` and `alias` types.
 - Adapter source: `src/apothem/harnesses/hermes/`
-- Evidence level: the live docs site and the source at the v1.0.8 tag, re-read
-  on 2026-12-22;
-  the earlier copies pinned at commit
-  `1c56fed0480e67ffd56675d10862e607fb61a55b` are kept below as history. Hermes is a multi-platform
-  messaging gateway. No vendor-native UI claim is made here.
+- Evidence level: the live docs site and the source at the v1.0.8 tag, read
+  on 2026-12-22. Hermes is a multi-platform messaging gateway. No vendor-native UI claim is made here.
   - Home folder: `$HERMES_HOME`, else `~/.hermes`, on native Windows
     `%LOCALAPPDATA%\hermes` (environment-variables page and
     `hermes_constants.py` at v1.0.8, read 2026-12-22). `get_process_hermes_home`
@@ -23,14 +21,6 @@
     code also appends `HERMES_DATA_DIR_SUFFIX` to the default for test and
     channel builds; the adapter does not follow it. Below, `~/.hermes` stands for
     this folder.
-  - Earlier installs: on native Windows with `HERMES_HOME` unset, Hermes never
-    reads `~/.hermes`, so an install or update there removes an Apothem install
-    the ledger records in it. The variable may be set only where Hermes starts,
-    so the install stays, with a warning, when the folder holds anything the
-    ledger does not name. A home Hermes uses does: the configuration page lists
-    `.env`, `auth.json`, `SOUL.md`, `memories/`, `skills/`, `cron/`, `sessions/`
-    and `logs/` beside `config.yaml`, and names `state.db` (read 2026-12-23). With the variable set, or on another platform, the
-    folder can be a home the user chose, and it stays.
   - Config: `~/.hermes/config.yaml`.
   - MCP: the top-level `mcp_servers` map. Each entry is a stdio server
     (`command`, `args`, `env`) or a remote server (`url`, with optional
@@ -53,10 +43,10 @@
     (for any other home folder, its absolute path)
     to `skills.external_dirs` and owns only that entry. The user's own
     `external_dirs` entries stay first and survive an uninstall, and the adapter
-    writes into none of the earlier locations in the precedence order, so
+    writes into none of the locations before it in the precedence order, so
     install, update and uninstall never replace a skill the user keeps in
     any of them. `apothem verify` requires the entry.
-  - Skill slash commands (slash-commands reference, re-read 2026-12-22): a
+  - Skill slash commands (slash-commands reference, read 2026-12-22): a
     skill whose name matches a built-in command or one of its aliases gets no
     `/<name>` of its own; the built-in wins and the skill stays loadable as
     `/skill <name>`. `/plan` and `/goal` are built-ins, so the install writes
@@ -89,20 +79,20 @@
     folder name such as
     `node_modules` or `vendor` gets none (`agent/subdirectory_hints.py`, with
     the pruned names from `SEARCH_PRUNE_DIR_NAMES` in `agent/search_policy.py`;
-    both re-read at v1.0.8 on 2026-12-22).
-  - Resolved 2026-11-03: the context-files page lists `AGENTS.override.md` in
+    both read at v1.0.8 on 2026-12-22).
+  - Order in one directory: the context-files page lists `AGENTS.override.md` in
     its "Priority system" section but leaves it out of its "At startup" scan
-    step. `agent/prompt_builder.py` settles it (re-read at v1.0.8 on 2026-12-22, unchanged): in each directory of
+    step. `agent/prompt_builder.py` settles it (read at v1.0.8 on 2026-12-22): in each directory of
     the `AGENTS.md` chain, from the git root down to the working directory,
     `_agents_md_candidates` takes the first non-empty `AGENTS.override.md`,
     `AGENTS.md` or `agents.md`, and `build_context_files_prompt` loads only the
     first kind of project context that has a non-empty file.
-  - Name clashes (skills page, re-read 2026-12-22): when two sources hold a
+  - Name clashes (skills page, read 2026-12-22): when two sources hold a
     skill of the same name, the higher-precedence directory wins everywhere and
     the hidden copy is logged as shadowed, which matches the adapter's "earlier
     wins" reading; two skills of one name in the same directory make the bare
     name fail as ambiguous.
-  - Frontmatter (skills page, re-read 2026-12-22): Hermes reads `name`,
+  - Frontmatter (skills page, read 2026-12-22): Hermes reads `name`,
     `description`, `version`, `author`, `platforms`,
     `required_environment_variables` and `metadata.hermes.*` (`tags`,
     `category`, `fallback_for_toolsets`, `requires_toolsets`,
@@ -182,10 +172,10 @@ Read 2026-12-25 on the live docs and, where marked "source", at the v1.0.8 tag.
 
 ## Vendor Sources
 
-Re-read 2026-12-22 from the live docs site (versionless, no commit SHA — no-immutable-source exception).
+Read 2026-12-22 from the live docs site (versionless, no commit SHA — no-immutable-source exception).
 
 - <https://hermesagent.com/docs/user-guide/features/skills> (skill directories, the precedence order and `skills.external_dirs`)
-- <https://hermesagent.com/docs/user-guide/features/context-files> (project context-file priority; re-read 2026-12-25)
+- <https://hermesagent.com/docs/user-guide/features/context-files> (project context-file priority; read 2026-12-25)
 - <https://hermesagent.com/docs/user-guide/cli> (`skills.auto_load`, `--ignore-rules`; read 2026-12-25)
 - <https://hermesagent.com/docs/user-guide/features/personality> (`SOUL.md`, `agent.system_prompt`; read 2026-12-25)
 - <https://hermesagent.com/docs/reference/environment-variables> (`HERMES_HOME` and the default home per platform)
@@ -199,7 +189,7 @@ Re-read 2026-12-22 from the live docs site (versionless, no commit SHA — no-im
 - <https://hermesagent.com/docs/reference/slash-commands> (slash commands, skill commands, the built-in `/plan` and `/goal`)
 - <https://hermesagent.com/docs/reference/tools-reference> (the `web` and `browser` toolsets)
 
-Re-read 2026-12-22 from the vendor repo at the v1.0.8 tag.
+Read 2026-12-22 from the vendor repo at the v1.0.8 tag.
 
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.8/hermes_constants.py> (how the home folder is resolved)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.8/agent/prompt_builder.py> (the order of the project context kinds and the `AGENTS.md` chain)
@@ -208,22 +198,11 @@ Re-read 2026-12-22 from the vendor repo at the v1.0.8 tag.
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/v1.0.8/agent/search_policy.py> (`SEARCH_PRUNE_DIR_NAMES`)
 - <https://github.com/NousResearch/hermes-agent/releases> (Hermes Agent releases, tagged `v` and the version; latest stable v1.0.8, published 2026-12-20 UTC (release notes dated 2026-12-19); live page)
 
-Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607fb61a55b`.
-
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/configuration.md> (`config.yaml`, `delegation`, `quick_commands`; superseded by the 2026-12-22 re-read above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/mcp.md> (`mcp_servers`; superseded by the 2026-12-22 re-read above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/reference/slash-commands.md> (slash commands; superseded by the 2026-12-22 re-read above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/skills.md> (skill directories, `skills.config`; retrieved 2026-10-02; superseded by the live skills page above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/hooks.md> (hooks and plugins; retrieved 2026-10-02; superseded by the 2026-12-22 re-read above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/context-files.md> (context-file priority; retrieved 2026-11-02; superseded by the live context-files page above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/prompt_builder.py> (the order of the project context kinds and the `AGENTS.md` chain; retrieved 2026-11-03; superseded by the 2026-12-22 re-read above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/subdirectory_hints.py> (the files a session loads from folders below its working directory; retrieved 2026-11-03; superseded by the 2026-12-22 re-read above)
-
 ## Discovery Targets
 
 - None. No capability cell for this harness is discovery-pending.
 
-## MCP correction (2026-10-02)
+## MCP servers (read 2026-10-02)
 
 - Hermes reads MCP servers from the top-level `mcp_servers` map in
   `~/.hermes/config.yaml` (`mcp_servers: <name>: command / args / env` for a
@@ -236,12 +215,8 @@ Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607f
   <https://hermesagent.com/docs/user-guide/configuration>
   and the same file at the pinned commit
   <https://raw.githubusercontent.com/NousResearch/hermes-agent/355af2c20f495b97c22c9aeb4c227fb0ca010da7/website/docs/user-guide/configuration.md>.
-  The earlier pin read that block as the MCP server list.
-- The adapter therefore renders the profile's servers under `mcp_servers`. An
-  update over an install from an earlier release removes the server map that
-  release wrote under `auxiliary.mcp` (only while it still holds exactly that
-  value), and so does an uninstall over such an install with no update since.
-  Uninstall otherwise removes only the server entries the install ledger
+- The adapter therefore renders the profile's servers under `mcp_servers`.
+  Uninstall removes only the server entries the install ledger
   records as Apothem's, so the user's own `auxiliary` routing and
   `mcp_servers` entries survive.
 

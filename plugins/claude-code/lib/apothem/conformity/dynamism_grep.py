@@ -22,7 +22,7 @@ exclusion is locale-aware, covering both the English-root blog at
 ``site/content/docs/<locale>/blog/`` (all record historical releases by
 literal version, like dated release-announcement posts) — ``pyproject.toml``
 (the canonical source-of-truth this rule defers to), generated reference
-inventory blocks, the ``_spec/`` and ``.plans/`` trees (specification +
+inventory blocks, the ``_spec/`` and ``.apothem/`` trees (specification +
 planning ephemera carry release identifiers in literal form), the
 ``tests/`` tree (fixtures must use literal versions to assert behavior),
 and ``*.py`` files outside docs (source modules consume ``__version__``
@@ -81,7 +81,7 @@ _SEMVER_RE: Final[re.Pattern[str]] = re.compile(r"\bv?\d+\.\d+\.\d+\b")
 _EXCLUDED_PATH_SEGMENTS: Final[frozenset[str]] = frozenset(
     {
         "_spec",
-        ".plans",
+        ".apothem",
         "tests",
         "node_modules",
         ".venv",

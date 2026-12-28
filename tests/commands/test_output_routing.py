@@ -58,14 +58,14 @@ def test_both_commands_use_consistent_suite_local_convention() -> None:
     # Neither command may route durable outputs to a global or ad-hoc
     # location. Every `_outputs/` reference is either bare prose (e.g.
     # "details go to `_outputs/`") or carries the suite-local placeholder
-    # prefix; none is rooted at a global directory such as `.plans/_outputs/`.
+    # prefix; none is rooted at a global directory such as `~/.apothem/_outputs/`.
     for path in (_PLAN_AUDIT, _PLAN_EXECUTE):
         body = path.read_text(encoding="utf-8")
         assert "_outputs/" in body, path
         # The full suite-local path form must appear at least once.
         assert _SUITE_LOCAL_OUTPUTS_RE.search(body), path
         # No `_outputs/` reference is rooted at a global plans directory.
-        assert ".plans/_outputs/" not in body, path
+        assert "~/.apothem/_outputs/" not in body, path
         # Every path-prefixed `_outputs/` (a slash immediately before
         # `_outputs/`) must be the suite-local placeholder form.
         for match in re.finditer(r"[^\s`]*/_outputs/", body):

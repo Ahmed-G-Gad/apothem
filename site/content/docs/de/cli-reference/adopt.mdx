@@ -1,0 +1,138 @@
+---
+title: "adopt"
+description: "CLI-Referenz für den Befehl apothem adopt."
+machineTranslated: true
+sourceHash: "f716cd35d357475a"
+---
+
+Kopiert unfertige Arbeit in den Ordner `.apothem/` des Projekts, damit die nächste Sitzung sie an
+einem Ort findet.
+
+## Syntax
+
+```
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
+```
+
+Der Befehl arbeitet im Ordner von `--project` oder im aktuellen.
+
+## Was kopiert wird
+
+- **Lose Arbeitsdateien** direkt im Projektordner, nach Namen: `plan.md`, `plans.md`,
+  `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
+  `notes.md`, `todo.md`, `progress.md`, `handoff.md`, `open-items.md`, Namen, die auf
+  `-plan.md`, `-spec.md` oder `-notes.md` enden (oder mit `_` statt `-`), und Namen, die
+  auf `.plan.md` enden. Groß- und Kleinschreibung spielt keine Rolle. `--pattern` ersetzt
+  diese Liste. Eine Datei, die Git verfolgt, wird nie übernommen; wenn Git nicht auflisten
+  kann, was es verfolgt, wird keine Projektdatei übernommen.
+- **Die Memories, die ein Harness für dieses Projekt** in einem privaten Ordner hält.
+  [Memory-Ordner](/docs/reference/directory-tree#memory-folders) führt die Harnesses und
+  Pfade auf.
+
+Bis etwas übernommen wurde, nennt `apothem install` den Probelauf, wenn es solche Dateien
+findet. Wo Hooks laufen, nennt ihn auch der Sitzungsstart, dort auch bei Memories.
+
+Links wird nicht gefolgt, und Dateien mit den Namen `.env*`, `*.pem`, `*.key` oder `id_*`
+werden nie übernommen, gleich welches Muster. Ein Hinweis nennt jede ausgelassene Datei.
+
+**Wohin die Kopien gehen.** `.apothem/adopted/<YYYY-MM-DD>/`: Dateien unter `files/`,
+Memories unter `memories/<harness>/` und eine `REPORT.md`, die jede Quelle und ihre Kopie
+aufführt.
+
+**Ihre Originale bleiben.** Mit `--move` wird jede übernommene Projektdatei entfernt,
+sobald alle Kopien erstellt sind, der Bericht geschrieben ist und ihre Kopie denselben
+Inhalt hat. Der Befehl fragt vorher, sofern Sie nicht `--yes` hinzufügen; mit `--json`
+verweigert er ohne `--yes`. Memories werden nie entfernt, weil der Harness sie noch liest.
+
+**Git muss `.apothem/adopted/` ignorieren.** Memories sind privat, daher wird in einem
+Git-Repository nichts kopiert, bis die `.gitignore` des Projektordners diesen Ordner abdeckt. Der
+[vollständige Block](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+tut das und lässt zu, dass Pläne committet werden. Diese zwei Zeilen tun es auch und halten
+alles aus Git heraus:
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+Er kopiert auch nichts, wenn `.apothem/`, `adopted/` oder der datierte Ordner ein Link ist.
+
+**Ein erneuter Lauf ist unbedenklich.** Eine bereits mit demselben Inhalt übernommene Datei
+wird übersprungen. Eine seit einem früheren Tag geänderte wird in den Ordner des neuen Tags
+kopiert; eine am selben Tag geänderte wird als Konflikt aufgeführt und unverändert
+gelassen. Eine Datei, die nicht kopiert oder entfernt werden kann, wird unter `failed`
+aufgeführt, und die übrigen werden weiter bearbeitet.
+
+## Optionen
+
+| Option | Beschreibung |
+|---|---|
+| `--project PATH` | Ordner, in dem gearbeitet wird (Standard: der aktuelle). |
+| `--dry-run` | Melden, was geschehen würde; nichts schreiben. |
+| `--move` | Jede übernommene Projektdatei entfernen, nachdem ihre Kopie geprüft ist. |
+| `--yes` | Mit `--move`: ohne Nachfrage entfernen. |
+| `--pattern GLOB` | Ein Dateinamensmuster anstelle der Standardliste; wiederholbar. |
+| `--quiet`, `-q` | Nur Fehler ausgeben. |
+| `--verbose`, `-v` | Wird der Einheitlichkeit halber akzeptiert; gibt nichts zusätzlich aus. |
+| `--format plain\|json` | Ausgabeformat (Standard: `plain`). |
+| `--json` | Kurzform für `--format json`. |
+| `--no-color` | ANSI-Farbcodes in der Ausgabe abschalten. |
+| `-h`, `--help` | Hilfe anzeigen und beenden. |
+
+## JSON-Ausgabe
+
+```json
+{
+  "schema_version": 1,
+  "command": "adopt",
+  "status": "success",
+  "base": "/home/example/project",
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
+  "conflicts": [],
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
+}
+```
+
+- Jeder Eintrag in `adopted`, `skipped` und `conflicts` hat `kind`, `origin`, `source` und
+  `target`. `moved` nennt die entfernten Quellen; jeder Eintrag in `failed` hat `path` und
+  `reason`.
+- `report` ist `null`, wenn kein Bericht geschrieben wurde. `status` ist `partial`, wenn eine
+  Datei fehlgeschlagen ist.
+- `--dry-run` liefert `base`, `"dry_run": true`, `notes` und eine Liste `adoptable` mit denselben
+  Eintragsschlüsseln und, mit `--move`, die Pfade in `would_remove`.
+
+## Beispiele
+
+```bash
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
+```
+
+## Exit-Codes
+
+| Code | Bedeutung |
+|---|---|
+| 0 | Erledigt, oder nichts zu übernehmen. |
+| 1 | Erwarteter Fehler: ein fehlerhafter Projektordner oder eine fehlgeschlagene oder verweigerte Übernahme. |
+| 2 | Einige Dateien konnten nicht kopiert oder entfernt werden; die übrigen wurden übernommen. |
+| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl, ein fehlender oder ungültiger Optionswert oder `--yes` ohne `--move`. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
+
+## Siehe auch
+
+- [apothem status](/docs/cli-reference/status): Installationsstand und Abweichungen
+- [Plan-Disziplin](/docs/reference/plans-discipline): was in `.apothem/` gehört

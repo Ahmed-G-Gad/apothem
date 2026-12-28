@@ -403,7 +403,7 @@ if [ "$REMOVE_SOURCE" -eq 1 ]; then
             ok "Removed $APOTHEM_HOME"
         fi
     else
-        warn "Source at $SOURCE is operator-owned (not the managed clone) — not removed."
+        warn "Kept $SOURCE: it is your own folder, not the copy the installer made."
     fi
 fi
 echo

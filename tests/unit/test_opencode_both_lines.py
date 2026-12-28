@@ -19,10 +19,7 @@ import yaml
 
 import apothem.harnesses.opencode.materializer as opencode_materializer
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver_ownership import (
-    LEGACY_OWNERSHIP,
-    adjust_prior,
-)
+from apothem.harnesses._shared.install_driver_ownership import adjust_prior
 from apothem.harnesses.opencode import OpenCodeAdapter
 from apothem.harnesses.opencode.materializer import (
     instruction_entries,
@@ -276,13 +273,11 @@ def test_an_operator_server_of_the_same_name_is_left_alone(
     assert _read(target) == {"theme": "dark", "mcp": {"servers": {"fs": own}}}
 
 
-def test_adjust_prior_leaves_a_record_without_ownership_alone() -> None:
+def test_adjust_prior_adds_the_entries_that_moved() -> None:
     owned = (OwnedEntry(("mcp", "fs"), "container"),)
     current = json.dumps({"mcp": {"servers": {"fs": {}}}})
     relocate = opencode_materializer.relocated_entries
 
-    legacy = adjust_prior(LEGACY_OWNERSHIP, relocated=relocate, current=current)
-    assert legacy is LEGACY_OWNERSHIP
     assert adjust_prior(owned) is owned
     assert adjust_prior(owned, relocated=relocate, current=current) == (
         *owned,
@@ -545,15 +540,15 @@ def test_install_notes_skip_a_pass_through_entry(
         pytest.param("{env:FOO}", id="written-as-env"),
     ],
 )
-def test_update_removes_the_pass_through_entry_an_earlier_release_wrote(
+def test_update_removes_a_recorded_pass_through_entry(
     adapter: OpenCodeAdapter,
     isolated_home: Path,
     monkeypatch: pytest.MonkeyPatch,
     written: str,
 ) -> None:
-    # Install through an earlier renderer, so the config and its install
-    # record hold FOO as that release wrote and recorded it: v1.5.0 copied the
-    # value as written, a later one wrote it as {env:FOO}.
+    # Install with the pass-through filter off, so the config and its install
+    # record hold FOO, as written in the profile or as {env:FOO}. The update
+    # renders no such entry, so it takes the recorded one out.
     from apothem.lib import profile_projection
 
     with monkeypatch.context() as patch:
@@ -579,9 +574,9 @@ def test_update_keeps_the_operators_own_pass_through_entry(
 ) -> None:
     from apothem.lib import profile_projection
 
-    # An earlier release wrote and recorded FOO in fs, and bare then had no
-    # env. Before the upgrade the user changed fs's FOO and added
-    # FOO: {env:FOO} to bare, so both entries are the user's and stay.
+    # The install wrote and recorded FOO in fs, and bare had no env. Before the
+    # update the user changed fs's FOO and added FOO: {env:FOO} to bare, so
+    # both entries are the user's and stay.
     earlier: dict[str, object] = {
         "mcp_servers": {
             "fs": {
@@ -612,8 +607,8 @@ def test_update_keeps_the_operators_own_pass_through_entry(
     assert mcp["bare"]["environment"] == {"FOO": "{env:FOO}"}
     adapter.uninstall()
     # Uninstall keeps each server holding only the user's entries, with no
-    # `type`, which OpenCode 1's schema rejects. That predates this change and
-    # is tracked as a follow-up; the test pins only that the entries survive.
+    # `type`, which OpenCode 1's schema rejects. The test pins only that the
+    # entries survive.
     assert _read(target)["mcp"] == {
         "fs": {"environment": {"FOO": "mine"}},
         "bare": {"environment": {"FOO": "{env:FOO}"}},

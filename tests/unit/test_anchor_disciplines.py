@@ -39,7 +39,7 @@ REQUIRED_PHRASES: Final[tuple[str, ...]] = (
     "An option marked (Recommended) states why it is preferred and the evidence",
     "`.apothem/open-items.md`",
     "make it only on their yes",
-    "apothem migrate-workspace --adopt --dry-run",
+    "apothem adopt --dry-run",
 )
 
 

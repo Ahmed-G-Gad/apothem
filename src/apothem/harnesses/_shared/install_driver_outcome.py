@@ -24,25 +24,26 @@ from apothem.lib.install_ledger import LedgerRecord
 
 from .install_driver_blocks import ANOTHER_BLOCK, UNCLEAR_BLOCK, stray_begin_warnings
 from .install_driver_digests import backup_ledger_targets
+from .install_driver_keptlinks import kept_link_warnings, link_kept, links_left_in
 from .install_driver_pathsafety import _is_link
 from .install_driver_retention import unrecorded_warning
-from .install_driver_sweep import _link_kept as link_kept
-from .install_driver_sweep import kept_link_warnings, links_left_in
 from .install_driver_types import (
     KEPT_REASON,
     MaterializationResult,
     _path_text,
     _result,
 )
-from .install_driver_written import UNPROVEN_REASONS, kept_file_warnings
+from .install_driver_written import NO_RECORD, kept_file_warnings
 
-#: Kept reasons that leave the uninstall unfinished: the ones ``apothem
-#: update`` settles (:data:`install_driver_written.UNPROVEN_REASONS`), a file
-#: that holds another block between Apothem's markers (``another-block``), and
-#: a file whose marker pairs no rule can place (``unclear-block``), one of which
-#: may be Apothem's block. The user fixes those two by hand before a second
+#: Kept reasons that leave the uninstall unfinished: the one ``apothem update``
+#: settles (:data:`install_driver_written.NO_RECORD`), a file that holds
+#: another block between Apothem's markers (``another-block``), and a file
+#: whose marker pairs no rule can place (``unclear-block``), one of which may
+#: be Apothem's block. The user fixes those two by hand before a second
 #: uninstall.
-UNFINISHED_REASONS: frozenset[str] = UNPROVEN_REASONS | {ANOTHER_BLOCK, UNCLEAR_BLOCK}
+UNFINISHED_REASONS: frozenset[str] = frozenset(
+    {NO_RECORD, ANOTHER_BLOCK, UNCLEAR_BLOCK}
+)
 
 
 def links_named(results: Iterable[MaterializationResult]) -> set[str]:
@@ -160,13 +161,11 @@ def links_on_the_way(
 def left_unfinished(results: list[MaterializationResult]) -> bool:
     """Return True when Apothem's files stay where the uninstall could not finish.
 
-    A removal failed, Apothem's files stay behind a link, files stay because
-    this release cannot show whether they are Apothem's (an earlier release
-    recorded them without digests, or no install record is left; ``apothem
-    update`` records them, then a second uninstall finishes), or a file holds
-    another block between Apothem's markers or marker pairs no rule can place
-    (fixed by hand, then a second uninstall finishes). See
-    :data:`UNFINISHED_REASONS`.
+    A removal failed, Apothem's files stay behind a link, files stay because no
+    install record shows whether they are Apothem's (``apothem update`` records
+    them, then a second uninstall finishes), or a file holds another block
+    between Apothem's markers or marker pairs no rule can place (fixed by hand,
+    then a second uninstall finishes). See :data:`UNFINISHED_REASONS`.
     """
     return any(
         result.outcome == "error"

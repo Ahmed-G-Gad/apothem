@@ -234,49 +234,6 @@ def _anchored_root(root: Path | None = None) -> str:
     return f"~/{Path(root_text[len(home) + 1 :]).as_posix()}"
 
 
-#: The single ``instructions`` entry earlier releases wrote: a glob that made
-#: OpenCode load every installed rule, path-scoped ones included, at launch.
-LEGACY_RULES_GLOB: Final[str] = "~/.config/opencode/.apothem/support/rules/*.md"
-
-#: Rules that earlier releases listed in ``instructions`` by explicit path
-#: because their source set ``alwaysApply: true``. Each one this release still
-#: ships loads on demand through the rule index; the others are listed in
-#: ``lib/retired-names.yaml``, and the install removes their files. The name
-#: list is fixed: it is what those releases wrote into the config, and the
-#: frontmatter no longer says which rules these were.
-_DEMOTED_RULES: Final[tuple[str, ...]] = (
-    "agent-orchestration",
-    "agile-sprints",
-    "authoritative-referencing",
-    "auto-memory",
-    "canonical-layout",
-    "clean-room-generation",
-    "cognitive-identity",
-    "definitiveness",
-    "disclosure-ledger",
-    "etc-extension",
-    "expertise-posture",
-    "freshness-facade",
-    "host-discovery",
-    "interactive-questions",
-    "multi-agent-workflow",
-    "operational-mandates",
-    "option-annotation",
-    "persistent-conventions-vigilance",
-    "pre-emission-gate",
-    "production-ready-prs",
-    "source-accessibility",
-    "systemic-participation",
-    "ten-dimension-check",
-    "tool-use-discipline",
-)
-
-#: The ``instructions`` entries those releases wrote for :data:`_DEMOTED_RULES`.
-RETIRED_ALWAYS_ON_RULES: Final[tuple[str, ...]] = tuple(
-    f"{LEGACY_RULES_GLOB.removesuffix('*.md')}{name}.md" for name in _DEMOTED_RULES
-)
-
-
 def always_on_rule_instructions(root: Path | None = None) -> list[str]:
     """Return the ``instructions`` entries for the always-on rules.
 
@@ -379,32 +336,6 @@ def materialize_native_config(profile: dict[str, Any]) -> str:
     if mcp:
         config["mcp"] = mcp
     return json.dumps(config, indent=2, ensure_ascii=False) + "\n"
-
-
-def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
-    """Return what earlier releases wrote that this release no longer writes.
-
-    Earlier releases listed :data:`LEGACY_RULES_GLOB` in ``instructions``, and
-    later ones listed every ``alwaysApply`` rule by path, among them the
-    :data:`RETIRED_ALWAYS_ON_RULES` this release leaves to the rule index. An
-    install, update or uninstall over such a config removes those entries; the
-    user's own ``instructions`` entries are kept. A config whose install
-    record predates ownership recording cannot tell the retired paths from a
-    user's own, so this list is what removes them. It also holds the
-    :func:`respelled_entries`, which :func:`relocated_entries` returns for a
-    config whose record does track ownership.
-
-    Args:
-        profile: Not used; the caller passes it to every adapter alike.
-
-    Returns:
-        The entries, each an item of the ``instructions`` list.
-    """
-    del profile  # the retired entries do not depend on the profile
-    return tuple(
-        OwnedEntry(("instructions",), "item", entry)
-        for entry in (LEGACY_RULES_GLOB, *RETIRED_ALWAYS_ON_RULES, *respelled_entries())
-    )
 
 
 #: Keys OpenCode 2 reads as members of the ``mcp`` block, not as server names.

@@ -2,7 +2,7 @@
 title: "الأمان"
 description: "كيف تُبلغ عن ثغرة، وتتحقّق من إصدار Apothem، وما يكتبه Apothem على جهازك وما لا يكتبه."
 machineTranslated: true
-sourceHash: "32904c21434d3521"
+sourceHash: "14264ff4f0c1c47f"
 ---
 
 **أبلِغ عن ثغرة** من خلال [<bdi>Private Vulnerability Reporting</bdi>](https://github.com/ahmed-g-gad/apothem/security) في تبويب <bdi>Security</bdi> في المستودع، لا في بلاغ (issue) عام أبدًا. وفي [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) عنوان البريد الإلكتروني، وأوقات الرد، والنسخ المدعومة، ومفتاح توقيع المشرف على المشروع.
@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | سطر `VALIDSIG` حقله الأخير هو البصمة أعلاه. التوقيع من مفتاح آخر لا يُحتسَب، حتى لو كانت حلقة مفاتيحك تثق به. |
 | `git cat-file tag` | `type commit` و`tag vX.Y.Z`. أي اسم وسم آخر يعني أن `vX.Y.Z` وُجِّه إلى وسم موقَّع أقدم: توقّف. |
-| `cosign verify-blob` | `Verified OK`. كرِّره لكل ملف مع `<asset>.cosign.bundle` الخاص به (`<asset>.sig` للأرشيفات و`SHA256SUMS` في الإصدارات حتى 1.1). |
+| `cosign verify-blob` | `Verified OK`. كرِّره لكل ملف مع `<asset>.cosign.bundle` الخاص به. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **افحص الوسم، لا cosign وSLSA وحدهما.** يوقّع سير عمل الإصدار ملفات أي وسم يُدفَع، فالوسم الذي لم يوقّعه المشرف قط يحصل مع ذلك على حزم توقيع وإثبات مصدر صالحة. يسدّ هذه الثغرة توقيع المشرف على الوسم، و`--certificate-github-workflow-sha`.

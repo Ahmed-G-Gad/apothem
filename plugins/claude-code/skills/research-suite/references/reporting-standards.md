@@ -39,18 +39,18 @@ impair validity; and does the venue add requirements?
 
 | Standard | Scope | Home |
 | -------- | ----- | ---- |
-| EQUATOR Network | Library of health-research guidelines, the first stop | <https://www.equator-network.org/reporting-guidelines/> |
+| EQUATOR Network | Library of health-research guidelines, the first stop | <https://equator-network.org/reporting-guidelines/> |
 | CONSORT 2025 and SPIRIT 2025 | Randomized trials (30 items) and trial protocols (34 items) | <https://www.consort-spirit.org/> |
 | PRISMA 2020, with its protocol, search and scoping extensions | Systematic reviews (27 items) | <https://www.prisma-statement.org/> |
-| STROBE | Observational studies | <https://www.equator-network.org/reporting-guidelines/strobe/> |
-| STARD 2015 | Diagnostic accuracy (30 items) | <https://www.equator-network.org/reporting-guidelines/stard/> |
+| STROBE | Observational studies | <https://equator-network.org/reporting-guidelines/strobe/> |
+| STARD 2015 | Diagnostic accuracy (30 items) | <https://equator-network.org/reporting-guidelines/stard/> |
 | TRIPOD+AI | Prediction models, learned or not | <https://www.tripod-statement.org/> |
 | ARRIVE 2.0 | Animal research | <https://arriveguidelines.org/> |
 | CARE | Case reports | <https://www.care-statement.org/> |
 | CHEERS 2022 | Economic evaluations | <https://www.ispor.org/heor-resources/good-practices/cheers> |
-| TIDieR | Description of an intervention | <https://www.equator-network.org/reporting-guidelines/tidier/> |
+| TIDieR | Description of an intervention | <https://equator-network.org/reporting-guidelines/tidier/> |
 | SQUIRE 2.0 | Quality improvement | <https://www.squire-statement.org/> |
-| COREQ and SRQR | Qualitative research | <https://www.equator-network.org/> |
+| COREQ and SRQR | Qualitative research | <https://equator-network.org/> |
 | MDAR | Life-sciences materials, design, analysis and reporting | <https://doi.org/10.1073/pnas.2103238118> |
 | JARS | Psychology, quantitative and qualitative tracks | <https://apastyle.apa.org/jars> |
 | GRADE | Certainty of evidence | <https://www.gradeworkinggroup.org/> |

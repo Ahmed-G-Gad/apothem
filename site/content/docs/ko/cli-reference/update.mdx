@@ -2,7 +2,7 @@
 title: "update"
 description: "apothem update 명령의 CLI 레퍼런스."
 machineTranslated: true
-sourceHash: "6dfb146566b0cfc9"
+sourceHash: "79457ed3bef533c4"
 ---
 
 현재 프로필을 바탕으로 하니스의 구성을 다시 작성합니다. 프로필을 바꿨거나
@@ -28,11 +28,10 @@ apothem update --harness NAME|all [--profile PATH] [--dry-run]
 - **폴더.** 스킬 폴더, 또는 `hooks/lib/`처럼 지원 파일 안에 있는 폴더는 그 안의
   내용이 하나라도 다르면 통째로 교체됩니다. 그 안에 직접 추가한 파일이나 직접
   고친 Apothem 파일은 이후 `~/.apothem/backups/` 아래의 백업에만 남습니다.
-  업데이트하기 전에 그런 파일은 밖으로 옮기세요.
 - **Apothem 파일 옆에 있는 여러분의 파일.** `.apothem/support/hooks/mine.py`처럼
   Apothem이 작성하는 폴더 바로 안에 있는 여러분의 파일과 폴더는 건드리지
   않습니다.
-- **이번 릴리스에 더는 없는 파일.** 이전 릴리스가 작성한 명령, 스킬, 서브에이전트, 규칙, 지원 파일은 설치 기록에 Apothem이 작성했다고 남아
+- **이번 릴리스에 없는 파일.** 이번 릴리스에 없는 명령, 스킬, 서브에이전트, 규칙, 지원 파일은 설치 기록에 Apothem이 작성했다고 남아
   있고 바뀌지 않았으면 업데이트가 백업한 뒤 제거합니다. `rollback`은 이 파일을 되돌려 놓습니다. `--dry-run`과
   [`diff`](/docs/cli-reference/diff)는 이 파일을 나열하지 않습니다. 여러분이 바꾼 사본은 경고와 함께 남습니다. 더는 필요
   없으면 직접 제거하세요. 홈 디렉터리의 공유 폴더에서는 사본을 목록에 담은 마지막 설치가 업데이트되거나 제거될 때까지 사본이 남습니다.

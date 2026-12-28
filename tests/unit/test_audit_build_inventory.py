@@ -53,7 +53,6 @@ class TestClassifyFile:
     def test_path_prefix_directories_map_to_their_class(self) -> None:
         assert classify_file(Path("agents/explorer.md")) == CLASS_AGENT
         assert classify_file(Path("rules/naturalism.md")) == CLASS_DOCS
-        assert classify_file(Path(".plans/suite/PHASE.md")) == "plan-artifact"
         assert classify_file(Path(".apothem/plans/suite/PHASE.md")) == "plan-artifact"
         assert classify_file(Path(".apothem/state/x.json")) == "unknown"
 

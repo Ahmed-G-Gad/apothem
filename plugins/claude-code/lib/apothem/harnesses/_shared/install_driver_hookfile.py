@@ -168,15 +168,15 @@ def _restore_enabled(
     """Carry the user's ``enabled`` flag from Apothem's old hooks to the new ones.
 
     Kiro documents ``hooks[].enabled`` ("Set false to skip the hook without
-    deleting it", https://kiro.dev/docs/hooks/, retrieved 2026-10-28) and its own
-    hook management writes it, so a hook the user switched off must stay off
-    when an update rewrites the entry. Hooks are matched by ``name`` (the list
-    shape only; the event-map shape has no such flag). Every other field of an
-    Apothem hook is Apothem's: a changed ``timeout`` is indistinguishable from an
-    earlier release's, so it is refreshed, not kept. Only a true or false
-    value is carried: anything else under that key is not the flag, and an
-    Apothem hook keeps no data the install did not write. Returns the incoming
-    registration and its text, both unchanged when no flag is carried.
+    deleting it", https://kiro.dev/docs/hooks/, retrieved 2026-10-28) and its
+    own hook management writes it, so a hook the user switched off must stay
+    off when an update rewrites the entry. Hooks are matched by ``name`` (the
+    list shape only; the event-map shape has no such flag). Every other field
+    of an Apothem hook is Apothem's, so a changed ``timeout`` is refreshed, not
+    kept. Only a true or false value is carried: anything else under that key
+    is not the flag, and an Apothem hook keeps no data the install did not
+    write. Returns the incoming registration and its text, both unchanged when
+    no flag is carried.
     """
     old, new = (
         before.get("hooks") if isinstance(before, dict) else None,

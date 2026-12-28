@@ -20,12 +20,6 @@
     "path": "src/apothem/harnesses/hermes/capabilities.yml"
   },
   {
-    "message": "dry run: no filesystem changes made",
-    "operation": "sweep_stale",
-    "outcome": "unchanged",
-    "path": "<ROOT>/apothem/rules"
-  },
-  {
     "detail": {
       "ownership_class": "apothem-owned"
     },

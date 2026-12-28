@@ -30,11 +30,10 @@ def _load() -> ModuleType:
 _MOD: Final[ModuleType] = _load()
 
 _FIXTURE_TEXT = (
-    "Planning artifacts are written to <project-root>/.plans/, "
+    "Planning artifacts are written to <project-root>/.apothem/plans/, "
     "never to any harness configuration directory (for example ~/.codex/ "
     "or ~/.claude/) and never to a global location. "
-    "This rule is non-negotiable; cite §3 of the project spec on "
-    "every related decision."
+    "This rule is non-negotiable."
 )
 
 
@@ -66,7 +65,7 @@ def test_paraphrase_passes_above_floor(tmp_path: Path) -> None:
     """A paraphrase that hits the canonical token set above the floor admits."""
     _scaffold(tmp_path)
     paraphrase = (
-        "Plans live at <project-root>/.plans/ and never at ~/.claude/.plans/; "
+        "Plans live at <project-root>/.apothem/plans/ and never at ~/.claude/.apothem/plans/; "
         "writing to a global location violates the Plans Discipline."
     )
     for surface in _MOD.REQUIRED_SURFACES:
@@ -97,7 +96,7 @@ def test_missing_surface_is_finding(tmp_path: Path) -> None:
 
 
 def test_below_floor_paraphrase_is_finding(tmp_path: Path) -> None:
-    """A surface mentioning .plans/ once but missing other tokens fails."""
+    """A surface that names none of the tokens fails."""
     _scaffold(tmp_path)
     weak_text = "Plans go somewhere; we'll figure it out later.\n"
     for surface in _MOD.REQUIRED_SURFACES:
@@ -119,7 +118,7 @@ def test_missing_fixture_is_finding(tmp_path: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         # Author paraphrase that still admits via tokens.
         target.write_text(
-            "<project-root>/.plans/ ~/.codex/ ~/.claude/.plans/ never global Plans Discipline",
+            "<project-root>/.apothem/plans/ ~/.codex/ ~/.claude/.apothem/plans/ never global Plans Discipline",
             encoding="utf-8",
         )
     result = _MOD.check(tmp_path)

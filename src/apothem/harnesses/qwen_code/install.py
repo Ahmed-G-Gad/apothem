@@ -6,19 +6,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from apothem.harnesses._shared.install_driver import (
-    MaterializationError,
-    MaterializationRun,
-)
 from apothem.harnesses._shared.install_driver_ownership import current_target
 from apothem.harnesses._shared.wrapper_factories import make_native_config_install
-from apothem.harnesses.qwen_code.context_setting import restore_replaced_file_name
 from apothem.harnesses.qwen_code.materializer import (
     CO_AUTHOR_PATH,
     CO_AUTHOR_SWITCHES,
     drop_co_author_switches,
     materialize_native_config,
-    retired_entries,
 )
 from apothem.lib import lenient_json
 
@@ -93,43 +87,11 @@ def render_config(config_path: Path, profile: dict[str, Any]) -> str:
     return json.dumps(config, indent=2, ensure_ascii=False) + "\n"
 
 
-_base_install = make_native_config_install(
+install = make_native_config_install(
     _HARNESS_NAME,
     materialize_native_config,
     harness_id=_HARNESS_ID,
     render_tokens=True,
     support_profile=True,
-    retired_fn=retired_entries,
     materialize_at=render_config,
 )
-
-
-def install(
-    output_path: Path, profile: dict[str, Any], *, dry_run: bool = False
-) -> MaterializationRun:
-    """Install Apothem into the Qwen Code folder.
-
-    A ``context.fileName`` value that an earlier release replaced goes back
-    first (see :mod:`~apothem.harnesses.qwen_code.context_setting`).
-
-    Args:
-        output_path: Qwen Code's ``settings.json``.
-        profile: The shared profile.
-        dry_run: True for a preview, which writes nothing.
-
-    Returns:
-        The run of the shared install, with that result last.
-
-    Raises:
-        MaterializationError: When the shared install stops. Its run lists the value
-            that went back too.
-    """
-    restored = restore_replaced_file_name(output_path, dry_run=dry_run)
-    # After the record: it lists the settings file once, from the install's own write.
-    try:
-        run = _base_install(output_path, profile, dry_run=dry_run)
-    except MaterializationError as exc:
-        # The value that went back stays, so the failed run lists that write.
-        exc.run = exc.run.extend([*restored])
-        raise
-    return run.extend([*restored])

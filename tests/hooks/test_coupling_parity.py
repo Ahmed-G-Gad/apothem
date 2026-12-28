@@ -111,11 +111,7 @@ class TestBashGitTriggerCoupling:
 class TestPlansRootResolverCoupling:
     """Coupling 4: the session-start resolver mirrors the statusline resolver.
 
-    Both resolve to the canonical ``<base>/.apothem/plans`` tree when it exists
-    on disk — the shared contract this pins. The session-start resolver
-    additionally honors a legacy ``.plans`` tree as a documented dual-read
-    fallback when the canonical tree is absent (see its docstring); that
-    fallback is intentional and out of scope for this shared-target parity.
+    Both resolve to the canonical ``<base>/.apothem/plans`` tree.
     """
 
     def test_both_resolve_canonical_apothem_plans_when_present(

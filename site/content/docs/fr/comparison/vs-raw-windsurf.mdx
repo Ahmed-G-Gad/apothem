@@ -2,11 +2,11 @@
 title: "Apothem et la configuration brute de Windsurf"
 description: "Ce que vous écrivez à la main pour les règles, les sous-agents et les hooks de Windsurf (Devin Desktop), ce qu'Apothem écrit pour vous et comment migrer."
 machineTranslated: true
-sourceHash: "45b6dd46f8fea57c"
+sourceHash: "9ab692f707a65e24"
 ---
 
-Windsurf s'appelle désormais Devin Desktop. Il lit les règles dans `.devin/rules/`
-et charge toujours les anciens `.windsurf/rules/` et `.windsurfrules`
+Windsurf, c'est Devin Desktop. Il lit les règles dans `.devin/rules/`
+et charge aussi `.windsurf/rules/` et `.windsurfrules`
 ([rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | Élément | À la main | Avec Apothem |
@@ -14,7 +14,7 @@ et charge toujours les anciens `.windsurf/rules/` et `.windsurfrules`
 | Instructions | Des fichiers dans `.devin/rules/` | Un seul fichier, `.devin/rules/apothem-rules.md`, à côté des vôtres |
 | Skills et commandes | Un dossier chacun dans `~/.agents/skills/` | Écrits dans `~/.agents/skills/`, une copie pour tous les projets et tous les outils qui la lisent |
 | Sous-agents | Des fichiers dans `.devin/agents/`, avec les noms d'outils de Devin | Neuf fichiers dans ce dossier, convertis. Les trois qui ont besoin d'outils web sont laissés de côté tant que Devin ne documente pas ces noms d'outils |
-| Hooks | La clé `hooks` d'un fichier de configuration Devin | Deux dans `.devin/config.local.json` : `SessionStart` et `PostToolUse`. Aucun garde-fou avant un appel d'outil, et rien pour l'ancien mode Cascade, qui lit `hooks.json` |
+| Hooks | La clé `hooks` d'un fichier de configuration Devin | Deux dans `.devin/config.local.json` : `SessionStart` et `PostToolUse`. Aucun garde-fou avant un appel d'outil, et rien pour le mode Cascade, qui lit `hooks.json` |
 
 La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
 tous les outils : voir

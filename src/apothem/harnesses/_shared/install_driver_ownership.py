@@ -14,9 +14,6 @@ ledger), and the next install and uninstall act only on those:
 * uninstall removes the owned entries, plus Apothem's hook handlers (identified
   by path, see :func:`is_apothem_hook`), and drops containers Apothem created
   once they are empty.
-
-An install whose ledger record predates ownership recording falls back once to
-the old equality rule, then records ownership from then on.
 """
 
 from __future__ import annotations
@@ -42,10 +39,7 @@ from .install_driver_jsonmerge import (
     is_handler_map,
     without_replacing_keys,
 )
-from .install_driver_prior import LEGACY_OWNERSHIP as LEGACY_OWNERSHIP
-from .install_driver_prior import PriorOwnership as PriorOwnership
 from .install_driver_prior import RelocatedFn as RelocatedFn
-from .install_driver_prior import _LegacyOwnership
 from .install_driver_prior import adjust_prior as adjust_prior
 from .install_driver_prior import current_target as current_target
 from .install_driver_prior import prior_ownership as prior_ownership
@@ -67,15 +61,15 @@ class MergeOutcome:
     owned: tuple[OwnedEntry, ...] | None
 
 
-def fold_block(before: str | None, content: str, prior: PriorOwnership) -> str:
+def fold_block(before: str | None, content: str, *, listed: bool) -> str:
     """Return *before* with *content* merged in as Apothem's managed block.
 
-    *prior* is ``install_driver_evidence.block_prior`` for the file: when an
-    install record lists it, under any spelling of the folder, a marker pair
+    *listed* is ``install_driver_evidence.listed_in_record`` for the file: when
+    an install record lists it, under any spelling of the folder, a marker pair
     with no certain place may be Apothem's block, so the merge leaves the
     file as it is (see :func:`merge_managed_block`).
     """
-    return merge_managed_block(before or "", content, recorded=prior != ())
+    return merge_managed_block(before or "", content, recorded=listed)
 
 
 def _navigate(doc: object, path: tuple[str, ...]) -> object:
@@ -130,35 +124,6 @@ def strip_owned(doc: object, owned: tuple[OwnedEntry, ...]) -> object:
         key = entry.path[-1]
         if isinstance(parent, dict) and parent.get(key, _MISSING) in ({}, []):
             del parent[key]
-    return result
-
-
-def _strip_equal(existing: object, incoming: object) -> object:
-    """Legacy ownership: drop the values of *existing* equal to *incoming*'s.
-
-    Used once, for a target whose ledger record predates ownership recording:
-    keys and list items equal to Apothem's incoming values are taken to be
-    Apothem's own (the previous behavior). ``hooks`` are left to the
-    handler-aware hook merge.
-    """
-    if not isinstance(existing, dict) or not isinstance(incoming, dict):
-        return existing
-    result: dict[str, object] = {}
-    for key, value in existing.items():
-        if key not in incoming or key == "hooks":
-            result[key] = value
-            continue
-        theirs = incoming[key]
-        if isinstance(value, dict) and isinstance(theirs, dict):
-            reduced = _strip_equal(value, theirs)
-            if reduced or not value:
-                result[key] = reduced
-        elif isinstance(value, list) and isinstance(theirs, list):
-            kept = [item for item in value if item not in theirs]
-            if kept or not value:
-                result[key] = kept
-        elif value != theirs:
-            result[key] = value
     return result
 
 
@@ -345,7 +310,7 @@ def _merge_mapping(
     existing: dict[str, object],
     incoming: dict[str, object],
     *,
-    prior: PriorOwnership,
+    prior: tuple[OwnedEntry, ...],
     harness_root: Path | None,
     project_scope: bool = False,
 ) -> tuple[dict[str, object], tuple[OwnedEntry, ...]]:
@@ -362,13 +327,7 @@ def _merge_mapping(
     """
     operator_only = copy.deepcopy(existing)
     _strip_hook_handlers(operator_only, harness_root, project_scope=project_scope)
-    if isinstance(prior, _LegacyOwnership):
-        if operator_only.get("hooks") == {}:
-            del operator_only["hooks"]
-        retired_removed = strip_owned(operator_only, prior.retired)
-        base_obj = _strip_equal(retired_removed, incoming)
-    else:
-        base_obj = strip_owned(operator_only, prior)
+    base_obj = strip_owned(operator_only, prior)
     base = base_obj if isinstance(base_obj, dict) else {}
     incoming = without_replacing_keys(base, incoming)
     conflict = _shape_conflict(base, incoming)
@@ -384,7 +343,7 @@ def _operator_json_merge(
     content: str,
     *,
     harness_root: Path | None = None,
-    prior: PriorOwnership = (),
+    prior: tuple[OwnedEntry, ...] = (),
     project_scope: bool = False,
 ) -> MergeOutcome:
     """Merge Apothem's JSON *content* into an existing user JSON config.
@@ -439,7 +398,7 @@ def _operator_yaml_merge(
     content: str,
     *,
     harness_root: Path | None = None,
-    prior: PriorOwnership = (),
+    prior: tuple[OwnedEntry, ...] = (),
     project_scope: bool = False,
 ) -> MergeOutcome:
     """Merge Apothem's YAML *content* into an existing user YAML config.
@@ -509,7 +468,7 @@ def _merge_native_content(
     *,
     before: str | None,
     harness_root: Path | None = None,
-    prior: PriorOwnership = (),
+    prior: tuple[OwnedEntry, ...] = (),
     project_scope: bool = False,
 ) -> MergeOutcome:
     """Return the prospective merged text (and ownership) for a config file.

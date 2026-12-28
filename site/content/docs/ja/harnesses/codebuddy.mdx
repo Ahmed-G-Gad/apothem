@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Apothem がプロジェクトの Tencent CodeBuddy 向けに設定するもの: ルールファイル、サブエージェント、レビューが必要な 2 つのフック、共有スキル、それぞれの置き場所と起こりうる問題。"
 machineTranslated: true
-sourceHash: "3af8eff951366642"
+sourceHash: "605bedc51cf5e988"
 ---
 
 Tencent の CodeBuddy（IDE の名前はバージョン 5.1 から WorkBuddy Code）には、プロジェクトにルールファイル、サブエージェント、2 つのフックが入り、ホームフォルダーに Apothem のスキルが入ります。CodeBuddy Code（コマンドラインツール）と CodeBuddy IDE は、同じルールフォルダーとサブエージェントフォルダーを読みます。このアダプターは一般提供（GA）です。
@@ -65,7 +65,7 @@ git での扱いと、同じ名前のファイルがある場合については�
 - **ツールの実行前に動くガードはありません。** Apothem のガードは `PreToolUse` フックがモデルにテキストを渡すことで動作しますが、CodeBuddy はこれが可能だと文書化していません。書き込み、編集、シェルコマンド、質問のチェックと、セッション終了の手順は、ここでは実行されません。
 - **フックはローカル設定ファイルに書き込まれます。** あなたのマシン上のパスを指定するためです。CodeBuddy のドキュメントによると、CodeBuddy は `.codebuddy/settings.local.json` を自分で `.gitignore` に追加します。それを確認し、`.apothem/` が記載されていることも確認してください。
 - **Windows では、CodeBuddy はフックを Git Bash で実行します。** cmd や PowerShell ではありません。求められた場合は Git for Windows をインストールしてください。
-- **更新後は `/hooks` をもう一度確認してください。** 変更されたフックに再レビューが必要かどうかは、ドキュメントに書かれていません。
+- **変更されたフックには再レビューが必要な場合があります。** ドキュメントには書かれていません。実行されるかどうかは `/hooks` に表示されます。
 - **CodeBuddy の `disableAllHooks` 設定**は、あなたのものを含むすべてのフックを無効にします。
 
 ## 問題と対処法

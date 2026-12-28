@@ -83,7 +83,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | A `VALIDSIG` line whose last field is the fingerprint above. A signature from another key does not count, even one your keyring trusts. |
 | `git cat-file tag` | `type commit` and `tag vX.Y.Z`. Any other tag name means `vX.Y.Z` was pointed at an older signed tag: stop. |
-| `cosign verify-blob` | `Verified OK`. Repeat for each file with its `<asset>.cosign.bundle` (`<asset>.sig` for the archives and `SHA256SUMS` in releases up to 1.1). |
+| `cosign verify-blob` | `Verified OK`. Repeat for each file with its `<asset>.cosign.bundle`. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **Check the tag, not only cosign and SLSA.** The release workflow signs the files of any tag that is pushed, so a tag the maintainer never signed still gets valid bundles and provenance. The maintainer's signature on the tag, and `--certificate-github-workflow-sha`, close that gap.

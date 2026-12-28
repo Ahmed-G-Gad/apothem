@@ -2,7 +2,7 @@
 title: "Procédure du cycle de publication"
 description: "Déroulement complet d'une publication, des contrôles locaux à la GitHub Release signée, puis à la publication sur npm."
 machineTranslated: true
-sourceHash: "448d36749f97194e"
+sourceHash: "35a7ca9821c86276"
 ---
 
 Comment sortir `vX.Y.Z`, d'un `main` au vert à une version vérifiée. Si une étape échoue, allez à la [section 6](#6-récupération-après-un-échec).
@@ -235,17 +235,7 @@ Connaissez les limites avant de choisir cette voie :
 - Cet environnement n'a pas de règle de branche ou de tag : toute référence que vous approuvez peut donc obtenir un tel jeton. Avant de le limiter aux tags `v*.*.*`, vérifiez ce que déclenchent `release.yml` et `publish-npm.yml`.
 - Renommer ou déplacer le dépôt change le sujet et casse l'identifiant fédéré sans avertissement. Copiez le nouveau sujet depuis le journal de `Azure/login`.
 
-### 2.5 Actualiser les empreintes de modèles épinglées
-
-Dans le prochain changement sur `main`, réglez `_LATEST_RELEASE` et `_LATEST_RELEASE_DIGESTS` dans `tests/unit/test_template_digests.py` sur la nouvelle version et sur l'empreinte de chaque modèle en texte brut qu'elle a livré :
-
-```bash
-git show vX.Y.Z:<template path> | sha256sum
-```
-
-Si un modèle a changé, ajoutez aussi son empreinte précédente aux `earlier_digests` de l'entrée du manifeste. Le job de CI `release-preflight` échoue tant que ce n'est pas fait.
-
-### 2.6 Actualiser les badges, le site et le test des méthodes d'installation
+### 2.5 Actualiser les badges, le site et le test des méthodes d'installation
 
 La CI du commit de version s'est exécutée avant que le tag n'existe : le badge de version nomme donc encore la version précédente. Une fois npm et la Marketplace terminés, exécutez ces commandes dans l'ordre. Chacune doit réussir avant la suivante : le site copie les badges, et le test rapide installe depuis le site et les registres.
 
@@ -261,7 +251,7 @@ curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 
 Une nouvelle exécution peut mettre quelques secondes à apparaître : vérifiez donc que `gh run watch` suit celle que vous venez de démarrer. La dernière commande affiche du JSON dont `message` vaut `vX.Y.Z`.
 
-### 2.7 Publier les avis de sécurité que corrige la version
+### 2.6 Publier les avis de sécurité que corrige la version
 
 Ne le faites qu'après que `npm view @ahmed-g-gad/apothem version` a affiché `X.Y.Z`. Listez les brouillons :
 

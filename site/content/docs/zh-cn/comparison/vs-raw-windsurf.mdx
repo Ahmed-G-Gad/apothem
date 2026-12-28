@@ -2,10 +2,10 @@
 title: "Apothem 与手工配置 Windsurf 的对比"
 description: "为 Windsurf (Devin Desktop) 的规则、子代理和钩子手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "45b6dd46f8fea57c"
+sourceHash: "9ab692f707a65e24"
 ---
 
-Windsurf 现在是 Devin Desktop。它从 `.devin/rules/` 读取规则，也仍会加载旧的
+Windsurf 就是 Devin Desktop。它从 `.devin/rules/` 读取规则，也会加载
 `.windsurf/rules/` 和 `.windsurfrules`（[规则文件](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)）。
 
 | 项目 | 手动 | 使用 Apothem |
@@ -13,7 +13,7 @@ Windsurf 现在是 Devin Desktop。它从 `.devin/rules/` 读取规则，也仍�
 | 指令 | `.devin/rules/` 中的文件 | 一个文件 `.devin/rules/apothem-rules.md`，与你的文件并列 |
 | 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
 | 子代理 | `.devin/agents/` 中的文件，使用 Devin 的工具名称 | 该文件夹中的九个文件，经过转换。需要网络工具的三个暂不包含，直到 Devin 公布这些工具的名称 |
-| 钩子 | Devin 配置文件中的 `hooks` 键 | `.devin/config.local.json` 中的两个：`SessionStart` 和 `PostToolUse`。没有工具调用前的防护检查，也没有用于读取 `hooks.json` 的旧版 Cascade 模式的任何内容 |
+| 钩子 | Devin 配置文件中的 `hooks` 键 | `.devin/config.local.json` 中的两个：`SessionStart` 和 `PostToolUse`。没有工具调用前的防护检查，也没有用于读取 `hooks.json` 的 Cascade 模式的任何内容 |
 
 所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 

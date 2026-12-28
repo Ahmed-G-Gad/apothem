@@ -4,10 +4,8 @@ Kimi Code writes one ``<name>.md`` sub-agent per Apothem agent into
 ``<project>/.kimi-code/agents/``; Windsurf (Devin Local) writes nine of them into
 ``<project>/.devin/agents/`` and holds back the three that need web tools. Neither
 writes a user-level agents folder, the shared ``.agents/agents`` root or a copy in
-the Claude Code folder. The Kimi tests also cover the move from the layout earlier
-releases used, which kept the agents in the support tree. These tests drive the real
-manifest over the real agents corpus with the user home isolated per test
-(``tests/conftest.py``).
+the Claude Code folder. These tests drive the real manifest over the real agents
+corpus with the user home isolated per test (``tests/conftest.py``).
 """
 
 from __future__ import annotations
@@ -39,7 +37,6 @@ _SOURCES = sorted(
     for p in (Path(install_driver.APOTHEM_SRC) / "agents").glob("*.md")
     if p.name not in {"README.md", "AGENTS.md"}
 )
-_LEGACY_KIMI_AGENTS = Path(".kimi-code") / ".apothem" / "support" / "agents"
 
 
 def _adapter(public_id: str):  # the adapter classes are generated
@@ -169,7 +166,7 @@ def test_the_plan_names_the_project_agents_folder(
     entries = [e for e in plan if e["mode"] == mode]
     assert len(entries) == 1
     assert Path(entries[0]["target"]) == tmp_path / folder / "agents"
-    # No plan entry still targets the Kimi support-tree agents folder.
+    # No plan entry targets the Kimi support-tree agents folder.
     assert not [
         e for e in plan if "support/agents" in str(e["target"]).replace("\\", "/")
     ]
@@ -255,78 +252,3 @@ def test_windsurf_never_touches_an_operator_agent_with_a_held_back_name(
     adapter.uninstall(project=project)
     assert mine.read_text(encoding="utf-8") == "operator research-scout\n"
     assert sorted(p.name for p in agents.iterdir()) == ["research-scout.md"]
-
-
-# Kimi Code: the move out of the support tree
-
-
-def _revert_agents_to_the_support_tree(project: Path) -> Path:
-    """Rebuild the agents layout every earlier release wrote.
-
-    Releases v1.0.1 to v1.4.0 copied the source agents to
-    ``.kimi-code/.apothem/support/agents/``; the native folder did not exist.
-    """
-    legacy = project / _LEGACY_KIMI_AGENTS
-    legacy.mkdir(parents=True)
-    for source in _SOURCES:
-        shutil.copyfile(source, legacy / source.name)
-    shutil.rmtree(_agents_dir(project, "kimi-code"))
-    return legacy
-
-
-def test_update_over_the_support_tree_layout_moves_the_agents_to_the_native_folder(
-    tmp_path: Path,
-) -> None:
-    project = _project(tmp_path)
-    adapter = _adapter("kimi-code")
-    adapter.install({}, project=project)
-    legacy = _revert_agents_to_the_support_tree(project)
-    marker = legacy / "legacy-only-agent.md"
-    marker.write_text("---\nname: legacy-only-agent\n---\n", encoding="utf-8")
-    assert not _agents_dir(project, "kimi-code").exists()
-
-    adapter.update({}, project=project)
-
-    # Kimi Code scans both folders only by name, so a leftover copy would shadow
-    # nothing, but it would be an orphan: the sweep retires it, after a backup.
-    assert not legacy.exists()
-    assert not marker.exists()
-    assert list(install_driver.BACKUP_ROOT.rglob("legacy-only-agent.md")), (
-        "the swept directory must be backed up first"
-    )
-    assert sorted(p.name for p in _agents_dir(project, "kimi-code").iterdir()) == (
-        _names("kimi-code")
-    )
-    assert adapter.verify(project=project) is True
-    # The rest of the support tree is untouched by the sweep.
-    support = project / ".kimi-code" / ".apothem" / "support"
-    assert sorted(p.name for p in support.iterdir()) == ["hooks", "rules", "templates"]
-
-
-def test_uninstall_over_the_support_tree_layout_leaves_no_agent_copy(
-    tmp_path: Path,
-) -> None:
-    project = _project(tmp_path)
-    adapter = _adapter("kimi-code")
-    adapter.install({}, project=project)
-    legacy = _revert_agents_to_the_support_tree(project)
-    assert legacy.is_dir()
-
-    adapter.uninstall(project=project)
-
-    assert not legacy.exists()
-    assert not (project / ".kimi-code" / ".apothem").exists()
-    assert not _agents_dir(project, "kimi-code").exists()
-    assert list(project.rglob("*-auditor.md")) == []
-    assert list(install_driver.BACKUP_ROOT.rglob("convention-auditor.md")), (
-        "the swept directory must be backed up first"
-    )
-
-
-def test_a_fresh_kimi_install_never_creates_the_support_tree_agents_folder(
-    tmp_path: Path,
-) -> None:
-    project = _project(tmp_path)
-    _adapter("kimi-code").install({}, project=project)
-    assert not (project / _LEGACY_KIMI_AGENTS).exists()
-    assert (project / ".kimi-code" / "agents").is_dir()

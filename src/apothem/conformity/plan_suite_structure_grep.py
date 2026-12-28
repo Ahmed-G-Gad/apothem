@@ -604,8 +604,7 @@ def _check_plans_tree(plans_root: Path, label: str, findings: list[Finding]) -> 
 def check(root: Path) -> GrepResult:
     """Check the structure of every plan suite of the project.
 
-    Plan suites live in ``<root>/.apothem/plans`` only. A ``<root>/.plans`` tree
-    is a legacy one, which ``apothem migrate-workspace`` moves.
+    Plan suites live in ``<root>/.apothem/plans`` only.
 
     Args:
         root: The project root.

@@ -2,7 +2,7 @@
 title: "Runbook zum Release-Zyklus"
 description: "Der vollständige Release-Ablauf von den lokalen Gates über das signierte GitHub Release bis zur Veröffentlichung auf npm."
 machineTranslated: true
-sourceHash: "448d36749f97194e"
+sourceHash: "35a7ca9821c86276"
 ---
 
 Wie Sie `vX.Y.Z` erstellen, von einem grünen `main` bis zu einem geprüften Release. Schlägt ein Schritt fehl, gehen Sie zu [Abschnitt 6](#6-wiederherstellung-nach-fehlern).
@@ -235,17 +235,7 @@ Kennen Sie die Grenzen, bevor Sie diesen Weg wählen:
 - Diese Umgebung hat keine Branch- oder Tag-Richtlinie, daher kann jede Ref, die Sie genehmigen, ein solches Token erhalten. Bevor Sie sie auf Tags der Form `v*.*.*` beschränken, prüfen Sie, was `release.yml` und `publish-npm.yml` auslösen.
 - Das Umbenennen oder Verschieben des Repositorys ändert das Subject und macht die Anmeldeinformation ohne Warnung ungültig. Kopieren Sie das neue Subject aus dem Protokoll von `Azure/login`.
 
-### 2.5 Den Pin der Vorlagen-Digests auffrischen
-
-Setzen Sie in der nächsten Änderung an `main` in `tests/unit/test_template_digests.py` die Werte `_LATEST_RELEASE` und `_LATEST_RELEASE_DIGESTS` auf das neue Release und den Digest jeder reinen Textvorlage, die es ausgeliefert hat:
-
-```bash
-git show vX.Y.Z:<template path> | sha256sum
-```
-
-Hat sich eine Vorlage geändert, fügen Sie auch ihren vorherigen Digest zu `earlier_digests` des Manifesteintrags hinzu. Der CI-Job `release-preflight` schlägt fehl, bis das erledigt ist.
-
-### 2.6 Die Badges, die Site und den Kanal-Smoketest auffrischen
+### 2.5 Die Badges, die Site und den Kanal-Smoketest auffrischen
 
 Die CI auf dem Release-Commit lief, bevor das Tag existierte, daher nennt das Release-Badge noch die vorherige Version. Sind npm und der Marketplace fertig, führen Sie Folgendes der Reihe nach aus. Jeder Schritt muss vor dem nächsten erfolgreich sein: Die Site kopiert die Badges, und der Smoketest installiert von der Site und aus den Registries.
 
@@ -261,7 +251,7 @@ curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 
 Ein neuer Lauf erscheint manchmal erst nach einigen Sekunden, prüfen Sie also, dass `gh run watch` den Lauf verfolgt, den Sie gerade gestartet haben. Der letzte Befehl gibt JSON aus, dessen `message` `vX.Y.Z` ist.
 
-### 2.7 Die Sicherheitshinweise veröffentlichen, die das Release behebt
+### 2.6 Die Sicherheitshinweise veröffentlichen, die das Release behebt
 
 Tun Sie das erst, nachdem `npm view @ahmed-g-gad/apothem version` den Wert `X.Y.Z` ausgibt. Listen Sie die Entwürfe auf:
 

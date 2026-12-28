@@ -180,14 +180,14 @@ def _render_plain_preview(
         )
     rendered = 0
     for result in run.results:
-        # The text of each warning follows the changes; a no-op target (e.g.
-        # nothing stale to prune) is not a pending change. The lines of both are
-        # left out of the default preview; --verbose shows the full plan.
+        # The text of each warning follows the changes; a target that already
+        # matches is not a pending change. The lines of both are left out of
+        # the default preview; --verbose shows the full plan.
         if result.outcome in {"warning", "unchanged"} and not verbose:
             continue
         rendered += 1
         label = operation_label(result.operation)
-        status = preview_status(result.operation, result.outcome, dry_run=run.dry_run)
+        status = preview_status(result.outcome, dry_run=run.dry_run)
         raw = f" [dim]\\[{result.operation}/{result.outcome}][/]" if verbose else ""
         con.print(f"  [cyan]{label}[/] {escape(result.path)} [dim]({status})[/]{raw}")
         diff_text = result.detail.get("diff")

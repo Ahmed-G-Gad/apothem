@@ -132,13 +132,13 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Project rules via <project>/.devin/rules/apothem-rules.md (the preferred
-      surface after the Devin Desktop rebrand; .windsurf/rules/ is the
-      backward-compat fallback). Workflows and machine-local memories are
-      operator-owned; legacy .windsurfrules is intentionally excluded. Skills
+      Project rules via <project>/.devin/rules/apothem-rules.md, in the folder
+      Devin Desktop prefers; Apothem does not write to .windsurf/rules/ or
+      .windsurfrules. Workflows and machine-local memories are
+      operator-owned. Skills
       and commands (as skills) go to the shared user-level ~/.agents/skills/,
-      and the rules and templates corpus to ~/.config/apothem/. Eleven of the
-      fourteen agents are rewritten as Devin Local subagents in
+      and the rules and templates corpus to ~/.config/apothem/. Nine of the
+      twelve agents are rewritten as Devin Local subagents in
       <project>/.devin/agents/ (project scope only; the three agents that need
       web tools are held back until Devin documents their tool names). Devin
       Local's SessionStart and PostToolUse hooks are registered in the local
@@ -188,8 +188,6 @@ harnesses:
       skills directory (~/.openclaw/.apothem/support/skills) under
       skills.load.extraDirs; agents.defaults.skills is a name allowlist the
       user owns, so Apothem authors no key there.
-      Prior target ~/.open-claw/config.yaml used the wrong directory name and
-      extension.
 
   - name: hermes
     display: Hermes
@@ -407,6 +405,7 @@ asset_classes:
       - antigravity        # partial: distilled into GEMINI.md plus plugin rules
       - open-claw          # partial: support cohort referenced by installed skills
       - hermes             # partial: support cohort referenced by installed skills
+      - kimi-code          # partial: distilled into <project>/AGENTS.md; full files in <project>/.kimi-code/.apothem/support/rules/
       - qwen-code          # partial: support cohort referenced by QWEN.md
       - deepseek-harness   # partial: distilled into $DSH_HOME/AGENTS.md; full files in ~/.config/apothem/rules/
     materialisation_strategy:
@@ -465,6 +464,7 @@ asset_classes:
       - github-copilot
       - grok-build
       - hermes
+      - kimi-code
       - kiro
       - open-claw
       - opencode
@@ -473,13 +473,14 @@ asset_classes:
     materialisation_strategy:
       claude-code: "register in settings.json; support material under ~/.claude/.apothem/support/hooks/"
       codex: "copy to ~/.codex/hooks/ + register in ~/.codex/hooks.json"
-      antigravity: "support cohort under ~/.gemini/config/plugins/apothem/.apothem/support/hooks/; no active hook wiring until schema adapter exists"
+      antigravity: "support cohort under ~/.gemini/config/plugins/apothem/.apothem/support/hooks/; no active hook wiring"
       codebuddy: "register SessionStart and PostToolUse in <project>/.codebuddy/settings.local.json; support material under <project>/.apothem/support/hooks/"
       deepseek-harness: "support cohort under $DSH_HOME/.apothem/support/hooks/"
       gemini-cli: "support cohort under <project>/.gemini/.apothem/support/hooks/"
       github-copilot: "register sessionStart and postToolUse in <project>/.github/hooks/apothem.json; support material under <project>/.apothem/support/github-copilot/hooks/"
       grok-build: "register sessionStart in <project>/.cursor/hooks.json; support material under <project>/.apothem/support/grok-build/hooks/"
       hermes: "support cohort under .apothem/support/hooks/ in the Hermes home"
+      kimi-code: "support cohort under <project>/.kimi-code/.apothem/support/hooks/"
       kiro: "register SessionStart in <project>/.kiro/hooks/apothem.json; support material under <project>/.apothem/support/kiro/hooks/"
       open-claw: "support cohort under ~/.openclaw/.apothem/support/hooks/"
       opencode: "support cohort under ~/.config/opencode/.apothem/support/hooks/"
@@ -500,6 +501,7 @@ asset_classes:
       - github-copilot
       - grok-build
       - hermes
+      - kimi-code
       - kiro
       - muse-code
       - open-claw
@@ -520,6 +522,7 @@ asset_classes:
       muse-code: "copy to ~/.agents/skills/ (one shared copy; the install ledger counts the installs that hold it)"
       deepseek-harness: "copy to ~/.agents/skills/ (one shared copy; the install ledger counts the installs that hold it)"
       codebuddy: "copy to ~/.codebuddy/skills/"
+      kimi-code: "copy to <project>/.kimi-code/skills/"
       kiro: "copy to ~/.kiro/skills/"
       trae: "copy to ~/.trae/skills/"
       gemini-cli: "copy to <project>/.gemini/skills/"
@@ -542,6 +545,7 @@ asset_classes:
       - github-copilot
       - grok-build
       - hermes
+      - kimi-code
       - kiro
       - muse-code
       - open-claw
@@ -562,6 +566,7 @@ asset_classes:
       muse-code: "wrap as ~/.agents/skills/<command>/SKILL.md"
       deepseek-harness: "wrap as ~/.agents/skills/<command>/SKILL.md"
       codebuddy: "wrap as ~/.codebuddy/skills/<command>/SKILL.md"
+      kimi-code: "wrap as <project>/.kimi-code/skills/<command>/SKILL.md"
       kiro: "wrap as ~/.kiro/skills/<command>/SKILL.md"
       trae: "wrap as ~/.trae/skills/<command>/SKILL.md"
       gemini-cli: "convert to <project>/.gemini/commands/*.toml"
@@ -584,7 +589,7 @@ asset_classes:
     compatible_harnesses:
       - claude-code
     materialisation_strategy:
-      claude-code: "copy to ~/.claude/statuslines/"
+      claude-code: "support cohort under ~/.claude/.apothem/support/statuslines/; the user sets statusLine in settings.json"
       default: "not supported"
 
   templates:
@@ -592,6 +597,7 @@ asset_classes:
     compatible_harnesses:
       - claude-code
       - antigravity
+      - cline
       - codebuddy
       - codex
       - deepseek-harness
@@ -599,6 +605,7 @@ asset_classes:
       - github-copilot
       - grok-build
       - hermes
+      - kimi-code
       - kiro
       - muse-code
       - open-claw
@@ -620,6 +627,13 @@ asset_classes:
       trae: "support cohort under ~/.config/apothem/templates/ (one shared copy; the install ledger counts the installs that hold it)"
       muse-code: "support cohort under ~/.config/apothem/templates/ (one shared copy; the install ledger counts the installs that hold it)"
       antigravity: "support cohort under ~/.gemini/config/plugins/apothem/.apothem/support/templates/"
+      cline: "support cohort under ~/.config/apothem/templates/ (one shared copy; the install ledger counts the installs that hold it)"
+      gemini-cli: "support cohort under <project>/.gemini/.apothem/support/templates/"
+      hermes: "support cohort under .apothem/support/templates/ in the Hermes home"
+      kimi-code: "support cohort under <project>/.kimi-code/.apothem/support/templates/"
+      open-claw: "support cohort under ~/.openclaw/.apothem/support/templates/"
+      opencode: "support cohort under ~/.config/opencode/.apothem/support/templates/"
+      qwen-code: "support cohort under ~/.qwen/.apothem/support/templates/"
       default: "support cohort under apothem/templates/"
 
   schemas:
@@ -627,5 +641,5 @@ asset_classes:
     compatible_harnesses:
       - claude-code
     materialisation_strategy:
-      claude-code: "copy to ~/.claude/schemas/"
+      claude-code: "support cohort under ~/.claude/.apothem/support/schemas/"
       default: "not applicable"

@@ -189,7 +189,7 @@ def _probe_harness(
                 "fail",
                 f"{name}: the adapter could not be loaded ({row['error']}).",
                 harness=name,
-                fix="Reinstall Apothem, then run doctor again.",
+                fix="Run the installer, then run doctor again.",
             )
         )
         return row

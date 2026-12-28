@@ -29,7 +29,7 @@ The skill holds its work to a banded floor. Every rule belongs to exactly one ba
 | polish | Craft details | No; a fix or an acknowledgment closes each one | No |
 | bookkeeping | Repetition against earlier builds | Not needed | No; it never touches the verdict |
 
-The house rules are five stylistic checks moved into the baseline: announcer labels (`cpy-04`), the word budget (`cpy-05`), template punctuation (`cpy-06`), buzzwords (`cpy-09`), and tracked small labels (`typ-01`). Each pattern, used out of habit, marks a page as machine-made at a glance. By default a house rule binds as firmly as a contrast threshold, and no waiver sets one aside. It is a style choice all the same, so a published or adopted standard that settles the point replaces the clause it settles (section "Flags and downgrades", Standard of record).
+The house rules are five stylistic checks that belong to the baseline: announcer labels (`cpy-04`), the word budget (`cpy-05`), template punctuation (`cpy-06`), buzzwords (`cpy-09`), and tracked small labels (`typ-01`). Each pattern, used out of habit, marks a page as machine-made at a glance. By default a house rule binds as firmly as a contrast threshold, and no waiver sets one aside. It is a style choice all the same, so a published or adopted standard that settles the point replaces the clause it settles (section "Flags and downgrades", Standard of record).
 
 ## Grades
 

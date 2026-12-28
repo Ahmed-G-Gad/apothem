@@ -68,6 +68,16 @@ _INSTALL_ENTRY_MODES: tuple[str, ...] = (
     "native_hooks",
 )
 
+#: Modes that write one file, which may hold text or keys of the user's.
+SINGLE_FILE_MODES: Final[frozenset[str]] = frozenset(
+    {"write_text", "sentinel_merge", "native_hooks"}
+)
+
+#: Modes that turn a source member into a file named ``<name><suffix>``: the
+#: member's name is the file's stem. Every other mode keeps the member's name
+#: whole (a skill folder, a command rendered as a skill folder).
+_FILE_MODES: Final[frozenset[str]] = frozenset({"markdown_commands", "gemini_commands"})
+
 #: Suffix of the sibling folder a user-level skill folder is staged in before it
 #: is renamed into place. A hidden name with no ``SKILL.md`` inside: no tool
 #: reads it as a skill, and the next write of the same skill replaces it.
@@ -119,7 +129,7 @@ OPERATION_LABELS: Final[dict[str, str]] = {
     "devin_agents": "Install agents",
     "kiro_agents": "Install agents",
     "native_hooks": "Register hooks",
-    "sweep_stale": "Prune stale files",
+    "keep": "Leave in place",
     "capability_projection": "Not supported",
     "data_surface": "Write data file",
     "surgical_uninstall": "Remove file",
@@ -130,9 +140,7 @@ OPERATION_LABELS: Final[dict[str, str]] = {
     "remove_directory": "Remove empty directory",
     "remove_data_home": "Remove data directory",
     "claude_plugin": "Install Claude Code plugin",
-    "retire_builtin_name": "Remove earlier copy",
-    "retire_entry": "Remove earlier copy",
-    "retire_unshipped_name": "Remove earlier copy",
+    "retire_member": "Remove earlier copy",
 }
 
 
@@ -154,28 +162,26 @@ def operation_label(operation: str) -> str:
     return operation.replace("_", " ").strip().capitalize() or operation
 
 
-def preview_status(operation: str, outcome: str, *, dry_run: bool) -> str:
+def preview_status(outcome: str, *, dry_run: bool) -> str:
     """Return a result's outcome in the words of a preview.
 
     A preview writes nothing but works out what each entry would do. ``skipped``
-    then stands for one of two things: a stale path that a sweep would remove,
-    or an entry for a file of the user's whose source is missing.
+    then stands for an entry for a file of the user's whose source is missing.
 
     Args:
-        operation: The operation's kind.
         outcome: The outcome.
         dry_run: Whether it is a preview; without one the outcome is returned as it is.
 
     Returns:
-        ``would create``, ``would update`` or ``no change``; for ``skipped``, ``would
-        remove`` for a sweep and ``would write`` otherwise.
+        ``would create``, ``would update`` or ``no change``; ``would write`` for
+        ``skipped``.
     """
     if not dry_run:
         return outcome
     if outcome == "unchanged":
         return "no change"
     if outcome == "skipped":
-        return "would remove" if operation == "sweep_stale" else "would write"
+        return "would write"
     if outcome == "created":
         return "would create"
     if outcome == "updated":
@@ -556,6 +562,11 @@ def skills_sharing_command_target(
             and not _is_excluded_path(child, rules.exclude)
         )
     return frozenset(names)
+
+
+def member_name(entry: InstallEntry, target: Path) -> str:
+    """Return the command or skill name *entry* wrote as *target*."""
+    return target.stem if entry.mode in _FILE_MODES else target.name
 
 
 def names_left_out(

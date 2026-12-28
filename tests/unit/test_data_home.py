@@ -223,24 +223,9 @@ def test_plans_root_is_apothem_plans_when_absent(tmp_path: Path) -> None:
     # Act: nothing exists on disk; resolution is pure path math.
     resolved = plans_root(base=tmp_path)
 
-    # Assert: the sole canonical location, computed without creating it. A
-    # legacy <base>/.plans is never returned — users upgrade it via
-    # `apothem migrate-workspace`.
+    # Assert: the sole canonical location, computed without creating it.
     assert resolved == tmp_path / ".apothem" / "plans"
     assert not resolved.exists()
-
-
-def test_plans_root_ignores_legacy_dot_plans(tmp_path: Path) -> None:
-    # Arrange: only a legacy <base>/.plans exists; the canonical tree is absent.
-    legacy = tmp_path / ".plans"
-    legacy.mkdir()
-
-    # Act.
-    resolved = plans_root(base=tmp_path)
-
-    # Assert: the legacy tree is never the resolved canonical location.
-    assert resolved == tmp_path / ".apothem" / "plans"
-    assert resolved != legacy
 
 
 def test_plans_root_honors_custom_directory_name(tmp_path: Path) -> None:

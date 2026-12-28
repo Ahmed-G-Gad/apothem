@@ -2,7 +2,7 @@
 title: "Переменные окружения установщика"
 description: "Управляйте скриптом установки (назначение, источник, харнесс, профиль, проверка) с помощью переменных окружения."
 machineTranslated: true
-sourceHash: "2597418477f840d5"
+sourceHash: "02bc1aed5f62867f"
 ---
 
 Задайте эти переменные перед запуском `install.sh` или `install.ps1`, чтобы изменить, что и
@@ -164,8 +164,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` делает то же самое для всех них. В старом релизе могут быть
-ошибки, исправленные в более поздних. Если вы не задавали `APOTHEM_REF`, а такую остановку
+`APOTHEM_ALLOW_DOWNGRADE=1` делает то же самое для всех них. Если вы не задавали `APOTHEM_REF`, а такую остановку
 всё равно видите, по адресу, с которого вы устанавливаете, нет тега новее вашего или такого
 же.
 

@@ -12,9 +12,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
-import sys
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -22,7 +19,6 @@ from click.testing import CliRunner
 
 from apothem.cli import main
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver_pathsafety import _is_link
 from apothem.lib import install_ledger
 from apothem.lib.harness_registry import get_harness_entry, load_adapter_class
 
@@ -92,129 +88,6 @@ def test_rollback_restores_a_replaced_directory_exactly(home: Path) -> None:
     _rollback("qwen-code", "--last")
 
     assert _snapshot(home) == before
-
-
-def test_rollback_of_the_plugin_move_restores_the_old_plugin_folder(
-    home: Path,
-) -> None:
-    # Apothem releases before the move wrote the Antigravity plugin to
-    # ~/.gemini/antigravity-cli/plugins/apothem/ and nothing under
-    # ~/.gemini/config/. The update that moves it to
-    # ~/.gemini/config/plugins/apothem/ backs the old folder up and removes it
-    # whole; rolling that update back must bring the old folder back exactly
-    # and remove the new one with the folders the update created for it.
-    gemini = home / ".gemini"
-    old = gemini / "antigravity-cli" / "plugins" / "apothem"
-    new = gemini / "config" / "plugins" / "apothem"
-    adapter = load_adapter_class(get_harness_entry("antigravity"))()
-    adapter.install(_PROFILE)
-    old.parent.mkdir(parents=True)
-    shutil.move(str(new), str(old))
-    (gemini / "config" / "plugins").rmdir()
-    (gemini / "config").rmdir()
-    before = _snapshot(home)
-    adapter.update(_PROFILE)
-    assert not old.exists()
-    assert (new / "plugin.json").is_file()
-
-    _rollback("antigravity", "--last")
-
-    assert _snapshot(home) == before
-    assert (old / "plugin.json").is_file()
-    assert not (gemini / "config").exists()
-
-
-def test_rollback_of_a_record_that_swept_the_app_folder_leaves_it_in_place(
-    home: Path, tmp_path: Path
-) -> None:
-    # Earlier releases listed ~/.gemini/antigravity/ as a stale path, so an
-    # install record of theirs names it as a swept target with a backup. That
-    # folder is the Antigravity App's data, and the App goes on writing it.
-    # Rolling such a record back must not restore the old copy over it.
-    gemini = home / ".gemini"
-    adapter = load_adapter_class(get_harness_entry("antigravity"))()
-    adapter.install(_PROFILE)
-    record = install_ledger.latest_record("antigravity")
-    assert record is not None
-    app = gemini / "antigravity"
-    stale_copy = tmp_path / "old-backup" / "antigravity"
-    stale_copy.mkdir(parents=True)
-    (stale_copy / "mcp_oauth_tokens.json").write_bytes(b'{"server": "old"}\n')
-    pre_fix = replace(
-        record,
-        targets=(
-            install_ledger.LedgerTarget(
-                path=str(app),
-                mode="sweep_stale",
-                ownership_class="apothem-owned",
-                backup_ref=str(stale_copy),
-                outcome="updated",
-            ),
-            *record.targets,
-        ),
-    )
-    install_ledger.append_record(
-        replace(pre_fix, install_id=install_ledger.generate_ulid())
-    )
-    app.mkdir(parents=True)
-    (app / "mcp_oauth_tokens.json").write_bytes(b'{"server": "new"}\n')
-
-    report = _rollback("antigravity", "--last")
-
-    assert (app / "mcp_oauth_tokens.json").read_bytes() == b'{"server": "new"}\n'
-    [kept] = [
-        row
-        for row in report["results"]  # type: ignore[union-attr]
-        if Path(str(row["path"])) == app
-    ]
-    # Only files missing now would come back; this one is there, so it stays.
-    assert kept["outcome"] == "unchanged"
-    assert str(stale_copy) in str(kept["message"])
-
-
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows junctions")
-def test_a_junction_at_the_old_plugin_path_is_left_alone_and_rolls_back(
-    home: Path,
-) -> None:
-    # The old plugin path is a junction to a folder of the user's that is
-    # not the new plugin folder. The update must neither back it up nor report
-    # it removed (it warns, naming the link), and rolling the update back must
-    # succeed and leave it as is.
-    import _winapi
-
-    gemini = home / ".gemini"
-    adapter = load_adapter_class(get_harness_entry("antigravity"))()
-    adapter.install(_PROFILE)
-    elsewhere = home / "my-plugins" / "apothem"
-    elsewhere.mkdir(parents=True)
-    (elsewhere / "notes.md").write_bytes(b"mine\n")
-    link = gemini / "antigravity-cli" / "plugins" / "apothem"
-    link.parent.mkdir(parents=True)
-    _winapi.CreateJunction(str(elsewhere), str(link))
-    assert _is_link(link)
-    assert not _is_link(elsewhere)
-
-    preview = adapter.preview(_PROFILE)
-    [planned] = [
-        r
-        for r in preview.results
-        if r.operation == "sweep_stale" and Path(r.path) == link
-    ]
-    assert planned.outcome == "warning"
-    assert str(link) in planned.message
-
-    adapter.update(_PROFILE)
-
-    record = install_ledger.latest_record("antigravity")
-    assert record is not None
-    assert not [t for t in record.targets if Path(t.path) == link]
-    assert _is_link(link)
-    assert (elsewhere / "notes.md").read_bytes() == b"mine\n"
-
-    _rollback("antigravity", "--last")
-
-    assert _is_link(link)
-    assert (link / "notes.md").read_bytes() == b"mine\n"
 
 
 def test_same_second_backups_restore_to_their_own_paths(

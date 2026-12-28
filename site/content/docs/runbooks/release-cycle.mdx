@@ -233,17 +233,7 @@ Know the limits before you choose it:
 - That environment has no branch or tag policy, so any ref you approve can get such a token. Before you limit it to `v*.*.*` tags, check what `release.yml` and `publish-npm.yml` dispatch.
 - Renaming or moving the repository changes the subject and breaks the credential without a warning. Copy the new subject from the `Azure/login` log.
 
-### 2.5 Refresh the template-digest pin
-
-In the next change to `main`, set `_LATEST_RELEASE` and `_LATEST_RELEASE_DIGESTS` in `tests/unit/test_template_digests.py` to the new release and the digest of each plain-text template it shipped:
-
-```bash
-git show vX.Y.Z:<template path> | sha256sum
-```
-
-If a template changed, also add its previous digest to the manifest entry's `earlier_digests`. The `release-preflight` CI job fails until this is done.
-
-### 2.6 Refresh the badges, the site and the channel smoke
+### 2.5 Refresh the badges, the site and the channel smoke
 
 CI on the release commit ran before the tag existed, so the release badge still names the previous version. Once npm and the Marketplace are done, run these in order. Each must succeed before the next: the site copies the badges, and the smoke test installs from the site and the registries.
 
@@ -259,7 +249,7 @@ curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 
 A new run can take a few seconds to appear, so check that `gh run watch` follows the one you just started. The last command prints JSON whose `message` is `vX.Y.Z`.
 
-### 2.7 Publish the security advisories the release fixes
+### 2.6 Publish the security advisories the release fixes
 
 Do this only after `npm view @ahmed-g-gad/apothem version` prints `X.Y.Z`. List the drafts:
 

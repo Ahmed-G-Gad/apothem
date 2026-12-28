@@ -2,7 +2,7 @@
 title: "Fehlerbehebung"
 description: "Lösungen für häufige Installationsfehler und Laufzeitprobleme von Apothem, für die Wege über Plugin, npx und Installationsskript."
 machineTranslated: true
-sourceHash: "8a60e7e0aefd6e82"
+sourceHash: "036022206ed711f0"
 ---
 
 Durchsuchen Sie diese Seite nach den Worten der Meldung, die Sie sehen. Die Pfade gehen vom
@@ -71,9 +71,8 @@ vor `/plugin install apothem@apothem` neu hinzu.
 
 Der Befehl des Plugin-Hosts, der einen Marketplace hinzufügt, klont dessen Repository und gibt
 nach 30 Sekunden auf. Ein vollständiger Klon kann auf einer langsamen Festplatte länger dauern,
-etwa auf einem Windows-Laufwerk unter WSL. Ein früherer vollständiger Klon kann außerdem das
-Plugin auf einer alten Version belassen, wenn eine spätere Aktualisierung in die
-Zeitüberschreitung läuft. Holen Sie nur die zwei Ordner, die das Plugin braucht:
+etwa auf einem Windows-Laufwerk unter WSL. Entfernen Sie, was ein abgebrochener Klon
+hinterlassen hat, und holen Sie dann nur die zwei Ordner, die das Plugin braucht:
 
 ```bash
 codex plugin marketplace remove apothem

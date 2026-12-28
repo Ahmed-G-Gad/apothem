@@ -84,7 +84,7 @@ An ambiguity the evidence does not settle takes the most standard reading, state
 
 Any response whose substantive content meets the plan definition — multi-step strategy, decomposition, design walkthrough, debugging journal, multi-phase migration, architectural rework — is **not** printed-and-discarded inline. The artifact is written to `<project-root>/.apothem/plans/` via `/plan-spec --quick <slug>` (or the full `/plan-spec` workflow when prose elicitation is required), and the chat surface receives only the destination metadata plus a one-line confirmation. A few lines of plan before the work, and the answer to a question about approach, stay in the reply.
 
-If no project root is resolvable, halt with a structured-inquiry invocation surfacing the resolution choice rather than defaulting to a global write. Plans are never written to a global plans directory under any harness's config root (e.g., `~/.claude/.plans/` for the claude_code harness) from a downstream-project context, and never to any other global-ecosystem location, per `rules/context-management.md` §2.6.
+If no project root is resolvable, halt with a structured-inquiry invocation surfacing the resolution choice rather than defaulting to a global write. Plans are never written to a global plans directory under any harness's config root (e.g., `~/.claude/.apothem/plans/` for the claude_code harness) from a downstream-project context, and never to any other global-ecosystem location, per `rules/context-management.md` §2.6.
 
 ## File-Authoring Contract
 

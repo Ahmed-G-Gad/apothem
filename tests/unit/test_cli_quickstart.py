@@ -144,8 +144,7 @@ def test_quickstart_existing_invalid_profile_emits_structured_error(
 ) -> None:
     """An existing-but-invalid profile fails with the standard error envelope.
 
-    Regression: the existing-profile path loads the profile for the
-    personalize nudge; a validation failure there must produce the same
+    The existing-profile path loads the profile for the personalize nudge; a validation failure there must produce the same
     structured diagnostic as install/update/verify, never a raw traceback.
     """
     home, project = env

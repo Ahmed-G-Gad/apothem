@@ -2,7 +2,7 @@
 title: "Auditoria de webhooks"
 description: "O Apothem não tem webhooks, e o que um novo precisa cumprir: um segredo, conferência de assinatura, rotação e uma entrada aqui."
 machineTranslated: true
-sourceHash: "412294834aa5d9fd"
+sourceHash: "57da79182dbb675d"
 ---
 
 **O repositório não tem webhooks** (lido da API do GitHub em 2026-12-22). Ele pertence a uma conta de usuário, então também não há webhooks de organização. A automação roda no GitHub Actions, que a verificação **Webhooks** do OpenSSF Scorecard não cobre.
@@ -29,4 +29,4 @@ Revise esta página em toda auditoria de segurança e antes de cada versão. Um 
 ## Referências
 
 - [OpenSSF Scorecard: verificação Webhooks](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub: segurança de webhooks](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
+- [GitHub: segurança de webhooks](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)

@@ -527,10 +527,10 @@ def test_missing_bundle_aborts_with_guidance(tmp_path: Path) -> None:
     assert not (tmp_path / "apothem-home").exists(), combined
 
 
-def test_the_early_bundle_name_is_read_when_the_current_one_is_absent(
+def test_the_sig_name_is_read_when_the_cosign_bundle_is_absent(
     tmp_path: Path,
 ) -> None:
-    """Early releases name the SHA256SUMS bundle ``SHA256SUMS.sig``."""
+    """The SHA256SUMS bundle may be named ``SHA256SUMS.sig``."""
     base = _release(tmp_path, bundle="SHA256SUMS.sig")
     cosign_dir = _stub_cosign(tmp_path)
 

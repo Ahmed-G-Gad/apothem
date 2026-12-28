@@ -2,7 +2,7 @@
 title: "الخطّافات"
 description: "ما تفعله خطّافات Apothem عند بدء الجلسة، وقبل استدعاءات الأدوات وبعدها، وفي نهاية الجلسة، وفي أي مساعد برمجي، وكيف تضبطها أو تُسكتها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "e10df75eead2b3c4"
+sourceHash: "b18fa1d4c74df0a5"
 ---
 
 تعمل الخطّافات حين يبدأ المساعد جلسة أو يستدعي أداة أو يتوقّف. تضيف خطّافات Apothem إرشادًا
@@ -237,13 +237,12 @@ python -m apothem.lib.learning record --kind correction --topic <short-name> --s
 `memory.index_max_lines` سطرًا، مرة لكل حجم، أو بعد `memory.consolidate_after_sessions` من الجلسات الجديدة. ويستأذن المساعد قبل أن يغيّر
 أي شيء في الذاكرة.
 
-### عمل سابق على Apothem
+### العمل غير المنجَز في المشروع
 
-حين يحوي مشروع مجلد `.plans/` قديمًا، أو يحوي، إلى أن يُتبنّى شيء في `.apothem/adopted/`، ملفات خطط
-أو مواصفات أو ملاحظات في جذره أو ذاكرة يحفظها له <bdi>Claude Code</bdi> أو <bdi>Gemini CLI</bdi>
-أو <bdi>Qwen Code</bdi>، يقترح سطر واحد
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
-لا ينقل الخطّاف شيئًا. ويظهر السطر مرة لكل مشروع، ثم لا يعود إلا إذا تغيّر ما يسمّيه.
+إلى أن يوجد شيء في `.apothem/adopted/`، يقترح سطر واحد [`apothem adopt --dry-run`](/docs/cli-reference/adopt)
+حين يحوي مشروع ملفات خطط أو مواصفات أو ملاحظات في جذره، أو ذاكرة يحفظها له <bdi>Claude Code</bdi>
+أو <bdi>Gemini CLI</bdi> أو <bdi>Qwen Code</bdi>. لا ينسخ الخطّاف شيئًا. ويظهر السطر مرة لكل مشروع،
+ثم لا يعود إلا إذا تغيّر ما يسمّيه.
 
 ### انحراف قاعدة المعرفة
 

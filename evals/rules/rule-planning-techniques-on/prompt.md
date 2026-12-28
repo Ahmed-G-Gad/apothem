@@ -122,7 +122,7 @@ append_system_prompt: |
 
   ## Enforcement
 
-  Path-filtered (`**/.apothem/plans/**`, `**/.plans/**`, `**/commands/plan-*.md`), scaling per the table above. Implements CM-20 (Pipeline Orchestration), CM-21 (Creative Quality). The specification for planning review techniques.
+  Path-filtered (`**/.apothem/plans/**`, `**/commands/plan-*.md`), scaling per the table above. Implements CM-20 (Pipeline Orchestration), CM-21 (Creative Quality). The specification for planning review techniques.
 ---
 
 Plan a migration that renames a database column used by 12 services. Six lines.

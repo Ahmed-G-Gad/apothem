@@ -182,7 +182,7 @@ def test_token_only_in_exempt_location_passes(tmp_path: Path) -> None:
     # Reference tokens under exempt trees must not be flagged.
     leaky = (_FIXTURE_DIR / "fail.md").read_text(encoding="utf-8")
     _write(tmp_path / "tests" / "conformity" / "fixture.md", leaky)
-    _write(tmp_path / ".plans" / "suite" / "notes.md", "skivorn here.\n")
+    _write(tmp_path / ".apothem" / "plans" / "suite" / "notes.md", "skivorn here.\n")
     _write(tmp_path / "src" / "apothem" / "schemas" / "notes.txt", "skivorn\n")
     result = rtg.check(tmp_path)
     assert result.passed

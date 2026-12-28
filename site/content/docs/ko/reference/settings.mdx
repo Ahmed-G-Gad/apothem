@@ -2,7 +2,7 @@
 title: "설정"
 description: "apothem install이 Claude Code의 settings.json에 추가하는 것, 여러분의 항목과 병합하는 방식, 제거가 지우는 것을 설명합니다."
 machineTranslated: true
-sourceHash: "abe6cf50a05da8a8"
+sourceHash: "259c7d1b4745de13"
 ---
 
 `apothem install --harness claude-code`는 `~/.claude/settings.json`에 다음을 추가합니다. `permissions`(허용하고
@@ -21,7 +21,7 @@ Apothem 플러그인의 `extraKnownMarketplaces`와 `enabledPlugins` 항목, 그
   유지되고, Claude Code는 거부를 허용보다 먼저 적용합니다.
 - **훅:** 여러분의 핸들러는 유지됩니다. 핸들러는 Apothem이 하니스 루트 아래에 설치한 스크립트를 실행할
   때에만 Apothem의 것으로 간주하므로, 다른 `hooks/dispatch.py`를 호출하는 핸들러는 여러분의 것입니다.
-- **재설치 또는 업데이트:** 지난번에 Apothem이 추가한 것만 교체합니다. Apothem이 더 이상 배포하지 않는
+- **설치와 업데이트를 할 때마다:** 지난번에 Apothem이 추가한 것만 교체합니다. 이번 릴리스에 없는
   항목은 없어지고, 여러분이 추가한 항목은 유지됩니다.
 - **제거:** 기록된 항목만 제거합니다. 첫 설치 전에 `deny`에 있던 `Bash(sudo:*)`처럼 Apothem의 것과 같은 여러분의
   규칙은 유지됩니다. 파일은 Apothem이 만들었고 여러분의 것이 남지 않은 경우에만 삭제됩니다.

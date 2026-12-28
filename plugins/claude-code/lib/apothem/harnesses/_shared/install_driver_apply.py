@@ -479,7 +479,6 @@ def _apply_rendered_cohort(
     renderer: CohortRenderer,
     operation: str,
     target_extension: str | None = None,
-    remove_stale_markdown: bool = False,
     exclude: frozenset[str] = frozenset(),
     harness_root: Path | None = None,
     project_root: Path | None = None,
@@ -498,13 +497,9 @@ def _apply_rendered_cohort(
         target_extension: When given (e.g. ``"toml"``), the target file keeps
             the source stem with this extension (``codex`` writes ``.toml``);
             when ``None`` the target reuses the source file name verbatim.
-        remove_stale_markdown: When ``True``, a same-named ``.md`` left by an
-            earlier install is backed up and removed before the renamed target
-            is written (``codex``, which changed its extension to ``.toml``).
-            Its removal result is recorded; an error outcome skips that member.
         exclude: Stems of source members this target is not given (see
             :func:`_cohort_members`); a skipped member is neither rendered nor
-            written, and an earlier copy of it is left alone.
+            written.
         harness_root: The harness folder, for a user-scope install.
         project_root: The project folder, for a project-scope install.
         harness_name: The harness the backups are filed under.
@@ -532,17 +527,6 @@ def _apply_rendered_cohort(
     root = _root_for(harness_root, project_root)
     results: list[MaterializationResult] = []
     for source_path in _cohort_members(src, exclude):
-        if remove_stale_markdown:
-            removed = _replace_path(
-                dst / source_path.name,
-                install_root=root,
-                harness_name=harness_name,
-                allowed_root=allowed_root,
-            )
-            if removed is not None:
-                results.append(removed)
-                if removed.outcome == "error":
-                    continue
         target_name = (
             f"{source_path.stem}.{target_extension}"
             if target_extension is not None

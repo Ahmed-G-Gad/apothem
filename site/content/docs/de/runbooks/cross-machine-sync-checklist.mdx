@@ -2,7 +2,7 @@
 title: "Checkliste zur Prüfung der rechnerübergreifenden Synchronisierung"
 description: "Prüfverfahren, das bestätigt, dass der Claude-Code-Adapter auf einem frischen Rechner korrekt installiert, validiert und deinstalliert, mit vollständigen Prüfungen der Portabilität."
 machineTranslated: true
-sourceHash: "785544f6b6b279c8"
+sourceHash: "1e46dd5b2a182c95"
 ---
 
 Führen Sie diese Prüfung auf einem zweiten, frischen Rechner aus, um zu prüfen, dass Apothem dort installiert, seine Prüfungen besteht und sich deinstallieren lässt. Sie deckt den Claude-Code-Adapter ab; die [Harness-Seiten](/docs/harnesses) sagen, was bei anderen Werkzeugen zu prüfen ist.
@@ -21,7 +21,7 @@ Zwei Ordner verwechselt man leicht:
 | Eine Shell | `bash --version` oder `$PSVersionTable.PSVersion` | Beliebige `sh`; PowerShell 5.1 oder neuer |
 | Claude Code | `claude --version` | Installiert, oder setzen Sie `APOTHEM_INCLUDE_ABSENT=1`, um die Werkzeugprüfung zu überspringen |
 | `gpg` und den [Schlüssel des Maintainers](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | Nur für Abschnitt 3 erforderlich |
-| Keine frühere Installation | `ls "$HOME/.apothem"` | „No such file or directory“. Falls es existiert, sichern Sie es zuerst. |
+| Der Ordner ist frei | `ls "$HOME/.apothem"` | „No such file or directory“ |
 
 ## 2. Aus einem Klon installieren
 

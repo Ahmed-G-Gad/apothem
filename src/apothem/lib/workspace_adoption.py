@@ -1,6 +1,6 @@
 """Adopt work already in progress into the project's ``.apothem/`` workspace.
 
-``apothem migrate-workspace --adopt`` calls this module. When Apothem joins a
+``apothem adopt`` calls this module. When Apothem joins a
 project partway through a task, the task's state is scattered: plan, spec and
 notes files at the project root, and memories a harness keeps for this project
 in its own folder. Adoption finds them and brings them under
@@ -599,7 +599,7 @@ def _report_header(day: date) -> str:
         [
             f"# Adopted work, {day.isoformat()}",
             "",
-            "`apothem migrate-workspace --adopt` copied the work below into this "
+            "`apothem adopt` copied the work below into this "
             "folder. Plans, specs and notes are under `files/`; harness memories "
             "for this project are under `memories/<harness>/`. Start the next "
             "plan or goal from these files (for example, give them to `/plan-spec` "

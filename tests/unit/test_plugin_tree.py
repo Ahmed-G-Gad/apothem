@@ -237,13 +237,13 @@ def test_assemble_keeps_the_native_skill_of_a_shadowed_command(assembled: Path) 
         source = (_SRC_ROOT / "skills" / stem / "SKILL.md").read_text(encoding="utf-8")
         shipped = (assembled / "skills" / stem / "SKILL.md").read_text(encoding="utf-8")
         assert shipped == claude_code_skill_text(source), stem
-        assert "Moved to `references/" not in shipped, stem
+        assert "Full text in `references/" not in shipped, stem
 
 
 def test_assemble_writes_a_reference_file_per_pointer(assembled: Path) -> None:
     for skill in sorted((assembled / "skills").glob("*/SKILL.md")):
         text = skill.read_text(encoding="utf-8")
-        for rel in re.findall(r"Moved to `(references/[^`]+)`", text):
+        for rel in re.findall(r"Full text in `(references/[^`]+)`", text):
             reference = skill.parent / rel
             assert reference.read_text(encoding="utf-8").endswith("\n")
 

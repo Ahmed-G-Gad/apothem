@@ -64,7 +64,7 @@ def test_discovered_values_implement_adapter_protocol() -> None:
 
 
 def test_github_copilot_resolves_with_internal_capital_h() -> None:
-    """The casing-gotcha regression: github_copilot -> GitHubCopilotAdapter."""
+    """The module name maps to the class with a capital H: GitHubCopilotAdapter."""
     discovered = discovered_adapter_map()
 
     adapter_class = discovered["github-copilot"]

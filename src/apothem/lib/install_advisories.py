@@ -1922,7 +1922,7 @@ def _written_variables(root: Path, target: Path) -> dict[str, list[str]]:
 
     owned = prior_ownership("opencode", root, target)
     found: dict[str, list[str]] = {}
-    for entry in owned if isinstance(owned, tuple) else ():
+    for entry in owned:
         where = entry.path
         if len(where) < 2 or where[0] != "mcp":
             continue
@@ -2263,7 +2263,7 @@ def adoption_advisories(project: Path | None) -> list[dict[str, object]]:
             "path": str(base),
             "message": (
                 f"{base} holds unfinished work ({', '.join(names[:3])}{more}). Run "
-                "'apothem migrate-workspace --adopt --dry-run' from that folder to see "
+                "'apothem adopt --dry-run' from that folder to see "
                 "what would be copied into .apothem/; nothing changes until you run "
                 "it without --dry-run."
             ),

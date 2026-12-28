@@ -1,9 +1,10 @@
 # Handoff: work on Apothem from cloud threads
 
-Written 2026-12-25, updated 2026-12-26, for the first thread, and for any thread that starts without other context.
+Updated 2026-12-28, for any thread that starts without other context.
 
-**State.** `main` holds the general-purpose rework (#348): twenty harness adapters, reworded rules, skills and
-commands, the planning life cycle, and this committable workspace. It is released as v2.0.0 (2026-12-26).
+**State.** `main` holds twenty harness adapters, the rules, skills and commands with the nine expert roles, the
+planning life cycle, and this committable workspace. The latest release is v2.0.0 (2026-12-26); `CHANGELOG.md` lists
+what `main` has gained since then.
 
 **Where things are.**
 

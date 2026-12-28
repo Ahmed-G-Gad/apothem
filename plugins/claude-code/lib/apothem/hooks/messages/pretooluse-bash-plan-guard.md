@@ -7,16 +7,14 @@ This guard surfaces the Plans-Locality discipline at the shell-redirection
 surface so a shell-redirected write does not bypass the Write-route guard. It
 reports a redirection that would land a plan outside the sole canonical
 project-local plans tree `<project-root>/.apothem/plans/` and recommends a
-redirection; the user decides. For a project that holds a
-`<project-root>/.plans/` tree, the session-start bootstrap recommends
-`apothem migrate-workspace`, which moves it to `.apothem/plans/`. Mechanical enforcement of
-Plans-Locality runs in CI and pre-commit via the strict conformity corpus gate
+redirection; the user decides. Mechanical enforcement of Plans-Locality runs in
+CI and pre-commit via the strict conformity corpus gate
 (`no_global_plans_grep`), not at this tool call.
 
 **Scope.** Fires on every PreToolUse Bash event. Scans the Bash command
 string for **output-redirection patterns** that would write a file
-under a global plans directory (a `.plans/` or `.apothem/plans/` directory
-under a non-project root — such as `~/.claude/.plans/` or `~/.apothem/plans/`
+under a global plans directory (an `.apothem/plans/` directory under a
+non-project root — such as `~/.apothem/plans/` or `~/.claude/.apothem/plans/`
 for users on the Claude Code harness) or any other global-ecosystem path with
 plan-shaped content. Applies the same redirect-required / soft-flag / allow verdict matrix
 that the Write / Edit / NotebookEdit guard applies, projected onto the
@@ -70,7 +68,7 @@ majority of Bash commands fall into this class.
 **Heuristic robustness.**
 
 - Quoted paths are unwrapped (`> "path with spaces.md"` → `path with spaces.md`).
-- Variable expansions are best-effort (`> $HOME/.plans/x.md` resolves
+- Variable expansions are best-effort (`> $HOME/.apothem/plans/x.md` resolves
   `$HOME` from the hook's environment); a target whose variables stay
   unresolved is skipped rather than guessed. Null devices (`/dev/null`,
   `$null`, `NUL`) are never targets.

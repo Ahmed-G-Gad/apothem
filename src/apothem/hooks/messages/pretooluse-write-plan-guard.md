@@ -5,12 +5,10 @@ Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls.
 This guard surfaces the Plans-Locality discipline: planning artifacts live at
 the sole canonical project-local plans tree `<project-root>/.apothem/plans/` —
 never at the active harness's config root and never at any other global
-location. `apothem migrate-workspace` moves a `<project-root>/.plans/` tree
-there. The guard reports a write that
-would land a plan outside the canonical tree and recommends a redirection; the
-user decides. Mechanical enforcement of Plans-Locality runs in CI and
-pre-commit via the strict conformity corpus gate (`no_global_plans_grep`), not
-at this tool call.
+location. The guard reports a write that would land a plan outside the canonical
+tree and recommends a redirection; the user decides. Mechanical enforcement of
+Plans-Locality runs in CI and pre-commit via the strict conformity corpus gate
+(`no_global_plans_grep`), not at this tool call.
 
 **Scope.** Fires when a write-capable tool call (Write, Edit, NotebookEdit)
 targets a path under one of the protected plans-discipline regions, OR targets
@@ -32,18 +30,16 @@ contract).
 
 In the conditions below, the **canonical project-local plans tree** is the sole
 location `<project-root>/.apothem/plans/` (the shared Apothem working
-directory's plans child). For a project that holds a `<project-root>/.plans/`
-tree, the session-start bootstrap recommends moving it to `.apothem/plans/`. A **global plans
-location** is a `.plans/` OR `.apothem/plans/` directory under a root that is
-NOT the resolved project root (a harness-config root such as `~/.claude/`, the
-user home such as `~/.apothem/plans/`, or any other non-project location).
+directory's plans child). A **global plans location** is an `.apothem/plans/`
+directory under a root that is NOT the resolved project root (a harness-config
+root such as `~/.claude/`, the user home such as `~/.apothem/plans/`, or any
+other non-project location).
 
 | Case | Condition | Verdict |
 |------|-----------|---------|
 | **Project-local (allow)** | Target path is under the resolved project's canonical plans tree `<project-root>/.apothem/plans/` | **Allow** — the canonical project-local plans location |
-| **Legacy-local (allow)** | Target path is under the resolved project's legacy `<project-root>/.plans/` tree | **Allow** — the write stays in the project; the session-start bootstrap surfaces the `apothem migrate-workspace` upgrade once per session rather than on every write |
 | **Recursion-self (allow)** | Resolved project root IS the Apothem source repo itself (case-insensitive on Windows) AND target path is under the apothem-source-repo canonical plans tree `.apothem/plans/` | **Allow** — the working tree IS the Apothem source repo; its own plans tree is the canonical destination for this project |
-| **Redirect-required** | Target path is under a global plans location (a harness-config-root `.plans/` or `.apothem/plans/` directory — e.g., `~/.claude/.plans/`, `~/.claude/<anything>/.plans/`, `~/.apothem/plans/` — for the Claude Code harness) AND project root is NOT the Apothem source repo | **Redirect-required** — surface a structured inquiry recommending redirection to the project-local plans tree |
+| **Redirect-required** | Target path is under a global plans location (an `.apothem/plans/` directory outside the project — e.g., `~/.apothem/plans/` or `~/.claude/.apothem/plans/` for the Claude Code harness) AND project root is NOT the Apothem source repo | **Redirect-required** — surface a structured inquiry recommending redirection to the project-local plans tree |
 | **Soft-flag** | Target path is in another global-ecosystem location (`~/Desktop`, `~/Downloads`, `~/Documents`, `~/`, OR any path outside the resolved project root) AND filename matches `*plan*.md`, `*notes*.md`, `*draft*.md` (case-insensitive) OR proposed content carries plan-shaped markers (`phases:`, `master-plan:`, `phase-id:`, a Resumption Contract or Phase Output Registry), outside the session scratchpad and the system temp directories | **Soft-flag** — surface a structured inquiry proposing redirection |
 | **Allow** | Any other write | **Allow** unchanged |
 

@@ -3,10 +3,9 @@
 Each agent install mode renders the source ``agents/*.md`` cohort into one
 harness's native subagent files. What differs between the modes is small and
 declarative: the renderer that turns one source file into native text, the
-extension of the file it is written to, whether an earlier ``.md`` copy is
-retired first, and which source agents the harness cannot take. One
-:class:`AgentEmitter` row in :data:`AGENT_EMITTERS` carries all four, and the
-four places that act on a mode read the same row:
+extension of the file it is written to, and which source agents the harness
+cannot take. One :class:`AgentEmitter` row in :data:`AGENT_EMITTERS` carries
+all three, and the four places that act on a mode read the same row:
 
 - the install dispatcher (:func:`install_driver_materialize._dispatch_install_entry`)
   applies it through :func:`install_driver_agent_apply.apply_agent_emitter`;
@@ -62,9 +61,7 @@ from .install_driver_converters import (
 #: Devin accepts in ``allowed-tools`` for them are undocumented
 #: (https://docs.devin.ai/cli/subagents.md, retrieved 2026-10-27). Installing them
 #: with the web grant dropped would hand a research agent no way to research, and
-#: with no ``allowed-tools`` it would hand it every tool. Releases
-#: v1.0.1 to v1.4.0 had no Windsurf agents entry and later ones held these back
-#: too, so there is nothing to retire.
+#: with no ``allowed-tools`` it would hand it every tool.
 _DEVIN_HELD_BACK: Final[frozenset[str]] = frozenset(
     {"citation-auditor", "fact-checker", "research-scout"}
 )
@@ -85,9 +82,6 @@ class AgentEmitter:
         target_extension: The extension each target file gets after the source
             stem, spelled without the leading dot (``"toml"``, or ``"agent.md"``
             for a double extension). ``None`` keeps the source file name.
-        remove_stale_markdown: When True, a same-named ``.md`` left by an
-            earlier install is backed up and removed before the renamed target
-            is written (Codex, which changed its extension to ``.toml``).
         exclude: Stems of source agents this harness is not given. They are
             skipped by the install, the plan, the dry-run preview and the
             uninstall alike, so the four never disagree on what is installed.
@@ -96,7 +90,6 @@ class AgentEmitter:
     mode: str
     renderer: AgentRenderer
     target_extension: str | None = None
-    remove_stale_markdown: bool = False
     exclude: frozenset[str] = frozenset()
 
     def target_name(self, source_path: Path) -> str:
@@ -115,12 +108,7 @@ class AgentEmitter:
 
 
 _EMITTERS: Final[tuple[AgentEmitter, ...]] = (
-    AgentEmitter(
-        "codex_agents",
-        _codex_agent_text,
-        target_extension="toml",
-        remove_stale_markdown=True,
-    ),
+    AgentEmitter("codex_agents", _codex_agent_text, target_extension="toml"),
     AgentEmitter("gemini_agents", _gemini_agent_text),
     AgentEmitter("opencode_agents", _opencode_agent_text),
     AgentEmitter("qwen_agents", _qwen_agent_text),

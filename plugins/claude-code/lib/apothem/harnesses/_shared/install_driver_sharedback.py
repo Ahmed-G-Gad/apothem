@@ -14,9 +14,6 @@ every install that lists it:
 * a version whose installs are all reversed too is passed over, for what stood
   there before it, and a path that nothing stood at goes;
 * when no backup holds that, the path stays and the rollback says so.
-
-A record without digests (release 1.5.0 or earlier) proves no version, so its
-install keeps the path as it is.
 """
 
 from __future__ import annotations

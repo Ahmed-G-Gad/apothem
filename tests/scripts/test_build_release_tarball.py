@@ -221,7 +221,6 @@ class TestCheckoutArchive:
                 "tools/vsce/package.json": b"{}",
                 ".github/dependabot.yml": b"d",
                 ".apothem/plans/a.md": b"p",
-                ".plans/a.md": b"p",
                 "src/skills/x/tests/test_b.py": b"t",
                 "src/x/tools/a.json": b"{}",
             },
@@ -262,7 +261,7 @@ class TestCheckoutArchive:
             pytest.skip("needs a git checkout of the repository")
         members = {m.as_posix() for m in brt.collect_members(_REPO_ROOT)}
         assert "src/apothem/__init__.py" in members
-        developer = {".apothem", ".github", ".plans", "packaging", "tests", "tools"}
+        developer = {".apothem", ".github", "packaging", "tests", "tools"}
         assert {m.split("/")[0] for m in members} & developer == set()
         tracked = subprocess.run(
             [_GIT, "-C", str(_REPO_ROOT), "ls-files", "-z", "--", "src"],

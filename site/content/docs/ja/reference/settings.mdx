@@ -2,7 +2,7 @@
 title: "設定"
 description: "apothem install が Claude Code の settings.json に追加するもの、自分のエントリーとのマージ方法、アンインストールで削除されるものを説明します。"
 machineTranslated: true
-sourceHash: "abe6cf50a05da8a8"
+sourceHash: "259c7d1b4745de13"
 ---
 
 `apothem install --harness claude-code` は、`~/.claude/settings.json` に次を追加します。`permissions`（許可・拒否するツール）、`hooks`、`attribution`（Claude Code は自身に関する行をコミットやプルリクエストに追加しなくなります）、Apothem プラグインの `extraKnownMarketplaces` と `enabledPlugins` のエントリー、エディター向けのヒント `$schema` です。そのほかのキーは設定しないため、`env` などのキーは変わりません。ステータスラインは[自分で有効にします](/docs/harnesses/claude-code)。[設定リファレンス](/docs/reference/settings-reference)にすべてのエントリーがあります。
@@ -13,7 +13,7 @@ sourceHash: "abe6cf50a05da8a8"
 
 - **権限:** `allow` と `deny` は和集合になり、あなたのルールが先に並びます。あなたが書いた deny ルールは必ず残ります。Claude Code は deny を allow より先に適用します。
 - **フック:** あなたのハンドラーは残ります。ハンドラーが Apothem のものとみなされるのは、ハーネスのルート配下に Apothem がインストールしたスクリプトを実行する場合だけです。そのため、別の `hooks/dispatch.py` を呼び出すものはあなたのものです。
-- **再インストールまたは更新:** 前回 Apothem が追加したものだけを置き換えます。Apothem が提供しなくなったエントリーは消え、あなたが追加したエントリーは残ります。
+- **毎回のインストールと更新:** 前回 Apothem が追加したものだけを置き換えます。このリリースにないエントリーは消え、あなたが追加したエントリーは残ります。
 - **アンインストール:** 記録されたエントリーだけを削除します。最初のインストール前から `deny` にあった `Bash(sudo:*)` のように、Apothem のものと同じあなたのルールは残ります。ファイルが削除されるのは、Apothem がそのファイルを作成し、あなたのものが何も残っていない場合だけです。
 
 Apothem がマージするほかの設定ファイル、たとえば Qwen Code の `settings.json` や OpenCode の `opencode.json` の MCP サーバーマップにも、同じルールが適用されます。

@@ -54,7 +54,7 @@ from apothem.harnesses._shared.install_driver_blocktext import (
     TAKES_OUT,
     stray_subject,
 )
-from apothem.harnesses._shared.install_driver_evidence import block_prior
+from apothem.harnesses._shared.install_driver_evidence import listed_in_record
 from apothem.harnesses._shared.install_driver_ownership import fold_block
 from apothem.harnesses._shared.install_driver_pathsafety import _unsafe_symlink
 from apothem.harnesses._shared.install_driver_steps import (
@@ -780,12 +780,10 @@ def file_text(
     existing = (
         _raw_text(workspace.rules_file) if workspace.rules_file.is_file() else None
     )
-    prior = (
-        ()
-        if harness_root is None
-        else block_prior(_HARNESS_NAME, harness_root, workspace.rules_file)
+    listed = harness_root is not None and listed_in_record(
+        _HARNESS_NAME, harness_root, workspace.rules_file
     )
-    return fold_block(existing, body, prior)
+    return fold_block(existing, body, listed=listed)
 
 
 def refusal(text: str, config: object, workspace: Workspace) -> str | None:

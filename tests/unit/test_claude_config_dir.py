@@ -96,7 +96,7 @@ def test_a_relative_value_is_under_the_current_folder(
 def test_an_install_recorded_in_the_home_folder_can_still_be_removed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A new install there is refused; one an earlier release made is not stuck."""
+    """A new install there is refused; one that is recorded there is not stuck."""
     home = Path.home()
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", "~")
     adapter = ClaudeCodeAdapter()

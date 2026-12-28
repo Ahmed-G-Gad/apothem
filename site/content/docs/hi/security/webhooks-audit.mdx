@@ -2,7 +2,7 @@
 title: "Webhooks ऑडिट"
 description: "Apothem के कोई webhook नहीं हैं, और नए webhook को क्या पूरा करना होगा: एक secret, हस्ताक्षर की जाँच, rotation और यहाँ एक प्रविष्टि।"
 machineTranslated: true
-sourceHash: "412294834aa5d9fd"
+sourceHash: "57da79182dbb675d"
 ---
 
 **रिपॉज़िटरी का कोई webhook नहीं है** (2026-12-22 को GitHub API से पढ़ा गया)। यह एक user account की है, इसलिए organization webhooks भी नहीं हैं। Automation GitHub Actions में चलता है, जिसे OpenSSF Scorecard की **Webhooks** जाँच कवर नहीं करती।
@@ -29,4 +29,4 @@ gh api repos/ahmed-g-gad/apothem/hooks
 ## संदर्भ स्रोत
 
 - [OpenSSF Scorecard: Webhooks check](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub: Webhook security](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
+- [GitHub: Webhook security](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)

@@ -24,7 +24,6 @@ from apothem.harnesses._shared import (
     install_driver_materialize,
     install_driver_retention,
     install_driver_reversal,
-    install_driver_sweep,
     install_driver_undo,
 )
 from apothem.harnesses._shared.install_driver_types import MaterializationResult
@@ -224,27 +223,6 @@ def test_the_cli_raises_a_refusal_instead_of_an_error_row(own_home: Path) -> Non
     assert _snapshot(own_home) == before
 
 
-def test_the_stale_sweep_preview_works_and_the_sweep_raises(home: Path) -> None:
-    stale = home / ".claude" / "old-layout"
-    (stale / "rules").mkdir(parents=True)
-    (stale / "rules" / "a.md").write_bytes(b"old")
-    before = _snapshot(home)
-    home_write_guard.also_protect_home(home)
-    preview = install_driver_sweep.preview_stale_sweep(
-        stale,
-        preserve=frozenset(),
-        protect=frozenset(),
-        allowed_root=home,
-        message="preview",
-    )
-    assert [result.outcome for result in preview] == ["skipped"]
-    with pytest.raises(Refused):
-        install_driver_sweep.sweep_stale(
-            ["old-layout"], home / ".claude", harness_name="claude_code"
-        )
-    assert _snapshot(home) == before
-
-
 def test_the_compensating_rollback_skips_a_refused_target(home: Path) -> None:
     written = home / ".claude" / "CLAUDE.md"
     written.parent.mkdir()
@@ -316,9 +294,9 @@ def test_a_rollback_restore_into_the_home_raises_instead_of_a_failed_row(
     (backup / "mine.md").write_bytes(b"mine")
     root = home / ".claude"
     root.mkdir()
-    swept = LedgerTarget(
+    removed = LedgerTarget(
         path=str(root / "commands"),
-        mode="sweep_stale",
+        mode="retire_member",
         ownership_class="apothem-owned",
         backup_ref=str(backup),
         outcome="updated",
@@ -326,7 +304,7 @@ def test_a_rollback_restore_into_the_home_raises_instead_of_a_failed_row(
     home_write_guard.also_protect_home(home)
     with pytest.raises(Refused):
         install_driver_reversal._restore_missing(
-            swept, root=root, harness_name="claude_code", allowed_root=home
+            removed, root=root, harness_name="claude_code", allowed_root=home
         )
     assert _snapshot(home) == {str(root): None}
 

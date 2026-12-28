@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Qué configura Apothem para Tencent CodeBuddy en un proyecto: un archivo de reglas, subagentes, dos hooks que debes revisar y skills compartidas, con dónde va cada cosa y qué puede fallar."
 machineTranslated: true
-sourceHash: "3af8eff951366642"
+sourceHash: "605bedc51cf5e988"
 ---
 
 CodeBuddy, de Tencent, cuyo IDE se llama WorkBuddy Code a partir de la versión 5.1, recibe un
@@ -106,8 +106,8 @@ propios hooks y cómo desactivar los de Apothem. CodeBuddy marca los hooks como 
   `.gitignore`. Comprueba eso, y que `.apothem/` también figure.
 - **En Windows, CodeBuddy ejecuta los hooks con Git Bash,** no con cmd ni PowerShell. Instala Git
   for Windows si te lo pide.
-- **Después de una actualización, vuelve a revisar `/hooks`.** La documentación no dice si un hook
-  modificado necesita una revisión nueva.
+- **Un hook modificado puede necesitar una revisión nueva.** La documentación no lo dice;
+  `/hooks` muestra si se ejecuta.
 - **El ajuste `disableAllHooks` de CodeBuddy** desactiva todos los hooks, también los tuyos.
 
 ## Problemas y soluciones

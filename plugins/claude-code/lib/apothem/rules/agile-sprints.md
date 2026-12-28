@@ -1,7 +1,7 @@
 ---
 name: "agile-sprints"
 description: "Non-trivial multi-step work of any kind — software, research, writing, design, operations — runs as disciplined Agile sprints — Sprint Goal + Backlog + Definition of Ready + Definition of Done + Sprint Review + Retrospective + Velocity tracking. The trivial-vs-non-trivial threshold is the choice to agree on (line-count + scope hybrid). Empirical process control — transparency, inspection, adaptation — applies throughout."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/phases/**, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/REPORT.md"
+pathFilter: "**/.apothem/plans/**, **/phases/**, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/REPORT.md"
 alwaysApply: false
 ---
 

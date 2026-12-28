@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "O que o Apothem configura no Claude Code: o plugin com skills e auxiliares, regras, hooks, permissões e linha de status, onde vai cada um e o que pode dar errado."
 machineTranslated: true
-sourceHash: "5d505be6f4300494"
+sourceHash: "7c06995f7b62cdf8"
 ---
 
 O Claude Code, da Anthropic, recebe o conjunto completo do Apothem: skills, auxiliares
@@ -189,8 +189,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 Se um hook não consegue iniciar, falha durante a execução ou excede o tempo, a gravação, a edição ou o comando de
 shell prossegue sem nenhuma mensagem. Do contrário, um único caminho do Python quebrado
 interromperia todo o seu trabalho. Para bloquear em vez disso, acrescente
-`"onFailure": "block"` às entradas `PreToolUse` em `settings.json` e confira depois de cada
-atualização se ela continua lá. A
+`"onFailure": "block"` às entradas `PreToolUse` em `settings.json`. A
 [referência de hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 indica a primeira versão do Claude Code que a lê.
 
@@ -226,9 +225,8 @@ carregado quando o Claude Code lê um arquivo nela e ela não tem nenhum desses 
 - **Para mudar isso,** defina **Project instructions** em `/config`. A configuração vale para
   todos os seus projetos: `claude-md` lê apenas arquivos `CLAUDE.md`,
   `claude-md-and-agents-md` lê os dois tipos em todos os lugares.
-- **Algumas sessões nunca o leem:** quando o plugin nativo que o lê está desativado, em
-  algumas primeiras sessões depois de um upgrade e, em versões iniciais, em algumas sessões no
-  Amazon Bedrock ou com a telemetria desativada. A página sobre memória traz a lista.
+- **Algumas sessões nunca o leem,** por exemplo quando o plugin nativo que o lê está
+  desativado. A página sobre memória traz a lista.
 
 ### MCP, navegador e área de trabalho
 

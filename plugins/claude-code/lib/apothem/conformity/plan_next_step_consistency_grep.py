@@ -6,7 +6,7 @@ Why this validator exists. Plan-suite infrastructure files (``PROGRESS.md``,
 ``## Recommended Next Step`` footer naming the pipeline stage the user
 should run next (e.g. "Run ``/plan-design``"). The ``recommend-next-step``
 matcher only scopes ``commands/``, ``skills/``, and ``phases/`` artifacts, and
-the per-write gate short-circuits ``.plans/`` paths, so nothing mechanically
+the per-write gate short-circuits ``.apothem/plans/`` paths, so nothing mechanically
 verifies that an infra footer still matches the suite's *recorded* next stage.
 Stale footers consequently survive review cycles, directly contradicting the
 suite's own ``PROGRESS.md``.
@@ -72,8 +72,7 @@ EXIT_FAIL: Final[int] = 2
 STRICT_FLAG: Final[str] = "--strict"
 
 # The plan-suite root directory, relative to the inspected project root. The
-# sole canonical project-local plans location is the shared ``.apothem/plans``;
-# ``apothem migrate-workspace`` moves a ``.plans`` tree there.
+# sole canonical project-local plans location is the shared ``.apothem/plans``.
 APOTHEM_PLANS_RELPATH: Final[tuple[str, str]] = (".apothem", "plans")
 
 # The recorded-state source. A suite without it carries no machine-readable
@@ -434,8 +433,7 @@ def _inspect_suite(
 def check(root: Path) -> GrepResult:
     """Check the footers of every plan suite of the project.
 
-    Plan suites live in ``<root>/.apothem/plans`` only. A ``<root>/.plans`` tree
-    is a legacy one, which ``apothem migrate-workspace`` moves.
+    Plan suites live in ``<root>/.apothem/plans`` only.
 
     Args:
         root: The project root.

@@ -54,12 +54,11 @@ def _same_home(left: Path, right: Path) -> bool:
 def _same_root(recorded: str, root: Path) -> bool:
     """Return True when the recorded root *recorded* is the install root *root*.
 
-    The same text, or the same text once both are resolved (a link an
-    earlier release recorded beside the folder it leads to). Case is never
-    folded: in a case-sensitive folder ``Proj`` and ``proj`` resolve to two
-    texts, and a folder that no longer exists keeps its case as typed, so
-    any doubt counts the other root, which keeps a store rather than
-    removing it.
+    The same text, or the same text once both are resolved (a link recorded
+    beside the folder it leads to). Case is never folded: in a case-sensitive
+    folder ``Proj`` and ``proj`` resolve to two texts, and a folder that no
+    longer exists keeps its case as typed, so any doubt counts the other root,
+    which keeps a store rather than removing it.
     """
     if recorded == str(root):
         return True
@@ -198,8 +197,8 @@ def _release_steps(home: Path, package_key: str, root: str) -> str:
     The install at *root* keeps them, and *root* no longer exists. Uninstalling
     in an empty recreated folder finds nothing installed, so the steps install
     there again, then uninstall there. The stores sit outside *root*, so that
-    install used a profile whose workspace puts them in *home*: the reinstall
-    needs that profile too, or it writes stores of its own and leaves these
+    install used a profile whose workspace puts them in *home*: the install
+    that recreates it needs that profile too, or it writes stores of its own and leaves these
     with no install that uses them. A project install gets the exact commands,
     the folder quoted for the shell (see :func:`shell_quoted`), or the steps
     in words, naming the folder as it is, when the quotes cannot carry it. A

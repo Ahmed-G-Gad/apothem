@@ -3,8 +3,7 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note: first pin, read 2026-12-21 against the docs.cline.bot pages under Vendor Sources and the cline/cline release list. Every page was read as Markdown (each docs URL also serves a `.md` form); the site index at <https://docs.cline.bot/llms.txt> was used to find them.
-- Snapshot note (2026-12-27): the pages were read again, and CLI 3.0.77 was run offline without a sign-in: `cline config skills --json` listed all 72 skills, `cline config rules --json` the rules file, `cline config agents --json` nothing for Apothem's `.md` agents and all 12 for the same agents saved as `.yml`, and `cline config hooks --json` a test script in `~/.cline/hooks/`. Added sources: <https://docs.cline.bot/joining-replit.md>, <https://docs.cline.bot/customization/clineignore.md>, the CLI changelog (<https://github.com/cline/cline/blob/cli-v3.0.77/apps/cli/CHANGELOG.md>) and `sdk/examples/hooks/README.md` in the same repository.
+- Read and run on 2026-12-27: the docs.cline.bot pages under Vendor Sources were read as Markdown (each docs URL also serves a `.md` form; <https://docs.cline.bot/llms.txt> is the site index), with the cline/cline release list, and CLI 3.0.77 was run offline without a sign-in: `cline config skills --json` listed all 72 skills, `cline config rules --json` the rules file, `cline config agents --json` nothing for Apothem's `.md` agents and all 12 for the same agents saved as `.yml`, and `cline config hooks --json` a test script in `~/.cline/hooks/`. Also read: <https://docs.cline.bot/joining-replit.md>, <https://docs.cline.bot/customization/clineignore.md>, the CLI changelog (<https://github.com/cline/cline/blob/cli-v3.0.77/apps/cli/CHANGELOG.md>) and `sdk/examples/hooks/README.md` in the same repository.
 - Vendor change: Cline is joining Replit. New Cline accounts are closed, and Cline credits and ClinePass end on January 15, 2027; a provider key of the user's own works without an account (<https://docs.cline.bot/joining-replit.md>).
 - Folder trust: CLI 3.0.77 asks before it starts in a folder that is not trusted, and a non-interactive run there exits 1 unless `CLINE_TRUST_WORKSPACE=1` is set (CLI changelog).
 - Adapter source: `src/apothem/harnesses/cline/`
@@ -85,7 +84,7 @@ Read 2026-12-21.
 - Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed (Cline's `/smol` or `/compact`), and restoring via the Blind Bootstrap sequence.
 - Vendor compaction: automatic. Cline summarizes the conversation as it nears the model's context limit and keeps working (<https://docs.cline.bot/features/auto-compact>, read 2026-12-25).
 - Boundary: this pin does not claim a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
-- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.cline.bot/features/plan-and-act.md>, <https://docs.cline.bot/cli/samples/model-orchestration.md> and <https://docs.cline.bot/features/subagents.md>, read 2026-12-26.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.cline.bot/core-workflows/plan-and-act.md>, <https://docs.cline.bot/cli/samples/model-orchestration.md> and <https://docs.cline.bot/features/subagents.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

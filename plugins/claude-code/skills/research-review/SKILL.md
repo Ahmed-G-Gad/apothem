@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 # /research-review — Peer-Review-Grade Critique
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -40,13 +40,13 @@ Answering grant reviewers belongs to research-proposal (`--resubmission`); likel
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -84,17 +84,17 @@ Suite mode only: with `--paper` there is no predecessor and no gate (see the `--
 
 ## Mode: `--paper` (External-Paper Review)
 
-> Moved to `references/mode-paper.md`. MUST read it when invoked with `--paper`; otherwise skip it.
+> Full text in `references/mode-paper.md`. MUST read it when invoked with `--paper`; otherwise skip it.
 
 ---
 
 ## Mode: `--rebuttal` (Answer the Reviewers)
 
-> Moved to `references/mode-rebuttal.md`. MUST read it when invoked with `--rebuttal`; otherwise skip it.
+> Full text in `references/mode-rebuttal.md`. MUST read it when invoked with `--rebuttal`; otherwise skip it.
 
 ## Mode: `--recover` (After a Rejection)
 
-> Moved to `references/mode-recover.md`. MUST read it when invoked with `--recover`; otherwise skip it.
+> Full text in `references/mode-recover.md`. MUST read it when invoked with `--recover`; otherwise skip it.
 
 ---
 
@@ -102,41 +102,41 @@ Suite mode only: with `--paper` there is no predecessor and no gate (see the `--
 
 ### Phase 1 — Ingest the Paper & Its Evidence Base
 
-> Moved to `references/step-01-ingest-the-paper-its-evidence-base.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-ingest-the-paper-its-evidence-base.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Score the Seven Axes Against the Venue Bar
 
-> Moved to `references/step-02-score-the-seven-axes-against-the-venue.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-score-the-seven-axes-against-the-venue.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Reproducibility Re-Run & Citation-Integrity Audit
 
-> Moved to `references/step-03-reproducibility-re-run-citation.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-reproducibility-re-run-citation.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Triage Findings & Adversarial Verification
 
-> Moved to `references/step-04-triage-findings-adversarial-verification.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-triage-findings-adversarial-verification.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
-> Moved to `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
 
 ---
 
 ## Mandates
 
-> Moved to `references/mandates.md`. MUST read it before the first step and after any context compaction; it binds every step.
+> Full text in `references/mandates.md`. MUST read it before the first step and after any context compaction; it binds every step.
 
 ---
 
 ## Output
 
-> Moved to `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
+> Full text in `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

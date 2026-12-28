@@ -2,7 +2,7 @@
 title: "install"
 description: "apothem install 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "6882b035ede1db7b"
+sourceHash: "0775b26dfc8a14b3"
 ---
 
 根据你的配置档案，为某一个工具或在本机找到的所有工具写入 Apothem 的配置。改动之后要重新写入，使用
@@ -153,7 +153,7 @@ Apothem 绝不替换它无法证明属于自己的技能文件夹。它跳过该
 
 安装会打印两类行。`Warning:` 指出需要修复的问题。`Note:` 是建议，从不改变写入内容。JSON 输出把两者都放在
 `warnings` 中；建议类带有 `"outcome": "advisory"`。其中一种说明会在项目文件夹含有未被 git 跟踪的未完成计划、规格说明或笔记文件时，给出
-[`migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)。
+[`adopt --dry-run`](/docs/cli-reference/adopt)。
 
 ### 保持原样的文件
 

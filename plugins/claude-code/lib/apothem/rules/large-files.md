@@ -1,7 +1,7 @@
 ---
 name: "large-files"
 description: "Size-aware reading and writing: locate before reading and read targeted segments; write a large file section by section with appends, never in one call; and deliver a set of small linked files, one job each, rather than one bulky file, at every seriousness level. Size bands come from a setting."
-pathFilter: "**/.apothem/**, **/.plans/**, **/docs/**"
+pathFilter: "**/.apothem/**, **/docs/**"
 alwaysApply: false
 ---
 

@@ -269,14 +269,14 @@ def test_the_stray_plans_sweep_does_not_follow_a_folder_link(tmp_path: Path) -> 
     project. A stray plans folder inside the project is still reported.
     """
     outside = tmp_path / "outside"
-    (outside / "deep" / ".plans").mkdir(parents=True)
+    (outside / "deep" / ".apothem" / "plans").mkdir(parents=True)
     root = tmp_path / "project"
-    (root / "real" / ".plans").mkdir(parents=True)
+    (root / "real" / ".apothem" / "plans").mkdir(parents=True)
     _link_folder(root / "j", outside)
 
     findings = no_global_plans_grep._sweep_stray_plans_dirs(root, frozenset())
 
-    assert [finding.path for finding in findings] == ["real/.plans/"]
+    assert [finding.path for finding in findings] == ["real/.apothem/plans/"]
 
 
 def test_the_stray_plans_sweep_reports_a_linked_plans_child_by_name(
@@ -288,7 +288,7 @@ def test_the_stray_plans_sweep_reports_a_linked_plans_child_by_name(
     by name; it never lists the folder the link points to.
     """
     outside = tmp_path / "outside"
-    (outside / "deep" / ".plans").mkdir(parents=True)
+    (outside / "deep" / ".apothem" / "plans").mkdir(parents=True)
     root = tmp_path / "project"
     (root / "sub" / ".apothem").mkdir(parents=True)
     _link_folder(root / "sub" / ".apothem" / "plans", outside)
@@ -307,12 +307,11 @@ def test_the_stray_plans_sweep_reports_a_linked_plans_child_by_name(
 @pytest.mark.parametrize(
     ("link_rel", "reported"),
     [
-        (".plans", ".plans/"),
-        ("sub/.plans", "sub/.plans/"),
+        ("sub/.apothem/plans", "sub/.apothem/plans/"),
         (".apothem", ".apothem/"),
         (".apothem/plans", ".apothem/plans/"),
     ],
-    ids=["root-plans", "nested-plans", "root-apothem", "canonical-plans"],
+    ids=["nested-plans", "root-apothem", "canonical-plans"],
 )
 def test_the_stray_plans_sweep_reports_a_plans_location_that_is_a_link(
     tmp_path: Path, link_rel: str, reported: str
@@ -325,7 +324,7 @@ def test_the_stray_plans_sweep_reports_a_plans_location_that_is_a_link(
     even another plans folder, is listed.
     """
     outside = tmp_path / "outside"
-    (outside / "deep" / ".plans").mkdir(parents=True)
+    (outside / "deep" / ".apothem" / "plans").mkdir(parents=True)
     root = tmp_path / "project"
     link = root / link_rel
     link.parent.mkdir(parents=True, exist_ok=True)
@@ -442,11 +441,11 @@ def test_a_required_surface_that_links_inside_the_project_counts(
 def test_the_stray_plans_sweep_names_a_link_it_does_not_search(tmp_path: Path) -> None:
     """A link the sweep does not search is named in the skip log.
 
-    ``vend`` leads to a folder holding a ``.plans`` tree. The sweep never
+    ``vend`` leads to a folder holding a plans tree. The sweep never
     follows it, so the report must say which link it left out.
     """
     outside = tmp_path / "outside"
-    (outside / ".plans").mkdir(parents=True)
+    (outside / ".apothem" / "plans").mkdir(parents=True)
     root = (tmp_path / "project").resolve()
     root.mkdir()
     _link_folder(root / "vend", outside)
@@ -917,7 +916,7 @@ def _project_with_linked_git(tmp_path: Path) -> Path:
     whether that caller looked at the link first.
     """
     other = tmp_path / "other"
-    _write(other / ".plans" / "x.md")
+    _write(other / "sub" / ".apothem" / "plans" / "x.md")
     _write(other / "pkg" / "AGENTS.md")
     _git(other, "init", "-q")
     _git(other, "config", "user.email", "test@apothem.invalid")
@@ -945,12 +944,12 @@ def test_the_plans_listing_refuses_a_linked_git(tmp_path: Path) -> None:
 
 def test_the_plans_check_reports_a_linked_git_and_still_sweeps(tmp_path: Path) -> None:
     root = _project_with_linked_git(tmp_path)
-    (root / ".plans").mkdir()
+    (root / "sub" / ".apothem" / "plans").mkdir(parents=True)
     start_skip_log(root)
     result = no_global_plans_grep.check(root)
     assert take_skipped_paths() == [".git"]
     assert result.tracked_count == 0
-    assert sorted(f.path for f in result.findings) == [".git", ".plans/"]
+    assert sorted(f.path for f in result.findings) == [".git", "sub/.apothem/plans/"]
     assert not result.passed
 
 
@@ -984,7 +983,7 @@ def test_the_commit_subject_refuses_a_linked_git(tmp_path: Path) -> None:
 
 
 def test_the_perwrite_run_refuses_a_linked_git(tmp_path: Path) -> None:
-    # The other repository tracks .plans/x.md and pkg/AGENTS.md; a run that
+    # The other repository tracks a plans file and pkg/AGENTS.md; a run that
     # listed them through the link would scan them.
     root = _project_with_linked_git(tmp_path)
     passed, payload_json = gate._run_all_perwrite(root)
@@ -1053,14 +1052,16 @@ def test_the_plans_check_reports_a_linked_git_above_the_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, below: str
 ) -> None:
     inner = _subfolder_of_linked_git(tmp_path, monkeypatch, below)
-    (inner / ".plans").mkdir()
+    (inner / "sub" / ".apothem" / "plans").mkdir(parents=True)
     start_skip_log(inner)
     result = no_global_plans_grep.check(inner)
     linked = _project_git(inner).as_posix()
     assert take_skipped_paths() == [linked]
     assert result.tracked_count == 0
     # The finding names the entry as the skip log does, and the sweep ran.
-    assert sorted(f.path for f in result.findings) == sorted([linked, ".plans/"])
+    assert sorted(f.path for f in result.findings) == sorted(
+        [linked, "sub/.apothem/plans/"]
+    )
     assert not result.passed
 
 
@@ -1196,7 +1197,7 @@ def test_a_git_dir_from_a_hook_does_not_redirect_the_coverage_history(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     plain = _plain_repository_with_a_hook_git_dir(tmp_path, monkeypatch)
-    # The other repository's history holds .plans/x.md and pkg/AGENTS.md.
+    # The other repository's history holds a plans file and pkg/AGENTS.md.
     history = agents_md_coverage_grep._read_history(plain)
     assert history is not None
     assert set(history.times) == {"a.txt"}
@@ -1734,13 +1735,14 @@ def test_the_stray_plans_sweep_names_a_trailing_dot_folder(tmp_path: Path) -> No
     root = (tmp_path / "project").resolve()
     root.mkdir()
     work = _extended(root / "work.")
-    (work / ".plans").mkdir(parents=True)
+    (work / ".apothem" / "plans").mkdir(parents=True)
     try:
         start_skip_log(root)
         assert no_global_plans_grep._sweep_stray_plans_dirs(root, frozenset()) == []
         assert take_skipped_paths() == ["work."]
     finally:
-        (work / ".plans").rmdir()
+        (work / ".apothem" / "plans").rmdir()
+        (work / ".apothem").rmdir()
         work.rmdir()
 
 

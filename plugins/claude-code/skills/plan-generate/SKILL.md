@@ -10,7 +10,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -28,13 +28,13 @@ Execute the `/plan-generate` skill. Ingest prose, generate a complete plan suite
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -59,11 +59,11 @@ If `--dry-run`: run Step 2 (ingestion / parsing only — no user-clarification b
 
 ### Step 2: Ingest Prose
 
-> Moved to `references/step-02-ingest-prose.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-ingest-prose.md`. MUST read it in full before executing this step.
 
 ### Step 3: Discovery — User Clarification Batches
 
-> Moved to `references/step-03-discovery-user-clarification-batches.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-discovery-user-clarification-batches.md`. MUST read it in full before executing this step.
 
 ### Step 4: Create Plan Folder
 
@@ -89,7 +89,7 @@ Confirm discovery is externalized. Create the plan suite folder `<project-root>/
 
 ### Step 5: Generate Infrastructure Files
 
-> Moved to `references/step-05-generate-infrastructure-files.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-generate-infrastructure-files.md`. MUST read it in full before executing this step.
 
 ### Step 6: Generate Phase Files
 
@@ -106,7 +106,7 @@ Deploy a parallel Generation Team (CM-25A — each agent creates one phase folde
 
 ### Step 7: Final Sweep
 
-> Moved to `references/step-07-final-sweep.md`. MUST read it in full before executing this step.
+> Full text in `references/step-07-final-sweep.md`. MUST read it in full before executing this step.
 
 ### Step 8: Suggest Artifacts
 
@@ -114,7 +114,7 @@ Look for something that recurred and suggest an artifact for it per `rules/persi
 
 ### Step 8.5: End-of-Command Synthesis
 
-> Moved to `references/step-09-end-of-command-synthesis.md`. MUST read it in full before executing this step.
+> Full text in `references/step-09-end-of-command-synthesis.md`. MUST read it in full before executing this step.
 
 ### Step 9: Present for Approval
 
@@ -189,7 +189,7 @@ Plan suite in `<project-root>/.apothem/plans/<YYYY-MM-DD>-<slug>/`:
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ## Recommended Next Step
 

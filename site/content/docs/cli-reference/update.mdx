@@ -26,12 +26,12 @@ This page covers what differs.
 - **Folders.** A skill folder, or a folder inside the support files such as
   `hooks/lib/`, is replaced whole when anything in it differs. A file you added
   inside it, or an Apothem file you edited there, is then only in the backup
-  under `~/.apothem/backups/`. Move such files out before you update.
+  under `~/.apothem/backups/`.
 - **Your files beside Apothem's.** Files and folders of yours directly in a
   folder Apothem writes into, such as `.apothem/support/hooks/mine.py`, are not
   touched.
-- **Files this release no longer has.** The update backs up and removes a command,
-  skill, subagent, rule or support file that an earlier release wrote, if the install
+- **Files that are not in this release.** The update backs up and removes a command,
+  skill, subagent, rule or support file that this release does not have, if the install
   record shows Apothem wrote it and it is unchanged. `rollback` puts it back.
   `--dry-run` and [`diff`](/docs/cli-reference/diff) do not list it. A copy you changed
   stays with a warning: remove it by hand if you no longer want it. In a shared home

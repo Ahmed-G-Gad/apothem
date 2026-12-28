@@ -2,7 +2,7 @@
 title: "दूसरी मशीन पर सिंक की जाँच-सूची"
 description: "यह पक्का करने की प्रक्रिया कि Claude Code अडैप्टर एक नई मशीन पर पूरी पोर्टेबिलिटी जाँच के साथ सही तरह इंस्टॉल, सत्यापित और अनइंस्टॉल होता है।"
 machineTranslated: true
-sourceHash: "785544f6b6b279c8"
+sourceHash: "1e46dd5b2a182c95"
 ---
 
 इसे एक दूसरी, नई मशीन पर चलाएँ, ताकि जाँच सकें कि Apothem वहाँ इंस्टॉल होता है, अपनी जाँचें पास करता है और अनइंस्टॉल होता है। यह Claude Code अडैप्टर को कवर करता है; बाकी टूलों के लिए क्या जाँचें, यह [हार्नेस पेज](/docs/harnesses) बताते हैं।
@@ -21,7 +21,7 @@ sourceHash: "785544f6b6b279c8"
 | एक शेल | `bash --version` या `$PSVersionTable.PSVersion` | कोई भी `sh`; PowerShell 5.1 या नया |
 | Claude Code | `claude --version` | इंस्टॉल हो, या टूल की जाँच छोड़ने के लिए `APOTHEM_INCLUDE_ABSENT=1` सेट करें |
 | `gpg` और [मेंटेनर की कुंजी](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | सिर्फ़ खंड 3 के लिए चाहिए |
-| कोई पुराना इंस्टॉल नहीं | `ls "$HOME/.apothem"` | "No such file or directory"। अगर यह मौजूद हो, तो पहले इसका बैकअप लें। |
+| फ़ोल्डर ख़ाली है | `ls "$HOME/.apothem"` | "No such file or directory" |
 
 ## 2. क्लोन से इंस्टॉल करें
 

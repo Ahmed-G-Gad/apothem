@@ -13,8 +13,8 @@ _HARNESS_NAME: str = "windsurf"
 # direct module call (no ``project``) recovers the correct root under any
 # manifest-depth change instead of a hardcoded ``parents[N]`` index. This is the
 # single source of truth for the target path — ``__init__`` imports it here. The
-# canonical target is ``.devin/rules/`` (the retained ``.windsurf/rules/`` is a
-# vendor fallback the manifest does not write).
+# target is in ``.devin/rules/``; the manifest writes nothing to
+# ``.windsurf/rules/``, which Devin also loads.
 RELATIVE_TARGET: Path = Path(".devin") / "rules" / "apothem-rules.md"
 
 # The apothem-rules ``sentinel_merge`` anchor is cleaned by the shared driver,

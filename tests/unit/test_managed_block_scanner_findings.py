@@ -268,7 +268,7 @@ def test_a_file_with_two_whole_blocks_is_left_as_it_is(text: str) -> None:
     """One block per file, so which to replace is not certain.
 
     An update that replaced the first and left the second would have the tool
-    load two Apothem blocks, one of them stale.
+    load two Apothem blocks, one of them out of date.
     """
     for recorded in (False, True):
         assert merge_managed_block(text, "newer body", recorded=recorded) == text
@@ -317,8 +317,8 @@ def test_a_stray_begin_whose_end_is_quoted_in_code_is_no_block() -> None:
     assert uncertain_block(text) == (1, 3)
 
 
-#: A block an earlier release wrote for a profile rule that opens a code block
-#: and never closes it: its END marker reads as code.
+#: A block whose rule opens a code block with no closing line: its END marker
+#: reads as code.
 _OPEN_BODY_BLOCK = f"{B}\nrules\n```bash\nls\n{E}\n"
 
 
@@ -369,27 +369,12 @@ def test_a_body_whose_fences_close_gets_no_closer() -> None:
     assert wrap_managed_block(body) == f"{B}\n{body}\n{E}\n"
 
 
-def test_a_reinstall_over_a_block_an_earlier_release_wrote_adds_no_second_block() -> (
-    None
-):
-    """An earlier release's block for the same body counts as this one's.
-
-    That block leaves the rule's code block open, and this release's closes it.
-    Here it stands inside a code block of yours with no install record, and the
-    re-install still adds no second block.
-    """
-    body = "## Custom\n\n- Wrap like:\n```bash\nls"
-    text = f"```\nleft open\n\n{B}\n{body}\n{E}\n\n```\nleft open\n"
-
-    assert merge_managed_block(text, body) == text
-
-
 def test_a_block_whose_rule_opens_a_fence_stays_whole_beside_a_quoted_pair() -> None:
     """Update and uninstall still find it with your example below.
 
-    Before, the rule's code block hid the END marker, and the example's marker
-    pair after it made the block unclear: no update refreshed it and no
-    uninstall took it out.
+    Without the closing line the block gets, the rule's code block would hide
+    the END marker, and the example's marker pair after it would make the block
+    unclear.
     """
     block = wrap_managed_block("## Apothem\n\n- Run:\n```sh\nnpm test")
     example = f"\n## Example\n\n```md\n{B}\nq\n{E}\n```\n"
@@ -409,10 +394,9 @@ def test_a_stray_begin_takes_an_end_quoted_in_code_below_it_as_its_end() -> None
 
     A BEGIN marker that lost its END marker pairs with the next marker line
     even when that END marker is quoted in code, so a merge replaces the text
-    between them and a removal takes it out. The reading cannot tell this
-    from a block an earlier release wrote whose body left a fence open (the
-    last test above), which it must still find; see the docstring of
-    ``_marker_lines``.
+    between them and a removal takes it out. The reading cannot tell this from
+    a block whose body left a fence open (the last test above), which it must
+    still find; see the docstring of ``_marker_lines``.
     """
     text = (
         f"# My notes\n\n{B}\nold\n## My notes on Apothem\n\nIt closes its block "
@@ -1015,8 +999,7 @@ def test_a_recorded_unclear_file_with_a_frontmatter_body_is_left_as_it_is() -> N
 def test_a_frontmatter_block_whose_end_rule_3_hides_is_left_as_it_is() -> None:
     """tests-5 (b): rule 3 holds the file back on the frontmatter path too.
 
-    The block is one an earlier release wrote for a rule that opens a code
-    block and never closes it.
+    The rule in the block opens a code block with no closing line.
     """
     old = f"---\nalwaysApply: true\n---\n{_OPEN_BODY_BLOCK}"
     text = old + f"\nExample:\n\n```\n{B}\nquoted\n{E}\n```\n"

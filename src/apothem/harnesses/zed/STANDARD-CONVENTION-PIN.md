@@ -3,10 +3,10 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note (2026-12-27): the docs pages and the v1.33.0 source were read; Zed was not run. Read in the source: `crates/agent/src/tools/read_file_tool.rs`, `crates/agent/src/agent.rs` and `crates/agent_skills/agent_skills.rs` at <https://github.com/zed-industries/zed/tree/v1.33.0>. Added page: <https://zed.dev/docs/ai/tool-permissions>.
+- Read on 2026-12-27: the four Zed docs pages under Vendor Sources (instructions, skills, MCP, tools), <https://zed.dev/docs/ai/tool-permissions> and, in the source of v1.33.0, the latest stable release (2026-12-16), `crates/agent/src/tools/read_file_tool.rs`, `crates/agent/src/agent.rs` and `crates/agent_skills/agent_skills.rs` at <https://github.com/zed-industries/zed/tree/v1.33.0>. The release notes were searched by keyword, and Zed was not run.
 - Files outside the project: Zed's `read_file` and `list_directory` tools accept paths in the project and below `~/.agents/skills/` only. The rules file therefore tells the agent to read `~/.config/apothem/` with the terminal tool.
-- Snapshot note (release check): the latest stable release is v1.33.0 (2026-12-16). Between the v1.30.2 and v1.33.0 tags the instructions, MCP and tools pages are byte-identical, and the agent-profiles page changed only in defaults and notifications. One skills fact is new: from v1.31.0 a remote project takes its global skills from the remote machine (see Skills). The 50KB catalog cap stands. Release notes were searched by keyword. Previous 2026-11-28.
-- Snapshot note: re-read on 2026-11-28 against the four Zed docs pages under Vendor Sources (instructions, skills, MCP, tools) and the release list; the instruction order, the skill folders, the 50KB catalog cap and the `context_servers` key are unchanged, and the MCP page names only "your settings file". The tools page, read for the first time, settles the web-fetch cell (`partial`) and documents a built-in `spawn_agent` subagent tool; no Zed docs page documents agent hooks. The adapter installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
+- What the pages settle: from v1.31.0 a remote project takes its global skills from the remote machine (see Skills); the skill catalog is capped at 50KB; the MCP page names only "your settings file"; the tools page settles the web-fetch cell (`partial`) and documents a built-in `spawn_agent` subagent tool; no Zed docs page documents agent hooks.
+- What the adapter writes: `.rules` in the project, skills and command skills in the shared `~/.agents/skills/`, and the rules and templates corpus in `~/.config/apothem/`.
 - Adapter source: `src/apothem/harnesses/zed/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
 - canonical-filename: `.rules`
@@ -14,8 +14,6 @@
 
 ## Official Surface Refresh
 
-- Refreshed 2026-12-22 against `zed.dev/docs` (instructions, skills, MCP,
-  tools).
 - Surface: Zed reads one project instruction file, the first match in the
   list `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
   `.github/copilot-instructions.md`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`,
@@ -91,7 +89,7 @@
 
 ## Vendor Sources
 
-Re-read 2026-12-22 unless marked.
+Read 2026-12-22 unless marked.
 
 - <https://zed.dev/docs/ai/instructions> (instruction files and priority)
 - <https://zed.dev/docs/ai/mcp> (`context_servers`)
@@ -122,7 +120,7 @@ Re-read 2026-12-22 unless marked.
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic at `agent.auto_compact` (default 90% of the window). Evidence: <https://zed.dev/docs/ai/agent-settings.md>, read 2026-12-25.
-- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://zed.dev/docs/ai/agent-settings.md> and <https://zed.dev/docs/ai/models.md>, read 2026-12-26.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://zed.dev/docs/ai/agent-settings.md> and <https://zed.dev/docs/account/zed-hosted-models.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

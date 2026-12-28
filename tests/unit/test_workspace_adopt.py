@@ -1,4 +1,4 @@
-"""Tests for adopting unfinished work into ``.apothem/`` (``--adopt``)."""
+"""Tests for adopting unfinished work into ``.apothem/`` (``apothem adopt``)."""
 
 from __future__ import annotations
 
@@ -424,17 +424,40 @@ def test_subfolders_and_worktrees_share_the_repository_memories(
         assert _names(items) == {"fact.md", "MEMORY.md"}
 
 
-@pytest.mark.parametrize(
-    "options", [["--move"], ["--pattern", "*.md"], ["--yes"], ["--adopt", "--yes"]]
-)
-def test_cli_refuses_an_option_that_would_do_nothing(
-    runner: CliRunner, tmp_path: Path, options: list[str]
-) -> None:
-    result = runner.invoke(
-        main, ["migrate-workspace", "--project", str(tmp_path), *options]
-    )
+def test_cli_refuses_yes_without_move(runner: CliRunner, tmp_path: Path) -> None:
+    result = runner.invoke(main, ["adopt", "--project", str(tmp_path), "--yes"])
     assert result.exit_code == 64, result.output
-    assert "works only with --adopt" in result.output
+    assert "works only with --move" in result.output
+
+
+def test_cli_with_nothing_to_adopt_succeeds(
+    runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+    project = tmp_path / "proj"
+    project.mkdir()
+
+    text = runner.invoke(main, ["adopt", "--project", str(project)])
+    assert text.exit_code == 0, text.output
+    assert "No unfinished work to adopt" in text.output
+    assert not (project / ".apothem").exists()
+
+    machine = runner.invoke(main, ["adopt", "--project", str(project), "--json"])
+    payload = json.loads(machine.output)
+    assert payload["command"] == "adopt"
+    assert payload["status"] == "success"
+    assert payload["adopted"] == []
+
+
+def test_cli_missing_project_root_is_an_expected_error(
+    runner: CliRunner, tmp_path: Path
+) -> None:
+    missing = tmp_path / "missing"
+    result = runner.invoke(main, ["adopt", "--project", str(missing), "--json"])
+    assert result.exit_code == 1
+    payload = json.loads(result.output)
+    assert payload["command"] == "adopt"
+    assert payload["error"]["field"] == "project"
 
 
 def test_cli_dry_run_names_what_move_would_remove(
@@ -442,8 +465,7 @@ def test_cli_dry_run_names_what_move_would_remove(
 ) -> None:
     project = _project(tmp_path)
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    argv = ["migrate-workspace", "--project", str(project)]
-    argv += ["--adopt", "--dry-run", "--move"]
+    argv = ["adopt", "--project", str(project), "--dry-run", "--move"]
 
     text = runner.invoke(main, argv)
     assert "Would then remove 3 file(s)" in text.output
@@ -455,19 +477,18 @@ def test_cli_dry_run_names_what_move_would_remove(
     }
 
 
-def test_cli_refuses_before_the_legacy_migration(
+def test_cli_refuses_a_workspace_that_cannot_hold_the_copies(
     runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     project = _project(tmp_path)
-    (project / ".plans" / "old").mkdir(parents=True)
     _git(project, "init", "-q")
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    argv = ["migrate-workspace", "--project", str(project), "--adopt", "--json"]
+    argv = ["adopt", "--project", str(project), "--json"]
 
     refused = runner.invoke(main, argv)
     assert refused.exit_code == 1
     assert json.loads(refused.output)["error"]["code"] == "workspace.adoption_refused"
-    assert (project / ".plans").is_dir()
+    assert not (project / ".apothem").exists()
 
     dry = json.loads(runner.invoke(main, [*argv, "--dry-run"]).output)
     assert any(".gitignore" in note for note in dry["notes"])
@@ -479,10 +500,8 @@ def test_cli_reports_a_folder_it_cannot_read(
     def fail(*_args: object, **_kwargs: object) -> None:
         raise PermissionError(13, "denied")
 
-    monkeypatch.setattr("apothem.cli._cmd_migrate_workspace.survey_adoptable", fail)
-    result = runner.invoke(
-        main, ["migrate-workspace", "--project", str(tmp_path), "--adopt", "--json"]
-    )
+    monkeypatch.setattr("apothem.cli._cmd_adopt.survey_adoptable", fail)
+    result = runner.invoke(main, ["adopt", "--project", str(tmp_path), "--json"])
     assert result.exit_code == 1
     assert "workspace.adoption_failed" in result.output
 
@@ -497,63 +516,48 @@ def test_cli_exits_2_when_a_file_failed(
         raise PermissionError(13, "in use")
 
     monkeypatch.setattr(adoption, "write_bytes_atomically", fail)
-    result = runner.invoke(
-        main, ["migrate-workspace", "--project", str(project), "--adopt", "--json"]
-    )
+    result = runner.invoke(main, ["adopt", "--project", str(project), "--json"])
     assert result.exit_code == 2
     payload = json.loads(result.output)
     assert payload["status"] == "partial"
-    assert len(payload["adoption"]["failed"]) == 3
+    assert len(payload["failed"]) == 3
 
 
 def test_cli_adopt_dry_run_lists_and_writes_nothing(
     runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     project = _project(tmp_path)
-    (project / ".plans" / "old").mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
 
     result = runner.invoke(
         main,
-        [
-            "migrate-workspace",
-            "--project",
-            str(project),
-            "--adopt",
-            "--dry-run",
-            "--json",
-        ],
+        ["adopt", "--project", str(project), "--dry-run", "--json"],
     )
 
     assert result.exit_code == 0, result.output
     payload = json.loads(result.output)
-    assert payload["legacy_layout_detected"] is True
     assert {Path(i["source"]).name for i in payload["adoptable"]} == {
         "PLAN.md",
         "auth-spec.md",
         "notes.md",
     }
     assert not (project / ".apothem").exists()
-    assert (project / ".plans").is_dir()
 
 
-def test_cli_adopt_migrates_then_adopts(
+def test_cli_adopt_copies_and_leaves_the_originals(
     runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     project = _project(tmp_path)
-    (project / ".plans" / "old").mkdir(parents=True)
-    (project / ".plans" / "old" / "plan.md").write_text("x\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
 
-    result = runner.invoke(
-        main, ["migrate-workspace", "--project", str(project), "--adopt", "--json"]
-    )
+    result = runner.invoke(main, ["adopt", "--project", str(project), "--json"])
 
     assert result.exit_code == 0, result.output
     payload = json.loads(result.output)
-    assert payload["migration"]["plans_moved"] is True
-    assert len(payload["adoption"]["adopted"]) == 3
-    assert (project / ".apothem" / "plans" / "old" / "plan.md").is_file()
+    assert payload["status"] == "success"
+    assert len(payload["adopted"]) == 3
+    assert payload["moved"] == []
+    assert Path(payload["report"]).is_file()
     assert (project / "PLAN.md").is_file()
 
 
@@ -565,22 +569,14 @@ def test_cli_move_under_json_needs_yes(
 
     refused = runner.invoke(
         main,
-        ["migrate-workspace", "--project", str(project), "--adopt", "--move", "--json"],
+        ["adopt", "--project", str(project), "--move", "--json"],
     )
     assert "workspace.confirmation_required" in refused.output
     assert (project / "PLAN.md").is_file()
 
     done = runner.invoke(
         main,
-        [
-            "migrate-workspace",
-            "--project",
-            str(project),
-            "--adopt",
-            "--move",
-            "--yes",
-            "--json",
-        ],
+        ["adopt", "--project", str(project), "--move", "--yes", "--json"],
     )
     assert done.exit_code == 0, done.output
     assert not (project / "PLAN.md").exists()
@@ -594,7 +590,7 @@ def test_cli_move_prompt_declined_copies_only(
 
     result = runner.invoke(
         main,
-        ["migrate-workspace", "--project", str(project), "--adopt", "--move"],
+        ["adopt", "--project", str(project), "--move"],
         input="n\n",
     )
 

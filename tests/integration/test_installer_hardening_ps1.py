@@ -492,11 +492,6 @@ def test_git_config_files_named_by_the_calling_shell_are_not_read(
 
 #: APOTHEM_HOME's own folder name in these tests; staging folders carry it.
 LEAF = "apothem-home"
-OLD_NOTE = (
-    " (made by an earlier installer that did not record which home it was for, "
-    "so it may belong to any Apothem home in {parent}: check what it holds "
-    "before you move or remove it)"
-)
 #: install.ps1's aside temp folder, left empty by a kill between its
 #: creation and its rename; the report leaves it out.
 ASIDE_TEMP = "aside." + "0123456789abcdef" * 2
@@ -504,10 +499,9 @@ ASIDE_TEMP = "aside." + "0123456789abcdef" * 2
 
 def _plant_leftovers(tmp_path: Path) -> dict[str, Path]:
     """Lay out what killed runs can leave beside APOTHEM_HOME
-    (tmp_path/apothem-home): this home's staging folders, named for it; one
-    an earlier installer made, whose name does not say which home; and, not
-    to be reported, another home's staging folders, a file and a junction
-    with staging names."""
+    (tmp_path/apothem-home): this home's staging folders, named for it; and,
+    not to be reported, another home's staging folders, a folder whose name
+    holds no home, a file and a junction with staging names."""
     old = tmp_path / f".apothem-old.{LEAF}.aaaaaa"
     (old / "home" / "src" / "apothem").mkdir(parents=True)
     (old / "home" / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
@@ -565,13 +559,12 @@ def test_folders_a_stopped_run_left_stop_the_install(
     """Folders a killed run left beside APOTHEM_HOME stop the next install
     before anything is fetched, in a dry run too. Each one gets a line of
     its own on the error stream (PowerShell 7 does not join them): this
-    home's folders first, then the one an earlier installer made, with a
-    note that it may belong to any home, each group in ordinal order, names
-    inside sorted the same way. Another home's folders, a file and a
+    home's folders in ordinal order, names inside sorted the same way.
+    Another home's folders, one whose name holds no home, a file and a
     junction are not named, nor is the aside temp folder. Nothing is moved
     or removed. When APOTHEM_HOME is missing, the folders it may have been
     moved into are named too: the earlier contents in <aside>/<home's name>,
-    or in the aside folder itself for the earlier layout."""
+    or in the aside folder itself when it holds no folder of that name."""
     make_tagged_repo(tmp_path, TAG)
     home = tmp_path / LEAF
     if home_state == "present":
@@ -603,8 +596,6 @@ def test_folders_a_stopped_run_left_stop_the_install(
         "state",
         f"    {left['old']}: the earlier install that was being replaced, in "
         f"{left['old'] / 'home'}",
-        f"    {left['other']}: files from that run (.hidden, Zeta, _under, "
-        "partial.zip)" + OLD_NOTE.format(parent=tmp_path),
     ]
     if home_state == "missing":
         expected += [
@@ -623,7 +614,7 @@ def test_folders_a_stopped_run_left_stop_the_install(
         "above, and re-run.",
         plain,
     ), plain
-    for name in ("foreign", "longer", "file", "junction"):
+    for name in ("other", "foreign", "longer", "file", "junction"):
         assert str(left[name]) not in plain, (name, plain)
     assert ASIDE_TEMP not in plain, plain
     assert _tree_listing(*watched) == before, plain
@@ -1632,8 +1623,8 @@ def test_the_entries_a_swap_carried_are_all_named(tmp_path: Path) -> None:
     """The report names every entry a swap moved from APOTHEM_HOME into the
     new tree, user files as well as engine data: those the run listed in
     .apothem-carried-entries before its first move and that are in the
-    tree, or, for a folder an earlier installer made, what the tree's
-    source manifest does not list."""
+    tree, or, with no such list (a kill before it was written), what the
+    tree's source manifest does not list."""
     make_tagged_repo(tmp_path, TAG)
     home = tmp_path / LEAF
     _seed_earlier_install(home)
@@ -1647,7 +1638,7 @@ def test_the_entries_a_swap_carried_are_all_named(tmp_path: Path) -> None:
     (listed / ".apothem-carried-entries").write_text(
         ".env\n.venv\nbackups\nmy-notes\nstate\n", encoding="utf-8", newline="\n"
     )
-    unlisted = tmp_path / ".apothem-extract.Zx81Qp"
+    unlisted = tmp_path / f".apothem-extract.{LEAF}.Zx81Qp"
     earlier = unlisted / f"apothem-{OLD_TAG}"
     (earlier / "src").mkdir(parents=True)
     (earlier / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
@@ -1668,8 +1659,7 @@ def test_the_entries_a_swap_carried_are_all_named(tmp_path: Path) -> None:
     ) in lines, plain
     assert (
         f"    {unlisted}: the new source that was being installed, in {earlier}, "
-        "with these entries moved into it from the Apothem home it was made for: "
-        "notes.txt, state" + OLD_NOTE.format(parent=tmp_path)
+        f"with these entries moved into it from {home}: notes.txt, state"
     ) in lines, plain
 
 

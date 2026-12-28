@@ -60,7 +60,6 @@ _MANDATORY_BLOCKS: Final[dict[str, list[str]]] = {
         "plans-discipline",
         "Plans Discipline",
         ".apothem/plans/",
-        ".plans/ at",
         "no-global-plans",
     ],
     "multi-surface-AI-conventions": [

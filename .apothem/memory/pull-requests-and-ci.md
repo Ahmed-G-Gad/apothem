@@ -12,11 +12,10 @@ metadata:
 - **Generated files.** After an edit under `src/apothem/`, run in this order: `scripts/dev/generate_skill_index.py`,
   `scripts/dev/sync_eval_rule_cases.py`, `scripts/dev/sync_anchor_disciplines.py`,
   `scripts/dev/assemble_plugin_tree.py` (then `--check`), `node site/scripts/update-reference-inventory.mjs`,
-  `scripts/dev/regen-behavior-goldens.py`. Set `PYTHONPATH=src`.
+  `scripts/dev/regen-behavior-goldens.py`, `scripts/dev/regen-golden-plans.py`. Set `PYTHONPATH=src`.
 - **Not covered by pytest or the conformity gate:** `python scripts/dev/validate_ecosystem.py --content-root
   src/apothem` and `python scripts/dev/check_readme_file_coverage.py --strict`. A new shipped file must be named in
   its folder's `README.md`.
-- **`tests/fixtures/harness-golden-plans.json` is maintained by hand.** The golden script does not touch it.
 - **Lint with the pinned `ruff`** from `pyproject.toml`. CI also runs
   `ruff check --select C901 --config "lint.mccabe.max-complexity=15" src/apothem/cli src/apothem/harnesses/_shared`,
   which is tighter than the repository bound.
@@ -47,6 +46,8 @@ metadata:
 - The squash subject is the pull request title plus ` (#N)`, at most 72 characters. Keep titles to 64.
 - Every commit needs `Signed-off-by`, merge commits included: `git merge --signoff --no-edit origin/main`. After a
   conflict, commit with `-s` and remove the `# Conflicts:` lines. A CRLF message file makes the check fail.
+- An edit of a released `CHANGELOG.md` section needs a trailer `Changelog-Released-Edit: <version> <reason>` in the
+  last paragraph of a commit message, beside `Signed-off-by`. A squash merge has to keep it.
 - Because merges are squashed, prove that a branch landed by comparing trees, not with `git branch --merged`.
 
 ## Merging
@@ -64,9 +65,8 @@ metadata:
 
 ## Run times
 
-`CI` and `CI Matrix` on `main`, successful push runs. Six runs before #348 (4 to 13 December 2026) took about 1,430
-job-minutes together and 82 minutes until both ended. The two runs after 2.0.0 (26 December) took about 1,010
-job-minutes and 69 minutes. Compare a later change with these numbers.
+`CI` and `CI Matrix` on `main`, successful push runs: about 1,010 job-minutes together and 69 minutes until both
+ended (two runs of 26 December 2026). Compare a later change with these numbers.
 
 ## Known runner trouble
 

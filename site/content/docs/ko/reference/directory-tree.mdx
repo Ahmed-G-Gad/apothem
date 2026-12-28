@@ -2,7 +2,7 @@
 title: "디렉터리 계층 트리"
 description: "Apothem 저장소의 각 폴더에 담긴 것과, 프로젝트의 .apothem/ 폴더에서 무엇이 어디에 놓이는지."
 machineTranslated: true
-sourceHash: "ae264fcf47b42296"
+sourceHash: "652da56f2326639a"
 ---
 
 ## 저장소
@@ -40,11 +40,11 @@ Apothem을 사용하는 프로젝트에서는 `<project-root>/.apothem/`이 Apot
   traces/<run_id>.jsonl        one trace record per step of a run
   handoffs/<slug>.md           one handoff note per child session
   routing/signals.jsonl        one execution signal per tool call
-  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/        work brought in with apothem adopt
   memory/ contexts/ learning/  shared data stores
   support/ providers/ backups/ ui-design/
                                installed support files, provider configs,
-                               migration backups, design records
+                               backups, design records
   private/                     your notes that must never be committed
 ```
 
@@ -80,7 +80,7 @@ Antigravity와 OpenCode에서는 어시스턴트에게 파일을 읽으라고 �
 
 ### 메모리 폴더
 
-[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)는
+[`apothem adopt`](/docs/cli-reference/adopt)는
 하니스가 프로젝트에 대해 보관하는 메모리를 복사합니다.
 
 | 하니스 | 읽는 폴더 | 위치를 옮기는 설정 |

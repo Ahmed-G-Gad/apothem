@@ -51,7 +51,7 @@ claims:
   # --- Plans Discipline ----------------------------------------------------
 
   - id: plans.location
-    claim: "Planning artifacts live at <project-root>/.apothem/plans/, the sole canonical home (a legacy <project-root>/.plans/ tree is upgraded via apothem migrate-workspace), never inside a harness configuration directory."
+    claim: "Planning artifacts live at <project-root>/.apothem/plans/, the sole canonical home, never inside a harness configuration directory."
     required-in:
       - AGENTS.md
       - CLAUDE.md

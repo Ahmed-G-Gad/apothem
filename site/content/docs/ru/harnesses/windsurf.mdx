@@ -1,13 +1,13 @@
 ---
 title: "Windsurf"
-description: "Что Apothem настраивает для Windsurf, теперь Devin Desktop: файл правил, помощников в виде субагентов, два хука и общие навыки, что Devin импортирует из других инструментов и что может пойти не так."
+description: "Что Apothem настраивает для Windsurf (Devin Desktop): файл правил, помощников в виде субагентов, два хука и общие навыки, что Devin импортирует из других инструментов и что может пойти не так."
 machineTranslated: true
-sourceHash: "2b5c2743750b8fbd"
+sourceHash: "78a91074ce30d737"
 ---
 
-Windsurf, когда-то продукт Codeium, теперь называется Devin Desktop. Он получает один файл
+Windsurf — это Devin Desktop. Он получает один файл
 правил, девять из двенадцати помощников Apothem в виде субагентов, два хука и навыки Apothem.
-Адаптер общедоступен (GA) и по-прежнему использует имя `windsurf`.
+Адаптер общедоступен (GA) и называется `windsurf`.
 
 ## Установка
 
@@ -28,10 +28,10 @@ apothem install --harness windsurf --project /path/to/project
 | `<project>/.apothem/support/windsurf/hooks/` | Скрипты, которые запускают хуки |
 | `~/.agents/skills/` | Навыки и команды Apothem [в домашней папке](/docs/harnesses#skills-in-your-user-home) вместе с правилами и шаблонами, на которые они ссылаются |
 
-- **`.devin/rules/` имеет приоритет над старой `.windsurf/rules/`.** Apothem не записывает ни
+- **`.devin/rules/` имеет приоритет над `.windsurf/rules/`.** Apothem не записывает ни
   эту папку, ни файл `.windsurfrules`.
 - **Эти файлы предназначены для Devin Local,** общего для Devin Desktop и Devin CLI. Devin
-  Desktop [больше не начинает и не открывает](https://docs.devin.ai/desktop/cascade.md)
+  Desktop [не начинает и не открывает](https://docs.devin.ai/desktop/cascade.md)
   беседы Cascade (прочитано 2026-12-26).
 - **Workflows, память (memories), MCP-серверы и общий `.devin/config.json` — ваши.**
 - **Упоминание Devin в коммитах и pull request отключено.** Установка добавляет
