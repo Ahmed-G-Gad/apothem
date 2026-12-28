@@ -18,7 +18,7 @@ sourceHash: "e9939231cd60dd09"
 当前版本线提供与具体工具无关的工具配置管理器：把一份共享配置档案（`~/.config/apothem/profile.yaml`）物化为已注册适配器的工具原生配置，由
 `apothem` 命令行驱动（`quickstart` · `install` · `update` · `uninstall` ·
 `rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` ·
-`profile` · `doctor` · `migrate-workspace` · `routing` · `learning` ·
+`profile` · `doctor` · `adopt` · `routing` · `learning` ·
 `completion`）。
 
 | 项目 | 状态 | 备注 |
@@ -46,7 +46,6 @@ sourceHash: "e9939231cd60dd09"
 | 更多工具适配器 | planned | 随其他工具的配置约定趋于稳定且用户提出需求而添加 |
 | 配置档案模式增强 | planned | 更丰富的按工具覆盖选项和更严格的校验诊断 |
 | 合规闸门中的配置档案校验 | planned | 作为闸门检查项，按模式校验共享配置档案 |
-| 配置档案版本管理与迁移 | in-progress | 配置档案有 `schema_version` 字段，Apothem 会拒绝比自身新的配置档案。旧配置档案的前向迁移随下一个模式版本提供 |
 | `apothem update --watch` | planned | 配置档案变化时重新物化工具配置 |
 
 ## 远期

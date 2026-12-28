@@ -122,7 +122,7 @@ _TEXT_SUFFIXES: Final[frozenset[str]] = frozenset(
 # schemas data files (the denylist itself), the test tree, and the
 # plan-suite scratch are not authored product narrative.
 _EXEMPT_FRAGMENTS: Final[tuple[str, ...]] = (
-    ".plans/",
+    ".apothem/",
     "tests/",
     "src/apothem/conformity/",
     "src/apothem/schemas/",

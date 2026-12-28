@@ -251,14 +251,12 @@ Una línea pide limpiar la memoria cuando un índice de memoria, el de la herram
 `memory.index_max_lines` líneas, una vez por tamaño, o después de `memory.consolidate_after_sessions` sesiones nuevas. El asistente pregunta
 antes de cambiar cualquier memoria.
 
-### Trabajo anterior a Apothem
+### Trabajo sin terminar en el proyecto
 
-Cuando un proyecto tiene una carpeta heredada `.plans/`, o, hasta que se haya adoptado algo en
-`.apothem/adopted/`, archivos de planes, especificaciones o notas en su raíz, o memoria que Claude Code,
-Gemini CLI o Qwen Code guardan para él, una línea sugiere
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
-El hook no mueve nada. La línea se muestra una vez por proyecto, y de nuevo solo cuando cambia lo que
-nombra.
+Hasta que haya algo en `.apothem/adopted/`, una línea sugiere [`apothem adopt --dry-run`](/docs/cli-reference/adopt)
+cuando un proyecto tiene archivos de planes, especificaciones o notas en su raíz, o memoria que Claude Code,
+Gemini CLI o Qwen Code guardan para él. El hook no copia nada. La línea se muestra una vez por proyecto, y
+de nuevo solo cuando cambia lo que nombra.
 
 ### Desviación de la base de conocimiento
 

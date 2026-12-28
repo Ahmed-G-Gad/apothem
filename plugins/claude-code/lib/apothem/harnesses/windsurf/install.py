@@ -4,9 +4,9 @@ Materializes the Apothem Windsurf rules surface into the user-supplied
 project root. The ``windsurf`` harness is Devin Desktop. The rules folder its
 docs prefer is ``<project>/.devin/rules/*.md`` (per
 https://docs.devin.ai/desktop/devin-local/customizations#rule-files and the
-Devin CLI rules page it links), which it reads ahead of
-``<project>/.windsurf/rules/*.md`` and ``.windsurfrules``. A rules file in
-either of those could be shadowed, so Apothem writes neither.
+Devin CLI rules page it links). It also loads
+``<project>/.windsurf/rules/*.md`` and ``.windsurfrules``, and Apothem writes
+neither.
 
 The propagation contract is declared in the canonical manifest at
 ``src/apothem/lib/propagation-manifest.yaml`` under the ``windsurf`` key

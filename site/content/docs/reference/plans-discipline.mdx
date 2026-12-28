@@ -27,8 +27,8 @@ When a plan settles a lasting decision, the decision is promoted to an ADR (§4)
 ## 2. Location, Visibility & Naming
 
 - **Path.** `<project-root>/.apothem/plans/` is the only home: not a harness configuration
-  folder (such as `~/.claude/plans/` or `~/.codex/.plans/`), not a notes, desktop or temporary
-  folder. An older `<project-root>/.plans/` is moved with `apothem migrate-workspace` (§5).
+  folder (such as `~/.claude/plans/` or `~/.apothem/plans/`), not a notes, desktop or temporary
+  folder.
 - **A tool's own plan mode.** The draft that a tool's plan mode writes for itself (Claude Code in
   `~/.claude/plans`, Gemini CLI in its temporary folder, Grok Build in your home folder) stays where the
   tool puts it, and Apothem changes no setting for it. It is not a plan in the sense of this page until
@@ -40,8 +40,7 @@ When a plan settles a lasting decision, the decision is promoted to an ADR (§4)
 - **One folder per plan,** `<YYYY-MM-DD>-<kebab-case-slug>/`: the UTC date it was started and a
   short name. It holds small files, one concern each, that link to one another by relative path,
   never one bulky file. A large workspace may group them as
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. Plans under the older single-file name
-  (`YYYY-MM-DD--<slug>.md`) keep working.
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`.
 - **Quick plan.** One short entry file marked `kind: quick` (§3): `plan.md` from
   `/plan-spec --quick <slug>`, `brief.md` from `/research-spec --quick <slug>`, or `review.md`
   from `/research-review --paper` (folder `<YYYY-MM-DD>-review-<paper-slug>/`). To grow a
@@ -104,7 +103,7 @@ and a research suite's `paper/`, `data/` and `analysis/figures/`.
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -138,7 +137,7 @@ it does not report every extra file.
 | `open-items.md` | Any session at its close | Items left open, with their owners |
 | `handoffs/<slug>.md` | A session that starts a child session | What the child needs to begin |
 | `routing/signals.jsonl` | The tool-call hook | One [execution signal](/docs/reference/hooks#execution-signals) per tool call |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Copies of earlier work, with a `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | Copies of unfinished work, with a `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | Which page documents each public surface, the facts checked, and any gap |
 
 **What is committed.** A stage commits what it delivers into the project: code and tests,
@@ -210,11 +209,11 @@ after that. `project` never holds a path from your machine or a remote address w
 Promotion is the only way plan content becomes a lasting record. A committed plan is still a
 working note, and it is never copied whole into the project's own source or documentation.
 
-## 5. Moving older plans in
+## 5. Bringing plans in
 
-**From `.plans/` or per-harness stores in the project:** run
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace), with `--dry-run` first to
-see what would move. It backs up what it takes and never overwrites a conflicting record.
+**From the project folder:** [`apothem adopt`](/docs/cli-reference/adopt) copies loose plan, spec and notes
+files into `.apothem/adopted/<YYYY-MM-DD>/`. Run it with `--dry-run` first to see what it would copy;
+it never overwrites a file.
 
 **From a harness's own plan folder** (such as `~/.claude/plans/`): no command does this. By hand:
 

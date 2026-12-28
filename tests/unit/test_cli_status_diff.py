@@ -297,12 +297,10 @@ def test_diff_escapes_bracketed_path_and_diff_lines(
     assert "-removed [/unbalanced tag" in result.output
 
 
-def test_migrate_workspace_escapes_bracketed_base_path(
-    runner: CliRunner, tmp_path: Path
-) -> None:
+def test_adopt_escapes_bracketed_base_path(runner: CliRunner, tmp_path: Path) -> None:
     """A ``--project`` root carrying markup brackets renders without error.
 
-    ``migrate-workspace`` interpolates the resolved base path into a styled
+    ``adopt`` interpolates the resolved base path into a styled
     ``console.print`` line; a bracketed directory name must be escaped so the
     dry-run report renders faithfully instead of raising a MarkupError.
     """
@@ -314,7 +312,7 @@ def test_migrate_workspace_escapes_bracketed_base_path(
 
     result = runner.invoke(
         main,
-        ["migrate-workspace", "--project", str(project), "--dry-run"],
+        ["adopt", "--project", str(project), "--dry-run"],
     )
 
     assert result.exception is None, result.exception

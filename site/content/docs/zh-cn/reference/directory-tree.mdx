@@ -37,7 +37,7 @@ sourceHash: "ae264fcf47b42296"
   traces/<run_id>.jsonl        one trace record per step of a run
   handoffs/<slug>.md           one handoff note per child session
   routing/signals.jsonl        one execution signal per tool call
-  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/        work brought in with apothem adopt
   memory/ contexts/ learning/  shared data stores
   support/ providers/ backups/ ui-design/
                                installed support files, provider configs,
@@ -64,7 +64,7 @@ sourceHash: "ae264fcf47b42296"
 
 ### 记忆文件夹
 
-[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) 复制工具为该项目保存的记忆：
+[`apothem adopt`](/docs/cli-reference/adopt) 复制工具为该项目保存的记忆：
 
 | 工具 | 读取的文件夹 | 可改变其位置的变量 |
 | --- | --- | --- |

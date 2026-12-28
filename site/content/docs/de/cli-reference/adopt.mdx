@@ -1,39 +1,24 @@
 ---
-title: "migrate-workspace"
-description: "CLI-Referenz für den Befehl apothem migrate-workspace."
+title: "adopt"
+description: "CLI-Referenz für den Befehl apothem adopt."
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-Verschiebt ein älteres Apothem-Layout in den gemeinsamen Ordner `.apothem/` oder holt mit
-`--adopt` Arbeit herein, die Sie vor Apothem begonnen haben.
+Kopiert unfertige Arbeit in den Ordner `.apothem/` des Projekts, damit die nächste Sitzung sie an
+einem Ort findet.
 
 ## Syntax
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 Der Befehl arbeitet im Ordner von `--project` oder im aktuellen.
 
-## Was migriert wird
-
-- **Speicher je Harness**, `.apothem/<harness>/{memory,contexts,learning}`: werden in
-  `.apothem/memory/`, `contexts/` und `learning/` zusammengeführt. Ein Datensatz mit
-  derselben id und anderem Inhalt wird übersprungen, nie überschrieben. Wiederholte
-  Lernsignale werden einmal behalten.
-- **`.plans/`**: wird nach `.apothem/plans/` verschoben, wenn dieser Ordner fehlt oder leer
-  ist. Sonst bleibt es, und ein Hinweis nennt den Ordner, den Sie von Hand zusammenführen
-  müssen.
-
-Alles, was der Befehl nimmt, wird zuerst gesichert. Ein erneuter Lauf ändert nichts.
-
-## Unfertige Arbeit übernehmen
-
-`--adopt` führt die obige Migration aus, wenn es ein älteres Layout gibt, und kopiert dann:
+## Was kopiert wird
 
 - **Lose Arbeitsdateien** direkt im Projektordner, nach Namen: `plan.md`, `plans.md`,
   `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
@@ -86,10 +71,9 @@ aufgeführt, und die übrigen werden weiter bearbeitet.
 |---|---|
 | `--project PATH` | Ordner, in dem gearbeitet wird (Standard: der aktuelle). |
 | `--dry-run` | Melden, was geschehen würde; nichts schreiben. |
-| `--adopt` | Zusätzlich unfertige Arbeit nach `.apothem/adopted/<YYYY-MM-DD>/` kopieren. |
-| `--move` | Mit `--adopt`: jede übernommene Projektdatei entfernen, nachdem ihre Kopie geprüft ist. |
-| `--yes` | Mit `--adopt --move`: ohne Nachfrage entfernen. |
-| `--pattern GLOB` | Mit `--adopt`: ein Dateinamensmuster anstelle der Standardliste; wiederholbar. |
+| `--move` | Jede übernommene Projektdatei entfernen, nachdem ihre Kopie geprüft ist. |
+| `--yes` | Mit `--move`: ohne Nachfrage entfernen. |
+| `--pattern GLOB` | Ein Dateinamensmuster anstelle der Standardliste; wiederholbar. |
 | `--quiet`, `-q` | Nur Fehler ausgeben. |
 | `--verbose`, `-v` | Wird der Einheitlichkeit halber akzeptiert; gibt nichts zusätzlich aus. |
 | `--format plain\|json` | Ausgabeformat (Standard: `plain`). |
@@ -102,48 +86,51 @@ aufgeführt, und die übrigen werden weiter bearbeitet.
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- Ohne älteres Layout ist `migrated` `false`, und es wird nichts geschrieben.
-- `--dry-run` liefert `base`, `"dry_run": true` und `legacy_layout_detected` anstelle der
-  Zählwerte.
-- `--adopt` liefert `migration` (das Ergebnis oben oder `null`) und `adoption`: `base`, den
-  datierten `folder`, die Listen `adopted`, `skipped` und `conflicts` (jeder Eintrag hat
-  `kind`, `origin`, `source` und `target`), die `moved`-Quellen, die `failed`-Liste
-  (`path` und `reason`), die `notes` und den Pfad von `report` oder `null`, wenn keiner
-  geschrieben wurde. `status` ist `partial`, wenn eine Datei fehlgeschlagen ist.
-- `--adopt --dry-run` ergänzt `notes`, eine Liste `adoptable` mit denselben
+- Jeder Eintrag in `adopted`, `skipped` und `conflicts` hat `kind`, `origin`, `source` und
+  `target`. `moved` nennt die entfernten Quellen; jeder Eintrag in `failed` hat `path` und
+  `reason`.
+- `report` ist `null`, wenn kein Bericht geschrieben wurde. `status` ist `partial`, wenn eine
+  Datei fehlgeschlagen ist.
+- `--dry-run` liefert `base`, `"dry_run": true`, `notes` und eine Liste `adoptable` mit denselben
   Eintragsschlüsseln und, mit `--move`, die Pfade in `would_remove`.
 
 ## Beispiele
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## Exit-Codes
 
 | Code | Bedeutung |
 |---|---|
-| 0 | Erledigt, oder nichts zu migrieren. |
-| 1 | Erwarteter Fehler: ein fehlerhafter Projektordner, eine fehlgeschlagene Migration oder eine verweigerte Übernahme. |
-| 2 | Mit `--adopt`: Einige Dateien konnten nicht kopiert oder entfernt werden; die übrigen wurden übernommen. |
-| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl, ein fehlender oder ungültiger Optionswert, `--move` oder `--pattern` ohne `--adopt` oder `--yes` ohne `--move`. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
+| 0 | Erledigt, oder nichts zu übernehmen. |
+| 1 | Erwarteter Fehler: ein fehlerhafter Projektordner oder eine fehlgeschlagene oder verweigerte Übernahme. |
+| 2 | Einige Dateien konnten nicht kopiert oder entfernt werden; die übrigen wurden übernommen. |
+| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl, ein fehlender oder ungültiger Optionswert oder `--yes` ohne `--move`. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
 
 ## Siehe auch
 

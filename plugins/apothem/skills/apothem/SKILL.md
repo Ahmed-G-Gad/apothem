@@ -34,7 +34,7 @@ says why and exits non-zero, so a second run can finish.
 Installing this plugin alone persists these directives as skill context, without
 requiring the full `apothem install` run:
 
-- **Plans-Locality.** Plan-suite artifacts (PROGRESS.md, PLAN-NOTES.md, PHASE.md, REPORT.md) live under `<project>/.apothem/plans/{suite}/` only — the sole canonical plans home, never in a global plans directory or any other global location. `apothem migrate-workspace` moves a `<project>/.plans/` tree there.
+- **Plans-Locality.** Plan-suite artifacts (PROGRESS.md, PLAN-NOTES.md, PHASE.md, REPORT.md) live under `<project>/.apothem/plans/{suite}/` only — the sole canonical plans home, never in a global plans directory or any other global location.
 - **Authority hygiene.** Never fabricate identity, scope, security posture, or version-pin data. Surface ambiguity via the structured-inquiry channel; the user chooses.
 - **Definitiveness.** Hedging vocabulary is eliminated where binding prescription is possible. Pre / post / failure conditions are stated on every contract.
 - **Production-ready discipline.** Every change ships in production-ready form — tests, docs, CHANGELOG entry, conformant commit message, CI green — in the same change-set.

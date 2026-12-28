@@ -45,10 +45,7 @@ DEFAULT_EXCLUDE_DIRS: Final[tuple[str, ...]] = (
     "dist",
     "build",
     ".audit",
-    # Both folders that can hold plans: ".apothem", and ".plans" in a checkout
-    # that `apothem migrate-workspace` has not upgraded.
     ".apothem",
-    ".plans",
     "_inputs",
     "_spec",
     "projects",

@@ -121,7 +121,7 @@ def test_out_of_scope_paths_pass_silently(matcher) -> None:
         Path("tools/some_module.py"),
         Path("tests/some_test.py"),
         Path("src/apothem/_vendor/click/core.py"),
-        Path(".plans/some-suite/phase.md"),
+        Path(".apothem/plans/some-suite/phase.md"),
     ):
         result = matcher.check(drift_content, outside_path)
         assert result.passed is True

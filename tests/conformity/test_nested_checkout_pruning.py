@@ -318,17 +318,19 @@ def test_reference_token_skips_nested_checkouts(
 
 
 def test_no_global_plans_sweep_skips_nested_checkouts(tmp_path: Path) -> None:
-    (tmp_path / "workspace" / ".plans").mkdir(parents=True)
+    (tmp_path / "workspace" / ".apothem" / "plans").mkdir(parents=True)
     make_worktree(tmp_path / ".claude" / "worktrees" / "wt")
     (tmp_path / ".claude" / "worktrees" / "wt" / ".apothem" / "plans").mkdir(
         parents=True
     )
     make_clone(tmp_path / "third_party" / "clone")
-    (tmp_path / "third_party" / "clone" / "sub" / ".plans").mkdir(parents=True)
+    (tmp_path / "third_party" / "clone" / "sub" / ".apothem" / "plans").mkdir(
+        parents=True
+    )
 
     findings = no_global_plans_grep._sweep_stray_plans_dirs(tmp_path, frozenset())
 
-    assert [f.path for f in findings] == ["workspace/.plans/"]
+    assert [f.path for f in findings] == ["workspace/.apothem/plans/"]
 
 
 @pytest.mark.parametrize(
@@ -341,7 +343,7 @@ def test_validators_run_from_a_checkout_root_still_read_it(
     leaky = (_FIXTURES / "plain-language-grep" / "fail.md").read_text(encoding="utf-8")
     root = make_root(tmp_path / "checkout")
     _write(root / "site" / "content" / "docs" / "page.md", leaky)
-    (root / "workspace" / ".plans").mkdir(parents=True)
+    (root / "workspace" / ".apothem" / "plans").mkdir(parents=True)
 
     result = plain_language_grep.check(root)
     sweep = no_global_plans_grep._sweep_stray_plans_dirs(root, frozenset())
@@ -350,7 +352,7 @@ def test_validators_run_from_a_checkout_root_still_read_it(
     assert {_rel(root, f.path) for f in result.findings} == {
         "site/content/docs/page.md"
     }
-    assert [f.path for f in sweep] == ["workspace/.plans/"]
+    assert [f.path for f in sweep] == ["workspace/.apothem/plans/"]
 
 
 _WALKERS: list[Callable[[Path], object]] = [

@@ -345,7 +345,7 @@ def _project_with_gitdir(tmp_path: Path, case: str) -> Path:
     root = (tmp_path / "project").resolve()
     _write(root / "README.md")
     _write(root / "nested" / "guide.md")
-    (root / "nested" / ".plans").mkdir()
+    (root / "nested" / ".apothem" / "plans").mkdir(parents=True)
     if case.startswith("wt-"):
         common = _fake_repository(tmp_path / "store" / ".git")
         own = _linked_work_tree(common / "worktrees" / "project")
@@ -451,7 +451,7 @@ def _monorepo(tmp_path: Path) -> Path:
 
     ``pkg/vend`` is a real submodule (gitdir ``../../.git/modules/pkg/vend``)
     and ``pkg/wt4`` a real linked worktree (an absolute gitdir); each holds a
-    ``.plans`` folder and a markdown file the walk must not reach.
+    plans tree and a markdown file the walk must not reach.
     """
     vendor = _repository(tmp_path / "vendor")
     _write(vendor / "README.md")
@@ -474,7 +474,7 @@ def _monorepo(tmp_path: Path) -> Path:
     _git(proj, "commit", "-q", "-m", "vend")
     _git(proj, "worktree", "add", "-q", "-b", "wt4", "pkg/wt4")
     for name in ("vend", "wt4"):
-        (proj / "pkg" / name / ".plans").mkdir()
+        (proj / "pkg" / name / ".apothem" / "plans").mkdir(parents=True)
         _write(proj / "pkg" / name / "docs" / "hidden.md")
     return proj / "pkg"
 
@@ -552,11 +552,11 @@ def test_the_stray_plans_sweep_enters_a_folder_whose_git_is_no_repository(
     tmp_path: Path, shape: str
 ) -> None:
     root = (tmp_path / "project").resolve()
-    (root / "docs" / ".plans").mkdir(parents=True)
+    (root / "docs" / ".apothem" / "plans").mkdir(parents=True)
     _plain_git_entry(root / "docs", shape)
     start_skip_log(root)
     findings = no_global_plans_grep._sweep_stray_plans_dirs(root, frozenset())
-    assert [finding.path for finding in findings] == ["docs/.plans/"]
+    assert [finding.path for finding in findings] == ["docs/.apothem/plans/"]
     assert take_skipped_paths() == []
 
 
@@ -564,7 +564,7 @@ def test_the_stray_plans_sweep_lists_a_real_nested_checkout_only_as_skipped(
     tmp_path: Path,
 ) -> None:
     root = (tmp_path / "project").resolve()
-    (root / "nested" / ".plans").mkdir(parents=True)
+    (root / "nested" / ".apothem" / "plans").mkdir(parents=True)
     _fake_repository(root / "nested" / ".git")
     start_skip_log(root)
     assert no_global_plans_grep._sweep_stray_plans_dirs(root, frozenset()) == []
@@ -574,7 +574,7 @@ def test_the_stray_plans_sweep_lists_a_real_nested_checkout_only_as_skipped(
 
 def test_the_stray_plans_sweep_names_a_nested_linked_git(tmp_path: Path) -> None:
     root = _folder_with_linked_git(tmp_path)
-    (root / "docs" / ".plans").mkdir()
+    (root / "docs" / ".apothem" / "plans").mkdir(parents=True)
     start_skip_log(root)
     findings = no_global_plans_grep._sweep_stray_plans_dirs(root, frozenset())
     assert findings == []
@@ -589,7 +589,7 @@ def test_a_nested_linked_git_is_named_by_its_listed_spelling(tmp_path: Path) -> 
     root = (tmp_path / "project").resolve()
     _write(root / "README.md")
     _write(root / "docs" / "guide.md")
-    (root / "docs" / ".plans").mkdir()
+    (root / "docs" / ".apothem" / "plans").mkdir(parents=True)
     _link_folder(root / "docs" / ".GIT", outside)
     start_skip_log(root)
     assert [p.name for p in iter_tree_files(root, (".md",))] == ["README.md"]

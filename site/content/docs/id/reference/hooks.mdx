@@ -245,14 +245,13 @@ Satu baris meminta pembersihan memori saat sebuah indeks memori, milik alat itu 
 bersama, melebihi `memory.index_max_lines` baris, sekali per ukuran, atau setelah `memory.consolidate_after_sessions` sesi baru. Asisten bertanya sebelum
 mengubah memori apa pun.
 
-### Pekerjaan dari sebelum Apothem
+### Pekerjaan yang belum selesai di proyek
 
-Saat sebuah proyek memiliki folder legasi `.plans/`, atau, selama belum ada yang
-diadopsi ke `.apothem/adopted/`, berkas rencana, spesifikasi, atau catatan di akarnya atau memori yang disimpan
-Claude Code, Gemini CLI, atau Qwen Code untuknya, satu baris menyarankan
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
-Hook tidak memindahkan apa pun. Baris itu muncul sekali per proyek, dan muncul lagi hanya saat hal yang
-disebutnya berubah.
+Selama belum ada apa pun di `.apothem/adopted/`, satu baris menyarankan
+[`apothem adopt --dry-run`](/docs/cli-reference/adopt) saat sebuah proyek memiliki berkas rencana,
+spesifikasi, atau catatan di akarnya, atau memori yang disimpan Claude Code, Gemini CLI, atau Qwen Code
+untuknya. Hook tidak menyalin apa pun. Baris itu muncul sekali per proyek, dan muncul lagi hanya saat hal
+yang disebutnya berubah.
 
 ### Penyimpangan basis pengetahuan
 

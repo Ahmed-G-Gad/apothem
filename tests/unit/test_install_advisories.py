@@ -73,7 +73,7 @@ def test_unfinished_work_names_the_adoption_dry_run(
     assert entry["outcome"] == "advisory"
     message = str(entry["message"])
     assert "(notes.md, plan.md, spec.md and 1 more)" in message
-    assert "'apothem migrate-workspace --adopt --dry-run'" in message
+    assert "'apothem adopt --dry-run'" in message
     # With no project the current folder counts only as the root of a checkout.
     monkeypatch.chdir(project)
     assert adoption_advisories(None) == []

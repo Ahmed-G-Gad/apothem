@@ -1,13 +1,10 @@
 """On a hook error, the plan-write-guard runtime is advisory (fail-OPEN).
 
-The EN-1 ratified posture
-(``.plans/apothem-overhaul/ws5-enforcement-posture.md``) fixes the runtime
-contract: ``PreToolUse`` hooks REPORT, they do not block. The Python
-dispatcher at ``hooks/dispatch.py`` always exits 0 and converts any
-hook-emission error into a valid advisory envelope on stdout, so the tool
-call proceeds even when the hook fails. Mechanical enforcement of
-Plans-Locality is relocated to CI / pre-commit (the strict conformity corpus
-gate).
+The advisory posture fixes the runtime contract: ``PreToolUse`` hooks REPORT,
+they do not block. The Python dispatcher at ``hooks/dispatch.py`` always exits 0
+and converts any hook-emission error into a valid advisory envelope on stdout,
+so the tool call proceeds even when the hook fails. Mechanical enforcement of
+Plans-Locality runs in CI and pre-commit (the strict conformity corpus gate).
 
 These tests assert that ACTUAL runtime behavior — the JSON envelope shape and
 exit code on a hook error — rather than Markdown prose strings. The envelope

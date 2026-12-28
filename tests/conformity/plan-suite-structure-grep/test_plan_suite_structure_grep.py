@@ -67,7 +67,7 @@ def _make_conformant_suite(root: Path, name: str = "demo-suite") -> Path:
 
 
 def test_no_plans_dir_passes_vacuously(tmp_path: Path) -> None:
-    """A root carrying no .plans/ directory passes with zero suites."""
+    """A root carrying no plans tree passes with zero suites."""
     (tmp_path / "src").mkdir()
     result = _MOD.check(tmp_path)
     assert result.passed is True

@@ -247,14 +247,12 @@ Eine Zeile bittet um ein Aufräumen des Speichers, wenn ein Speicherindex, der d
 der gemeinsame, mehr als `memory.index_max_lines` Zeilen hat (einmal je Größe), oder nach `memory.consolidate_after_sessions`
 neuen Sitzungen. Der Assistent fragt, bevor er den Speicher ändert.
 
-### Arbeit aus der Zeit vor Apothem
+### Unfertige Arbeit im Projekt
 
-Enthält ein Projekt einen veralteten Ordner `.plans/` oder, bis etwas nach `.apothem/adopted/`
-übernommen wurde, Plan-, Spezifikations- oder Notizdateien auf seiner obersten Ebene oder Memories, die
-Claude Code, Gemini CLI oder Qwen Code dafür hält, schlägt eine Zeile
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
-vor. Der Hook verschiebt nichts. Die Zeile erscheint einmal je Projekt und erneut nur, wenn sich das
-Genannte ändert.
+Solange nichts in `.apothem/adopted/` liegt, schlägt eine Zeile [`apothem adopt --dry-run`](/docs/cli-reference/adopt)
+vor, wenn ein Projekt Plan-, Spezifikations- oder Notizdateien auf seiner obersten Ebene enthält oder
+Claude Code, Gemini CLI oder Qwen Code Memories dafür hält. Der Hook kopiert nichts. Die Zeile erscheint
+einmal je Projekt und erneut nur, wenn sich das Genannte ändert.
 
 ### Abweichung der Wissensbasis
 

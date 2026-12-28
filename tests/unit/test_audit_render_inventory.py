@@ -15,8 +15,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from apothem.audit.render_inventory import (
     EXIT_ERROR,
     EXIT_OK,
@@ -164,14 +162,14 @@ class TestRenderAggregatedSection:
         files = [
             _record("memory/topic-a.md", "memory"),
             _record("memory/topic-b.md", "memory"),
-            _record(".plans/suite/PHASE.md", "plan-artifact"),
+            _record(".apothem/plans/suite/PHASE.md", "plan-artifact"),
             _record(".apothem/plans/other/PHASE.md", "plan-artifact"),
         ]
         body = "\n".join(render_aggregated_section(_inventory(files)))
 
         assert "### memory (2)" in body
         assert "### plan-artifact (2)" in body
-        assert "| `.plans/suite` | 1 |" in body
+        assert "| `.apothem/plans/suite` | 1 |" in body
         assert "| `.apothem/plans/other` | 1 |" in body
 
     def test_absent_large_class_is_omitted(self) -> None:
@@ -216,8 +214,8 @@ class TestRenderPlanSuitesSection:
     def test_no_plan_files_renders_nothing(self) -> None:
         assert render_plan_suites_section(_inventory([_record("a.md", "docs")])) == []
 
-    @pytest.mark.parametrize("tree", [".apothem/plans", ".plans"])
-    def test_enumerates_suites_with_counts_and_root_files(self, tree: str) -> None:
+    def test_enumerates_suites_with_counts_and_root_files(self) -> None:
+        tree = ".apothem/plans"
         files = [
             _record(f"{tree}/alpha/PROGRESS.md", "plan-artifact", size=500),
             _record(f"{tree}/alpha/phases/01/PHASE.md", "plan-artifact", size=300),
@@ -229,7 +227,7 @@ class TestRenderPlanSuitesSection:
         assert "**Total plan files:** 3" in body
         # Suite row records file count and summed bytes.
         assert "`alpha` | 2 | 800" in body
-        # Root-file sub-table lists the depth-3 file, not the deep phase file.
+        # Root-file sub-table lists the suite's own file, not the deep phase file.
         assert "Suite `alpha` — root files" in body
         assert "| `PROGRESS.md` |" in body
         assert "phases/01/PHASE.md" not in body
@@ -239,7 +237,7 @@ class TestRenderPlanSuitesSection:
         # the per-suite grouping but still counts toward the plan-file total.
         files = [
             _record("orphan-plan.md", "plan-artifact"),
-            _record(".plans/alpha/PROGRESS.md", "plan-artifact"),
+            _record(".apothem/plans/alpha/PROGRESS.md", "plan-artifact"),
         ]
         body = "\n".join(render_plan_suites_section(_inventory(files)))
 
@@ -247,9 +245,9 @@ class TestRenderPlanSuitesSection:
         assert "**Total plan files:** 2" in body
 
     def test_suite_with_only_deep_files_emits_no_root_subtable(self) -> None:
-        # Every file is below the suite root -> no depth-3 root file -> the
+        # Every file is below the suite root -> no root file -> the
         # per-suite root sub-table is skipped for that suite.
-        files = [_record(".plans/gamma/phases/01/PHASE.md", "plan-artifact")]
+        files = [_record(".apothem/plans/gamma/phases/01/PHASE.md", "plan-artifact")]
         body = "\n".join(render_plan_suites_section(_inventory(files)))
 
         assert "`gamma` | 1 |" in body
@@ -285,7 +283,7 @@ class TestRenderInventory:
         files = [
             _record("agents/a.md", "agent"),
             _record("memory/m.md", "memory"),
-            _record(".plans/s/PROGRESS.md", "plan-artifact"),
+            _record(".apothem/plans/s/PROGRESS.md", "plan-artifact"),
         ]
         body = render_inventory(_inventory(files, skipped=["dist"]))
 

@@ -32,9 +32,7 @@ Plans-root resolution (harness-agnostic, no harness path hardcoded):
 3. ``<cwd>/.apothem/plans/`` when no payload is supplied — the interactive
    fallback.
 
-``.apothem/plans/`` is the sole tree this renderer reads. A user holding
-a legacy ``.plans/`` tree upgrades it with ``apothem migrate-workspace``;
-until they do, the statusline reports no active suite.
+``.apothem/plans/`` is the sole tree this renderer reads.
 
 Session records. Claude Code gives two values only to the status line, and
 Apothem's hooks need both. When the payload carries ``rate_limits`` (the
@@ -287,10 +285,8 @@ def _resolve_plans_dir(payload: dict[str, object]) -> Path:
     Resolution order: the ``LLM_PLAN_SUITES_DIR`` user override, then the
     payload's ``workspace.project_dir`` resolved to the canonical
     ``.apothem/plans`` tree, then the current working directory resolved the
-    same way as the interactive fallback. The canonical project-local plans
-    home is ``<project-root>/.apothem/plans``; a user with a legacy
-    ``.plans`` tree upgrades it via ``apothem migrate-workspace``. No harness
-    config path is ever hardcoded.
+    same way as the interactive fallback. No harness config path is ever
+    hardcoded.
     """
 
     override = os.environ.get(_PLANS_DIR_ENV)

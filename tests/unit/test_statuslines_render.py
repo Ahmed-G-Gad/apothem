@@ -385,14 +385,7 @@ def test_resolve_plans_dir_env_override_wins(
 def test_resolve_plans_dir_project_local_canonical_when_absent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The resolver always points at the sole canonical ``.apothem/plans`` tree,
-    # even when nothing exists on disk yet. A legacy ``.plans`` tree is never
-    # resolved — users upgrade it via ``apothem migrate-workspace``.
-    """The resolver points at the canonical plans tree.
-
-    It does so even when nothing exists on disk yet, and the legacy tree is
-    never resolved.
-    """
+    """The resolver points at the canonical tree even when nothing is on disk."""
     monkeypatch.delenv(render._PLANS_DIR_ENV, raising=False)
     payload = {"workspace": {"project_dir": str(tmp_path)}}
     assert render._resolve_plans_dir(payload) == tmp_path / ".apothem" / "plans"
@@ -401,8 +394,6 @@ def test_resolve_plans_dir_project_local_canonical_when_absent(
 def test_resolve_plans_dir_project_local_canonical_preferred(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # When the canonical ``.apothem/plans`` tree exists on disk, the resolver
-    # points at it — the sole canonical project-local plans location.
     """An existing canonical plans tree resolves to itself."""
     monkeypatch.delenv(render._PLANS_DIR_ENV, raising=False)
     (tmp_path / ".apothem" / "plans").mkdir(parents=True)
@@ -413,8 +404,6 @@ def test_resolve_plans_dir_project_local_canonical_preferred(
 def test_resolve_plans_dir_cwd_fallback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # No payload → the current working directory is the base; the resolver
-    # points at the canonical ``.apothem/plans`` tree under it.
     """With no payload the working directory is the base.
 
     The canonical plans tree is resolved beneath it.
@@ -427,8 +416,6 @@ def test_resolve_plans_dir_cwd_fallback(
 def test_resolve_plans_dir_never_uses_harness_path(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Guard the agnosticism fix: no resolution path may reach a harness
-    # config root such as ``~/.claude/.plans``.
     """No resolution path may reach a harness config root."""
     monkeypatch.delenv(render._PLANS_DIR_ENV, raising=False)
     resolved = render._resolve_plans_dir({"workspace": {"project_dir": "/p"}})

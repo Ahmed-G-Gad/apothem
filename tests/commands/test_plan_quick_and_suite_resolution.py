@@ -65,7 +65,6 @@ def test_gitignore_step_names_the_canonical_snippet(command: str) -> None:
     text = _read(command)
     assert "git check-ignore -q .apothem/private" in text
     assert "`rules/canonical-layout.md` §8" in text
-    assert "for the `.plans/` ignore" not in text
     assert "`.apothem/plans/` ignore" not in text
 
 

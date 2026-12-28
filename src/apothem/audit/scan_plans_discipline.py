@@ -4,15 +4,14 @@ Why this scan exists. The harness-agnostic plans discipline forbids any
 agent from writing plan artifacts to a global user-config root in any
 host project — plans belong under ``<project-root>/.apothem/plans/``. Every
 directive that points an agent at a plans folder in the user home or under a
-harness configuration root (``~/.claude/.plans/``, ``~/.claude/plans/``,
-``~/.claude/.apothem/plans/``, ``~/.apothem/plans/``, ``~/.codex/.plans/``, and
-so on) as a WRITE target is a discipline violation. Read-references inside the
+harness configuration root (``~/.apothem/plans/``, ``~/.claude/plans/``,
+``~/.claude/.apothem/plans/``, and so on) as a WRITE target is a discipline violation. Read-references inside the
 discipline documentation (rules, site docs, plan-suite specs) are exempt
 because they describe the discipline itself.
 
 What this scan covers per finding. Lines mentioning one of those paths, spelled
-from ``~``, ``$HOME``, ``${HOME}`` or ``%USERPROFILE%``, or the legacy
-``$CLAUDE_PROJECT_DIR/.plans/`` tree, in a directive context. The scan flags
+from ``~``, ``$HOME``, ``${HOME}`` or ``%USERPROFILE%``, in a directive context.
+The scan flags
 write-intent verbs adjacent to the path (``write to``, ``create at``,
 ``store under``, ``save to``, ``emit at``, ``land at``) as HIGH
 severity; bare references without write intent are flagged at MEDIUM
@@ -48,15 +47,13 @@ from _scan_lib import (
 )
 
 # Path patterns that indicate a reference to a user-scope plans dir: from the
-# user home, an optional harness root (``.claude``, ``.codex``, ...) and then a
-# ``.plans`` or ``.apothem/plans`` folder, or a harness root's bare ``plans``
-# folder; plus the legacy ``$CLAUDE_PROJECT_DIR/.plans/`` tree.
+# user home, an optional harness root (``.claude``, ``.codex``, ...) and then an
+# ``.apothem/plans`` folder, or a harness root's bare ``plans`` folder.
 _HOME_PREFIX: Final[str] = r"(?:~|\$HOME|\$\{HOME\}|%USERPROFILE%)[\\/]"
 _SEP: Final[str] = r"[\\/]"
 _PLANS_PATH_RE: Final[re.Pattern[str]] = re.compile(
-    rf"(?:{_HOME_PREFIX}(?:\.[\w-]+{_SEP})?(?:\.plans|\.apothem{_SEP}plans){_SEP}"
-    rf"|{_HOME_PREFIX}\.[\w-]+{_SEP}plans{_SEP}"
-    r"|\$CLAUDE_PROJECT_DIR/\.plans/)",
+    rf"{_HOME_PREFIX}(?:(?:\.[\w-]+{_SEP})?\.apothem{_SEP}plans"
+    rf"|\.[\w-]+{_SEP}plans){_SEP}",
     re.IGNORECASE,
 )
 
@@ -67,7 +64,7 @@ _WRITE_INTENT_RE: Final[re.Pattern[str]] = re.compile(
     r"storing|save|saves|saving|emit|emits|emitting|land|lands|"
     r"landing|generate|generates|generating|persist|persists|persisting|"
     r"output|outputs|outputting|append|appends|appending|materialize|"
-    r"materializes|materializing|materialize|materializes|materializing"
+    r"materializes|materializing"
     r")\b",
     re.IGNORECASE,
 )
@@ -91,9 +88,7 @@ _DISCIPLINE_DOC_PATHS: Final[frozenset[str]] = frozenset(
 
 
 def _is_discipline_doc(rel: str) -> bool:
-    return rel in _DISCIPLINE_DOC_PATHS or rel.startswith(
-        (".apothem/plans/", ".plans/")
-    )
+    return rel in _DISCIPLINE_DOC_PATHS or rel.startswith(".apothem/plans/")
 
 
 def _scan_file(rel: str, content: str) -> list[Hit]:

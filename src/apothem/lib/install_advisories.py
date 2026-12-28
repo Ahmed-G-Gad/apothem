@@ -2263,7 +2263,7 @@ def adoption_advisories(project: Path | None) -> list[dict[str, object]]:
             "path": str(base),
             "message": (
                 f"{base} holds unfinished work ({', '.join(names[:3])}{more}). Run "
-                "'apothem migrate-workspace --adopt --dry-run' from that folder to see "
+                "'apothem adopt --dry-run' from that folder to see "
                 "what would be copied into .apothem/; nothing changes until you run "
                 "it without --dry-run."
             ),

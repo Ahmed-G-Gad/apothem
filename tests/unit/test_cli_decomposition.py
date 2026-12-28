@@ -66,7 +66,7 @@ _EXPECTED_COMMANDS = {
     "doctor",
     "profile",
     "harnesses",
-    "migrate-workspace",
+    "adopt",
     "routing",
     "learning",
     # Hidden continuous-form aliases (initial-cap + lowercase).

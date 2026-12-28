@@ -80,7 +80,7 @@ IDENTIFIER_CONTEXT_PATTERNS: Final[tuple[re.Pattern[str], ...]] = tuple(
         # Env-var prefix (upper-snake identifier form)
         r"\bAPOTHEM_\w+",
         # Suite folder path
-        r"/.plans/[\w-]*apothem",
+        r"/\.apothem/plans/[\w-]*apothem",
         # Repo path under owner
         r"\bahmed-g-gad/[\w-]*apothem",
         # PEP-621 distribution name field
@@ -157,7 +157,7 @@ PROSE_SCOPE_PREFIXES: Final[tuple[str, ...]] = (
 # before one of these the lowercase form is an identifier.
 _IDENTIFIER_NEXT: Final[str] = (
     r"(?:quickstart|install|update|uninstall|verify|status|diff|rollback|backups"
-    r"|migrate-workspace|harnesses|profile|doctor|completion|learning|routing"
+    r"|adopt|harnesses|profile|doctor|completion|learning|routing"
     r"|commands?|shims?|launchers?|executables?|scripts?|packages?|modules?"
     r"|distributions?|wheels?|namespace|manifest)\b"
 )

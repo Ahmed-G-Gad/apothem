@@ -3,8 +3,8 @@
 Why this tool exists. The drift scans surface findings; the
 classification matrix is the next-action layer that turns findings
 into per-file verdicts. Every file in the inventory receives exactly
-one verdict from the nine-verdict matrix — Keep, Refine, Rename,
-Relocate, Merge, Split, Replace, Migrate-to-Project, Remove. The
+one verdict from the eight-verdict matrix — Keep, Refine, Rename,
+Relocate, Merge, Split, Replace, Remove. The
 verdict carries a one-line justification grounded in observed state
 (a drift hit, an orphan classification, a
 class-rule directive) so the audit-gate consolidation can review
@@ -30,10 +30,9 @@ What this tool emits.
   the fixes per class, the synthesis pass).
 
 Verdict assignment rules apply in order; the first matching rule wins.
-Plan-artifacts receive ``Keep`` under ``.apothem/plans/``, the plans home,
-and ``Migrate-to-Project`` elsewhere (a ``.plans/`` tree). Memory files receive ``Keep``
-(per-project state, which this audit does not change). For
-narrative artifacts, the rule order is:
+Plan-artifacts receive ``Keep``: they sit under ``.apothem/plans/``, the plans
+home. Memory files receive ``Keep`` (per-project state, which this audit does not
+change). For narrative artifacts, the rule order is:
 
 1. Genuine secret leak detected → ``Refine`` (rotate-and-remove)
 2. HIGH-severity drift hits → ``Refine``
@@ -64,7 +63,6 @@ VERDICTS: Final[list[str]] = [
     "Merge",
     "Split",
     "Replace",
-    "Migrate-to-Project",
     "Remove",
 ]
 
@@ -160,22 +158,15 @@ def _classify_record(
     orphans: set[str],
 ) -> tuple[str, str, list[str]]:
     """Return ``(verdict, justification, evidence-anchors)`` per the
-    nine-verdict classification matrix."""
+    eight-verdict classification matrix."""
     cls = record.get("class", "")
     rel = record.get("path", "")
     anchors: list[str] = []
-    # Plan-artifacts: the verdict follows from the folder alone.
-    if cls == "plan-artifact" and rel.startswith(".apothem/plans/"):
+    # Plan-artifacts: the class already names the plans home.
+    if cls == "plan-artifact":
         return (
             "Keep",
             "Plan-artifact in the plans home (.apothem/plans/).",
-            ["plans-discipline"],
-        )
-    if cls == "plan-artifact":
-        return (
-            "Migrate-to-Project",
-            "Plan-artifact in a .plans/ tree, which apothem"
-            " migrate-workspace moves to .apothem/plans/.",
             ["plans-discipline"],
         )
     # Memory: per-project state, which this audit does not change.
@@ -248,7 +239,7 @@ def _emit_markdown(
     lines: list[str] = []
     lines.append("# Classification Matrix")
     lines.append("")
-    lines.append("Per-file verdict from the nine-verdict matrix.")
+    lines.append("Per-file verdict from the eight-verdict matrix.")
     lines.append("")
     lines.append("## Verdict counts")
     lines.append("")
@@ -316,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     """Assign one classification verdict per inventory artifact and emit the matrix documents.
 
     Loads the inventory, drift-scan findings, and orphan list; runs each file
-    through the nine-verdict matrix; and writes
+    through the eight-verdict matrix; and writes
     ``classification-matrix.json`` / ``.md`` with a per-verdict summary.
 
     Args:

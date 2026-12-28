@@ -419,31 +419,26 @@ Exit codes:
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
-_EP_MIGRATE_WORKSPACE = """
+_EP_ADOPT = """
 Examples:
-  apothem migrate-workspace
-  apothem migrate-workspace --project .
-  apothem migrate-workspace --dry-run --json
-  apothem migrate-workspace --adopt --dry-run
+  apothem adopt --dry-run
+  apothem adopt --project .
+  apothem adopt --move
+  apothem adopt --pattern 'design-*.md'
 
-The records come from .apothem/<harness>/ and go to .apothem/memory/,
-.apothem/contexts/ and .apothem/learning/. A record two harnesses both hold is
-kept once.
-
---adopt also copies unfinished work (loose plan, spec and notes files, and the
-harness memories kept for this project) into .apothem/adopted/<date>/ with a
-REPORT.md. Sources are kept unless --move is given and confirmed. Running it
-again skips content adopted on any earlier date. In a git repository it copies
-nothing until .gitignore covers .apothem/adopted/.
+Each run copies into .apothem/adopted/<date>/ and adds a section to its
+REPORT.md, which maps every source to its copy. Running it again skips content
+adopted on any earlier date. In a git repository it copies nothing until
+.gitignore covers .apothem/adopted/.
 
 Related commands:
   install   Install a harness from the shared profile
   status    Report installed harnesses + drift
 
 Exit codes:
-  0  The move is done, or there was no older layout to move
-  1  The folder cannot be used, or --adopt was refused
-  2  With --adopt: some files could not be copied or removed
+  0  The work is adopted, or there was none to adopt
+  1  The folder cannot be used, or adoption was refused
+  2  Some files could not be copied or removed
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 

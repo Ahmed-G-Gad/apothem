@@ -37,7 +37,7 @@ Apothem を使うプロジェクトでは、`<project-root>/.apothem/` が Apoth
   traces/<run_id>.jsonl        one trace record per step of a run
   handoffs/<slug>.md           one handoff note per child session
   routing/signals.jsonl        one execution signal per tool call
-  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/        work brought in with apothem adopt
   memory/ contexts/ learning/  shared data stores
   support/ providers/ backups/ ui-design/
                                installed support files, provider configs,
@@ -64,7 +64,7 @@ Apothem を使うプロジェクトでは、`<project-root>/.apothem/` が Apoth
 
 ### memory フォルダー
 
-[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) は、ハーネスがプロジェクトについて保持する memory をコピーします。
+[`apothem adopt`](/docs/cli-reference/adopt) は、ハーネスがプロジェクトについて保持する memory をコピーします。
 
 | ハーネス | 読み取るフォルダー | 移動する設定 |
 | --- | --- | --- |

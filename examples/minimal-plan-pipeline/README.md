@@ -24,8 +24,7 @@ A walkthrough of the minimal plan pipeline: prose refinement → generation → 
 
 Plan suites live under `<project-root>/.apothem/plans/<suite>/`, where `<suite>`
 is `<YYYY-MM-DD>-<slug>` — the sole canonical plans home, inside the project you are working in, never under a
-harness's installed location. `apothem migrate-workspace` moves a
-`<project-root>/.plans/` tree there. The snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
+harness's installed location. The snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
 directory.
 
 ```sh

@@ -239,13 +239,12 @@ Uma linha pede uma limpeza da memória quando um índice de memória, o da próp
 passa de `memory.index_max_lines` linhas, uma vez por tamanho, ou depois de `memory.consolidate_after_sessions` sessões novas. O assistente pergunta antes de
 alterar qualquer memória.
 
-### Trabalho anterior ao Apothem
+### Trabalho inacabado no projeto
 
-Quando um projeto tem uma pasta legada `.plans/`, ou, até que algo tenha sido adotado em
-`.apothem/adopted/`, arquivos de plano, especificação ou notas na raiz ou memórias que o Claude Code, o Gemini
-CLI ou o Qwen Code guardam para ele, uma linha sugere
-[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work).
-O hook não move nada. A linha aparece uma vez por projeto e de novo só quando muda aquilo que ela cita.
+Até que haja algo em `.apothem/adopted/`, uma linha sugere [`apothem adopt --dry-run`](/docs/cli-reference/adopt)
+quando um projeto tem arquivos de plano, especificação ou notas na raiz ou memórias que o Claude Code, o
+Gemini CLI ou o Qwen Code guardam para ele. O hook não copia nada. A linha aparece uma vez por projeto e de
+novo só quando muda aquilo que ela cita.
 
 ### Divergência da base de conhecimento
 

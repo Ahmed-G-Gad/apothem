@@ -908,8 +908,7 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     """Return True iff path is under the canonical project-local plans subtree.
 
     The sole canonical project-local plans location is ``.apothem/plans/`` (the
-    shared Apothem working directory's plans child). A ``.plans/`` tree is not
-    one: ``apothem migrate-workspace`` moves it there.
+    shared Apothem working directory's plans child).
 
     Plan-suite artifacts are working state under ``.apothem/plans/**``
     and exempt from the
@@ -1583,7 +1582,7 @@ def _is_corpus_fixture_path(path: Path) -> bool:
     intentionally non-conformant (a planted violation a matcher's own unit test
     asserts on). Scanning them in corpus mode would surface those planted
     violations as corpus findings. They are exempt by the same principle the
-    ``.plans/`` short-circuit applies: fixture data is not shipped codebase
+    ``.apothem/plans/`` short-circuit applies: fixture data is not shipped codebase
     content held to the quality bar.
     """
     parts = path.parts
@@ -1678,7 +1677,7 @@ def _run_all_perwrite(root: Path) -> tuple[bool, str]:
 
     The corpus counterpart to the harness's per-write hook dispatch: each
     tracked file is routed through every ``GREP_MODULES`` matcher with per-
-    suffix applicability (``_matcher_applies_to``) and the same ``.plans/`` /
+    suffix applicability (``_matcher_applies_to``) and the same plans /
     fixture exemptions the per-write path honors. Findings aggregate per
     matcher and split into a blocking tally and an advisory tally per the
     ``_BLOCKING_PER_WRITE_GREPS`` / ``_ADVISORY_PER_WRITE_GREPS`` partition.

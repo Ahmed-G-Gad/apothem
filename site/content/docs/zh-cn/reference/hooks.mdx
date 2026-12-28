@@ -162,9 +162,9 @@ Claude Code、CodeBuddy、Codex 和 Qwen Code 直接把它显示给你。在其�
 
 当某个记忆索引（工具自己的或共享的）超过 `memory.index_max_lines` 行（每种大小只提示一次），或经过 `memory.consolidate_after_sessions` 个新会话后，会有一行提示要求整理记忆。助手在改动任何记忆前都会先征求同意。
 
-### 使用 Apothem 之前的工作
+### 项目中未完成的工作
 
-当项目中有旧版的 `.plans/` 文件夹，或者在尚未向 `.apothem/adopted/` 纳入任何内容之前，项目根目录有计划、规格说明或笔记文件，或 Claude Code、Gemini CLI 或 Qwen Code 为该项目保存了记忆时，会有一行建议运行 [`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)。钩子不移动任何东西。每个项目只显示一次，仅当它所指的内容发生变化时才再次显示。
+在 `.apothem/adopted/` 中还没有任何内容之前，如果项目根目录有计划、规格说明或笔记文件，或 Claude Code、Gemini CLI 或 Qwen Code 为该项目保存了记忆，会有一行建议运行 [`apothem adopt --dry-run`](/docs/cli-reference/adopt)。钩子不复制任何东西。每个项目只显示一次，仅当它所指的内容发生变化时才再次显示。
 
 ### 知识库漂移
 

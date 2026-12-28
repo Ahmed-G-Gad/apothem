@@ -29,8 +29,8 @@ Legt ein Plan eine dauerhafte Entscheidung fest, wird die Entscheidung zu einem 
 ## 2. Ort, Sichtbarkeit und Benennung
 
 - **Pfad.** `<project-root>/.apothem/plans/` ist der einzige Ort: kein Konfigurationsordner eines
-  Harness (wie `~/.claude/plans/` oder `~/.codex/.plans/`), kein Notiz-, Desktop- oder temporärer
-  Ordner. Ein älteres `<project-root>/.plans/` wird mit `apothem migrate-workspace` verschoben (§5).
+  Harness (wie `~/.claude/plans/` oder `~/.apothem/plans/`), kein Notiz-, Desktop- oder temporärer
+  Ordner.
 - **Der Planmodus eines Werkzeugs.** Der Entwurf, den der Planmodus eines Werkzeugs für sich selbst
   schreibt (Claude Code in `~/.claude/plans`, Gemini CLI in seinem temporären Ordner, Grok Build in
   Ihrem Home-Verzeichnis), bleibt, wo das Werkzeug ihn ablegt, und Apothem ändert dafür keine
@@ -44,8 +44,7 @@ Legt ein Plan eine dauerhafte Entscheidung fest, wird die Entscheidung zu einem 
 - **Ein Ordner je Plan,** `<YYYY-MM-DD>-<kebab-case-slug>/`: das UTC-Datum des Beginns und ein
   kurzer Name. Er enthält kleine Dateien mit je einem Anliegen, die sich über relative Pfade
   verlinken, nie eine einzige große Datei. Ein großer Workspace kann sie als
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` gruppieren. Pläne unter dem älteren
-  Einzeldateinamen (`YYYY-MM-DD--<slug>.md`) funktionieren weiter.
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` gruppieren.
 - **Schnellplan.** Eine kurze Einstiegsdatei mit der Markierung `kind: quick` (§3): `plan.md` von
   `/plan-spec --quick <slug>`, `brief.md` von `/research-spec --quick <slug>` oder `review.md`
   von `/research-review --paper` (Ordner `<YYYY-MM-DD>-review-<paper-slug>/`). Um eine
@@ -112,7 +111,7 @@ sowie `paper/`, `data/` und `analysis/figures/` einer Forschungssuite.
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -146,7 +145,7 @@ benannt und angeordnet sind und was `_spec/` enthält; es meldet nicht jede zus�
 | `open-items.md` | Jede Sitzung bei ihrem Abschluss | Offen gebliebene Punkte mit ihren Zuständigen |
 | `handoffs/<slug>.md` | Eine Sitzung, die eine Kindsitzung startet | Was die Kindsitzung zum Beginnen braucht |
 | `routing/signals.jsonl` | Der Hook für Werkzeugaufrufe | Ein [Ausführungssignal](/docs/reference/hooks#execution-signals) je Werkzeugaufruf |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Kopien früherer Arbeit, mit einer `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | Kopien unfertiger Arbeit, mit einer `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | Welche Seite welche öffentliche Oberfläche dokumentiert, die geprüften Fakten und jede Lücke |
 
 **Was committet wird.** Eine Stufe committet, was sie in das Projekt liefert: Code und Tests,
@@ -224,12 +223,11 @@ Die Beförderung ist der einzige Weg, auf dem Planinhalte zu einem dauerhaften P
 Ein committeter Plan bleibt eine Arbeitsnotiz und wird nie als Ganzes in den Quellcode oder die
 Dokumentation des Projekts kopiert.
 
-## 5. Ältere Pläne übernehmen
+## 5. Pläne übernehmen
 
-**Aus `.plans/` oder harness-eigenen Speichern im Projekt:** Führen Sie
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace) aus, zuerst mit `--dry-run`,
-um zu sehen, was verschoben würde. Der Befehl sichert, was er nimmt, und überschreibt nie einen
-widersprechenden Datensatz.
+**Aus dem Projektordner:** [`apothem adopt`](/docs/cli-reference/adopt) kopiert lose Plan-, Spezifikations- und
+Notizdateien nach `.apothem/adopted/<YYYY-MM-DD>/`. Führen Sie den Befehl zuerst mit `--dry-run` aus, um zu
+sehen, was er kopieren würde; er überschreibt nie eine Datei.
 
 **Aus dem eigenen Planordner eines Harness** (wie `~/.claude/plans/`): Kein Befehl erledigt das.
 Von Hand:

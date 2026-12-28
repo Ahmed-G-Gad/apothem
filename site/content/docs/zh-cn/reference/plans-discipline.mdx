@@ -23,10 +23,10 @@ sourceHash: "218bb8671a5c6a09"
 
 ## 2. 位置、可见性与命名
 
-- **路径**。`<project-root>/.apothem/plans/` 是唯一的存放位置：不能放在工具的配置文件夹（如 `~/.claude/plans/` 或 `~/.codex/.plans/`），也不能放在笔记、桌面或临时文件夹。旧版的 `<project-root>/.plans/` 用 `apothem migrate-workspace` 迁移（§5）。
+- **路径**。`<project-root>/.apothem/plans/` 是唯一的存放位置：不能放在工具的配置文件夹（如 `~/.claude/plans/` 或 `~/.apothem/plans/`），也不能放在笔记、桌面或临时文件夹。
 - **工具自带的计划模式**。工具的计划模式为自己写的草稿（Claude Code 在 `~/.claude/plans`，Gemini CLI 在其临时文件夹，Grok Build 在你的主目录文件夹）留在工具存放它的地方，Apothem 不为此更改任何设置。在你决定保留它之前，它不是本页所说的计划：需要在会话结束后继续存在的计划，要保存到 `.apothem/plans/` 下。如果某项工作使用工具自带的规格说明，例如 Kiro 的 `.kiro/specs/`，就把该工作留在那里；Apothem 不会为它另写一份计划。
 - **私密状态不进 git**。项目的 `.gitignore` 带有 §6 中的行。`/plan-spec`、`/plan-generate`、`/research-ideate`、`/research-spec` 和评审命令会在缺失时添加它们。
-- **每个计划一个文件夹**，名为 `<YYYY-MM-DD>-<kebab-case-slug>/`：开始日期（UTC）加一个短名称。里面是小文件，每个只处理一件事，彼此用相对路径链接，绝不用一个庞大的文件。大型工作区可以按 `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` 分组。沿用旧单文件命名（`YYYY-MM-DD--<slug>.md`）的计划仍然可用。
+- **每个计划一个文件夹**，名为 `<YYYY-MM-DD>-<kebab-case-slug>/`：开始日期（UTC）加一个短名称。里面是小文件，每个只处理一件事，彼此用相对路径链接，绝不用一个庞大的文件。大型工作区可以按 `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` 分组。
 - **快速计划**。一个标记为 `kind: quick` 的简短入口文件（§3）：`/plan-spec --quick <slug>` 生成 `plan.md`，`/research-spec --quick <slug>` 生成 `brief.md`，`/research-review --paper` 生成 `review.md`（文件夹为 `<YYYY-MM-DD>-review-<paper-slug>/`）。要把 `plan.md` 原地扩展为套件，对其文件夹运行 `/plan-spec`。
 - **完整套件**。`PREAMBLE.md`、`MASTER-PLAN.md`、`PROGRESS.md`、`PLAN-NOTES.md`、`phases/NN-topic/`、`_spec/`、`_inputs/` 和 `_outputs/`。
 - **`_spec/`** 以 `spec.md` 为入口：需求、验收标准，以及一张列出所有其他文件名称的表。与它并列的有：`mission.md`（逐字照录的请求）；每个附录一个文件（`consideration-log.md`、`potency-map.md`、`preservation-audit.md`、`expertise-gap-log.md`、`question-resolution-audit.md`）；任何超出 `spec.md` 容量的章节；以及可选的 `mockups/`、`diagrams/`、`supporting/` 和 `citations/` 文件夹。文件均为 kebab-case 的 Markdown；`spec.md` 未列出的文件会被计划套件检查报告。
@@ -68,7 +68,7 @@ sourceHash: "218bb8671a5c6a09"
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -98,7 +98,7 @@ sourceHash: "218bb8671a5c6a09"
 | `open-items.md` | 任何会话在收尾时 | 尚未完成的事项及其负责人 |
 | `handoffs/<slug>.md` | 启动子会话的会话 | 子会话开始工作所需的内容 |
 | `routing/signals.jsonl` | 工具调用钩子 | 每次工具调用一条[执行信号](/docs/reference/hooks#execution-signals) |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | 早先工作的副本，附一份 `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | 未完成工作的副本，附一份 `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | 每个公开接口由哪个页面记录、核查过的事实以及任何缺口 |
 
 **哪些会提交**。每个环节把它交付的内容提交到项目中：代码和测试、文档、ADR、变更日志条目、发布记录。它绝不会自行提交这里的文件。你要求提交时，它们会单独成为一个提交。
@@ -156,9 +156,9 @@ kind: quick | suite  # quick plans only; see below
 
 升格是让计划内容成为长期记录的唯一途径。已提交的计划仍是工作笔记，绝不会整份复制进项目自身的源码或文档。
 
-## 5. 迁入旧计划
+## 5. 纳入计划
 
-**来自项目内的 `.plans/` 或各工具的存储**：运行 [`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace)，先加 `--dry-run` 查看将移动什么。它会备份所取走的内容，绝不覆盖有冲突的记录。
+**来自项目文件夹**：[`apothem adopt`](/docs/cli-reference/adopt) 把零散的计划、规格说明和笔记文件复制到 `.apothem/adopted/<YYYY-MM-DD>/`。先加 `--dry-run` 运行，查看它会复制什么；它绝不覆盖文件。
 
 **来自工具自身的计划文件夹**（如 `~/.claude/plans/`）：没有命令能做这件事。手动操作：
 

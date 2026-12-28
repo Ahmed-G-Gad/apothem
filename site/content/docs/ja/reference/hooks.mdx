@@ -162,9 +162,9 @@ Claude Code、CodeBuddy、Codex、Qwen Code は、通知をあなたに直接表
 
 メモリーの索引（ツール自身のもの、または共有のもの）が `memory.index_max_lines` 行を超えると（サイズごとに 1 回）、または `memory.consolidate_after_sessions` 回の新しいセッションの後に、メモリーの整理を求める 1 行が出ます。アシスタントは、メモリーを変更する前に確認します。
 
-### Apothem 導入前の作業
+### プロジェクト内の未完了の作業
 
-プロジェクトにレガシーの `.plans/` フォルダーがある場合や、`.apothem/adopted/` に何かを取り込むまでの間に、プロジェクトのルートにプラン、仕様書、メモのファイルがあるか、Claude Code、Gemini CLI、Qwen Code がそのプロジェクト用に保持するメモリーがある場合は、[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) を提案する 1 行が出ます。フックは何も移動しません。この行はプロジェクトごとに 1 回表示され、指し示す内容が変わった場合にのみ再び表示されます。
+`.apothem/adopted/` に何か入るまでの間、プロジェクトのルートにプラン、仕様書、メモのファイルがあるか、Claude Code、Gemini CLI、Qwen Code がそのプロジェクト用に保持するメモリーがある場合は、[`apothem adopt --dry-run`](/docs/cli-reference/adopt) を提案する 1 行が出ます。フックは何もコピーしません。この行はプロジェクトごとに 1 回表示され、指し示す内容が変わった場合にのみ再び表示されます。
 
 ### ナレッジベースのドリフト
 

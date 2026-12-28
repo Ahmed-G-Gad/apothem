@@ -19,20 +19,17 @@ REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 FIXTURE_PATH: Final[Path] = REPO_ROOT / "tests" / "fixtures" / "plans-discipline.txt"
 CHECKSUM_LEDGER: Final[Path] = REPO_ROOT / ".audit" / "fixture-checksums.txt"
 
-# Canonical directive — byte-exact form per spec §3.6 (1). The sole canonical
-# plans home is `<project-root>/.apothem/plans/`; a legacy
-# `<project-root>/.plans/` tree is upgraded via `apothem migrate-workspace`.
+# Canonical directive, byte-exact.
 EXPECTED_DIRECTIVE: Final[str] = (
     "Planning artifacts are written to <project-root>/.apothem/plans/, never to "
     "any harness configuration directory (for example ~/.codex/ or ~/.claude/) "
-    "and never to a global location. This rule is non-negotiable; "
-    "cite §3 of the project spec on every related decision."
+    "and never to a global location. This rule is non-negotiable."
 )
 
 # SHA-256 anchor — locked at fixture authoring time. Update alongside
 # any deliberate edit to EXPECTED_DIRECTIVE.
 EXPECTED_SHA256: Final[str] = (
-    "5e26e193975fdac7cfc1fe1630ad2d6df36c8242f72a7b9e6f040f0181ebf0e1"
+    "0898cfbf5d978c145f9119694913f9b35064816ff76c3a36b3156ba6ef6c3712"
 )
 
 

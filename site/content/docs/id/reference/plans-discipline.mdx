@@ -29,8 +29,8 @@ Saat sebuah rencana menetapkan keputusan yang bertahan lama, keputusan itu dipro
 ## 2. Lokasi, visibilitas, dan penamaan
 
 - **Path.** `<project-root>/.apothem/plans/` adalah satu-satunya tempatnya: bukan folder konfigurasi
-  harness (seperti `~/.claude/plans/` atau `~/.codex/.plans/`), bukan folder catatan, desktop, atau
-  sementara. `<project-root>/.plans/` yang lama dipindahkan dengan `apothem migrate-workspace` (§5).
+  harness (seperti `~/.claude/plans/` atau `~/.apothem/plans/`), bukan folder catatan, desktop, atau
+  sementara.
 - **Mode rencana milik alat.** Draf yang ditulis mode rencana sebuah alat untuk dirinya sendiri (Claude Code di
   `~/.claude/plans`, Gemini CLI di folder sementaranya, Grok Build di folder home Anda) tetap berada di tempat
   alat itu menaruhnya, dan Apothem tidak mengubah pengaturan apa pun untuknya. Draf itu belum menjadi rencana
@@ -42,8 +42,7 @@ Saat sebuah rencana menetapkan keputusan yang bertahan lama, keputusan itu dipro
 - **Satu folder per rencana,** `<YYYY-MM-DD>-<kebab-case-slug>/`: tanggal UTC saat rencana dimulai dan
   nama singkat. Folder itu berisi berkas kecil, satu topik per berkas, yang saling menaut dengan path
   relatif, tidak pernah satu berkas besar. Ruang kerja yang besar boleh mengelompokkannya sebagai
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. Rencana dengan nama lama berupa satu berkas
-  (`YYYY-MM-DD--<slug>.md`) tetap berfungsi.
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`.
 - **Rencana cepat.** Satu berkas masukan pendek bertanda `kind: quick` (§3): `plan.md` dari
   `/plan-spec --quick <slug>`, `brief.md` dari `/research-spec --quick <slug>`, atau `review.md`
   dari `/research-review --paper` (folder `<YYYY-MM-DD>-review-<paper-slug>/`). Untuk mengembangkan
@@ -107,7 +106,7 @@ tempat lain. Yang mereka bangun masuk ke tempat biasanya di proyek: kode, dokume
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -141,7 +140,7 @@ folder fase yang memakainya. `workspace-tree-grep` melaporkan hal lain apa pun d
 | `open-items.md` | Sesi apa pun saat penutupannya | Butir yang dibiarkan terbuka, beserta pemiliknya |
 | `handoffs/<slug>.md` | Sesi yang memulai sesi anak | Yang dibutuhkan anak untuk memulai |
 | `routing/signals.jsonl` | Hook pemanggilan alat | Satu [sinyal eksekusi](/docs/reference/hooks#execution-signals) per pemanggilan alat |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Salinan pekerjaan terdahulu, dengan `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | Salinan pekerjaan yang belum selesai, dengan `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | Halaman mana yang mendokumentasikan tiap permukaan publik, fakta yang diperiksa, dan celah apa pun |
 
 **Yang di-commit.** Sebuah tahap meng-commit hasil yang diserahkannya ke proyek: kode dan pengujian,
@@ -214,12 +213,11 @@ setelah itu. `project` tidak pernah memuat path dari mesin Anda atau alamat remo
 Promosi adalah satu-satunya cara isi rencana menjadi catatan yang bertahan lama. Rencana yang di-commit
 tetap merupakan catatan kerja, dan tidak pernah disalin utuh ke kode sumber atau dokumentasi proyek.
 
-## 5. Memindahkan rencana lama
+## 5. Memasukkan rencana
 
-**Dari `.plans/` atau penyimpanan per harness di proyek:** jalankan
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace), dengan `--dry-run` dulu untuk
-melihat apa yang akan dipindahkan. Perintah ini mencadangkan yang diambilnya dan tidak pernah menimpa
-catatan yang bertentangan.
+**Dari folder proyek:** [`apothem adopt`](/docs/cli-reference/adopt) menyalin berkas rencana, spesifikasi, dan
+catatan yang lepas ke `.apothem/adopted/<YYYY-MM-DD>/`. Jalankan dulu dengan `--dry-run` untuk melihat apa
+yang akan disalin; perintah ini tidak pernah menimpa berkas.
 
 **Dari folder rencana milik harness** (seperti `~/.claude/plans/`): tidak ada perintah yang melakukannya.
 Secara manual:

@@ -1,11 +1,10 @@
 """A write outside the protected plans-discipline regions passes through
 silently — under the Plans-Locality mandate the sole canonical destination
-for plan artifacts is ``<project-root>/.apothem/plans/``, and a legacy
-``<project-root>/.plans/`` tree is redirect-recommended to it.
+for plan artifacts is ``<project-root>/.apothem/plans/``.
 
 The plan-write-guard hook declares the catch-all ``Allow`` class for
 writes whose target falls outside the protected predicate classes
-(global ``~/.claude/.plans/`` redirect-required, non-``.plans/`` global
+(a global ``.apothem/plans/`` redirect-required, any other global location
 soft-flag). Ordinary project-local writes fall under this allow class.
 """
 
@@ -24,8 +23,8 @@ def test_allow_class_is_default(write_plan_guard_text: str) -> None:
 
 
 def test_redirect_target_is_project_local(write_plan_guard_text: str) -> None:
-    """The guard text names the legacy project-local .plans/ tree it redirects."""
-    assert "<project-root>/.plans/" in write_plan_guard_text
+    """The guard text names the project-local plans tree it redirects to."""
+    assert "<project-root>/.apothem/plans/" in write_plan_guard_text
 
 
 def test_settings_json_wires_plan_guard_on_write(

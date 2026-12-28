@@ -87,12 +87,9 @@ class TestIsGenuineSecret:
 
 
 class TestPlanArtifacts:
-    """A plan stays in the plans home and moves out of a legacy tree."""
+    """A plan stays in the plans home."""
 
-    def test_the_verdict_follows_the_tree(self) -> None:
-        def verdict(path: str) -> str:
-            record = {"class": "plan-artifact", "path": path}
-            return ca._classify_record(record, [], set())[0]
-
-        assert verdict(".apothem/plans/suite/PROGRESS.md") == "Keep"
-        assert verdict(".plans/suite/PROGRESS.md") == "Migrate-to-Project"
+    def test_a_plan_artifact_is_kept(self) -> None:
+        path = ".apothem/plans/suite/PROGRESS.md"
+        record = {"class": "plan-artifact", "path": path}
+        assert ca._classify_record(record, [], {path})[0] == "Keep"

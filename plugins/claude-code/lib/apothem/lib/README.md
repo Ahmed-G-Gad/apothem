@@ -53,8 +53,7 @@
 | `install_ledger.py` | Append-only per-install state ledger (`~/.apothem/state/<harness>/ledger.jsonl`) — the source of truth for uninstall and rollback, so manifest drift after install cannot strand or over-remove user content. Records each target's outcome, the entries Apothem owns in a structured config, and the directories an install created; retention compacts it to the newest kept installs per root. |
 | `python_resolver.py` | Resolves an absolute CPython interpreter for install-time hook-command wiring — never a bare `python` name that a host `PATH` could resolve to a Microsoft Store `WindowsApps` launcher stub. |
 | `tracing.py` | Run traces: appends one JSON line per pipeline step to `<project>/.apothem/traces/<run-id>.jsonl` (validated against `schemas/trace.schema.json`), summarizes a trace, and, when the profile sets `orchestration.trace_exporter: otlp`, sends each record to an OpenTelemetry collector over OTLP/HTTP (`python -m apothem.lib.tracing`). |
-| `workspace_adoption.py` | Finds unfinished work outside the workspace (loose plan, spec, notes and to-do files at the project root, and the project's Claude Code memories) and copies it under `.apothem/adopted/<date>/` with a report (`apothem migrate-workspace --adopt`). |
-| `workspace_migration.py` | Migrates a legacy per-harness workspace (`.apothem/<harness>/…` plus a sibling `.plans` tree) into the current shared `.apothem/{plans,memory,learning,contexts}` layout (`apothem migrate-workspace`). |
+| `workspace_adoption.py` | Finds unfinished work outside the workspace (loose plan, spec, notes and to-do files at the project root, and the project's Claude Code memories) and copies it under `.apothem/adopted/<date>/` with a report (`apothem adopt`). |
 | `__init__.py` | Package marker. |
 
 ## Operating in this folder

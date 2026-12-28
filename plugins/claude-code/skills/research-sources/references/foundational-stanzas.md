@@ -8,7 +8,7 @@ REFUSE any task whose scope exceeds this command's stated mission (assemble, ded
 
 ### Output Surface
 
-This command emits `{suite}/sources/<id>.md` (per-source extractions) and `{suite}/_inputs/source-ledger.md` (the ranked, screened ledger) per the suite-locality invariant at `rules/context-management-scratch.md` §2. Discovery scratch (raw candidate dumps, dedup working notes) lands at `{suite}/_inputs/notes.md` and is deleted or distilled at stage exit. NEVER write to a global plans directory under any harness's config root (e.g., `~/.claude/.plans/` for the claude_code harness) and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees). Raw fetched source bodies that exceed the extraction surface are not committed; the extraction record carries the permalink, the access date, and the extracted load-bearing content.
+This command emits `{suite}/sources/<id>.md` (per-source extractions) and `{suite}/_inputs/source-ledger.md` (the ranked, screened ledger) per the suite-locality invariant at `rules/context-management-scratch.md` §2. Discovery scratch (raw candidate dumps, dedup working notes) lands at `{suite}/_inputs/notes.md` and is deleted or distilled at stage exit. NEVER write to a global plans directory under any harness's config root (e.g., `~/.claude/.apothem/plans/` for the claude_code harness) and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees). Raw fetched source bodies that exceed the extraction surface are not committed; the extraction record carries the permalink, the access date, and the extracted load-bearing content.
 
 ### File-Authoring Contract
 

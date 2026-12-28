@@ -14,7 +14,7 @@ _HARNESS_NAME: str = "windsurf"
 # manifest-depth change instead of a hardcoded ``parents[N]`` index. This is the
 # single source of truth for the target path — ``__init__`` imports it here. The
 # target is in ``.devin/rules/``; the manifest writes nothing to
-# ``.windsurf/rules/``, which Devin reads after it.
+# ``.windsurf/rules/``, which Devin also loads.
 RELATIVE_TARGET: Path = Path(".devin") / "rules" / "apothem-rules.md"
 
 # The apothem-rules ``sentinel_merge`` anchor is cleaned by the shared driver,

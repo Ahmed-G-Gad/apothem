@@ -52,7 +52,7 @@ RATIFIED_OUTPUT_PREFIXES: Final[tuple[str, ...]] = (
     "schemas/",
     "templates/",
     "memory/",
-    ".plans/",
+    ".apothem/plans/",
     "output-styles/",
     "statuslines/",
 )

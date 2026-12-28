@@ -70,8 +70,7 @@ FIXTURE_PATH: Final[str] = "tests/fixtures/plans-discipline.txt"
 # claim, the global ban, and the non-negotiability frame.
 #
 # The canonical-destination entry is the sole project-local plans location
-# ``<project-root>/.apothem/plans/``; ``apothem migrate-workspace`` moves a
-# ``<project-root>/.plans/`` tree there.
+# ``<project-root>/.apothem/plans/``.
 CANONICAL_TOKENS: Final[tuple[tuple[str, ...], ...]] = (
     ("<project-root>/.apothem/plans/",),
     ("~/.codex/",),

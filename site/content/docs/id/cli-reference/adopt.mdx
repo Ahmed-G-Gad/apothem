@@ -1,37 +1,24 @@
 ---
-title: "migrate-workspace"
-description: "Referensi CLI untuk perintah apothem migrate-workspace."
+title: "adopt"
+description: "Referensi CLI untuk perintah apothem adopt."
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-Memindahkan susunan Apothem lama ke folder `.apothem/` bersama, atau, dengan
-`--adopt`, membawa pekerjaan yang Anda mulai sebelum Apothem ke dalamnya.
+Menyalin pekerjaan yang belum selesai ke folder `.apothem/` proyek, agar sesi berikutnya
+menemukannya di satu tempat.
 
 ## Sinopsis
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 Perintah ini bekerja di folder `--project`, atau folder saat ini.
 
-## Yang dimigrasikan
-
-- **Penyimpanan per harness**, `.apothem/<harness>/{memory,contexts,learning}`: digabungkan ke
-  `.apothem/memory/`, `contexts/`, dan `learning/`. Catatan dengan id yang sama dan
-  isi berbeda dilewati, tidak pernah ditimpa. Sinyal pembelajaran yang berulang disimpan satu kali.
-- **`.plans/`**: dipindahkan ke `.apothem/plans/` ketika folder itu tidak ada atau kosong.
-  Jika tidak, ia tetap di tempatnya, dan sebuah catatan menyebut folder yang harus digabungkan secara manual.
-
-Semua yang diambilnya dicadangkan lebih dulu. Menjalankannya lagi tidak mengubah apa pun.
-
-## Mengadopsi pekerjaan yang belum selesai
-
-`--adopt` menjalankan migrasi di atas ketika ada susunan lama, lalu menyalin:
+## Yang disalin
 
 - **Berkas kerja lepas** yang berada langsung di folder proyek, berdasarkan nama: `plan.md`, `plans.md`,
   `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
@@ -79,10 +66,9 @@ di bawah `failed`, dan sisanya tetap diproses.
 |---|---|
 | `--project PATH` | Folder tempat bekerja (bawaan: folder saat ini). |
 | `--dry-run` | Laporkan apa yang akan terjadi; jangan tulis apa pun. |
-| `--adopt` | Salin juga pekerjaan yang belum selesai ke `.apothem/adopted/<YYYY-MM-DD>/`. |
-| `--move` | Dengan `--adopt`: buang setiap berkas proyek yang diadopsi setelah salinannya diperiksa. |
-| `--yes` | Dengan `--adopt --move`: buang tanpa bertanya. |
-| `--pattern GLOB` | Dengan `--adopt`: pola nama berkas yang dipakai sebagai pengganti daftar bawaan; dapat diulang. |
+| `--move` | Buang setiap berkas proyek yang diadopsi setelah salinannya diperiksa. |
+| `--yes` | Dengan `--move`: buang tanpa bertanya. |
+| `--pattern GLOB` | Pola nama berkas yang dipakai sebagai pengganti daftar bawaan; dapat diulang. |
 | `--quiet`, `-q` | Cetak hanya kesalahan. |
 | `--verbose`, `-v` | Diterima demi konsistensi; tidak mencetak tambahan apa pun. |
 | `--format plain\|json` | Format keluaran (bawaan: `plain`). |
@@ -95,48 +81,50 @@ di bawah `failed`, dan sisanya tetap diproses.
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- Tanpa susunan lama, `migrated` bernilai `false` dan tidak ada yang ditulis.
-- `--dry-run` memberikan `base`, `"dry_run": true`, dan `legacy_layout_detected` sebagai pengganti
-  hitungan.
-- `--adopt` memberikan `migration` (hasil di atas, atau `null`) dan `adoption`: `base`, `folder`
-  bertanggal, daftar `adopted`, `skipped`, dan `conflicts` (setiap entri memiliki `kind`,
-  `origin`, `source`, dan `target`), sumber yang `moved`, daftar `failed` (`path` dan
-  `reason`), `notes`, serta path `report`, atau `null` ketika tidak ada yang ditulis. `status`
-  bernilai `partial` ketika ada berkas yang gagal.
-- `--adopt --dry-run` menambahkan `notes`, daftar `adoptable` dengan kunci entri yang sama dan, dengan
-  `--move`, path `would_remove`.
+- Setiap entri dalam `adopted`, `skipped`, dan `conflicts` memiliki `kind`, `origin`, `source`, dan
+  `target`. `moved` mendaftar sumber yang dibuang; setiap entri dalam `failed` memiliki `path` dan `reason`.
+- `report` bernilai `null` ketika tidak ada laporan yang ditulis. `status` bernilai `partial` ketika ada
+  berkas yang gagal.
+- `--dry-run` memberikan `base`, `"dry_run": true`, `notes`, dan daftar `adoptable` dengan kunci entri
+  yang sama dan, dengan `--move`, path `would_remove`.
 
 ## Contoh
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## Kode keluar
 
 | Kode | Arti |
 |---|---|
-| 0 | Selesai, atau tidak ada yang perlu dimigrasikan. |
-| 1 | Kesalahan yang dapat diperkirakan: folder proyek yang buruk, migrasi yang gagal, atau adopsi yang ditolak. |
-| 2 | Dengan `--adopt`: sebagian berkas tidak dapat disalin atau dibuang; sisanya diadopsi. |
-| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, nilai opsi hilang atau tidak valid, `--move` atau `--pattern` tanpa `--adopt`, atau `--yes` tanpa `--move`. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
+| 0 | Selesai, atau tidak ada yang perlu diadopsi. |
+| 1 | Kesalahan yang dapat diperkirakan: folder proyek yang buruk, atau adopsi yang gagal atau ditolak. |
+| 2 | Sebagian berkas tidak dapat disalin atau dibuang; sisanya diadopsi. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, nilai opsi hilang atau tidak valid, atau `--yes` tanpa `--move`. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga
 

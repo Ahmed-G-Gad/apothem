@@ -130,7 +130,7 @@ const sections = {
   'cli-reference': ['CLI reference', [
     'index', 'quickstart', 'install', 'uninstall', 'update', 'rollback',
     'backups', 'verify', 'status', 'diff', 'doctor', 'harnesses', 'profile',
-    'routing', 'learning', 'migrate-workspace', 'completion',
+    'routing', 'learning', 'adopt', 'completion',
   ]],
   comparison: ['Comparison', [
     'index', 'vs-other-harness-frameworks', 'vs-raw-claude-code',

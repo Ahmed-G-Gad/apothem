@@ -24,8 +24,8 @@ of these blocks, each present only when it applies, in this order:
   has entries. It stays when the summary is left out for size.
 * **Plan summary** — the most recently modified plan suite (if any) and
   key fields pulled from its ``PROGRESS.md``, plus one line suggesting
-  ``apothem migrate-workspace --adopt --dry-run`` when the project holds work
-  from before Apothem (:func:`adoption_notice`).
+  ``apothem adopt --dry-run`` when the project holds work begun outside its
+  workspace (:func:`adoption_notice`).
 * **Open items** — the still-open entries of ``.apothem/open-items.md``, so
   work carried over from an earlier session is seen at start and after a
   compaction. ``.apothem/signals.md`` is listed the same way as **Open signals**.
@@ -614,27 +614,18 @@ def _new_session_notices(project: Path, memory_index: Path | None) -> list[list[
 def _resolve_plan_suites_root(project_root: Path) -> Path:
     """Resolve the plans-suite root for the session-start Plan summary.
 
-    The ``LLM_PLAN_SUITES_DIR`` override wins when set. Otherwise the root is
-    chosen by where a suite is, not by which folder exists: every install
-    creates an empty ``.apothem/plans``, so the canonical tree is used when it
-    holds a suite (or when there is no legacy tree), and the legacy ``.plans``
-    tree of a workspace not yet upgraded with ``apothem migrate-workspace`` is
-    used otherwise. The statusline resolver in :mod:`apothem.statuslines.render`
-    reads the canonical tree only; it shows a status, not the recovery state.
+    The ``LLM_PLAN_SUITES_DIR`` override wins when set. Otherwise it is
+    ``<project-root>/.apothem/plans``, as in :mod:`apothem.statuslines.render`.
     """
     override = os.environ.get("LLM_PLAN_SUITES_DIR")
     if override:
         return project_root / override
-    canonical = project_root / ".apothem" / "plans"
-    legacy = project_root / ".plans"
-    if find_active_suite(canonical) is not None or not legacy.is_dir():
-        return canonical
-    return legacy
+    return project_root / ".apothem" / "plans"
 
 
 #: The command the adoption line names. It only reports; the user runs the real
-#: move (the same command without ``--dry-run``) when they choose to.
-ADOPT_COMMAND: Final[str] = "apothem migrate-workspace --adopt --dry-run"
+#: copy (the same command without ``--dry-run``) when they choose to.
+ADOPT_COMMAND: Final[str] = "apothem adopt --dry-run"
 
 #: Name patterns (case-insensitive, project root only) of loose working files
 #: the adoption line looks for. The hook runs without the ``apothem`` package,
@@ -762,14 +753,14 @@ def adoption_notice(
 ) -> list[str]:
     """Return one line suggesting the adoption dry run, or ``[]``.
 
-    The line appears when the project holds work begun outside Apothem's
-    workspace: a legacy ``.plans/`` tree, or, until something was adopted, plan,
-    spec or notes files at its root or assistant memory kept for it: a file in a
-    folder :func:`memory_folders` names, or an index under *harness_roots*.
-    ``migrate-workspace --adopt`` writes ``.apothem/adopted/``, so that folder,
-    or one in the workspace the profile names, marks an adopted project; a
-    ``.apothem/`` folder alone, which every install makes, does not. The hook
-    never moves anything; it names the dry run that shows what would be copied.
+    The line appears until something is adopted, when the project holds work
+    begun outside Apothem's workspace: plan, spec or notes files at its root, or
+    assistant memory kept for it, which is a file in a folder
+    :func:`memory_folders` names or an index under *harness_roots*.
+    ``apothem adopt`` writes ``.apothem/adopted/``, so that folder, or one in the
+    workspace the profile names, marks an adopted project; a ``.apothem/`` folder
+    alone, which every install makes, does not. The hook never copies anything;
+    it names the dry run that shows what would be copied.
     :func:`first_showing` keeps the line from repeating at every session start.
 
     Args:
@@ -781,28 +772,26 @@ def adoption_notice(
     """
     if os.environ.get("LLM_PLAN_SUITES_DIR"):
         return []
-    reasons: list[str] = []
-    if (project_root / ".plans").is_dir():
-        reasons.append("a legacy .plans/ folder")
-    if not any(
+    if any(
         (workspace / "adopted").is_dir()
         for workspace in (project_root / ".apothem", _workspace_dir(project_root))
     ):
-        loose = _loose_plan_files(project_root)
-        if loose:
-            shown = ", ".join(loose[:_LOOSE_PLAN_PREVIEW])
-            extra = len(loose) - _LOOSE_PLAN_PREVIEW
-            more = f" and {extra} more" if extra > 0 else ""
-            reasons.append(f"plan, spec or notes files at the root ({shown}{more})")
-        if any(_holds_a_file(folder) for folder in memory_folders(project_root)) or any(
-            _memory_index_under(root / "projects", project_root)
-            for root in harness_roots
-        ):
-            reasons.append("assistant memory kept for this project")
+        return []
+    reasons: list[str] = []
+    loose = _loose_plan_files(project_root)
+    if loose:
+        shown = ", ".join(loose[:_LOOSE_PLAN_PREVIEW])
+        extra = len(loose) - _LOOSE_PLAN_PREVIEW
+        more = f" and {extra} more" if extra > 0 else ""
+        reasons.append(f"plan, spec or notes files at the root ({shown}{more})")
+    if any(_holds_a_file(folder) for folder in memory_folders(project_root)) or any(
+        _memory_index_under(root / "projects", project_root) for root in harness_roots
+    ):
+        reasons.append("assistant memory kept for this project")
     if not reasons:
         return []
     return [
-        "- This project holds work from before Apothem ("
+        "- This project holds unfinished work outside .apothem/ ("
         + "; ".join(reasons)
         + f"). Run `{ADOPT_COMMAND}` to see what would be copied into .apothem/; "
         "nothing changes until you run it without --dry-run."

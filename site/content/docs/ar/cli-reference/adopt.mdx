@@ -1,37 +1,23 @@
 ---
-title: "migrate-workspace"
-description: "مرجع سطر الأوامر لأمر apothem migrate-workspace."
+title: "adopt"
+description: "مرجع سطر الأوامر لأمر apothem adopt."
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-ينقل تخطيط Apothem أقدم إلى مجلد `.apothem/` المشترك، أو، مع
-`--adopt`، يضمّ إليه عملًا بدأته قبل Apothem.
+ينسخ العمل غير المنجَز إلى مجلد `.apothem/` في المشروع، لتجده الجلسة التالية في مكان واحد.
 
 ## صيغة الأمر
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 يعمل في مجلد `--project`، أو المجلد الحالي.
 
-## ما يرحّله
-
-- **المخازن الخاصة بكل مساعد برمجي**، `.apothem/<harness>/{memory,contexts,learning}`: تُدمَج في
-  `.apothem/memory/` و`contexts/` و`learning/`. والسجلّ الذي له المعرّف نفسه
-  ومتن مختلف يُتخطّى، ولا يُكتَب فوقه أبدًا. وتُحفَظ إشارات التعلّم المكرَّرة مرة واحدة.
-- **`.plans/`**: يُنقَل إلى `.apothem/plans/` حين يكون ذلك المجلد مفقودًا أو فارغًا.
-  وإلا بقي، وتسمّي ملاحظةٌ المجلدَ الذي تدمجه يدويًا.
-
-كل ما يأخذه يُنسخ احتياطيًا أولًا. وتشغيله مرة أخرى لا يغيّر شيئًا.
-
-## تبنّي العمل غير المنجَز
-
-يشغّل `--adopt` الترحيل أعلاه حين يوجد تخطيط أقدم، ثم ينسخ:
+## ما ينسخه
 
 - **ملفات العمل المتفرّقة** الموجودة مباشرةً في مجلد المشروع، بالاسم: `plan.md` و`plans.md`
   و`master-plan.md` و`spec.md` و`specs.md` و`requirements.md` و`roadmap.md` و`tasks.md`
@@ -79,10 +65,9 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 |---|---|
 | `--project PATH` | المجلد الذي يعمل فيه (الافتراضي: الحالي). |
 | `--dry-run` | يبلّغ بما سيحدث؛ ولا يكتب شيئًا. |
-| `--adopt` | ينسخ أيضًا العمل غير المنجَز إلى `.apothem/adopted/<YYYY-MM-DD>/`. |
-| `--move` | مع `--adopt`: يزيل كل ملف مشروع متبنّى بعد فحص نسخته. |
-| `--yes` | مع `--adopt --move`: يزيل دون سؤال. |
-| `--pattern GLOB` | مع `--adopt`: نمط لأسماء الملفات يُستعمَل بدل القائمة الافتراضية؛ قابل للتكرار. |
+| `--move` | يزيل كل ملف مشروع متبنّى بعد فحص نسخته. |
+| `--yes` | مع `--move`: يزيل دون سؤال. |
+| `--pattern GLOB` | نمط لأسماء الملفات يُستعمَل بدل القائمة الافتراضية؛ قابل للتكرار. |
 | `--quiet`, `-q` | يطبع الأخطاء فقط. |
 | `--verbose`, `-v` | مقبول للاتساق؛ ولا يطبع شيئًا إضافيًا. |
 | `--format plain\|json` | صيغة الخرج (الافتراضي: `plain`). |
@@ -95,46 +80,49 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- دون تخطيط أقدم، يكون `migrated` هو `false` ولا يُكتَب شيء.
-- يعطي `--dry-run` القيم `base` و`"dry_run": true` و`legacy_layout_detected` بدلًا من
-  الأعداد.
-- يعطي `--adopt` القيمتين `migration` (النتيجة أعلاه، أو `null`) و`adoption`: `base`، و`folder` المؤرَّخ، وقوائم `adopted` و`skipped` و`conflicts` (لكل مُدخَلة `kind`
-  و`origin` و`source` و`target`)، ومصادر `moved`، وقائمة `failed` (`path` و`reason`)، و`notes`، ومسار `report`، أو `null` حين لم يُكتَب. ويكون `status`
-  هو `partial` حين يفشل ملف.
-- يضيف `--adopt --dry-run` القيمة `notes`، وقائمة `adoptable` بمفاتيح المُدخَلات نفسها، ومع
-  `--move` مسارات `would_remove`.
+- لكل مُدخَلة في `adopted` و`skipped` و`conflicts` القيم `kind` و`origin` و`source` و`target`.
+  وتسرد `moved` المصادر التي أُزيلت؛ ولكل مُدخَلة في `failed` القيمتان `path` و`reason`.
+- يكون `report` هو `null` حين لا يُكتَب تقرير. ويكون `status` هو `partial` حين يفشل ملف.
+- يعطي `--dry-run` القيم `base` و`"dry_run": true` و`notes`، وقائمة `adoptable` بمفاتيح المُدخَلات
+  نفسها، ومع `--move` مسارات `would_remove`.
 
 ## أمثلة
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## رموز الخروج
 
 | الرمز | المعنى |
 |---|---|
-| 0 | تمّ، أو لا شيء يُرحَّل. |
-| 1 | خطأ متوقَّع: مجلد مشروع سيّئ، أو ترحيل فاشل، أو تبنٍّ مرفوض. |
-| 2 | مع `--adopt`: تعذّر نسخ بعض الملفات أو إزالتها؛ وتُبنّي الباقي. |
-| 64 | خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار ناقصة أو غير صالحة، أو `--move` أو `--pattern` دون `--adopt`، أو `--yes` دون `--move`. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
+| 0 | تمّ، أو لا شيء يُتبنّى. |
+| 1 | خطأ متوقَّع: مجلد مشروع سيّئ، أو تبنٍّ فاشل أو مرفوض. |
+| 2 | تعذّر نسخ بعض الملفات أو إزالتها؛ وتُبنّي الباقي. |
+| 64 | خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار ناقصة أو غير صالحة، أو `--yes` دون `--move`. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
 
 ## انظر أيضًا
 

@@ -26,7 +26,7 @@ OUT of scope (skipped wholesale): technical documentation routes
 (``blog/``, ``comparison/``, ``reference/``, the agent-architecture
 concept page, and the instruction-surface convention references),
 generated reference inventory blocks, ``rules/**``,
-``commands/**``, ``agents/**``, ``skills/**``, ``.plans/**``, ``tests/**``,
+``commands/**``, ``agents/**``, ``skills/**``, ``.apothem/**``, ``tests/**``,
 ``scripts/**``, every ``*.py`` / ``*.sh`` / ``*.ps1`` source file,
 ``CLAUDE.md``, ``.github/copilot-instructions.md``. The dev-facing surface
 is permissive by design — only the general user-facing prose is held

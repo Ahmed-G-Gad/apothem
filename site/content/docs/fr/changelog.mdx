@@ -24,13 +24,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   for reviews, tests, refactoring, debugging, diagrams and decisions, and five helper agents, in
   the form Claude's plugin directory takes: no hooks, scripts or servers. The full plugin stays in
   this repository's own marketplace.
-- **A `media-authoring` skill for video, animation and audio.** The guidance used to be one
-  paragraph on keeping a video short, plus notes on placing one in a page. The skill now covers
-  the whole job for each medium, alone or together: script and storyboard, filming, screen
+- **A `media-authoring` skill for video, animation and audio.** It covers the whole job for each medium, alone or together: script and storyboard, filming, screen
   recording and generated clips, animation, speech and music, editing, timing sound to picture,
   loudness, captions, transcript and description, reduced motion, checking the finished file,
   and delivery. It works with the tools you have, includes tested FFmpeg commands, and reports
-  what was measured, seen, heard or left for a person. The rule on choosing a visual form now has
+  what was measured, seen, heard or left for a person. The rule on choosing a visual form has
   a row for audio and short guidance for movement, for sound, and for the two together, and
   `/plan-design` sends such work to the skill.
 - **Nine expert roles you start by name.** `academic-reviewer`, `deck-architect`,
@@ -40,8 +38,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   with a note to the editor, compile-ready LaTeX one unit at a time, slide source one slide at a
   time, one copy-ready prompt, or a design with its trade-offs. They run only when you type the
   name, and they hand a job to the skill or command that already does it.
-- **More checks behind the research, writing and prompt skills.** The research skills now have
-  checks per type of study, for learned models, for code and data, for reporting standards and
+- **More checks behind the research, writing and prompt skills.** The research skills have checks per type of study, for learned models, for code and data, for reporting standards and
   for signs of misconduct, plus ways to find a question. `document-authoring` has complete LaTeX
   preambles for an article, a thesis and a book, author declarations and the craft of a book.
   `prompt-engineering` says which technique fits which failure and how to stress a prompt.
@@ -60,7 +57,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   pass, and a report says if work is done, stopped at a limit, or stalled.
 - **Rules are held as firmly as a breach costs.** Where one mistake cannot be undone, the
   assistant proposes a permission, a hook or a required check instead of one more line of
-  instructions. `/ecosystem-audit` now also reports such unprotected rules, rules that give
+  instructions. `/ecosystem-audit` also reports such unprotected rules, rules that give
   no reason, and workarounds written for an earlier model.
 - **Long and unattended runs stop and report better.** A loop stops after two rounds that
   move nothing. The close opens with the change that is hardest to undo, what was never
@@ -79,6 +76,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **Breaking: `apothem adopt` copies unfinished work into `.apothem/adopted/`.** It takes the place
+  of `migrate-workspace --adopt`. `--dry-run` lists the plan, spec and notes files and the memories
+  it would copy; `--move` also removes the project files it copied, after you confirm
+  (see [adopt](https://apothem.ahmedgad.com/docs/cli-reference/adopt)).
+- **Plans live in `.apothem/plans/` alone.** The hooks, checks and rules know no other plans folder.
 - **Answers show more of what they rest on.** A made-up figure, quotation, link or file
   content is never passed off as real. Where several explanations fit, you see the main ones
   and why one is preferred. A derived number shows its calculation, a fact that changes over
@@ -87,8 +89,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   target, the assistant checks the target and does not ask for the same yes again. It still
   asks before a high-risk change, such as rewriting shared history, a license change or a
   database migration, when your message names only a pattern or a folder, and in a command
-  that has its own confirmation. Elsewhere, a rename that version control can undo no longer needs a question for each file.
-  A question holds up only the work that needs its answer.
+  that has its own confirmation. Elsewhere, a rename that version control can undo needs no
+  question for each file. A question holds up only the work that needs its answer.
 - **Changing a live service, a shared branch or a setting other people use asks first,**
   unless your message named that change.
 - **The assistant stays inside the request.** A question gets an answer and leaves your work
@@ -100,103 +102,79 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   next steps last. With several steps, you see a short plan before the work starts. A model's
   highest effort setting runs only when you ask for it or agree to it. Work made public gets
   an independent review first.
-- **The convention monitor runs before each release instead of every week.** It checks
-  the vendor pages and release channels Apothem follows; section 1 of the release-cycle
-  runbook now starts it. CI still checks the pin dates on every pull request.
+- **The convention monitor runs before each release.** It checks
+  the vendor pages and release channels Apothem follows; section 1 of the release-cycle runbook starts it. CI checks the pin dates on every pull request.
 - **Model routing says which model each helper runs on.** A model or tier you name comes
   first, then your tool's automatic choice. With no tier set, a helper's work goes to a
-  cheaper model family that fits it, where your tool offers one and lets the assistant pick
-  it; before, no model was passed. A model that costs more than the one you use runs only
-  when you name it. Effort is now a step relative to the model's own default. The new
-  optional `peak` tier takes independent reviews and problems the `deep` tier failed on;
+  cheaper model family that fits it, where your tool offers one and lets the assistant pick it. A model that costs more than the one you use runs only
+  when you name it. Effort is a step relative to the model's own default. The optional `peak` tier takes independent reviews and problems the `deep` tier failed on;
   with it unset, `deep` takes them. The instruction block Apothem writes names the tool's
   own effort, planning and model settings, as far as its vendor documents them
   (see [Model routing](https://apothem.ahmedgad.com/docs/reference/model-routing)).
-- **The rule on comments and docstrings says more.** It now covers how a script, a test and a
+- **One rule for comments and docstrings.** It covers how a script, a test and a
   settings file open, how to describe a record, a closed set of values and nested data, and what
-  belongs in version control instead of a comment. Apothem's own code now follows it throughout;
-  no command does anything differently for it.
-- **Every other tool gets its files the way its vendor documents them now.** The nineteen tools
+  belongs in version control instead of a comment. Apothem's own code follows it throughout.
+- **Every other tool gets its files the way its vendor documents them.** The nineteen tools
   besides Claude Code were checked against their official pages on 27 and 28 December 2026, and
   sixteen of them were also run with files Apothem ships. The pin file beside each tool's adapter
   names the sources, their dates, and what could only be read, not run.
-- **Long commands load whole in Antigravity.** It loads the first 24,000 bytes of a skill. The
-  install now moves the later parts of a longer command to files beside it, and the skill says
+- **Long commands load whole in Antigravity.** It loads the first 24,000 bytes of a skill. The install moves the later parts of a longer command to files beside it, and the skill says
   when to read each.
-- **Apothem's skills stay clear of more built-in commands.** It now knows more of the names that
-  Cline, Codex, DeepSeek Harness, GitHub Copilot, Muse Code, OpenCode, Trae and Windsurf use
+- **Apothem's skills stay clear of built-in commands.** It knows the names that Cline, Codex, DeepSeek Harness, GitHub Copilot, Muse Code, OpenCode, Trae and Windsurf use
   themselves.
 - **Messages and pages speak to you.** Commands, hooks, checks, rules and the documentation
   say "you" or "the user" throughout, in one spelling.
-- **The documentation describes one version, the current one.** Updating, rolling back and
-  uninstalling are explained as they work now, in all twelve languages.
 
 ### Fixed
 
-- **`apothem rollback` puts back the files an update removed.** An update removes files its
-  release no longer has, such as renamed skills and agents. A rollback left them out and still
-  reported success. It now restores them from the backup the update took.
-- **`apothem rollback` restores the files two tools share.** After an update of two tools that
-  use one folder, such as `~/.agents/skills`, rolling both back left the updated skills there
-  and gave no warning. Now the earlier versions come back once no install uses the updated
-  ones, and a warning names what stays until then. A skill you had edited before the updates
-  comes back with your edits.
-- **An install record Apothem cannot read or write to stops the command with the fix.** With a
-  damaged or read-only record, `install` and `update` wrote files no later command could remove,
-  and with a damaged one `verify` passed. With one another program held open, `install`, `update`,
-  `diff` and `rollback` ended in a traceback. They and `uninstall` now stop before they change a
-  file, `verify` fails, and the error names the file and what to do. When the damaged record is
-  another tool's, the message names that one.
-- **An install no longer writes a second block beside one that sits in a code block of yours.** It
-  now reads every install record of the file, also one made under another path to the same folder,
-  and keeps the record of each file that still holds Apothem's block.
-- **An uninstall keeps the frontmatter of a file you own.** It took out frontmatter right above
-  Apothem's block, also in a file such as `AGENTS.md` where Apothem writes none.
-- **A file saved with CRLF line endings keeps them.** An install, update or uninstall that changed
-  such a file rewrote every line of it with LF.
-- **An install warns when a viewer would show its block as code.** That happens below a code block
-  you left open. It also names an older block of Apothem's in a code block that the new one
-  repeats, and a numbered fix says when to delete the closing line it had you add.
-- **`apothem diff` prints the warnings of the install it previews.** Only its JSON listed them.
-- **A file where an install needs a folder is named.** With a file at `~/.apothem`, at a tool's
-  own folder or at its agents folder, `install` ended in a traceback. It now says which file to
-  move, and so do `--dry-run` and `diff`.
-- **A folder the system will not open is named.** Without access to `~/.agents`, `install`, `diff`
-  and `rollback` ended in a traceback. They now stop with the path and what to do.
-- **A settings file that starts with a byte order mark keeps it.** `install` refused such a JSON
-  file as one with comments, and it dropped the mark from the `config.yaml` of Hermes.
-- **A failed install takes the tool's configuration file back out.** For Hermes, OpenClaw,
-  OpenCode and Qwen Code, an install that stopped at its first check left that file behind and
-  said it wrote nothing.
-- **The message after `apothem rollback` says which install it undid.** It read as if the files
-  were now those of that install.
-- **A check's message names the rule section that applies.** Several checks pointed to a section
-  that did not hold the rule they enforce, so the advice led nowhere.
-- **On Windows, an error prints a path with single backslashes.** A message that showed an error
-  from the system, such as a missing permission, doubled each one.
+- **`apothem rollback` puts back the files an update removed.** It restores them from the backup
+  the update took.
+- **`apothem rollback` restores the files two tools share,** such as the skills in
+  `~/.agents/skills`, once no install uses the newer ones. A warning names what stays until then. A
+  skill you had edited comes back with your edits.
+- **An install record Apothem cannot read or write to stops the command with the fix.** `install`,
+  `update`, `diff`, `rollback` and `uninstall` stop before they change a file, and `verify` fails.
+  The error names the file and what to do, and the tool when the damaged record is another tool's.
+- **An install writes one block, also beside a code block of yours.** It reads every install record
+  of the file, one made under another path to the same folder included, and keeps the record of
+  each file that still holds Apothem's block.
+- **An uninstall keeps the frontmatter of a file you own,** such as `AGENTS.md`.
+- **A file saved with CRLF line endings keeps them** through an install, an update and an uninstall.
+- **An install warns when a viewer would show its block as code,** which happens below a code block
+  you left open. It also names a second block of Apothem's in a code block, and a numbered fix says
+  when to delete the closing line it had you add.
+- **`apothem diff` prints the warnings of the install it previews,** in text as in JSON.
+- **A file where an install needs a folder is named.** `install`, its `--dry-run` and `diff` say
+  which file to move: one at `~/.apothem`, at a tool's own folder or at its agents folder.
+- **A folder the system will not open is named.** `install`, `diff` and `rollback` stop with the path
+  and what to do.
+- **A settings file that starts with a byte order mark keeps it,** JSON or YAML.
+- **A failed install takes the tool's configuration file back out** for Hermes, OpenClaw, OpenCode
+  and Qwen Code.
+- **The message after `apothem rollback` says which install it undid.**
+- **A check's message names the rule section that applies.**
+- **On Windows, an error prints a path with single backslashes.**
 - **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
-  so the note an install prints about a shared skills folder now names Kiro too.
-- **Installed files match the files Claude's plugin directory validates.** The directory reports
-  a `.gitattributes` line that leaves line endings open. Every such line now says `eol=lf`, so
-  the PowerShell scripts have LF endings, which PowerShell runs as before. The batch files are
-  stored with CRLF, also in the release archives, where a missed label could stop them.
-- **Your GitHub name no longer reads as a file to load.** The profile block wrote it as `@name`,
-  which several tools take as a request to import a file. It is now the address of your GitHub page.
+  so the note an install prints about a shared skills folder names Kiro too.
+- **Installed files match the files Claude's plugin directory validates.** Every `.gitattributes`
+  line says how lines end. The PowerShell scripts have LF endings; the batch files have CRLF, also
+  in the release archives.
+- **Your GitHub name reads as text, not as a file to load.** The profile block gives the address of
+  your GitHub page, because several tools take `@name` as a request to import a file.
 - **Qwen Code skills hand out no permissions.** A tool list in a skill is a grant for the rest of
-  the session there, and a one-shot run could not load a skill that had one. The install now leaves
-  the list out.
-- **`/apothem` in Gemini CLI and Qwen Code takes more than one word.** What you typed after it
-  reached the command as a single argument, so `/apothem install --harness codex` failed.
+  the session there, so the install leaves the list out.
+- **`/apothem` in Gemini CLI and Qwen Code takes more than one word,** such as
+  `/apothem install --harness codex`.
 - **GitHub Copilot's failed shell commands are recorded as failures.** Copilot CLI reports such a
-  command as a success and names its exit code only in the text, which the hook now reads.
+  command as a success and names its exit code only in the text, which the hook reads.
 - **A skill only you start says so where the tool has no setting for it.** Hermes keeps no skill
   from the model, so the description of `/release`, for example, opens with "Only when the user
   asks for it".
 - **An install says when a tool waits for your trust.** Codex runs Apothem's hooks after you trust
   them in `/hooks`. GitHub Copilot runs them, and the Grok Build terminal app loads the project's
-  rules, in a folder you trust. Before that they are skipped.
+  rules, in a folder you trust.
 - **The VS Code extension recognizes Devin Desktop,** the present name of the Windsurf editor, and
-  its commands no longer show the name Apothem twice.
+  its commands show the name Apothem once.
 
 ## [2.0.0] - 2026-12-26
 
@@ -280,7 +258,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   Code memories from before Apothem into `.apothem/adopted/`. `--dry-run` lists them; `--move`
   also removes the project files it copied, after you confirm. `apothem install` points to the dry
   run when it finds such files, and a session start does when it finds memories
-  (see [migrate-workspace](https://apothem.ahmedgad.com/docs/cli-reference/migrate-workspace#adopting-unfinished-work)).
+  (see [adopt](https://apothem.ahmedgad.com/docs/cli-reference/adopt)).
 - **Open items.** Work left open is kept in `.apothem/open-items.md`, and a new session lists it
   (see [Directory tree](https://apothem.ahmedgad.com/docs/reference/directory-tree#the-project-workspace)).
 - **Run traces.** `/plan` and `/goal` write one line per step to `.apothem/traces/`.

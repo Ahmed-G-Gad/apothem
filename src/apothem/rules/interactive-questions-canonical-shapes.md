@@ -221,7 +221,7 @@ The operation, its options, the user's answer and the resulting file change are 
 
 #### 5.9 Option Set — Plans-Locality Guard
 
-The sets `hooks/messages/pretooluse-write-plan-guard.md` and `hooks/messages/pretooluse-bash-plan-guard.md` render when a plan-shaped write would land outside the project's `.apothem/plans/` tree: hard-block for a target under a harness configuration root's `.plans/`, soft-flag for another global location with a plan-shaped name or content.
+The sets `hooks/messages/pretooluse-write-plan-guard.md` and `hooks/messages/pretooluse-bash-plan-guard.md` render when a plan-shaped write would land outside the project's `.apothem/plans/` tree: hard-block for a target in an `.apothem/plans/` tree outside the project, soft-flag for another global location with a plan-shaped name or content.
 
 ##### 5.9.1 Hard-Block Variant — 2-Option Set
 

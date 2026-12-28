@@ -30,7 +30,7 @@ append_system_prompt: |
   ### 3. Boundary — In-Scope vs Out-of-Scope
 
   - **In-scope:** README files, docs / site copy, workflow names and step names, asset alt / ARIA text, commit messages, PR / issue templates, CHANGELOG entries, Pages copy.
-  - **Out-of-scope:** `.apothem/plans/**`, `.plans/**`, rules, commands, matchers, adapter modules, materializers, and developer-only technical surfaces whose process vocabulary is load-bearing.
+  - **Out-of-scope:** `.apothem/plans/**`, rules, commands, matchers, adapter modules, materializers, and developer-only technical surfaces whose process vocabulary is load-bearing.
 
   ### 4. Resolution Paths
 

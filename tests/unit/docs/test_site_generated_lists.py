@@ -87,7 +87,7 @@ def test_source_layout_lists_every_top_level_cli_command() -> None:
     commands = reference_export.export_cli()["commands"]
     assert isinstance(commands, list)
     top_level = sorted({str(entry["name"]).split()[0] for entry in commands})
-    assert "migrate-workspace" in top_level  # anti-vacuous anchor
+    assert "adopt" in top_level  # anti-vacuous anchor
 
     page = (_DOCS_ROOT / "architecture" / "source-layout.mdx").read_text(
         encoding="utf-8"

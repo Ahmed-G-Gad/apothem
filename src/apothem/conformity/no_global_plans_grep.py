@@ -5,13 +5,12 @@ Why this validator exists. Plans live at the sole canonical
 second tree. That tree can be committed, so a later session on any machine can
 resume from it, while private and machine-local state beside it must not be.
 The canonical ``.gitignore`` block keeps the two apart; this check catches what
-gets past it: a missing block, ``git add --force``, a nested or legacy plans
-tree, or a credential written into a file that is committed.
+gets past it: a missing block, ``git add --force``, a nested plans tree, or a
+credential written into a file that is committed.
 
 Git-index check. The validator runs ``git ls-files`` from the root and reports:
 
-* a tracked path in a legacy ``.plans/`` tree, or in an ``.apothem/plans/`` tree
-  that is not the root's own;
+* a tracked path in an ``.apothem/plans/`` tree that is not the root's own;
 * a tracked path under the root's ``.apothem/`` that the canonical block does
   not let back in (:data:`_COMMITTABLE_FOLDERS`, :data:`_COMMITTABLE_FILES` and
   the Markdown files directly in ``memory/`` are let in), or that it keeps out
@@ -29,14 +28,12 @@ was staged.
 
 Filesystem stray-suite sweep (additive). The git-index check above is
 blind to a plans directory that exists on disk but is untracked — a
-stray suite materialized at a non-canonical location (a nested sub-tree,
-a sibling tree, or a legacy ``<root>/.plans`` that has not yet been
-upgraded) escapes ``git ls-files`` entirely because it is ignored or
-simply not yet added. The suite-locality invariant fixes exactly one
+stray suite materialized at a non-canonical location, such as a nested
+``sub/.apothem/plans``, escapes ``git ls-files`` entirely because it is
+ignored or simply not yet added. The suite-locality invariant fixes exactly one
 canonical plans tree per project: ``<root>/.apothem/plans/``. Any other
-on-disk plans directory under the root — including a legacy
-``<root>/.plans`` a user upgrades via ``apothem migrate-workspace``
-— is a stray suite and a Plans-Locality violation. The sweep walks the
+on-disk ``.apothem/plans`` directory under the root is a stray suite and a
+Plans-Locality violation. The sweep walks the
 filesystem (skipping the vendored / generated / VCS trees that carry
 upstream conventions or machine state, and any nested git checkout) and
 flags every plans directory that is not the canonical
@@ -96,16 +93,14 @@ EXIT_FAIL: Final[int] = 2
 
 # Pattern for any path containing a plans-suite directory segment. The sole
 # canonical project-local plans location is `.apothem/plans/` (the shared
-# Apothem working directory's plans child); `apothem migrate-workspace` moves a
-# `.plans/` tree there. A tracked path under either is flagged, except
-# under the root's own `.apothem/plans/`, which can be committed.
+# Apothem working directory's plans child). A tracked path under a plans tree
+# is flagged, except under the root's own, which can be committed.
 #
-# Matches `.plans/foo`, `subdir/.plans/bar`, `.apothem/plans/foo`,
-# `subdir/.apothem/plans/bar`, but does NOT match `plans-discipline.md` (no
-# trailing slash), `my.plans/x.md` (no leading boundary), or a non-`plans`
-# child of `.apothem/` such as `.apothem/memory/` (user data, not a plan).
+# Matches `.apothem/plans/foo` and `subdir/.apothem/plans/bar`, but does NOT
+# match `my.apothem/plans/x.md` (no leading boundary) or a non-`plans` child of
+# `.apothem/` such as `.apothem/memory/` (user data, not a plan).
 _PLANS_PATH_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:^|/)(?:\.plans|\.apothem/plans)/", re.IGNORECASE
+    r"(?:^|/)\.apothem/plans/", re.IGNORECASE
 )
 
 # The root's own workspace, and what the canonical .gitignore block in
@@ -133,8 +128,8 @@ _GITLINK_MODE: Final[str] = "160000"
 
 # Directory names the filesystem stray-suite sweep does NOT descend into.
 # Vendored / generated / VCS / cache trees carry upstream or machine state, not
-# Apothem's own content; a `.plans/` directory inside any of them is not a
-# stray Apothem plan suite. Pruning them also keeps the walk fast.
+# Apothem's own content; a plans directory inside any of them is not a stray
+# Apothem plan suite. Pruning them also keeps the walk fast.
 _SWEEP_SKIP_DIRS: Final[frozenset[str]] = frozenset(
     {
         ".git",
@@ -302,11 +297,9 @@ def _sweep_stray_plans_dirs(
 
     A stray suite is any on-disk plans directory that is not the sole canonical
     project-local location ``<root>/.apothem/plans`` (the shared Apothem working
-    directory's plans child). Any ``.plans`` directory (including a legacy
-    ``<root>/.plans`` — users upgrade it via ``apothem migrate-workspace``),
-    or any ``.apothem/plans`` directory under a non-root ``.apothem`` (e.g. a
-    nested ``sub/.apothem/plans`` analogous to a global ``~/.apothem/plans``),
-    is a stray and a Plans-Locality violation.
+    directory's plans child). An ``.apothem/plans`` directory under a non-root
+    ``.apothem`` (e.g. a nested ``sub/.apothem/plans``, analogous to a global
+    ``~/.apothem/plans``) is a stray and a Plans-Locality violation.
 
     The walk prunes the vendored / generated / VCS / cache trees in
     ``_SWEEP_SKIP_DIRS`` so a plans directory inside one of those (upstream or
@@ -325,8 +318,8 @@ def _sweep_stray_plans_dirs(
     unreadable (the git-index check still carries the verdict).
 
     Links. The sweep never enters a link or a Windows junction, so it never
-    lists a tree outside the project. A link named ``.plans`` or ``.apothem``,
-    and a ``plans`` link inside an ``.apothem`` folder, the canonical one
+    lists a tree outside the project. A link named ``.apothem``, and a ``plans``
+    link inside an ``.apothem`` folder, the canonical one
     included, is reported by name: its plans tree lives wherever the link
     leads, not in the real folder the invariant names. The canonical location
     is compared by name, never resolved, so no link is followed to decide it.
@@ -359,9 +352,7 @@ def _sweep_stray_plans_dirs(
                     "an untracked stray plans directory exists on disk outside "
                     "the sole canonical project-local <root>/.apothem/plans tree; "
                     "there is exactly one plans tree per project per the "
-                    "suite-locality invariant — relocate the stray suite, or run "
-                    "`apothem migrate-workspace` to upgrade a legacy <root>/.plans "
-                    "tree"
+                    "suite-locality invariant — relocate the stray suite"
                 ),
             )
         )
@@ -388,7 +379,7 @@ def _sweep_stray_plans_dirs(
                 continue
             rel = entry.relative_to(resolved_root).as_posix()
             if kind == LINK_ENTRY:
-                if name in (".plans", ".apothem"):
+                if name == ".apothem":
                     _record_stray(entry, rel, link=True)
                 else:
                     # Not searched, so a plans tree behind it would go
@@ -401,11 +392,6 @@ def _sweep_stray_plans_dirs(
                 note_skipped(entry)
                 continue
             if kind != DIR_ENTRY:
-                continue
-            if name == ".plans":
-                _record_stray(entry, rel)
-                # Do not descend into a .plans/ tree (it is suite content, not a
-                # place a nested .plans/ should appear).
                 continue
             if name == ".apothem":
                 # An ``.apothem`` directory holds user data
@@ -428,9 +414,8 @@ def _sweep_stray_plans_dirs(
 def _tracked_plans_dirs(tracked: list[str]) -> frozenset[str]:
     """Return the set of plans-segment directory paths the git index covers.
 
-    For each tracked path matching ``(.../)?(.plans|.apothem/plans)/...``,
-    extract the directory portion up to and including the plans segment (e.g.
-    ``subdir/.plans/x.md`` -> ``subdir/.plans``; ``.plans/a.md`` -> ``.plans``;
+    For each tracked path matching ``(.../)?.apothem/plans/...``, extract the
+    directory portion up to and including the plans segment (e.g.
     ``sub/.apothem/plans/x.md`` -> ``sub/.apothem/plans``;
     ``.apothem/plans/a.md`` -> ``.apothem/plans``). The sweep uses this set to
     skip already-tracked plans directories so they are not double-counted across
@@ -442,9 +427,9 @@ def _tracked_plans_dirs(tracked: list[str]) -> frozenset[str]:
         if not match:
             continue
         # The match spans the leading-boundary slash (when present) plus the
-        # plans segment and its trailing slash, e.g. "/.apothem/plans/" or
-        # "/.plans/". Trim the trailing slash to leave the directory path up to
-        # and including the plans segment.
+        # plans segment and its trailing slash, e.g. "/.apothem/plans/". Trim the
+        # trailing slash to leave the directory path up to and including the
+        # plans segment.
         end = match.end() - 1  # drop the trailing '/'
         dir_path = path[:end]
         # Strip a leading separator the boundary group may have consumed when the

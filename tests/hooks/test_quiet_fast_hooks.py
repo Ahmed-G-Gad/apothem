@@ -117,7 +117,6 @@ class TestPlanVerdicts:
         "rel",
         [
             ".apothem/plans/s/PLAN.md",
-            ".plans/s/PLAN.md",
             "docs/plan-notes.md",
             "src/x.py",
         ],
@@ -131,7 +130,7 @@ class TestPlanVerdicts:
 
     def test_a_plans_tree_elsewhere_is_redirect_required(self, tmp_path: Path) -> None:
         root = _project(tmp_path)
-        target = tmp_path / "home" / ".claude" / ".plans" / "p.md"
+        target = tmp_path / "home" / ".claude" / ".apothem" / "plans" / "p.md"
         assert ehc.classify_plan_target(str(target), "", root) == ehc.PLAN_REDIRECT
 
     def test_a_plan_named_file_elsewhere_is_soft_flagged(self, tmp_path: Path) -> None:
@@ -171,7 +170,7 @@ class TestShellWriteTargets:
             # The audit's false positive: a ``>`` and a ``|`` inside a
             # double-quoted grep pattern that also holds single quotes.
             (
-                "grep -n \"'<project>/.plans/'\\|plans belong under\" a.md",
+                "grep -n \"'<project>/.apothem/plans/'\\|plans belong under\" a.md",
                 [],
             ),
             ('echo "a > b.md"', []),
@@ -190,12 +189,12 @@ class TestShellWriteTargets:
         [
             # A quote inside a comment opens nothing: the next line still runs.
             (
-                "# don't touch\necho x > ~/.claude/.plans/a.md",
-                ["~/.claude/.plans/a.md"],
+                "# don't touch\necho x > ~/.claude/.apothem/plans/a.md",
+                ["~/.claude/.apothem/plans/a.md"],
             ),
             (
-                "ls # what's here\ncp a.md ~/.claude/.plans/a.md",
-                ["~/.claude/.plans/a.md"],
+                "ls # what's here\ncp a.md ~/.claude/.apothem/plans/a.md",
+                ["~/.claude/.apothem/plans/a.md"],
             ),
             ("echo hi # > not.md", []),
             # A ``#`` inside a word starts no comment.
@@ -210,12 +209,12 @@ class TestShellWriteTargets:
         [
             # A backslash is a path separator: the quoted path still closes.
             (
-                'echo x > "C:\\tmp\\" ; echo y > ~/.claude/.plans/d.md',
-                ['"C:\\tmp\\"', "~/.claude/.plans/d.md"],
+                'echo x > "C:\\tmp\\" ; echo y > ~/.claude/.apothem/plans/d.md',
+                ['"C:\\tmp\\"', "~/.claude/.apothem/plans/d.md"],
             ),
             (
-                'Copy-Item a "C:\\dest\\" ; Set-Content -Path ~/.plans/e.md -Value x',
-                ['"C:\\dest\\"', "~/.plans/e.md"],
+                'Copy-Item a "C:\\dest\\" ; Set-Content -Path ~/.apothem/plans/e.md -Value x',
+                ['"C:\\dest\\"', "~/.apothem/plans/e.md"],
             ),
             # The backtick escapes a quote.
             ('Write-Output "a`" > b" ; echo y > out.md', ["out.md"]),
@@ -230,24 +229,24 @@ class TestShellWriteTargets:
             # A block comment is data, on one line or across several.
             ("Write-Output x <# > a.md #> > out.md", ["out.md"]),
             (
-                "<#\nSet-Content -Path ~/.plans/a.md -Value x\necho y > b.md\n#>\n"
+                "<#\nSet-Content -Path ~/.apothem/plans/a.md -Value x\necho y > b.md\n#>\n"
                 "echo z > out.md",
                 ["out.md"],
             ),
             # A here-string is data, single- or double-quoted.
             (
-                "$t = @'\necho x > ~/.plans/a.md\nit's > b.md\n'@\n"
+                "$t = @'\necho x > ~/.apothem/plans/a.md\nit's > b.md\n'@\n"
                 "Set-Content -Path out.md -Value $t",
                 ["out.md"],
             ),
             (
-                '$t = @"\nCopy-Item a ~/.plans/b.md\n"quoted" > c.md\n"@\n'
+                '$t = @"\nCopy-Item a ~/.apothem/plans/b.md\n"quoted" > c.md\n"@\n'
                 "$t | Out-File -FilePath out.md",
                 ["out.md"],
             ),
             # A real redirect right after the closing delimiter still counts.
-            ("@'\nx > a.md\n'@ > ~/.plans/c.md", ["~/.plans/c.md"]),
-            ("<# note #> echo x > ~/.plans/d.md", ["~/.plans/d.md"]),
+            ("@'\nx > a.md\n'@ > ~/.apothem/plans/c.md", ["~/.apothem/plans/c.md"]),
+            ("<# note #> echo x > ~/.apothem/plans/d.md", ["~/.apothem/plans/d.md"]),
             # A closing delimiter that does not start a line closes nothing.
             ("@'\n x '@ > a.md\n'@ > out.md", ["out.md"]),
             # ``<#`` or ``@'`` inside a quoted string or a line comment opens
@@ -294,7 +293,7 @@ class TestShellWriteTargets:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         root = _project(tmp_path)
-        target = (tmp_path / "home" / ".plans" / "d.md").as_posix()
+        target = (tmp_path / "home" / ".apothem" / "plans" / "d.md").as_posix()
         payload = {
             "tool_name": "PowerShell",
             "cwd": str(root),
@@ -312,7 +311,7 @@ class TestShellWriteTargets:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         root = _project(tmp_path)
-        command = "grep -n \"'<project>/.plans/'\\|plans belong under\" a.md"
+        command = "grep -n \"'<project>/.apothem/plans/'\\|plans belong under\" a.md"
         payload = {"cwd": str(root), "tool_input": {"command": command}}
         text = _run(
             monkeypatch,
@@ -344,7 +343,7 @@ class TestShellWriteTargets:
         capsys: pytest.CaptureFixture[str],
     ) -> None:
         root = _project(tmp_path)
-        target = tmp_path / "home" / ".plans" / "p.md"
+        target = tmp_path / "home" / ".apothem" / "plans" / "p.md"
         payload = {
             "tool_name": "Bash",
             "cwd": str(root),
@@ -834,7 +833,7 @@ class TestUnusualPayloads:
         escaping = {
             "tool_name": "Bash",
             "cwd": str(root / "sub"),
-            "tool_input": {"command": "echo x > ../../home/.plans/p.md"},
+            "tool_input": {"command": "echo x > ../../home/.apothem/plans/p.md"},
         }
         assert "redirect-required" in _run(
             monkeypatch, capsys, escaping, "pretooluse-bash-plan-guard"
@@ -900,9 +899,13 @@ class TestUnusualPayloads:
 
     def test_unc_paths_are_never_resolved(self) -> None:
         assert (
-            ehc._resolve_target("\\\\server\\share\\.plans\\p.md", Path.cwd()) is None
+            ehc._resolve_target("\\\\server\\share\\.apothem\\plans\\p.md", Path.cwd())
+            is None
         )
-        assert ehc._resolve_target("//server/share/.plans/p.md", Path.cwd()) is None
+        assert (
+            ehc._resolve_target("//server/share/.apothem/plans/p.md", Path.cwd())
+            is None
+        )
 
     def test_os_temp_dir_is_exempt_without_temp_variables(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

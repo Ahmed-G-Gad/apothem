@@ -29,8 +29,7 @@ Quand un plan arrête une décision durable, la décision est promue en ADR (§4
 ## 2. Emplacement, visibilité et nommage
 
 - **Chemin.** `<project-root>/.apothem/plans/` est le seul emplacement : ni un dossier de configuration de
-  harnais (comme `~/.claude/plans/` ou `~/.codex/.plans/`), ni un dossier de notes, ni le bureau, ni un dossier temporaire.
-  Un ancien `<project-root>/.plans/` se déplace avec `apothem migrate-workspace` (§5).
+  harnais (comme `~/.claude/plans/` ou `~/.apothem/plans/`), ni un dossier de notes, ni le bureau, ni un dossier temporaire.
 - **Le mode plan propre à un outil.** Le brouillon que le mode plan d'un outil écrit pour lui-même (Claude Code
   dans `~/.claude/plans`, Gemini CLI dans son dossier temporaire, Grok Build dans votre dossier personnel) reste
   là où l'outil le met, et Apothem ne change aucun paramètre pour lui. Ce n'est pas un plan au sens de cette page
@@ -42,8 +41,7 @@ Quand un plan arrête une décision durable, la décision est promue en ADR (§4
 - **Un dossier par plan,** `<YYYY-MM-DD>-<kebab-case-slug>/` : la date UTC de son début et un
   nom court. Il contient de petits fichiers, un sujet chacun, reliés entre eux par des chemins relatifs,
   jamais un seul gros fichier. Un grand espace de travail peut les regrouper sous la forme
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`. Les plans portant l'ancien nom de fichier unique
-  (`YYYY-MM-DD--<slug>.md`) continuent de fonctionner.
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/`.
 - **Plan rapide.** Un court fichier d'entrée marqué `kind: quick` (§3) : `plan.md` avec
   `/plan-spec --quick <slug>`, `brief.md` avec `/research-spec --quick <slug>`, ou `review.md`
   avec `/research-review --paper` (dossier `<YYYY-MM-DD>-review-<paper-slug>/`). Pour transformer sur place
@@ -107,7 +105,7 @@ documentation, et les dossiers `paper/`, `data/` et `analysis/figures/` d'une su
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -141,7 +139,7 @@ dossier de la phase qui l'utilise. `workspace-tree-grep` signale tout le reste a
 | `open-items.md` | Toute session, à sa clôture | Les points laissés ouverts, avec leurs responsables |
 | `handoffs/<slug>.md` | Une session qui démarre une session enfant | Ce dont l'enfant a besoin pour commencer |
 | `routing/signals.jsonl` | Le hook d'appel d'outil | Un [signal d'exécution](/docs/reference/hooks#execution-signals) par appel d'outil |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | Des copies d'un travail antérieur, avec un `REPORT.md` |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | Des copies du travail inachevé, avec un `REPORT.md` |
 | `docs/coverage.md` | `/plan-doc` | Quelle page documente chaque surface publique, les faits vérifiés et les lacunes éventuelles |
 
 **Ce qui est commité.** Une étape commite ce qu'elle livre dans le projet : le code et les tests, la
@@ -215,11 +213,11 @@ identifiant secret.
 La promotion est la seule façon dont le contenu d'un plan devient une trace durable. Un plan commité reste
 une note de travail, et il n'est jamais copié en entier dans les sources ni dans la documentation du projet.
 
-## 5. Importer d'anciens plans
+## 5. Faire entrer des plans
 
-**Depuis `.plans/` ou des dossiers propres à un harnais dans le projet :** exécutez
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace), d'abord avec `--dry-run` pour
-voir ce qui serait déplacé. La commande sauvegarde ce qu'elle prend et n'écrase jamais un enregistrement en conflit.
+**Depuis le dossier du projet :** [`apothem adopt`](/docs/cli-reference/adopt) copie les fichiers isolés de plan,
+de spécification et de notes dans `.apothem/adopted/<YYYY-MM-DD>/`. Exécutez-le d'abord avec `--dry-run` pour
+voir ce qu'il copierait ; il n'écrase jamais un fichier.
 
 **Depuis le dossier de plans propre à un harnais** (comme `~/.claude/plans/`) : aucune commande ne le fait. À la main :
 

@@ -1,37 +1,24 @@
 ---
-title: "migrate-workspace"
-description: "Referência da CLI para o comando apothem migrate-workspace."
+title: "adopt"
+description: "Referência da CLI para o comando apothem adopt."
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-Move um layout antigo do Apothem para a pasta compartilhada `.apothem/` ou, com
-`--adopt`, traz para ela o trabalho que você começou antes do Apothem.
+Copia o trabalho inacabado para a pasta `.apothem/` do projeto, para que a próxima sessão o
+encontre em um só lugar.
 
 ## Sintaxe
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 Ele trabalha na pasta de `--project` ou na pasta atual.
 
-## O que ele migra
-
-- **Repositórios por harness**, `.apothem/<harness>/{memory,contexts,learning}`: mesclados em
-  `.apothem/memory/`, `contexts/` e `learning/`. Um registro com o mesmo id e um
-  corpo diferente é pulado, nunca sobrescrito. Sinais de aprendizado repetidos são mantidos uma única vez.
-- **`.plans/`**: movida para `.apothem/plans/` quando essa pasta não existe ou está vazia.
-  Caso contrário, ela permanece, e uma nota indica a pasta a mesclar à mão.
-
-De tudo o que ele pega, primeiro é feito backup. Executá-lo de novo não muda nada.
-
-## Como adotar trabalho inacabado
-
-`--adopt` executa a migração acima quando há um layout antigo e depois copia:
+## O que ele copia
 
 - **Arquivos de trabalho soltos** diretamente na pasta do projeto, pelo nome: `plan.md`, `plans.md`,
   `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
@@ -80,10 +67,9 @@ em `failed`, e o restante continua.
 |---|---|
 | `--project PATH` | Pasta em que trabalhar (padrão: a atual). |
 | `--dry-run` | Informa o que aconteceria; não grava nada. |
-| `--adopt` | Também copia o trabalho inacabado para `.apothem/adopted/<YYYY-MM-DD>/`. |
-| `--move` | Com `--adopt`: remove cada arquivo de projeto adotado depois que a cópia dele é conferida. |
-| `--yes` | Com `--adopt --move`: remove sem perguntar. |
-| `--pattern GLOB` | Com `--adopt`: um padrão de nome de arquivo a usar no lugar da lista padrão; pode ser repetido. |
+| `--move` | Remove cada arquivo de projeto adotado depois que a cópia dele é conferida. |
+| `--yes` | Com `--move`: remove sem perguntar. |
+| `--pattern GLOB` | Um padrão de nome de arquivo a usar no lugar da lista padrão; pode ser repetido. |
 | `--quiet`, `-q` | Imprime apenas erros. |
 | `--verbose`, `-v` | Aceita por consistência; não imprime nada a mais. |
 | `--format plain\|json` | Formato de saída (padrão: `plain`). |
@@ -96,48 +82,49 @@ em `failed`, e o restante continua.
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- Sem um layout antigo, `migrated` é `false` e nada é gravado.
-- `--dry-run` dá `base`, `"dry_run": true` e `legacy_layout_detected` no lugar das
-  contagens.
-- `--adopt` dá `migration` (o resultado acima, ou `null`) e `adoption`: `base`, a
-  `folder` datada, as listas `adopted`, `skipped` e `conflicts` (cada entrada tem `kind`,
-  `origin`, `source` e `target`), as origens `moved`, a lista `failed` (`path` e
-  `reason`), as `notes` e o caminho `report`, ou `null` quando nenhum foi gravado. `status`
-  é `partial` quando um arquivo falhou.
-- `--adopt --dry-run` acrescenta `notes`, uma lista `adoptable` com as mesmas chaves de entrada e, com
-  `--move`, os caminhos `would_remove`.
+- Cada entrada em `adopted`, `skipped` e `conflicts` tem `kind`, `origin`, `source` e
+  `target`. `moved` lista as origens removidas; cada entrada em `failed` tem `path` e `reason`.
+- `report` é `null` quando nenhum relatório foi gravado. `status` é `partial` quando um arquivo falhou.
+- `--dry-run` dá `base`, `"dry_run": true`, `notes` e uma lista `adoptable` com as mesmas chaves
+  de entrada e, com `--move`, os caminhos `would_remove`.
 
 ## Exemplos
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## Códigos de saída
 
 | Código | Significado |
 |---|---|
-| 0 | Concluído, ou nada a migrar. |
-| 1 | Erro esperado: uma pasta de projeto inválida, uma migração que falhou ou uma adoção que foi recusada. |
-| 2 | Com `--adopt`: alguns arquivos não puderam ser copiados ou removidos; o restante foi adotado. |
-| 64 | Erro de uso: opção ou comando desconhecido, valor de opção ausente ou inválido, `--move` ou `--pattern` sem `--adopt`, ou `--yes` sem `--move`. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
+| 0 | Concluído, ou nada a adotar. |
+| 1 | Erro esperado: uma pasta de projeto inválida, ou uma adoção que falhou ou foi recusada. |
+| 2 | Alguns arquivos não puderam ser copiados ou removidos; o restante foi adotado. |
+| 64 | Erro de uso: opção ou comando desconhecido, valor de opção ausente ou inválido, ou `--yes` sem `--move`. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
 
 ## Veja também
 

@@ -41,7 +41,7 @@ sourceHash: "ae264fcf47b42296"
   traces/<run_id>.jsonl        one trace record per step of a run
   handoffs/<slug>.md           one handoff note per child session
   routing/signals.jsonl        one execution signal per tool call
-  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/        work brought in with apothem adopt
   memory/ contexts/ learning/  shared data stores
   support/ providers/ backups/ ui-design/
                                installed support files, provider configs,
@@ -83,7 +83,7 @@ Markdown-файлы в `memory/` можно коммитить; остально
 
 ### Папки памяти
 
-[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+[`apothem adopt`](/docs/cli-reference/adopt)
 копирует воспоминания, которые харнесс хранит для проекта:
 
 | Харнесс | Какая папка читается | Что её переносит |

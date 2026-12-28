@@ -29,8 +29,8 @@ sourceHash: "218bb8671a5c6a09"
 ## 2. स्थान, दृश्यता और नामकरण
 
 - **पाथ।** `<project-root>/.apothem/plans/` ही एकमात्र जगह है: हार्नेस का कोई कॉन्फ़िगरेशन
-  फ़ोल्डर नहीं (जैसे `~/.claude/plans/` या `~/.codex/.plans/`), कोई नोट्स, डेस्कटॉप या अस्थायी
-  फ़ोल्डर नहीं। पुराना `<project-root>/.plans/` `apothem migrate-workspace` से खिसकाया जाता है (§5)।
+  फ़ोल्डर नहीं (जैसे `~/.claude/plans/` या `~/.apothem/plans/`), कोई नोट्स, डेस्कटॉप या अस्थायी
+  फ़ोल्डर नहीं।
 - **टूल का अपना प्लान मोड।** टूल का प्लान मोड अपने लिए जो मसौदा लिखता है (Claude Code
   `~/.claude/plans` में, Gemini CLI अपने अस्थायी फ़ोल्डर में, Grok Build आपके होम फ़ोल्डर में), वह वहीं
   रहता है जहाँ टूल उसे रखता है, और Apothem उसके लिए कोई सेटिंग नहीं बदलता। जब तक आप उसे न रखें, वह
@@ -42,8 +42,7 @@ sourceHash: "218bb8671a5c6a09"
 - **हर प्लान का एक फ़ोल्डर,** `<YYYY-MM-DD>-<kebab-case-slug>/`: जिस UTC तारीख़ को वह शुरू हुआ और एक
   छोटा नाम। इसमें छोटी फ़ाइलें होती हैं, हर एक में एक विषय, जो सापेक्ष पाथ से एक-दूसरे से जुड़ती हैं,
   कभी एक भारी-भरकम फ़ाइल नहीं। बड़ा वर्कस्पेस इन्हें
-  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` के रूप में समूहित कर सकता है। पुराने एक-फ़ाइल नाम
-  (`YYYY-MM-DD--<slug>.md`) वाले प्लान काम करते रहते हैं।
+  `.apothem/plans/<area>/<YYYY-MM-DD>-<slug>/` के रूप में समूहित कर सकता है।
 - **झटपट प्लान।** `kind: quick` चिह्नित एक छोटी एंट्री फ़ाइल (§3): `/plan-spec --quick <slug>` से
   `plan.md`, `/research-spec --quick <slug>` से `brief.md`, या `/research-review --paper` से `review.md`
   (फ़ोल्डर `<YYYY-MM-DD>-review-<paper-slug>/`)। किसी `plan.md` को वहीं सूट में बदलने के लिए
@@ -106,7 +105,7 @@ sourceHash: "218bb8671a5c6a09"
   goals/<slug>/
     spec.md                       the requirements a /goal run works through
     state.md                      checklist, status, evidence, next action
-  adopted/<YYYY-MM-DD>/           work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/           work brought in with apothem adopt
   handoffs/<slug>.md              one handoff note per child session
   signals.md                      dated signals that may start new work
   open-items.md                   open items carried between runs
@@ -140,7 +139,7 @@ sourceHash: "218bb8671a5c6a09"
 | `open-items.md` | कोई भी सत्र अपने समापन पर | खुले छोड़े गए काम, उनके ज़िम्मेदारों के साथ |
 | `handoffs/<slug>.md` | वह सत्र जो चाइल्ड सत्र शुरू करता है | चाइल्ड को शुरू करने के लिए जो चाहिए |
 | `routing/signals.jsonl` | टूल-कॉल हुक | हर टूल कॉल का एक [निष्पादन संकेत](/docs/reference/hooks#execution-signals) |
-| `adopted/<YYYY-MM-DD>/` | [`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace) | पहले के काम की प्रतियाँ, `REPORT.md` के साथ |
+| `adopted/<YYYY-MM-DD>/` | [`apothem adopt`](/docs/cli-reference/adopt) | अधूरे काम की प्रतियाँ, `REPORT.md` के साथ |
 | `docs/coverage.md` | `/plan-doc` | कौन-सा पेज हर सार्वजनिक सतह को दस्तावेज़ करता है, जाँचे गए तथ्य, और कोई कमी |
 
 **क्या कमिट होता है।** चरण प्रोजेक्ट में वही कमिट करता है जो वह देता है: कोड और टेस्ट, दस्तावेज़, एक ADR,
@@ -212,11 +211,11 @@ kind: quick | suite  # quick plans only; see below
 प्रमोशन ही एकमात्र तरीका है जिससे प्लान की सामग्री टिकाऊ रिकॉर्ड बनती है। कमिट किया हुआ प्लान भी
 काम का नोट ही है, और उसे कभी पूरा का पूरा प्रोजेक्ट के अपने स्रोत या दस्तावेज़ों में कॉपी नहीं किया जाता।
 
-## 5. पुराने प्लान अंदर लाना
+## 5. प्लान अंदर लाना
 
-**`.plans/` से या प्रोजेक्ट के हार्नेस-वार भंडारों से:**
-[`apothem migrate-workspace`](/docs/cli-reference/migrate-workspace) चलाएँ, पहले `--dry-run` के साथ, ताकि
-दिखे कि क्या खिसकेगा। यह जो लेता है उसका बैकअप लेता है और टकराने वाले रिकॉर्ड पर कभी नहीं लिखता।
+**प्रोजेक्ट फ़ोल्डर से:** [`apothem adopt`](/docs/cli-reference/adopt) खुली पड़ी प्लान, स्पेक और नोट्स फ़ाइलें
+`.apothem/adopted/<YYYY-MM-DD>/` में कॉपी करता है। पहले इसे `--dry-run` के साथ चलाएँ, ताकि दिखे कि यह क्या
+कॉपी करेगा; यह किसी फ़ाइल पर कभी नहीं लिखता।
 
 **किसी हार्नेस के अपने प्लान फ़ोल्डर से** (जैसे `~/.claude/plans/`): कोई कमांड यह नहीं करता। हाथ से:
 

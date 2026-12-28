@@ -1,35 +1,23 @@
 ---
-title: "migrate-workspace"
-description: "apothem migrate-workspace 命令的 CLI 参考。"
+title: "adopt"
+description: "apothem adopt 命令的 CLI 参考。"
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-把旧版 Apothem 布局移到共享的 `.apothem/` 文件夹中，或者用 `--adopt`
-把你在使用 Apothem 之前开始的工作纳入其中。
+把未完成的工作复制到项目的 `.apothem/` 文件夹中，让下一个会话在同一处找到它。
 
 ## 语法概要
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 它在 `--project` 文件夹或当前文件夹中工作。
 
-## 迁移什么
-
-- **按工具划分的存储** `.apothem/<harness>/{memory,contexts,learning}`：合并到
-  `.apothem/memory/`、`contexts/` 和 `learning/`。id 相同而正文不同的记录会跳过，绝不覆盖。重复的学习信号只保留一份。
-- **`.plans/`**：当 `.apothem/plans/` 不存在或为空时移到该文件夹。否则它留在原处，并有一条说明指出需要手动合并的文件夹。
-
-它处理的所有内容都会先备份。再次运行不会改变任何东西。
-
-## 纳入未完成的工作
-
-存在旧布局时，`--adopt` 先执行上述迁移，然后复制：
+## 复制什么
 
 - 直接位于项目文件夹中的**零散工作文件**，按名称匹配：`plan.md`、`plans.md`、`master-plan.md`、`spec.md`、`specs.md`、`requirements.md`、`roadmap.md`、`tasks.md`、`notes.md`、`todo.md`、`progress.md`、`handoff.md`、`open-items.md`，以 `-plan.md`、`-spec.md` 或 `-notes.md` 结尾的名称（或用 `_` 代替 `-`），以及以 `.plan.md`
   结尾的名称。不区分大小写。`--pattern` 会替换这个列表。被 git 跟踪的文件绝不纳入；当
@@ -65,10 +53,9 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 |---|---|
 | `--project PATH` | 工作所在的文件夹（默认：当前文件夹）。 |
 | `--dry-run` | 报告将会发生什么；不写入任何内容。 |
-| `--adopt` | 同时把未完成的工作复制到 `.apothem/adopted/<YYYY-MM-DD>/`。 |
-| `--move` | 与 `--adopt` 合用：每个已纳入的项目文件在其副本经检查后移除。 |
-| `--yes` | 与 `--adopt --move` 合用：不询问直接移除。 |
-| `--pattern GLOB` | 与 `--adopt` 合用：用来代替默认列表的文件名模式；可重复指定。 |
+| `--move` | 每个已纳入的项目文件在其副本经检查后移除。 |
+| `--yes` | 与 `--move` 合用：不询问直接移除。 |
+| `--pattern GLOB` | 用来代替默认列表的文件名模式；可重复指定。 |
 | `--quiet`, `-q` | 只打印错误。 |
 | `--verbose`, `-v` | 为保持一致而接受；不多打印任何内容。 |
 | `--format plain\|json` | 输出格式（默认：`plain`）。 |
@@ -81,46 +68,49 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- 没有旧布局时，`migrated` 为 `false`，不写入任何内容。
-- `--dry-run` 给出 `base`、`"dry_run": true` 和 `legacy_layout_detected`，而不是计数。
-- `--adopt` 给出 `migration`（上述结果，或 `null`）和 `adoption`：`base`、带日期的
-  `folder`、`adopted`、`skipped` 和 `conflicts` 列表（每个条目有 `kind`、`origin`、`source` 和 `target`）、`moved` 的来源、`failed` 列表（`path` 和
-  `reason`）、`notes`，以及 `report` 路径，未写报告时为 `null`。有文件失败时 `status`
-  为 `partial`。
-- `--adopt --dry-run` 增加 `notes`、一个条目键相同的 `adoptable` 列表，以及在使用 `--move`
+- `adopted`、`skipped` 和 `conflicts` 中的每个条目都有 `kind`、`origin`、`source` 和 `target`。`moved`
+  列出已移除的来源；`failed` 中的每个条目有 `path` 和 `reason`。
+- 未写报告时，`report` 为 `null`。有文件失败时，`status` 为 `partial`。
+- `--dry-run` 给出 `base`、`"dry_run": true`、`notes` 和一个条目键相同的 `adoptable` 列表，以及在使用 `--move`
   时的 `would_remove` 路径。
 
 ## 示例
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## 退出码
 
 | 代码 | 含义 |
 |---|---|
-| 0 | 已完成，或没有需要迁移的内容。 |
-| 1 | 预期内错误：项目文件夹无效、迁移失败，或纳入被拒绝。 |
-| 2 | 使用 `--adopt` 时：有些文件无法复制或移除；其余已纳入。 |
-| 64 | 用法错误：未知的选项或命令、选项值缺失或无效、没有 `--adopt` 却用了 `--move` 或 `--pattern`，或没有 `--move` 却用了 `--yes`。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
+| 0 | 已完成，或没有需要纳入的内容。 |
+| 1 | 预期内错误：项目文件夹无效，或纳入失败或被拒绝。 |
+| 2 | 有些文件无法复制或移除；其余已纳入。 |
+| 64 | 用法错误：未知的选项或命令、选项值缺失或无效，或没有 `--move` 却用了 `--yes`。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 
 ## 另请参阅
 

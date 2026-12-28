@@ -5422,7 +5422,7 @@ _EXCLUDED_SEGMENTS: Final[frozenset[str]] = frozenset(
         "_vendor",
         "dist",
         ".audit",
-        ".plans",
+        ".apothem",
         ".hypothesis",
         ".mypy_cache",
         ".pytest_cache",
@@ -7967,7 +7967,7 @@ IDENTIFIER_CONTEXT_PATTERNS: Final[tuple[re.Pattern[str], ...]] = tuple(
         # Env-var prefix (upper-snake identifier form)
         r"\bAPOTHEM_\w+",
         # Suite folder path
-        r"/.plans/[\w-]*apothem",
+        r"/\.apothem/plans/[\w-]*apothem",
         # Repo path under owner
         r"\bahmed-g-gad/[\w-]*apothem",
         # PEP-621 distribution name field
@@ -8044,7 +8044,7 @@ PROSE_SCOPE_PREFIXES: Final[tuple[str, ...]] = (
 # before one of these the lowercase form is an identifier.
 _IDENTIFIER_NEXT: Final[str] = (
     r"(?:quickstart|install|update|uninstall|verify|status|diff|rollback|backups"
-    r"|migrate-workspace|harnesses|profile|doctor|completion|learning|routing"
+    r"|adopt|harnesses|profile|doctor|completion|learning|routing"
     r"|commands?|shims?|launchers?|executables?|scripts?|packages?|modules?"
     r"|distributions?|wheels?|namespace|manifest)\b"
 )
@@ -11447,7 +11447,7 @@ exclusion is locale-aware, covering both the English-root blog at
 ``site/content/docs/<locale>/blog/`` (all record historical releases by
 literal version, like dated release-announcement posts) — ``pyproject.toml``
 (the canonical source-of-truth this rule defers to), generated reference
-inventory blocks, the ``_spec/`` and ``.plans/`` trees (specification +
+inventory blocks, the ``_spec/`` and ``.apothem/`` trees (specification +
 planning ephemera carry release identifiers in literal form), the
 ``tests/`` tree (fixtures must use literal versions to assert behavior),
 and ``*.py`` files outside docs (source modules consume ``__version__``
@@ -11506,7 +11506,7 @@ _SEMVER_RE: Final[re.Pattern[str]] = re.compile(r"\bv?\d+\.\d+\.\d+\b")
 _EXCLUDED_PATH_SEGMENTS: Final[frozenset[str]] = frozenset(
     {
         "_spec",
-        ".plans",
+        ".apothem",
         "tests",
         "node_modules",
         ".venv",
@@ -14287,8 +14287,7 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     """Return True iff path is under the canonical project-local plans subtree.
 
     The sole canonical project-local plans location is ``.apothem/plans/`` (the
-    shared Apothem working directory's plans child). A ``.plans/`` tree is not
-    one: ``apothem migrate-workspace`` moves it there.
+    shared Apothem working directory's plans child).
 
     Plan-suite artifacts are working state under ``.apothem/plans/**``
     and exempt from the
@@ -14962,7 +14961,7 @@ def _is_corpus_fixture_path(path: Path) -> bool:
     intentionally non-conformant (a planted violation a matcher's own unit test
     asserts on). Scanning them in corpus mode would surface those planted
     violations as corpus findings. They are exempt by the same principle the
-    ``.plans/`` short-circuit applies: fixture data is not shipped codebase
+    ``.apothem/plans/`` short-circuit applies: fixture data is not shipped codebase
     content held to the quality bar.
     """
     parts = path.parts
@@ -15057,7 +15056,7 @@ def _run_all_perwrite(root: Path) -> tuple[bool, str]:
 
     The corpus counterpart to the harness's per-write hook dispatch: each
     tracked file is routed through every ``GREP_MODULES`` matcher with per-
-    suffix applicability (``_matcher_applies_to``) and the same ``.plans/`` /
+    suffix applicability (``_matcher_applies_to``) and the same plans /
     fixture exemptions the per-write path honors. Findings aggregate per
     matcher and split into a blocking tally and an advisory tally per the
     ``_BLOCKING_PER_WRITE_GREPS`` / ``_ADVISORY_PER_WRITE_GREPS`` partition.
@@ -19532,13 +19531,12 @@ Why this validator exists. Plans live at the sole canonical
 second tree. That tree can be committed, so a later session on any machine can
 resume from it, while private and machine-local state beside it must not be.
 The canonical ``.gitignore`` block keeps the two apart; this check catches what
-gets past it: a missing block, ``git add --force``, a nested or legacy plans
-tree, or a credential written into a file that is committed.
+gets past it: a missing block, ``git add --force``, a nested plans tree, or a
+credential written into a file that is committed.
 
 Git-index check. The validator runs ``git ls-files`` from the root and reports:
 
-* a tracked path in a legacy ``.plans/`` tree, or in an ``.apothem/plans/`` tree
-  that is not the root's own;
+* a tracked path in an ``.apothem/plans/`` tree that is not the root's own;
 * a tracked path under the root's ``.apothem/`` that the canonical block does
   not let back in (:data:`_COMMITTABLE_FOLDERS`, :data:`_COMMITTABLE_FILES` and
   the Markdown files directly in ``memory/`` are let in), or that it keeps out
@@ -19556,14 +19554,12 @@ was staged.
 
 Filesystem stray-suite sweep (additive). The git-index check above is
 blind to a plans directory that exists on disk but is untracked — a
-stray suite materialized at a non-canonical location (a nested sub-tree,
-a sibling tree, or a legacy ``<root>/.plans`` that has not yet been
-upgraded) escapes ``git ls-files`` entirely because it is ignored or
-simply not yet added. The suite-locality invariant fixes exactly one
+stray suite materialized at a non-canonical location, such as a nested
+``sub/.apothem/plans``, escapes ``git ls-files`` entirely because it is
+ignored or simply not yet added. The suite-locality invariant fixes exactly one
 canonical plans tree per project: ``<root>/.apothem/plans/``. Any other
-on-disk plans directory under the root — including a legacy
-``<root>/.plans`` a user upgrades via ``apothem migrate-workspace``
-— is a stray suite and a Plans-Locality violation. The sweep walks the
+on-disk ``.apothem/plans`` directory under the root is a stray suite and a
+Plans-Locality violation. The sweep walks the
 filesystem (skipping the vendored / generated / VCS trees that carry
 upstream conventions or machine state, and any nested git checkout) and
 flags every plans directory that is not the canonical
@@ -19623,16 +19619,14 @@ EXIT_FAIL: Final[int] = 2
 
 # Pattern for any path containing a plans-suite directory segment. The sole
 # canonical project-local plans location is `.apothem/plans/` (the shared
-# Apothem working directory's plans child); `apothem migrate-workspace` moves a
-# `.plans/` tree there. A tracked path under either is flagged, except
-# under the root's own `.apothem/plans/`, which can be committed.
+# Apothem working directory's plans child). A tracked path under a plans tree
+# is flagged, except under the root's own, which can be committed.
 #
-# Matches `.plans/foo`, `subdir/.plans/bar`, `.apothem/plans/foo`,
-# `subdir/.apothem/plans/bar`, but does NOT match `plans-discipline.md` (no
-# trailing slash), `my.plans/x.md` (no leading boundary), or a non-`plans`
-# child of `.apothem/` such as `.apothem/memory/` (user data, not a plan).
+# Matches `.apothem/plans/foo` and `subdir/.apothem/plans/bar`, but does NOT
+# match `my.apothem/plans/x.md` (no leading boundary) or a non-`plans` child of
+# `.apothem/` such as `.apothem/memory/` (user data, not a plan).
 _PLANS_PATH_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:^|/)(?:\.plans|\.apothem/plans)/", re.IGNORECASE
+    r"(?:^|/)\.apothem/plans/", re.IGNORECASE
 )
 
 # The root's own workspace, and what the canonical .gitignore block in
@@ -19660,8 +19654,8 @@ _GITLINK_MODE: Final[str] = "160000"
 
 # Directory names the filesystem stray-suite sweep does NOT descend into.
 # Vendored / generated / VCS / cache trees carry upstream or machine state, not
-# Apothem's own content; a `.plans/` directory inside any of them is not a
-# stray Apothem plan suite. Pruning them also keeps the walk fast.
+# Apothem's own content; a plans directory inside any of them is not a stray
+# Apothem plan suite. Pruning them also keeps the walk fast.
 _SWEEP_SKIP_DIRS: Final[frozenset[str]] = frozenset(
     {
         ".git",
@@ -19829,11 +19823,9 @@ def _sweep_stray_plans_dirs(
 
     A stray suite is any on-disk plans directory that is not the sole canonical
     project-local location ``<root>/.apothem/plans`` (the shared Apothem working
-    directory's plans child). Any ``.plans`` directory (including a legacy
-    ``<root>/.plans`` — users upgrade it via ``apothem migrate-workspace``),
-    or any ``.apothem/plans`` directory under a non-root ``.apothem`` (e.g. a
-    nested ``sub/.apothem/plans`` analogous to a global ``~/.apothem/plans``),
-    is a stray and a Plans-Locality violation.
+    directory's plans child). An ``.apothem/plans`` directory under a non-root
+    ``.apothem`` (e.g. a nested ``sub/.apothem/plans``, analogous to a global
+    ``~/.apothem/plans``) is a stray and a Plans-Locality violation.
 
     The walk prunes the vendored / generated / VCS / cache trees in
     ``_SWEEP_SKIP_DIRS`` so a plans directory inside one of those (upstream or
@@ -19852,8 +19844,8 @@ def _sweep_stray_plans_dirs(
     unreadable (the git-index check still carries the verdict).
 
     Links. The sweep never enters a link or a Windows junction, so it never
-    lists a tree outside the project. A link named ``.plans`` or ``.apothem``,
-    and a ``plans`` link inside an ``.apothem`` folder, the canonical one
+    lists a tree outside the project. A link named ``.apothem``, and a ``plans``
+    link inside an ``.apothem`` folder, the canonical one
     included, is reported by name: its plans tree lives wherever the link
     leads, not in the real folder the invariant names. The canonical location
     is compared by name, never resolved, so no link is followed to decide it.
@@ -19886,9 +19878,7 @@ def _sweep_stray_plans_dirs(
                     "an untracked stray plans directory exists on disk outside "
                     "the sole canonical project-local <root>/.apothem/plans tree; "
                     "there is exactly one plans tree per project per the "
-                    "suite-locality invariant — relocate the stray suite, or run "
-                    "`apothem migrate-workspace` to upgrade a legacy <root>/.plans "
-                    "tree"
+                    "suite-locality invariant — relocate the stray suite"
                 ),
             )
         )
@@ -19915,7 +19905,7 @@ def _sweep_stray_plans_dirs(
                 continue
             rel = entry.relative_to(resolved_root).as_posix()
             if kind == LINK_ENTRY:
-                if name in (".plans", ".apothem"):
+                if name == ".apothem":
                     _record_stray(entry, rel, link=True)
                 else:
                     # Not searched, so a plans tree behind it would go
@@ -19928,11 +19918,6 @@ def _sweep_stray_plans_dirs(
                 note_skipped(entry)
                 continue
             if kind != DIR_ENTRY:
-                continue
-            if name == ".plans":
-                _record_stray(entry, rel)
-                # Do not descend into a .plans/ tree (it is suite content, not a
-                # place a nested .plans/ should appear).
                 continue
             if name == ".apothem":
                 # An ``.apothem`` directory holds user data
@@ -19955,9 +19940,8 @@ def _sweep_stray_plans_dirs(
 def _tracked_plans_dirs(tracked: list[str]) -> frozenset[str]:
     """Return the set of plans-segment directory paths the git index covers.
 
-    For each tracked path matching ``(.../)?(.plans|.apothem/plans)/...``,
-    extract the directory portion up to and including the plans segment (e.g.
-    ``subdir/.plans/x.md`` -> ``subdir/.plans``; ``.plans/a.md`` -> ``.plans``;
+    For each tracked path matching ``(.../)?.apothem/plans/...``, extract the
+    directory portion up to and including the plans segment (e.g.
     ``sub/.apothem/plans/x.md`` -> ``sub/.apothem/plans``;
     ``.apothem/plans/a.md`` -> ``.apothem/plans``). The sweep uses this set to
     skip already-tracked plans directories so they are not double-counted across
@@ -19969,9 +19953,9 @@ def _tracked_plans_dirs(tracked: list[str]) -> frozenset[str]:
         if not match:
             continue
         # The match spans the leading-boundary slash (when present) plus the
-        # plans segment and its trailing slash, e.g. "/.apothem/plans/" or
-        # "/.plans/". Trim the trailing slash to leave the directory path up to
-        # and including the plans segment.
+        # plans segment and its trailing slash, e.g. "/.apothem/plans/". Trim the
+        # trailing slash to leave the directory path up to and including the
+        # plans segment.
         end = match.end() - 1  # drop the trailing '/'
         dir_path = path[:end]
         # Strip a leading separator the boundary group may have consumed when the
@@ -21085,7 +21069,7 @@ RATIFIED_OUTPUT_PREFIXES: Final[tuple[str, ...]] = (
     "schemas/",
     "templates/",
     "memory/",
-    ".plans/",
+    ".apothem/plans/",
     "output-styles/",
     "statuslines/",
 )
@@ -21641,7 +21625,7 @@ OUT of scope (skipped wholesale): technical documentation routes
 (``blog/``, ``comparison/``, ``reference/``, the agent-architecture
 concept page, and the instruction-surface convention references),
 generated reference inventory blocks, ``rules/**``,
-``commands/**``, ``agents/**``, ``skills/**``, ``.plans/**``, ``tests/**``,
+``commands/**``, ``agents/**``, ``skills/**``, ``.apothem/**``, ``tests/**``,
 ``scripts/**``, every ``*.py`` / ``*.sh`` / ``*.ps1`` source file,
 ``CLAUDE.md``, ``.github/copilot-instructions.md``. The dev-facing surface
 is permissive by design — only the general user-facing prose is held
@@ -22282,7 +22266,7 @@ Why this validator exists. Plan-suite infrastructure files (``PROGRESS.md``,
 ``## Recommended Next Step`` footer naming the pipeline stage the user
 should run next (e.g. "Run ``/plan-design``"). The ``recommend-next-step``
 matcher only scopes ``commands/``, ``skills/``, and ``phases/`` artifacts, and
-the per-write gate short-circuits ``.plans/`` paths, so nothing mechanically
+the per-write gate short-circuits ``.apothem/plans/`` paths, so nothing mechanically
 verifies that an infra footer still matches the suite's *recorded* next stage.
 Stale footers consequently survive review cycles, directly contradicting the
 suite's own ``PROGRESS.md``.
@@ -22348,8 +22332,7 @@ EXIT_FAIL: Final[int] = 2
 STRICT_FLAG: Final[str] = "--strict"
 
 # The plan-suite root directory, relative to the inspected project root. The
-# sole canonical project-local plans location is the shared ``.apothem/plans``;
-# ``apothem migrate-workspace`` moves a ``.plans`` tree there.
+# sole canonical project-local plans location is the shared ``.apothem/plans``.
 APOTHEM_PLANS_RELPATH: Final[tuple[str, str]] = (".apothem", "plans")
 
 # The recorded-state source. A suite without it carries no machine-readable
@@ -22710,8 +22693,7 @@ def _inspect_suite(
 def check(root: Path) -> GrepResult:
     """Check the footers of every plan suite of the project.
 
-    Plan suites live in ``<root>/.apothem/plans`` only. A ``<root>/.plans`` tree
-    is a legacy one, which ``apothem migrate-workspace`` moves.
+    Plan suites live in ``<root>/.apothem/plans`` only.
 
     Args:
         root: The project root.
@@ -23393,8 +23375,7 @@ def _check_plans_tree(plans_root: Path, label: str, findings: list[Finding]) -> 
 def check(root: Path) -> GrepResult:
     """Check the structure of every plan suite of the project.
 
-    Plan suites live in ``<root>/.apothem/plans`` only. A ``<root>/.plans`` tree
-    is a legacy one, which ``apothem migrate-workspace`` moves.
+    Plan suites live in ``<root>/.apothem/plans`` only.
 
     Args:
         root: The project root.
@@ -23505,8 +23486,7 @@ FIXTURE_PATH: Final[str] = "tests/fixtures/plans-discipline.txt"
 # claim, the global ban, and the non-negotiability frame.
 #
 # The canonical-destination entry is the sole project-local plans location
-# ``<project-root>/.apothem/plans/``; ``apothem migrate-workspace`` moves a
-# ``<project-root>/.plans/`` tree there.
+# ``<project-root>/.apothem/plans/``.
 CANONICAL_TOKENS: Final[tuple[tuple[str, ...], ...]] = (
     ("<project-root>/.apothem/plans/",),
     ("~/.codex/",),
@@ -24929,7 +24909,7 @@ _TEXT_SUFFIXES: Final[frozenset[str]] = frozenset(
 # schemas data files (the denylist itself), the test tree, and the
 # plan-suite scratch are not authored product narrative.
 _EXEMPT_FRAGMENTS: Final[tuple[str, ...]] = (
-    ".plans/",
+    ".apothem/",
     "tests/",
     "src/apothem/conformity/",
     "src/apothem/schemas/",
@@ -30005,7 +29985,7 @@ _PLAN_STRUCTURE_PHRASES: Final[tuple[str, ...]] = (
 )
 #: A numeric prefix on a suite-root plan file (``pretooluse-bash.md`` Scan 2).
 _SUITE_ROOT_PREFIX_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:\.apothem/plans|\.plans)/[^/\s]+/0\d-[^/\s]+\.md"
+    r"\.apothem/plans/[^/\s]+/0\d-[^/\s]+\.md"
 )
 
 _PLAN_GUARD_MESSAGES: Final[frozenset[str]] = frozenset(
@@ -30342,7 +30322,7 @@ def _is_inside(target: Path, root: Path) -> bool:
 
 def _in_plans_tree(target: Path) -> bool:
     parts = target.parts
-    return ".plans" in parts or any(
+    return any(
         parts[i] == ".apothem" and parts[i + 1] == "plans"
         for i in range(len(parts) - 1)
     )
@@ -30399,10 +30379,9 @@ def classify_plan_target(
 ) -> str:
     """Say whether a write may go to its target, by where plans belong.
 
-    Every write inside the project is allowed, also one to a legacy ``.plans/``
-    tree, which the session start offers to migrate. Outside the project a plans
-    tree calls for a redirect. A Markdown file named like a plan, or text shaped
-    like one, gets a soft flag there, unless it lies in an exempt folder.
+    Every write inside the project is allowed. Outside the project a plans tree
+    calls for a redirect. A Markdown file named like a plan, or text shaped like
+    one, gets a soft flag there, unless it lies in an exempt folder.
 
     Args:
         raw_path: The target as the tool call spells it.
@@ -34230,8 +34209,7 @@ from pathlib import Path
 from typing import Final
 
 #: The Apothem-owned shared working-directory name. The sole canonical
-#: project-local plans home is ``<project-root>/.apothem/plans``;
-#: ``apothem migrate-workspace`` moves a ``<project-root>/.plans`` tree there.
+#: project-local plans home is ``<project-root>/.apothem/plans``.
 _APOTHEM_SUBTREE: Final[str] = ".apothem"
 _PLANS_CHILD: Final[str] = "plans"
 
@@ -34445,8 +34423,7 @@ def canonical_plans_dir(project_root: Path) -> Path:
 
     Apothem keeps its working state in a single shared
     ``<project-root>/.apothem`` directory; the sole canonical plans tree is
-    ``<project-root>/.apothem/plans``. ``apothem migrate-workspace`` moves a
-    ``<project-root>/.plans`` tree there.
+    ``<project-root>/.apothem/plans``.
 
     :func:`resolve_project_root` finds the root (git ascent, then a walk up
     from the working folder); this helper only names the canonical plans
@@ -34466,11 +34443,9 @@ def is_canonical_project_plans_dir(candidate: Path, project_root: Path) -> bool:
     """Return True iff *candidate* is the canonical project-local plans directory.
 
     The sole canonical project-local plans directory is
-    ``<project-root>/.apothem/plans``. Any other plans-shaped directory — a
-    ``<project-root>/.plans``, a stray ``.plans`` nested elsewhere, or an
-    ``.apothem/plans`` under a different root such as a harness-config root or
-    the user home — is NOT canonical and remains subject to the global-plans
-    deny.
+    ``<project-root>/.apothem/plans``. An ``.apothem/plans`` under a different
+    root, such as a harness-config root or the user home, is NOT canonical and
+    remains subject to the global-plans deny.
 
     The comparison is by resolved path so a relative *candidate* and an absolute
     *project_root* compare correctly.
@@ -35661,16 +35636,14 @@ This guard surfaces the Plans-Locality discipline at the shell-redirection
 surface so a shell-redirected write does not bypass the Write-route guard. It
 reports a redirection that would land a plan outside the sole canonical
 project-local plans tree `<project-root>/.apothem/plans/` and recommends a
-redirection; the user decides. For a project that holds a
-`<project-root>/.plans/` tree, the session-start bootstrap recommends
-`apothem migrate-workspace`, which moves it to `.apothem/plans/`. Mechanical enforcement of
-Plans-Locality runs in CI and pre-commit via the strict conformity corpus gate
+redirection; the user decides. Mechanical enforcement of Plans-Locality runs in
+CI and pre-commit via the strict conformity corpus gate
 (`no_global_plans_grep`), not at this tool call.
 
 **Scope.** Fires on every PreToolUse Bash event. Scans the Bash command
 string for **output-redirection patterns** that would write a file
-under a global plans directory (a `.plans/` or `.apothem/plans/` directory
-under a non-project root — such as `~/.claude/.plans/` or `~/.apothem/plans/`
+under a global plans directory (an `.apothem/plans/` directory under a
+non-project root — such as `~/.apothem/plans/` or `~/.claude/.apothem/plans/`
 for users on the Claude Code harness) or any other global-ecosystem path with
 plan-shaped content. Applies the same redirect-required / soft-flag / allow verdict matrix
 that the Write / Edit / NotebookEdit guard applies, projected onto the
@@ -35724,7 +35697,7 @@ majority of Bash commands fall into this class.
 **Heuristic robustness.**
 
 - Quoted paths are unwrapped (`> "path with spaces.md"` → `path with spaces.md`).
-- Variable expansions are best-effort (`> $HOME/.plans/x.md` resolves
+- Variable expansions are best-effort (`> $HOME/.apothem/plans/x.md` resolves
   `$HOME` from the hook's environment); a target whose variables stay
   unresolved is skipped rather than guessed. Null devices (`/dev/null`,
   `$null`, `NUL`) are never targets.
@@ -36085,12 +36058,10 @@ Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls.
 This guard surfaces the Plans-Locality discipline: planning artifacts live at
 the sole canonical project-local plans tree `<project-root>/.apothem/plans/` —
 never at the active harness's config root and never at any other global
-location. `apothem migrate-workspace` moves a `<project-root>/.plans/` tree
-there. The guard reports a write that
-would land a plan outside the canonical tree and recommends a redirection; the
-user decides. Mechanical enforcement of Plans-Locality runs in CI and
-pre-commit via the strict conformity corpus gate (`no_global_plans_grep`), not
-at this tool call.
+location. The guard reports a write that would land a plan outside the canonical
+tree and recommends a redirection; the user decides. Mechanical enforcement of
+Plans-Locality runs in CI and pre-commit via the strict conformity corpus gate
+(`no_global_plans_grep`), not at this tool call.
 
 **Scope.** Fires when a write-capable tool call (Write, Edit, NotebookEdit)
 targets a path under one of the protected plans-discipline regions, OR targets
@@ -36112,18 +36083,16 @@ contract).
 
 In the conditions below, the **canonical project-local plans tree** is the sole
 location `<project-root>/.apothem/plans/` (the shared Apothem working
-directory's plans child). For a project that holds a `<project-root>/.plans/`
-tree, the session-start bootstrap recommends moving it to `.apothem/plans/`. A **global plans
-location** is a `.plans/` OR `.apothem/plans/` directory under a root that is
-NOT the resolved project root (a harness-config root such as `~/.claude/`, the
-user home such as `~/.apothem/plans/`, or any other non-project location).
+directory's plans child). A **global plans location** is an `.apothem/plans/`
+directory under a root that is NOT the resolved project root (a harness-config
+root such as `~/.claude/`, the user home such as `~/.apothem/plans/`, or any
+other non-project location).
 
 | Case | Condition | Verdict |
 |------|-----------|---------|
 | **Project-local (allow)** | Target path is under the resolved project's canonical plans tree `<project-root>/.apothem/plans/` | **Allow** — the canonical project-local plans location |
-| **Legacy-local (allow)** | Target path is under the resolved project's legacy `<project-root>/.plans/` tree | **Allow** — the write stays in the project; the session-start bootstrap surfaces the `apothem migrate-workspace` upgrade once per session rather than on every write |
 | **Recursion-self (allow)** | Resolved project root IS the Apothem source repo itself (case-insensitive on Windows) AND target path is under the apothem-source-repo canonical plans tree `.apothem/plans/` | **Allow** — the working tree IS the Apothem source repo; its own plans tree is the canonical destination for this project |
-| **Redirect-required** | Target path is under a global plans location (a harness-config-root `.plans/` or `.apothem/plans/` directory — e.g., `~/.claude/.plans/`, `~/.claude/<anything>/.plans/`, `~/.apothem/plans/` — for the Claude Code harness) AND project root is NOT the Apothem source repo | **Redirect-required** — surface a structured inquiry recommending redirection to the project-local plans tree |
+| **Redirect-required** | Target path is under a global plans location (an `.apothem/plans/` directory outside the project — e.g., `~/.apothem/plans/` or `~/.claude/.apothem/plans/` for the Claude Code harness) AND project root is NOT the Apothem source repo | **Redirect-required** — surface a structured inquiry recommending redirection to the project-local plans tree |
 | **Soft-flag** | Target path is in another global-ecosystem location (`~/Desktop`, `~/Downloads`, `~/Documents`, `~/`, OR any path outside the resolved project root) AND filename matches `*plan*.md`, `*notes*.md`, `*draft*.md` (case-insensitive) OR proposed content carries plan-shaped markers (`phases:`, `master-plan:`, `phase-id:`, a Resumption Contract or Phase Output Registry), outside the session scratchpad and the system temp directories | **Soft-flag** — surface a structured inquiry proposing redirection |
 | **Allow** | Any other write | **Allow** unchanged |
 
@@ -37736,8 +37705,8 @@ of these blocks, each present only when it applies, in this order:
   has entries. It stays when the summary is left out for size.
 * **Plan summary** — the most recently modified plan suite (if any) and
   key fields pulled from its ``PROGRESS.md``, plus one line suggesting
-  ``apothem migrate-workspace --adopt --dry-run`` when the project holds work
-  from before Apothem (:func:`adoption_notice`).
+  ``apothem adopt --dry-run`` when the project holds work begun outside its
+  workspace (:func:`adoption_notice`).
 * **Open items** — the still-open entries of ``.apothem/open-items.md``, so
   work carried over from an earlier session is seen at start and after a
   compaction. ``.apothem/signals.md`` is listed the same way as **Open signals**.
@@ -38326,27 +38295,18 @@ def _new_session_notices(project: Path, memory_index: Path | None) -> list[list[
 def _resolve_plan_suites_root(project_root: Path) -> Path:
     """Resolve the plans-suite root for the session-start Plan summary.
 
-    The ``LLM_PLAN_SUITES_DIR`` override wins when set. Otherwise the root is
-    chosen by where a suite is, not by which folder exists: every install
-    creates an empty ``.apothem/plans``, so the canonical tree is used when it
-    holds a suite (or when there is no legacy tree), and the legacy ``.plans``
-    tree of a workspace not yet upgraded with ``apothem migrate-workspace`` is
-    used otherwise. The statusline resolver in :mod:`apothem.statuslines.render`
-    reads the canonical tree only; it shows a status, not the recovery state.
+    The ``LLM_PLAN_SUITES_DIR`` override wins when set. Otherwise it is
+    ``<project-root>/.apothem/plans``, as in :mod:`apothem.statuslines.render`.
     """
     override = os.environ.get("LLM_PLAN_SUITES_DIR")
     if override:
         return project_root / override
-    canonical = project_root / ".apothem" / "plans"
-    legacy = project_root / ".plans"
-    if find_active_suite(canonical) is not None or not legacy.is_dir():
-        return canonical
-    return legacy
+    return project_root / ".apothem" / "plans"
 
 
 #: The command the adoption line names. It only reports; the user runs the real
-#: move (the same command without ``--dry-run``) when they choose to.
-ADOPT_COMMAND: Final[str] = "apothem migrate-workspace --adopt --dry-run"
+#: copy (the same command without ``--dry-run``) when they choose to.
+ADOPT_COMMAND: Final[str] = "apothem adopt --dry-run"
 
 #: Name patterns (case-insensitive, project root only) of loose working files
 #: the adoption line looks for. The hook runs without the ``apothem`` package,
@@ -38474,14 +38434,14 @@ def adoption_notice(
 ) -> list[str]:
     """Return one line suggesting the adoption dry run, or ``[]``.
 
-    The line appears when the project holds work begun outside Apothem's
-    workspace: a legacy ``.plans/`` tree, or, until something was adopted, plan,
-    spec or notes files at its root or assistant memory kept for it: a file in a
-    folder :func:`memory_folders` names, or an index under *harness_roots*.
-    ``migrate-workspace --adopt`` writes ``.apothem/adopted/``, so that folder,
-    or one in the workspace the profile names, marks an adopted project; a
-    ``.apothem/`` folder alone, which every install makes, does not. The hook
-    never moves anything; it names the dry run that shows what would be copied.
+    The line appears until something is adopted, when the project holds work
+    begun outside Apothem's workspace: plan, spec or notes files at its root, or
+    assistant memory kept for it, which is a file in a folder
+    :func:`memory_folders` names or an index under *harness_roots*.
+    ``apothem adopt`` writes ``.apothem/adopted/``, so that folder, or one in the
+    workspace the profile names, marks an adopted project; a ``.apothem/`` folder
+    alone, which every install makes, does not. The hook never copies anything;
+    it names the dry run that shows what would be copied.
     :func:`first_showing` keeps the line from repeating at every session start.
 
     Args:
@@ -38493,28 +38453,26 @@ def adoption_notice(
     """
     if os.environ.get("LLM_PLAN_SUITES_DIR"):
         return []
-    reasons: list[str] = []
-    if (project_root / ".plans").is_dir():
-        reasons.append("a legacy .plans/ folder")
-    if not any(
+    if any(
         (workspace / "adopted").is_dir()
         for workspace in (project_root / ".apothem", _workspace_dir(project_root))
     ):
-        loose = _loose_plan_files(project_root)
-        if loose:
-            shown = ", ".join(loose[:_LOOSE_PLAN_PREVIEW])
-            extra = len(loose) - _LOOSE_PLAN_PREVIEW
-            more = f" and {extra} more" if extra > 0 else ""
-            reasons.append(f"plan, spec or notes files at the root ({shown}{more})")
-        if any(_holds_a_file(folder) for folder in memory_folders(project_root)) or any(
-            _memory_index_under(root / "projects", project_root)
-            for root in harness_roots
-        ):
-            reasons.append("assistant memory kept for this project")
+        return []
+    reasons: list[str] = []
+    loose = _loose_plan_files(project_root)
+    if loose:
+        shown = ", ".join(loose[:_LOOSE_PLAN_PREVIEW])
+        extra = len(loose) - _LOOSE_PLAN_PREVIEW
+        more = f" and {extra} more" if extra > 0 else ""
+        reasons.append(f"plan, spec or notes files at the root ({shown}{more})")
+    if any(_holds_a_file(folder) for folder in memory_folders(project_root)) or any(
+        _memory_index_under(root / "projects", project_root) for root in harness_roots
+    ):
+        reasons.append("assistant memory kept for this project")
     if not reasons:
         return []
     return [
-        "- This project holds work from before Apothem ("
+        "- This project holds unfinished work outside .apothem/ ("
         + "; ".join(reasons)
         + f"). Run `{ADOPT_COMMAND}` to see what would be copied into .apothem/; "
         "nothing changes until you run it without --dry-run."
@@ -41235,13 +41193,13 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Project rules via <project>/.devin/rules/apothem-rules.md, which Devin
-      Desktop reads ahead of .windsurf/rules/ and .windsurfrules; Apothem
-      writes to neither of those. Workflows and machine-local memories are
+      Project rules via <project>/.devin/rules/apothem-rules.md, in the folder
+      Devin Desktop prefers; Apothem does not write to .windsurf/rules/ or
+      .windsurfrules. Workflows and machine-local memories are
       operator-owned. Skills
       and commands (as skills) go to the shared user-level ~/.agents/skills/,
-      and the rules and templates corpus to ~/.config/apothem/. Eleven of the
-      fourteen agents are rewritten as Devin Local subagents in
+      and the rules and templates corpus to ~/.config/apothem/. Nine of the
+      twelve agents are rewritten as Devin Local subagents in
       <project>/.devin/agents/ (project scope only; the three agents that need
       web tools are held back until Devin documents their tool names). Devin
       Local's SessionStart and PostToolUse hooks are registered in the local
@@ -44092,9 +44050,7 @@ Plans-root resolution (harness-agnostic, no harness path hardcoded):
 3. ``<cwd>/.apothem/plans/`` when no payload is supplied — the interactive
    fallback.
 
-``.apothem/plans/`` is the sole tree this renderer reads. A user holding
-a legacy ``.plans/`` tree upgrades it with ``apothem migrate-workspace``;
-until they do, the statusline reports no active suite.
+``.apothem/plans/`` is the sole tree this renderer reads.
 
 Session records. Claude Code gives two values only to the status line, and
 Apothem's hooks need both. When the payload carries ``rate_limits`` (the
@@ -44347,10 +44303,8 @@ def _resolve_plans_dir(payload: dict[str, object]) -> Path:
     Resolution order: the ``LLM_PLAN_SUITES_DIR`` user override, then the
     payload's ``workspace.project_dir`` resolved to the canonical
     ``.apothem/plans`` tree, then the current working directory resolved the
-    same way as the interactive fallback. The canonical project-local plans
-    home is ``<project-root>/.apothem/plans``; a user with a legacy
-    ``.plans`` tree upgrades it via ``apothem migrate-workspace``. No harness
-    config path is ever hardcoded.
+    same way as the interactive fallback. No harness config path is ever
+    hardcoded.
     """
 
     override = os.environ.get(_PLANS_DIR_ENV)
@@ -44593,7 +44547,7 @@ The plans root resolves in this order:
 2. `<workspace.project_dir>/.apothem/plans/` from the stdin payload — the canonical project-local tree per the plans-locality discipline.
 3. `<cwd>/.apothem/plans/` — the interactive fallback when no payload is supplied.
 
-`.apothem/plans/` is the only tree the renderer reads. A user holding a legacy `.plans/` tree upgrades it with `apothem migrate-workspace`; until then the statusline reports no active suite.
+`.apothem/plans/` is the only tree the renderer reads.
 
 No harness configuration path is ever hardcoded; the renderer privileges no one harness. An absent payload or absent field degrades to the working-directory fallback, never to a harness-specific default.
 
@@ -45818,7 +45772,7 @@ Per-harness agent-memory persistence semantics:
 
 - **persists-across-sessions** — the harness's memory surface survives session boundaries (vendor-documented durable memory; e.g., a `memory/` directory or a memory-store file the harness reads at session start). The adapter's materializer emits the cohort's shared memory content into the harness's agreed durable surface.
 - **does-not-persist** — the harness has no durable memory surface; agent memory is session-local. The adapter declares the absence and the profile's memory content is projected into the harness's system-prompt template surface (parent rule §6) as a read-only memory snapshot at session start where the vendor surface permits, or omitted with an explicit ledger row.
-- **migrates** — the harness's memory surface admits import from an adjacent harness's memory format (vendor-documented memory portability). The adapter declares the migration source-and-target pair and its idempotency guarantees; the import itself runs through the shipped adoption path, `apothem migrate-workspace --adopt` (`src/apothem/lib/workspace_adoption.py`), never a per-adapter script.
+- **migrates** — the harness's memory surface admits import from an adjacent harness's memory format (vendor-documented memory portability). The adapter declares the migration source-and-target pair and its idempotency guarantees; the import itself runs through the shipped adoption path, `apothem adopt` (`src/apothem/lib/workspace_adoption.py`), never a per-adapter script.
 
 The per-harness memory-convention cell maps to matrix column 5 (agent-memory convention) of §1. The adapter's `capabilities.yml` names the surface under `agent_memory_surface` (its path, `n/a`, or `not-documented-in-current-pin`); the pin carries the specifics (the migration source-and-target pair, the read-only-snapshot projection surface).
 
@@ -46226,7 +46180,7 @@ A folder is **meaningful** when it is navigable (a contributor or agent reasons 
 - **(A) Companion-anchored.** Any folder that directly carries a contributor `README.md`. Excluded: test-fixture leaf directories whose README is itself the subject of a presence check (the `tests/conformity/<matcher>/{pass,fail}` fixture trees) and single-artifact example scaffolds (`examples/minimal-*`) — their README documents a fixture, not a navigable subsystem.
 - **(B) Source-package.** Any `src/apothem` folder that directly contains a Python source file but carries no `README.md` — the harness adapter packages, the shared adapter helpers, the hook library. An agent operating inside one of these packages needs the same orientation a README-bearing folder provides.
 
-Constant exclusions across both rules: vendored trees (`_vendor/`), generated trees (`dist/`, `site/dist/`), git/cache/ephemera directories, the plan-suite scratch (`.apothem/`, `.plans/`, `.audit/`), and rendered harness-output template leaves (`src/apothem/harnesses/*/templates/`). Including any would pollute fixtures or describe machinery no contributor navigates by hand.
+Constant exclusions across both rules: vendored trees (`_vendor/`), generated trees (`dist/`, `site/dist/`), git/cache/ephemera directories, the plan-suite scratch (`.apothem/`, `.audit/`), and rendered harness-output template leaves (`src/apothem/harnesses/*/templates/`). Including any would pollute fixtures or describe machinery no contributor navigates by hand.
 
 The definition is **executable**: `conformity/agents_md_coverage_grep.py` exposes `meaningful_folders(root) -> list[str]` as the single source of truth. Re-running the enumeration over an unchanged tree yields the identical set — the definition, the freshness check's folder-ownership map, and the CI gate all consume the same function, so the set never drifts between prose and gate. The matcher reports the set's size as `folders_inspected`; it raises **no** finding for a folder lacking a per-folder `AGENTS.md`.
 
@@ -46273,11 +46227,10 @@ A meaningful folder with no `README.md` (the navigable-folder reader has no guid
 ---
 name: "agile-sprints-elements"
 description: "Path-filtered companion rule carrying the standard sprint-element bodies (Sprint Goal, Backlog INVEST, DoR, DoD, Review, Retrospective, Velocity), the Three Pillars detail, the Surface Imposition table, and the Failure Recovery table; demand-loaded when the parent `agile-sprints.md` rule's anchors surface."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/phases/**, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/REPORT.md"
+pathFilter: "**/.apothem/plans/**, **/phases/**, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/REPORT.md"
 alwaysApply: false
 paths:
   - "**/.apothem/plans/**"
-  - "**/.plans/**"
   - "**/phases/**"
   - "**/PHASE.md"
   - "**/MASTER-PLAN.md"
@@ -46402,16 +46355,15 @@ Throughout the sprint, three pillars operate:
 
 ## Enforcement
 
-Path-filtered (the seven glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/phases/**`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/REPORT.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/agile-sprints.md`. The parent rule carries the M11 standing directive, the seven-element summary, the trivial-vs-non-trivial threshold anchor, the disclosure surface, and the failure-tells; this companion carries the per-element bodies (§1.1–§1.7), the Three Pillars detail (§2), the Surface Imposition table (§3), and the Failure Recovery table (§4).
+Path-filtered (the six glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/phases/**`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/REPORT.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/agile-sprints.md`. The parent rule carries the M11 standing directive, the seven-element summary, the trivial-vs-non-trivial threshold anchor, the disclosure surface, and the failure-tells; this companion carries the per-element bodies (§1.1–§1.7), the Three Pillars detail (§2), the Surface Imposition table (§3), and the Failure Recovery table (§4).
 ==== file: rules/agile-sprints.md ====
 ---
 name: "agile-sprints"
 description: "Non-trivial multi-step work of any kind — software, research, writing, design, operations — runs as disciplined Agile sprints — Sprint Goal + Backlog + Definition of Ready + Definition of Done + Sprint Review + Retrospective + Velocity tracking. The trivial-vs-non-trivial threshold is the choice to agree on (line-count + scope hybrid). Empirical process control — transparency, inspection, adaptation — applies throughout."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/phases/**, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/REPORT.md"
+pathFilter: "**/.apothem/plans/**, **/phases/**, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/REPORT.md"
 alwaysApply: false
 paths:
   - "**/.apothem/plans/**"
-  - "**/.plans/**"
   - "**/phases/**"
   - "**/PHASE.md"
   - "**/MASTER-PLAN.md"
@@ -46470,7 +46422,7 @@ A bulk multi-day diff with no sprint structure or retrospective. A Sprint Goal p
 ---
 name: "agnostic-posture-checklist"
 description: "Path-filtered companion to `agnostic-posture.md`: the default-off and opt-in invariant checklist, each with a concrete verification step, that every phase's definition of done satisfies and the planning-pipeline commands and learning loop consult."
-pathFilter: "**/commands/**, **/rules/**, **/output-styles/**, **/statuslines/**, **/.apothem/plans/**, **/.plans/**"
+pathFilter: "**/commands/**, **/rules/**, **/output-styles/**, **/statuslines/**, **/.apothem/plans/**"
 alwaysApply: false
 paths:
   - "**/commands/**"
@@ -46478,7 +46430,6 @@ paths:
   - "**/output-styles/**"
   - "**/statuslines/**"
   - "**/.apothem/plans/**"
-  - "**/.plans/**"
 ---
 
 # Rule: Agnostic Posture — Checklist (Companion Sub-Rule)
@@ -47162,7 +47113,7 @@ Memory is one of four persistent-state artifacts. Place content by destination:
 
 - **A harness with its own project memory that is on**: use it, through its own commands and in its own file format, and keep no second copy of an entry. Project facts that should travel with the repository go to the shared index instead (the next bullet's file), and only there: a copy in both drifts apart. Find the native store per `rules/host-discovery.md`; a harness may keep one in the user's home, in an agent workspace or in the project, and may leave it off until the user turns it on. Never turn it on or off for the user. In the `claude_code` harness it is `<harness-root>/projects/{hash}/memory/`, keyed by the project path: write `MEMORY.md` and its topic files there.
 - **The shared index**, `<project-root>/.apothem/memory/MEMORY.md` with its topic files beside it: write here on a harness with no project memory, or with it off, and on every harness for facts that travel with the repository. No harness loads this file itself. The session-start bootstrap summarizes it in every session, also when a harness keeps an index of its own for the project, and names the file for the rest. Its summary reads the first paragraph under `## Project Overview`, the `**Latest:**` line, the links under `## Topic Files` and the bullets under `## Key Conventions`, so use those headings; it cuts a value over 400 characters. On a harness without a session-start hook, read the file when a session starts. Never invent a `projects/{hash}/memory/` path inside that harness's configuration folder; it is the vendor's folder, and nothing reads it. Beside the shared index the bootstrap summarizes one harness index: the `claude_code` project index (`projects/{hash}/memory/MEMORY.md` under its configuration folder), else the same path under another harness root it is given. It leaves that one out in the `claude_code` harness, which loads its own.
-- **`.apothem/memory/records.json`** is the engine's structured store, not an agent notebook: schema-checked records that Apothem commands write (`apothem install` seeds it, `apothem migrate-workspace` merges legacy stores into it). Do not edit it by hand; keep agent memory in the Markdown files beside it. Those Markdown files can be committed with the project, so a personal preference or a private fact goes in `.apothem/private/` or the harness's own store instead (`rules/canonical-layout.md` §8).
+- **`.apothem/memory/records.json`** is the engine's structured store, not an agent notebook: schema-checked records that Apothem commands write (`apothem install` seeds it). Do not edit it by hand; keep agent memory in the Markdown files beside it. Those Markdown files can be committed with the project, so a personal preference or a private fact goes in `.apothem/private/` or the harness's own store instead (`rules/canonical-layout.md` §8).
 
 ### 2. What not to write
 
@@ -47375,11 +47326,10 @@ Every binding emission, update, or reciprocal closure is recorded in the disclos
 ---
 name: "canonical-layout-reporting-tiers"
 description: "Path-filtered companion rule carrying the operational depth of `rules/canonical-layout.md` — the two-tier reporting body (per-sub-phase + phase rollup), the numeric-prefix discipline, the orphan-output recovery surface, the reciprocal producer / consumer cross-reference body, the surface-imposition table, and the M11 ↔ M12 correspondence table; demand-loaded on plan-suite / phase / migration touches."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/phases/**, **/REPORT.md, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/migrations/**"
+pathFilter: "**/.apothem/plans/**, **/phases/**, **/REPORT.md, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/migrations/**"
 alwaysApply: false
 paths:
   - "**/.apothem/plans/**"
-  - "**/.plans/**"
   - "**/phases/**"
   - "**/REPORT.md"
   - "**/PHASE.md"
@@ -47582,16 +47532,15 @@ When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/phases/**`, `**/REPORT.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/migrations/**`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/canonical-layout.md`: the parent owns the M12 standing directive and per-section summaries; this companion owns the operational bodies for §1 two-tier reporting, §2 / §2.1 layout and numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan-output recovery, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, and §7 three-tier scalability.
+Path-filtered (the seven glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/phases/**`, `**/REPORT.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/migrations/**`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/canonical-layout.md`: the parent owns the M12 standing directive and per-section summaries; this companion owns the operational bodies for §1 two-tier reporting, §2 / §2.1 layout and numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan-output recovery, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, and §7 three-tier scalability.
 ==== file: rules/canonical-layout.md ====
 ---
 name: "canonical-layout"
 description: "Non-trivial multi-step work emits two-tier reporting (per-sub-phase report + phase-level rollup that aggregates rather than concatenates) and lays generated outputs at the host's discovered canonical layout with reciprocal producer / consumer cross-references and provenance. Orphan outputs (generated artifacts with no consumer / no index entry / no producer attribution) are structural failures."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/phases/**, **/REPORT.md, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/migrations/**, **/.apothem/open-items.md, **/.apothem/adopted/**, **/.apothem/handoffs/**"
+pathFilter: "**/.apothem/plans/**, **/phases/**, **/REPORT.md, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/migrations/**, **/.apothem/open-items.md, **/.apothem/adopted/**, **/.apothem/handoffs/**"
 alwaysApply: false
 paths:
   - "**/.apothem/plans/**"
-  - "**/.plans/**"
   - "**/phases/**"
   - "**/REPORT.md"
   - "**/PHASE.md"
@@ -47705,7 +47654,7 @@ Apothem's own repository also generates `.audit/` (the scan results of `src/apot
 
 **Open items.** `open-items.md` is a Markdown list, one open item per line: `- [ ] <item> — owner: <who> — since: <YYYY-MM-DD>`. An item stays until it is done, then its line is checked (`- [x]`) or removed; a session reads the file at start and after compaction and appends what it leaves open at close (`rules/session-closure.md`). An item that needs the user's decision says so in its text.
 
-**Adopting work in flight.** When Apothem joins a task already in progress, its loose plan, spec and notes files and the harness memories kept for the project are brought under `adopted/<YYYY-MM-DD>/` with `apothem migrate-workspace --adopt` (dry run first with `--dry-run`); sources are copied, and removed only after the user confirms. The next plan or goal starts from the adopted files and keeps new state in the folders above.
+**Adopting work in flight.** When Apothem joins a task already in progress, its loose plan, spec and notes files and the harness memories kept for the project are brought under `adopted/<YYYY-MM-DD>/` with `apothem adopt` (dry run first with `--dry-run`); sources are copied, and removed only after the user confirms. The next plan or goal starts from the adopted files and keeps new state in the folders above.
 
 ## Disclosure surface
 
@@ -49152,11 +49101,10 @@ Applies at every seriousness level. Implements the Creative Quality mandate. The
 ---
 name: "context-management-protocol"
 description: "Path-filtered companion rule carrying the detailed externalization sub-clauses, compaction-trigger catalog, long-conversation resilience procedures, graceful-degradation priorities, blind-execution protocol full body, and error-classification table declared at the parent `context-management.md` rule's §2/§3/§4/§5/§6/§8 anchors; demand-loaded on plan-workflow entry."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/PROGRESS.md, **/PLAN-NOTES.md, **/PHASE.md, **/MASTER-PLAN.md, **/REPORT.md, **/PREAMBLE.md, **/commands/**/*.md"
+pathFilter: "**/.apothem/plans/**, **/PROGRESS.md, **/PLAN-NOTES.md, **/PHASE.md, **/MASTER-PLAN.md, **/REPORT.md, **/PREAMBLE.md, **/commands/**/*.md"
 alwaysApply: false
 paths:
   - "**/.apothem/plans/**"
-  - "**/.plans/**"
   - "**/PROGRESS.md"
   - "**/PLAN-NOTES.md"
   - "**/PHASE.md"
@@ -49353,11 +49301,10 @@ Path-filtered (the glob patterns in this rule's `pathFilter` field — the plan-
 ---
 name: "context-management-scratch"
 description: "Path-filtered companion rule carrying the plan-workflow directory convention (`_spec/` specification files, `_inputs/` source material and working state, `_outputs/` generated output) declared at the parent `context-management.md` rule's §2.6 anchor; demand-loaded on plan-workflow entry."
-pathFilter: "**/.apothem/plans/**/*.md, **/.plans/**/*.md, **/_inputs/**/*.md, **/_outputs/**/*.md, **/_spec/**/*.md"
+pathFilter: "**/.apothem/plans/**/*.md, **/_inputs/**/*.md, **/_outputs/**/*.md, **/_spec/**/*.md"
 alwaysApply: false
 paths:
   - "**/.apothem/plans/**/*.md"
-  - "**/.plans/**/*.md"
   - "**/_inputs/**/*.md"
   - "**/_outputs/**/*.md"
   - "**/_spec/**/*.md"
@@ -49467,7 +49414,7 @@ If a `/plan-spec` session is abandoned before promotion, the orphan suite folder
 
 ## Enforcement
 
-Path-filtered (the five glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**/*.md`, `**/.plans/**/*.md`, `**/_inputs/**/*.md`, `**/_outputs/**/*.md`, `**/_spec/**/*.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/context-management.md` §2.6. The parent rule carries the proactive externalization protocol (its sub-clauses are in `rules/context-management-protocol.md` §1), the compaction discipline, the long-conversation resilience protocol, the graceful-degradation policy, the blind-execution protocol, and the context-budget discipline; this companion carries the §2.6 plan-workflow directory convention.
+Path-filtered (the four glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**/*.md`, `**/_inputs/**/*.md`, `**/_outputs/**/*.md`, `**/_spec/**/*.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/context-management.md` §2.6. The parent rule carries the proactive externalization protocol (its sub-clauses are in `rules/context-management-protocol.md` §1), the compaction discipline, the long-conversation resilience protocol, the graceful-degradation policy, the blind-execution protocol, and the context-budget discipline; this companion carries the §2.6 plan-workflow directory convention.
 ==== file: rules/context-management.md ====
 ---
 name: "context-management"
@@ -50963,7 +50910,7 @@ The operation, its options, the user's answer and the resulting file change are 
 
 #### 5.9 Option Set — Plans-Locality Guard
 
-The sets `hooks/messages/pretooluse-write-plan-guard.md` and `hooks/messages/pretooluse-bash-plan-guard.md` render when a plan-shaped write would land outside the project's `.apothem/plans/` tree: hard-block for a target under a harness configuration root's `.plans/`, soft-flag for another global location with a plan-shaped name or content.
+The sets `hooks/messages/pretooluse-write-plan-guard.md` and `hooks/messages/pretooluse-bash-plan-guard.md` render when a plan-shaped write would land outside the project's `.apothem/plans/` tree: hard-block for a target in an `.apothem/plans/` tree outside the project, soft-flag for another global location with a plan-shaped name or content.
 
 ##### 5.9.1 Hard-Block Variant — 2-Option Set
 
@@ -51329,11 +51276,10 @@ Applies whenever the user is asked for input. Implements CM-2 extension. Detail-
 ---
 name: "large-files"
 description: "Size-aware reading and writing: locate before reading and read targeted segments; write a large file section by section with appends, never in one call; and deliver a set of small linked files, one job each, rather than one bulky file, at every seriousness level. Size bands come from a setting."
-pathFilter: "**/.apothem/**, **/.plans/**, **/docs/**"
+pathFilter: "**/.apothem/**, **/docs/**"
 alwaysApply: false
 paths:
   - "**/.apothem/**"
-  - "**/.plans/**"
   - "**/docs/**"
 ---
 
@@ -51500,7 +51446,7 @@ A PR adding a CLI flag with no change to `reference/cli.mdx`. A new harness adap
 ---
 name: "logic-vigilance"
 description: "Watch for logical and operational errors, not only syntax: contradictions between steps, impossible orderings, off-by-one ranges, wrong units, counts that disagree, false premises and unchecked assumptions. Argue against your own answer before finishing, and raise a problem the moment it is found rather than carrying on with it."
-pathFilter: "**/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/.apothem/plans/**, **/.apothem/**/plan*, **/.plans/**"
+pathFilter: "**/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/.apothem/plans/**, **/.apothem/**/plan*"
 alwaysApply: false
 paths:
   - "**/commands/**/*.md"
@@ -51508,7 +51454,6 @@ paths:
   - "**/agents/**/*.md"
   - "**/.apothem/plans/**"
   - "**/.apothem/**/plan*"
-  - "**/.plans/**"
 ---
 
 # Rule: Logic Vigilance — Check the Reasoning, Not Only the Form
@@ -52172,7 +52117,7 @@ Allowed: `Apothem`, `apothem`, `polygon`, `regular polygon`, `apothem distance`.
 ### 3. Boundary — In-Scope vs Out-of-Scope
 
 - **In-scope:** README files, docs / site copy, workflow names and step names, asset alt / ARIA text, commit messages, PR / issue templates, CHANGELOG entries, Pages copy.
-- **Out-of-scope:** `.apothem/plans/**`, `.plans/**`, rules, commands, matchers, adapter modules, materializers, and developer-only technical surfaces whose process vocabulary is load-bearing.
+- **Out-of-scope:** `.apothem/plans/**`, rules, commands, matchers, adapter modules, materializers, and developer-only technical surfaces whose process vocabulary is load-bearing.
 
 ### 4. Resolution Paths
 
@@ -52193,11 +52138,10 @@ A user-facing sentence naming a mechanistic generic (`AI` / `agent` / `LLM`), a 
 ---
 name: "planning-techniques"
 description: "Nine planning-review techniques — each pairing a Detect signal, a verification Procedure, and the Anti-pattern it guards against: iteration-loop safety, campaign dependency ordering, clean-slate artifact conflict, identity-claim verification, asymmetric-fix propagation, blind-review value, added-task completeness, severity-count verification, and strict-gate remediation. Applied on detection across plan generation, review, audit, and execution. Implements CM-20 / CM-21."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/commands/plan-*.md"
+pathFilter: "**/.apothem/plans/**, **/commands/plan-*.md"
 alwaysApply: false
 paths:
   - "**/.apothem/plans/**"
-  - "**/.plans/**"
   - "**/commands/plan-*.md"
 ---
 
@@ -52315,7 +52259,7 @@ flowchart TD
 
 ## Enforcement
 
-Path-filtered (`**/.apothem/plans/**`, `**/.plans/**`, `**/commands/plan-*.md`), scaling per the table above. Implements CM-20 (Pipeline Orchestration), CM-21 (Creative Quality). The specification for planning review techniques.
+Path-filtered (`**/.apothem/plans/**`, `**/commands/plan-*.md`), scaling per the table above. Implements CM-20 (Pipeline Orchestration), CM-21 (Creative Quality). The specification for planning review techniques.
 ==== file: rules/pre-emission-gate-bars.md ====
 ---
 name: "pre-emission-gate-bars"

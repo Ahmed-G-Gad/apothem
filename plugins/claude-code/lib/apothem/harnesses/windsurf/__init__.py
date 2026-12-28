@@ -4,9 +4,8 @@ Materializes the Apothem rules surface into the user-supplied
 project root at ``<project>/.devin/rules/apothem-rules.md``, the workspace-rules folder
 the vendor's docs prefer
 (https://docs.devin.ai/desktop/devin-local/customizations#rule-files). The
-``windsurf`` harness is Devin Desktop. It reads ``.devin/rules/`` ahead of
-``.windsurf/rules/`` and ``.windsurfrules``, so a rules file in either of
-those could be shadowed, and Apothem writes neither. Windsurf / Devin
+``windsurf`` harness is Devin Desktop. It also loads ``.windsurf/rules/`` and
+``.windsurfrules``, and Apothem writes neither. Windsurf / Devin
 workflows and memories are out of Apothem's adapter scope.
 
 The install also writes nine of Apothem's agents into the project as Devin Local

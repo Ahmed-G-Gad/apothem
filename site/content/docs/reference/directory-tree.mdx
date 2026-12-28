@@ -38,7 +38,7 @@ beside these folders; `workspace-tree-grep` in the
   traces/<run_id>.jsonl        one trace record per step of a run
   handoffs/<slug>.md           one handoff note per child session
   routing/signals.jsonl        one execution signal per tool call
-  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  adopted/<YYYY-MM-DD>/        work brought in with apothem adopt
   memory/ contexts/ learning/  shared data stores
   support/ providers/ backups/ ui-design/
                                installed support files, provider configs,
@@ -78,7 +78,7 @@ and OpenCode, ask the assistant to read it.
 
 ### Memory folders
 
-[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+[`apothem adopt`](/docs/cli-reference/adopt)
 copies the memories a harness keeps for the project:
 
 | Harness | Folder read | Moved by |

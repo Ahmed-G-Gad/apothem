@@ -1,7 +1,7 @@
 ---
 name: "logic-vigilance"
 description: "Watch for logical and operational errors, not only syntax: contradictions between steps, impossible orderings, off-by-one ranges, wrong units, counts that disagree, false premises and unchecked assumptions. Argue against your own answer before finishing, and raise a problem the moment it is found rather than carrying on with it."
-pathFilter: "**/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/.apothem/plans/**, **/.apothem/**/plan*, **/.plans/**"
+pathFilter: "**/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/.apothem/plans/**, **/.apothem/**/plan*"
 alwaysApply: false
 ---
 

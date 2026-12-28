@@ -100,10 +100,10 @@ def test_signal_matches_anywhere_including_mid_word() -> None:
 
 
 def test_a_surface_that_names_the_plans_home_has_the_plans_block() -> None:
-    """The current plans home counts, and so does the legacy one."""
-    for text in ("Plans go to `<root>/.apothem/plans/`.", "Plans go to .plans/ at x."):
-        signals = {hit.signal for hit in _scan_instruction_surface("AGENTS.md", text)}
-        assert "instruction-surface-missing-block: plans-discipline" not in signals
+    """A text that names ``.apothem/plans/`` satisfies the plans block."""
+    text = "Plans go to `<root>/.apothem/plans/`."
+    signals = {hit.signal for hit in _scan_instruction_surface("AGENTS.md", text)}
+    assert "instruction-surface-missing-block: plans-discipline" not in signals
 
 
 # _scan_optional_surfaces

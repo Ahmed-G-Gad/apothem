@@ -138,7 +138,7 @@ _EXCLUDED_SEGMENTS: Final[frozenset[str]] = frozenset(
         "_vendor",
         "dist",
         ".audit",
-        ".plans",
+        ".apothem",
         ".hypothesis",
         ".mypy_cache",
         ".pytest_cache",

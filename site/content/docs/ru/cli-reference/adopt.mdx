@@ -1,39 +1,24 @@
 ---
-title: "migrate-workspace"
-description: "Справочник CLI по команде apothem migrate-workspace."
+title: "adopt"
+description: "Справочник CLI по команде apothem adopt."
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-Перенести старую структуру Apothem в общую папку `.apothem/` или, с `--adopt`,
-добавить туда работу, начатую до Apothem.
+Скопировать незаконченную работу в папку `.apothem/` проекта, чтобы следующая сессия нашла её в
+одном месте.
 
 ## Синтаксис
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 Команда работает в папке `--project` или в текущей.
 
-## Что переносится
-
-- **Хранилища отдельных харнессов**, `.apothem/<harness>/{memory,contexts,learning}`:
-  объединяются в `.apothem/memory/`, `contexts/` и `learning/`. Запись с тем же
-  идентификатором и другим телом пропускается и никогда не перезаписывается.
-  Повторяющиеся сигналы обучения сохраняются по одному разу.
-- **`.plans/`**: перемещается в `.apothem/plans/`, когда той папки нет или она пуста.
-  Иначе остаётся на месте, а примечание называет папку, которую нужно объединить вручную.
-
-Всё, что команда берёт, сначала сохраняется в резервную копию. Повторный запуск ничего
-не меняет.
-
-## Принятие незаконченной работы
-
-`--adopt` выполняет описанный выше перенос, если есть старая структура, затем копирует:
+## Что копируется
 
 - **Отдельные рабочие файлы** непосредственно в папке проекта, по имени: `plan.md`,
   `plans.md`, `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`,
@@ -90,10 +75,9 @@ git-репозитории ничего не копируется, пока эт
 |---|---|
 | `--project PATH` | Папка, в которой работать (по умолчанию: текущая). |
 | `--dry-run` | Сообщить, что произошло бы; ничего не записывать. |
-| `--adopt` | Также скопировать незаконченную работу в `.apothem/adopted/<YYYY-MM-DD>/`. |
-| `--move` | С `--adopt`: удалить каждый принятый файл проекта после проверки его копии. |
-| `--yes` | С `--adopt --move`: удалять без вопроса. |
-| `--pattern GLOB` | С `--adopt`: шаблон имён файлов вместо списка по умолчанию; можно повторять. |
+| `--move` | Удалить каждый принятый файл проекта после проверки его копии. |
+| `--yes` | С `--move`: удалять без вопроса. |
+| `--pattern GLOB` | Шаблон имён файлов вместо списка по умолчанию; можно повторять. |
 | `--quiet`, `-q` | Выводить только ошибки. |
 | `--verbose`, `-v` | Принимается для единообразия; ничего дополнительного не выводит. |
 | `--format plain\|json` | Формат вывода (по умолчанию: `plain`). |
@@ -106,48 +90,51 @@ git-репозитории ничего не копируется, пока эт
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- Без старой структуры `migrated` равен `false`, и ничего не записывается.
-- `--dry-run` вместо счётчиков даёт `base`, `"dry_run": true` и
-  `legacy_layout_detected`.
-- `--adopt` даёт `migration` (описанный выше результат или `null`) и `adoption`: `base`,
-  папку с датой `folder`, списки `adopted`, `skipped` и `conflicts` (у каждой записи есть
-  `kind`, `origin`, `source` и `target`), перемещённые источники `moved`, список `failed`
-  (`path` и `reason`), примечания `notes` и путь отчёта `report` или `null`, когда он не
-  записан. `status` равен `partial`, когда с каким-то файлом произошёл сбой.
-- `--adopt --dry-run` добавляет `notes`, список `adoptable` с теми же ключами записей и,
-  с `--move`, пути `would_remove`.
+- У каждой записи в `adopted`, `skipped` и `conflicts` есть `kind`, `origin`, `source` и
+  `target`. В `moved` перечислены удалённые источники; у каждой записи в `failed` есть `path` и
+  `reason`.
+- `report` равен `null`, когда отчёт не записан. `status` равен `partial`, когда с каким-то
+  файлом произошёл сбой.
+- `--dry-run` даёт `base`, `"dry_run": true`, `notes` и список `adoptable` с теми же ключами
+  записей и, с `--move`, пути `would_remove`.
 
 ## Примеры
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## Коды выхода
 
 | Код | Значение |
 |---|---|
-| 0 | Готово, или переносить нечего. |
-| 1 | Ожидаемая ошибка: неподходящая папка проекта, неудачный перенос или отказ в принятии. |
-| 2 | С `--adopt`: часть файлов не удалось скопировать или удалить; остальные приняты. |
-| 64 | Ошибка в параметрах вызова: неизвестный параметр или команда, отсутствующее или недопустимое значение параметра, `--move` или `--pattern` без `--adopt` либо `--yes` без `--move`. С `--json` ошибка выводится как JSON-оболочка с кодом `cli.usage`. |
+| 0 | Готово, или принимать нечего. |
+| 1 | Ожидаемая ошибка: неподходящая папка проекта либо сбой или отказ в принятии. |
+| 2 | Часть файлов не удалось скопировать или удалить; остальные приняты. |
+| 64 | Ошибка в параметрах вызова: неизвестный параметр или команда, отсутствующее или недопустимое значение параметра либо `--yes` без `--move`. С `--json` ошибка выводится как JSON-оболочка с кодом `cli.usage`. |
 
 ## См. также
 

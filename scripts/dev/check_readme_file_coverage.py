@@ -51,7 +51,6 @@ EXCLUDED_PARTS = frozenset(
         ".next",
         ".audit",
         ".apothem",
-        ".plans",
         ".mypy_cache",
         ".pytest_cache",
         ".ruff_cache",

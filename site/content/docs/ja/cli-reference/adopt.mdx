@@ -1,33 +1,23 @@
 ---
-title: "migrate-workspace"
-description: "apothem migrate-workspace コマンドの CLI リファレンス。"
+title: "adopt"
+description: "apothem adopt コマンドの CLI リファレンス。"
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-古い Apothem のレイアウトを共有の `.apothem/` フォルダーへ移動します。`--adopt` を付けると、Apothem を使う前に始めた作業を取り込みます。
+未完了の作業をプロジェクトの `.apothem/` フォルダーにコピーします。次のセッションは、それを 1 か所で見つけられます。
 
 ## 書式
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 `--project` のフォルダー、または現在のフォルダーで動作します。
 
-## 移行されるもの
-
-- **ハーネスごとの保存先**である `.apothem/<harness>/{memory,contexts,learning}`: `.apothem/memory/`、`contexts/`、`learning/` にマージします。ID が同じで本文が異なるレコードはスキップし、上書きしません。重複した学習シグナルは 1 つだけ残します。
-- **`.plans/`**: `.apothem/plans/` がないか空の場合は、そこへ移動します。そうでない場合はそのまま残り、手作業でマージするフォルダーを示す注記が出ます。
-
-取り込むものはすべて、先にバックアップします。再実行しても何も変わりません。
-
-## 未完了の作業の取り込み
-
-`--adopt` は、古いレイアウトがあれば上記の移行を実行してから、次をコピーします。
+## コピーされるもの
 
 - プロジェクトフォルダー直下にある、**名前が一致する作業ファイル**: `plan.md`、`plans.md`、`master-plan.md`、`spec.md`、`specs.md`、`requirements.md`、`roadmap.md`、`tasks.md`、`notes.md`、`todo.md`、`progress.md`、`handoff.md`、`open-items.md`、`-plan.md`、`-spec.md`、`-notes.md`（`-` の代わりに `_` でも可）で終わる名前、`.plan.md` で終わる名前。大文字と小文字は区別しません。`--pattern` を指定すると、この一覧が置き換わります。git が追跡するファイルは取り込みません。git が追跡対象を一覧表示できない場合は、プロジェクトのファイルを一切取り込みません。
 - **ハーネスがこのプロジェクト用に非公開フォルダーに保持しているメモリー**。ハーネスとパスは[メモリーフォルダー](/docs/reference/directory-tree#memory-folders)にまとめてあります。
@@ -57,10 +47,9 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 |---|---|
 | `--project PATH` | 作業するフォルダー（既定値: 現在のフォルダー）。 |
 | `--dry-run` | 何が起こるかを報告するだけで、何も書き込みません。 |
-| `--adopt` | 未完了の作業も `.apothem/adopted/<YYYY-MM-DD>/` にコピーします。 |
-| `--move` | `--adopt` と併用: 取り込んだ各プロジェクトファイルを、コピーを確認した後に削除します。 |
-| `--yes` | `--adopt --move` と併用: 確認せずに削除します。 |
-| `--pattern GLOB` | `--adopt` と併用: 既定の一覧の代わりに使うファイル名のパターン。複数回指定できます。 |
+| `--move` | 取り込んだ各プロジェクトファイルを、コピーを確認した後に削除します。 |
+| `--yes` | `--move` と併用: 確認せずに削除します。 |
+| `--pattern GLOB` | 既定の一覧の代わりに使うファイル名のパターン。複数回指定できます。 |
 | `--quiet`, `-q` | エラーだけを出力します。 |
 | `--verbose`, `-v` | 一貫性のために受け付けます。追加の出力はありません。 |
 | `--format plain\|json` | 出力形式（既定値: `plain`）。 |
@@ -73,42 +62,47 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- 古いレイアウトがない場合、`migrated` は `false` で、何も書き込みません。
-- `--dry-run` は、件数の代わりに `base`、`"dry_run": true`、`legacy_layout_detected` を返します。
-- `--adopt` は `migration`（上記の結果、または `null`）と `adoption` を返します。後者には `base`、日付の `folder`、`adopted`、`skipped`、`conflicts` の各一覧（各エントリーは `kind`、`origin`、`source`、`target` を持ちます）、`moved` のソース、`failed` の一覧（`path` と `reason`）、`notes`、`report` のパス（書き込まれなかった場合は `null`）があります。ファイルの処理に失敗した場合、`status` は `partial` です。
-- `--adopt --dry-run` は、`notes`、同じエントリーキーを持つ `adoptable` の一覧、そして `--move` を付けた場合は `would_remove` のパスを追加します。
+- `adopted`、`skipped`、`conflicts` の各エントリーは、`kind`、`origin`、`source`、`target` を持ちます。`moved` は削除したソースの一覧で、`failed` の各エントリーは `path` と `reason` を持ちます。
+- レポートが書き込まれなかった場合、`report` は `null` です。ファイルの処理に失敗した場合、`status` は `partial` です。
+- `--dry-run` は、`base`、`"dry_run": true`、`notes`、同じエントリーキーを持つ `adoptable` の一覧を返します。`--move` を付けた場合は `would_remove` のパスも返します。
 
 ## 例
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## 終了コード
 
 | コード | 意味 |
 |---|---|
-| 0 | 完了した、または移行するものがありません。 |
-| 1 | 想定内のエラー: 不正なプロジェクトフォルダー、移行の失敗、または拒否された取り込み。 |
-| 2 | `--adopt` の場合: 一部のファイルをコピーまたは削除できませんでした。残りは取り込みました。 |
-| 64 | 使用法エラー: 不明なオプションやコマンド、オプション値の欠落や不正、`--adopt` なしの `--move` や `--pattern`、または `--move` なしの `--yes`。`--json` では、エラーはコード `cli.usage` の JSON エンベロープになります。 |
+| 0 | 完了した、または取り込むものがありません。 |
+| 1 | 想定内のエラー: 不正なプロジェクトフォルダー、または取り込みの失敗や拒否。 |
+| 2 | 一部のファイルをコピーまたは削除できませんでした。残りは取り込みました。 |
+| 64 | 使用法エラー: 不明なオプションやコマンド、オプション値の欠落や不正、または `--move` なしの `--yes`。`--json` では、エラーはコード `cli.usage` の JSON エンベロープになります。 |
 
 ## 関連項目
 

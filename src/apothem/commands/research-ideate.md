@@ -59,7 +59,7 @@ REFUSE any task whose scope exceeds this stage's stated mission (producing a fra
 
 ### Output Surface
 
-This stage emits `{suite}/_inputs/ideation.md` (the framed problem space + ranked list) and `{suite}/_inputs/handoff-manifest.yml` (the Handoff Manifest) per the suite-locality invariant at `rules/context-management-scratch.md` §2 and the research-suite storage convention. NEVER write to a global plans directory under any harness's config root (e.g., `~/.claude/.plans/` for the claude_code harness), and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees).
+This stage emits `{suite}/_inputs/ideation.md` (the framed problem space + ranked list) and `{suite}/_inputs/handoff-manifest.yml` (the Handoff Manifest) per the suite-locality invariant at `rules/context-management-scratch.md` §2 and the research-suite storage convention. NEVER write to a global plans directory under any harness's config root (e.g., `~/.claude/.apothem/plans/` for the claude_code harness), and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees).
 
 ### File-Authoring Contract
 

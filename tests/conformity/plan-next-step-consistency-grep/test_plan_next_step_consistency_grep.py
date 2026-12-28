@@ -472,7 +472,7 @@ def test_suite_without_progress_skipped(tmp_path: Path) -> None:
 
 
 def test_no_plans_directory_passes(tmp_path: Path) -> None:
-    """A project root without a .plans/ tree inspects nothing and passes."""
+    """A project root without a plans tree inspects nothing and passes."""
     (tmp_path / "README.md").write_text("# repo\n", encoding="utf-8")
     result = _MOD.check(tmp_path)
     assert result.passed is True
@@ -482,7 +482,7 @@ def test_no_plans_directory_passes(tmp_path: Path) -> None:
 
 
 def test_multiple_suites_each_inspected(tmp_path: Path) -> None:
-    """Every suite under .plans/ is inspected independently."""
+    """Every suite under .apothem/plans/ is inspected independently."""
     _write_suite(
         tmp_path,
         "alpha",

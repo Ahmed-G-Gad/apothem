@@ -532,11 +532,9 @@ harnesses:
 
   windsurf:
     # The windsurf harness is Devin Desktop. The vendor's docs (docs.devin.ai)
-    # prefer <project>/.devin/rules/*.md for workspace rules, and Devin reads
-    # it ahead of <project>/.windsurf/rules/*.md and .windsurfrules. Apothem
-    # writes only to .devin/rules/, so nothing the user keeps there can shadow
-    # the merged rules file. Windsurf /
-    # Devin workflows (<project>/.windsurf/workflows/) are user-authored;
+    # prefer <project>/.devin/rules/*.md for workspace rules, and Devin also
+    # loads <project>/.windsurf/rules/*.md and .windsurfrules. Apothem writes
+    # only to .devin/rules/. Windsurf / Devin workflows (<project>/.windsurf/workflows/) are user-authored;
     # memories (~/.codeium/windsurf/memories/) are machine-local; both are out
     # of Apothem's adapter scope. The harness slug stays "windsurf". The adapter
     # at src/apothem/harnesses/windsurf/ opts into the project-scope contract

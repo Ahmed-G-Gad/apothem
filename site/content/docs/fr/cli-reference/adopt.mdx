@@ -1,38 +1,24 @@
 ---
-title: "migrate-workspace"
-description: "Référence CLI de la commande apothem migrate-workspace."
+title: "adopt"
+description: "Référence CLI de la commande apothem adopt."
 machineTranslated: true
 sourceHash: "8eec9ce2710fba2d"
 ---
 
-Déplacez une ancienne organisation d'Apothem dans le dossier partagé `.apothem/` ou, avec
-`--adopt`, faites-y entrer un travail que vous aviez commencé avant Apothem.
+Copiez le travail inachevé dans le dossier `.apothem/` du projet, pour que la session suivante
+le trouve au même endroit.
 
 ## Synopsis
 
 ```
-apothem migrate-workspace [--project PATH] [--dry-run]
-                          [--adopt [--move [--yes]] [--pattern GLOB]...]
-                          [--quiet|-q] [--verbose|-v]
-                          [--format plain|json] [--json] [--no-color]
+apothem adopt [--project PATH] [--dry-run] [--move [--yes]] [--pattern GLOB]...
+              [--quiet|-q] [--verbose|-v]
+              [--format plain|json] [--json] [--no-color]
 ```
 
 La commande travaille dans le dossier `--project`, ou dans le dossier courant.
 
-## Ce qui est migré
-
-- **Données par harnais**, `.apothem/<harness>/{memory,contexts,learning}` : fusionnées dans
-  `.apothem/memory/`, `contexts/` et `learning/`. Un enregistrement de même identifiant mais de
-  contenu différent est ignoré, jamais écrasé. Les signaux d'apprentissage répétés sont gardés une
-  seule fois.
-- **`.plans/`** : déplacé vers `.apothem/plans/` quand ce dossier manque ou est vide.
-  Sinon il reste, et une remarque nomme le dossier à fusionner à la main.
-
-Tout ce qui est pris est d'abord sauvegardé. Relancer la commande ne change rien.
-
-## Adopter un travail inachevé
-
-`--adopt` exécute la migration ci-dessus quand il existe une ancienne organisation, puis copie :
+## Ce qui est copié
 
 - **Les fichiers de travail isolés** placés directement dans le dossier du projet, d'après leur nom :
   `plan.md`, `plans.md`, `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`,
@@ -81,10 +67,9 @@ copié ou supprimé est listé sous `failed`, et le traitement des autres contin
 |---|---|
 | `--project PATH` | Dossier où travailler (par défaut : le dossier courant). |
 | `--dry-run` | Signale ce qui se passerait ; n'écrit rien. |
-| `--adopt` | Copie aussi le travail inachevé dans `.apothem/adopted/<YYYY-MM-DD>/`. |
-| `--move` | Avec `--adopt` : supprime chaque fichier du projet adopté une fois sa copie vérifiée. |
-| `--yes` | Avec `--adopt --move` : supprime sans demander. |
-| `--pattern GLOB` | Avec `--adopt` : un motif de nom de fichier à utiliser à la place de la liste par défaut ; répétable. |
+| `--move` | Supprime chaque fichier du projet adopté une fois sa copie vérifiée. |
+| `--yes` | Avec `--move` : supprime sans demander. |
+| `--pattern GLOB` | Un motif de nom de fichier à utiliser à la place de la liste par défaut ; répétable. |
 | `--quiet`, `-q` | N'affiche que les erreurs. |
 | `--verbose`, `-v` | Acceptée par cohérence ; n'affiche rien de plus. |
 | `--format plain\|json` | Format de sortie (par défaut : `plain`). |
@@ -97,48 +82,49 @@ copié ou supprimé est listé sous `failed`, et le traitement des autres contin
 ```json
 {
   "schema_version": 1,
-  "command": "migrate-workspace",
+  "command": "adopt",
   "status": "success",
   "base": "/home/example/project",
-  "migrated": true,
-  "backup_root": "/home/example/project/.apothem/backups/migrate-20260101T120000Z",
-  "memory_merged": 12,
-  "contexts_merged": 4,
-  "learning_merged": 7,
+  "folder": "/home/example/project/.apothem/adopted/2026-01-01",
+  "adopted": [
+    {
+      "kind": "file",
+      "origin": "project root",
+      "source": "/home/example/project/notes.md",
+      "target": "/home/example/project/.apothem/adopted/2026-01-01/files/notes.md"
+    }
+  ],
+  "moved": [],
+  "skipped": [],
   "conflicts": [],
-  "plans_moved": true,
-  "notes": []
+  "failed": [],
+  "notes": [],
+  "report": "/home/example/project/.apothem/adopted/2026-01-01/REPORT.md"
 }
 ```
 
-- Sans ancienne organisation, `migrated` vaut `false` et rien n'est écrit.
-- `--dry-run` donne `base`, `"dry_run": true` et `legacy_layout_detected` à la place des
-  décomptes.
-- `--adopt` donne `migration` (le résultat ci-dessus, ou `null`) et `adoption` : `base`, le
-  `folder` daté, les listes `adopted`, `skipped` et `conflicts` (chaque entrée a `kind`,
-  `origin`, `source` et `target`), les sources `moved`, la liste `failed` (`path` et
-  `reason`), les `notes` et le chemin `report`, ou `null` quand aucun rapport n'a été écrit. `status`
-  vaut `partial` quand un fichier a échoué.
-- `--adopt --dry-run` ajoute `notes`, une liste `adoptable` avec les mêmes clés d'entrée et, avec
-  `--move`, les chemins `would_remove`.
+- Chaque entrée de `adopted`, `skipped` et `conflicts` a `kind`, `origin`, `source` et
+  `target`. `moved` liste les sources supprimées ; chaque entrée de `failed` a `path` et `reason`.
+- `report` vaut `null` quand aucun rapport n'a été écrit. `status` vaut `partial` quand un fichier a échoué.
+- `--dry-run` donne `base`, `"dry_run": true`, `notes` et une liste `adoptable` avec les mêmes clés
+  d'entrée et, avec `--move`, les chemins `would_remove`.
 
 ## Exemples
 
 ```bash
-apothem migrate-workspace --dry-run
-apothem migrate-workspace --project .
-apothem migrate-workspace --adopt --dry-run
-apothem migrate-workspace --adopt --move
+apothem adopt --dry-run
+apothem adopt --project .
+apothem adopt --move
 ```
 
 ## Codes de sortie
 
 | Code | Signification |
 |---|---|
-| 0 | Terminé, ou rien à migrer. |
-| 1 | Erreur attendue : dossier du projet incorrect, migration en échec, ou adoption refusée. |
-| 2 | Avec `--adopt` : certains fichiers n'ont pas pu être copiés ou supprimés ; les autres ont été adoptés. |
-| 64 | Erreur d'utilisation : option ou commande inconnue, valeur d'option manquante ou non valide, `--move` ou `--pattern` sans `--adopt`, ou `--yes` sans `--move`. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
+| 0 | Terminé, ou rien à adopter. |
+| 1 | Erreur attendue : dossier du projet incorrect, ou adoption en échec ou refusée. |
+| 2 | Certains fichiers n'ont pas pu être copiés ou supprimés ; les autres ont été adoptés. |
+| 64 | Erreur d'utilisation : option ou commande inconnue, valeur d'option manquante ou non valide, ou `--yes` sans `--move`. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 
 ## Voir aussi
 
