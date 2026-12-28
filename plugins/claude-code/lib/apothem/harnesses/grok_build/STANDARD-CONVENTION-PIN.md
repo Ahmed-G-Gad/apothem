@@ -3,7 +3,7 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note: every page under Vendor Sources was read on 2026-12-21 from
+- Read on 2026-12-21: every page under Vendor Sources, from
   `docs.grok.com/build`. Grok Build has two apps that read one project: the
   desktop app (the Agents Window, downloaded from `cursor.com/downloads`, which
   the docs index links to) and the terminal app, `grok`. The pages document the
@@ -11,10 +11,10 @@
   `.grok/` and `~/.grok/`, and say which `.cursor/` files the terminal app also
   reads. The adapter writes each file once, in the place both apps read when
   there is one.
-- Snapshot note (2026-12-27): the terminal app 2.0.25 was run offline on an
+- Read and run on 2026-12-27: the terminal app 2.0.25 was run offline on an
   installed project (`grok inspect`, `grok plugin validate`, `grok plugin
   marketplace add`), and its installed guide, the hooks, skills and settings
-  pages were read again. The desktop app was not run.
+  pages were read. The desktop app was not run.
 - Adapter source: `src/apothem/harnesses/grok_build/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
 
@@ -310,7 +310,7 @@ All retrieved 2026-12-21.
 - <https://docs.grok.com/build/agents-window/subagents> (subagent folders, keys, `readonly`, precedence)
 - <https://docs.grok.com/build/features/subagents> (terminal subagent folders)
 - <https://docs.grok.com/build/agents-window/hooks> (desktop hook files, schema, events, the sessionStart contract, exit codes, the Windows PowerShell note, cloud agents, environment variables)
-- <https://docs.grok.com/build/features/hooks> (terminal hook files, trust, timeouts, environment variables; re-read 2026-12-27)
+- <https://docs.grok.com/build/features/hooks> (terminal hook files, trust, timeouts, environment variables; read 2026-12-27)
 - <https://docs.grok.com/build/features/skills-plugins-marketplaces> (terminal skill keys, plugins and the Claude Code import; read 2026-12-27)
 - <https://docs.grok.com/build/settings/reference> (`[compat.claude]`, `[plugins]`; read 2026-12-27)
 - The user guide the terminal app installs, version 2.0.25 (`09-plugins.md`, `10-hooks.md`, `12-project-rules.md`, `16-subagents.md`; read 2026-12-27)

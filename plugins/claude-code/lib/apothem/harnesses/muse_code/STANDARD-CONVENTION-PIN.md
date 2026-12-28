@@ -3,7 +3,7 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-28
-- Snapshot note (2026-12-28): the overview, configuration, extending, custom
+- Read and run: the overview, configuration, extending, custom
   agents, permissions, interactive mode and changelog pages were read on
   2026-12-27, up to 1.5.5 of 2026-12-23. The Linux build of 1.5.5
   (`1.5.5-R11585.1`, checksum matched) was run on a generated home and project
@@ -131,7 +131,7 @@ Read 2026-12-27.
   accepts the Claude Code form in a trusted project: event, matcher, then
   `type: command` with `command` and `timeout`, with JSON on stdin (run).
 - MCP: servers are declared in the `mcpServers` block of the user settings
-  file. The extending page still shows the older `mcp_servers`; with both keys
+  file. The extending page shows `mcp_servers`; with both keys
   in one file every user server is dropped (run). A trusted project's
   `.mcp.json` is read too and overrides the user settings (changelog). `stdio` entries take `command`, `args`, `env` and an optional
   `framing`, `streamable_http` entries take `url` and `headers`, and both take

@@ -4,8 +4,7 @@
 
 - Snapshot date: 2026-12-28
 - Pinned release: `dsh-v0.4.0-rc.1` (commit `a27af8b2726eccfcbdbffc1c79b5100248bb81bc`, read 2026-12-28). The npm package `@deepseek-ai/dsh` served `0.4.0-rc.1`, published 2026-12-26, on its `latest` and `next` dist-tags (read 2026-12-27 from the npm registry).
-- Snapshot note (2026-12-28): each file cited below was compared with the same file at `dsh-v0.3.0-rc.4` (commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`). Instruction files, homes, skill sources and keys, commands, subagents, MCP rows and web tools are unchanged for this adapter. Compaction now starts at 90% of the window or with 32,768 tokens left. Desktop control, the browser providers, the reasoning effort settings and the hook bridge below are in both releases.
-- Preview status: the repository README calls DeepSeek Harness a developer preview and warns that compatibility-breaking changes will come (read 2026-12-28 at the pinned commit). Every fact below holds for the pinned tag only; re-read this pin against each new tag.
+- Preview status: the repository README calls DeepSeek Harness a developer preview and warns that compatibility-breaking changes will come (read 2026-12-28 at the pinned commit). Every fact below holds for the pinned tag only; check this pin against each new tag.
 - Executable and package: `dsh`, published as the npm package `@deepseek-ai/dsh` (MIT); the README runs it with `npx @deepseek-ai/dsh web` (read 2026-12-28).
 - Adapter source: `src/apothem/harnesses/deepseek_harness/`
 - Evidence level: vendor source and package READMEs pinned to a release commit; no vendor-native UI claim is made here. The package's own skill provider (`@deepseek-ai/dsh-skill-filesystem` 0.4.0-rc.1) was run on an installed home on 2026-12-27 and found every Apothem skill with no warning. The `dsh` program itself was not run.

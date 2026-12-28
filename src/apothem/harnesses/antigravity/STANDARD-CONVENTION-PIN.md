@@ -3,8 +3,8 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note (2026-12-27): the plugin, marketplace, skills, rules, subagents, hooks, customization, status-line, models and dynamic-workflows pages were read again, and CLI 1.6.4 (package of 2026-12-24) ran offline against an installed plugin: `agy plugin validate` and `agy plugin list` accept it with 73 skills, 12 agents and 94 rules. Found: a skill's body is cut at 24,000 bytes, `disable-model-invocation` and `disable-slash-command` are skill keys, `flash_lite` is a helper model, and the CLI has a `statusLine` setting (`~/.gemini/antigravity-cli/settings.json`). `agy changelog` prints 1.6.x notes that the web changelog, whose latest is 1.5.30 of 2026-12-12, does not have.
-- Snapshot note: every page under Vendor Sources was re-read on 2026-12-26 from the raw Markdown it serves, with the changelogs up to CLI 1.5.30 (2026-12-12) and App 2.43.1 (2026-12-24). The issue-tracker entries were last read on 2026-11-28. Every claim below holds as written.
+- Read and run on 2026-12-27: the plugin, marketplace, skills, rules, subagents, hooks, customization, status-line, models and dynamic-workflows pages were read, and CLI 1.6.4 (package of 2026-12-24) ran offline against an installed plugin: `agy plugin validate` and `agy plugin list` accept it with 73 skills, 12 agents and 94 rules. A skill's body is cut at 24,000 bytes, `disable-model-invocation` and `disable-slash-command` are skill keys, `flash_lite` is a helper model, and the CLI has a `statusLine` setting (`~/.gemini/antigravity-cli/settings.json`). `agy changelog` prints 1.6.x notes that the web changelog, whose latest is 1.5.30 of 2026-12-12, does not have.
+- Read on 2026-12-26: every other page under Vendor Sources, from the raw Markdown it serves, and the changelogs up to CLI 1.5.30 (2026-12-12) and App 2.43.1 (2026-12-24). The issue-tracker entries were last read on 2026-11-28.
 - Adapter source: `src/apothem/harnesses/antigravity/`.
 - Evidence level: vendor-doc pinned (living docs; the pages carry no version or commit, so the no-immutable-source exception stands; the CLI changelog and the issue tracker supply the version evidence for the plugin folder). No vendor-native UI claim is made here.
 
@@ -22,28 +22,13 @@
   starts disabled, as a plugin installed through `/plugin` does), and a
   `plugins.json` discovery manifest is optional and adds to the standard
   folders.
-- Earlier folder: `~/.gemini/antigravity-cli/plugins/apothem/`, inside the CLI's
-  private app-data folder. Issue 123 (2026-05-22) names
-  `~/.gemini/antigravity-cli/plugins/<plugin_name>/` as the CLI's install path
-  and `~/.gemini/config/plugins/` as the App's ("AGY 2.0") and IDE's, and the
-  `/mcp` header read `Plugins (~/.gemini/antigravity-cli/plugins)` on
-  2026-05-29 (issue 233). The docs kept naming that folder after the CLI's
-  install target moved (issue 1067, 2026-09-20, reports the mismatch against
-  CLI 1.2.7); the pages retrieved 2026-12-26 name
-  `~/.gemini/config/plugins/` and none of them names the earlier plugin folder.
-- Evidence for the move (issue numbers are in
+- Evidence for the folder (issue numbers are in
   `google-antigravity/antigravity-cli`):
+  - The plugins page, read 2026-12-26, names `~/.gemini/config/plugins/` for the
+    CLI, the App and the IDE.
   - CLI changelog, v1.0.2: the `agy plugin` subcommand installs downloaded
-    plugins to the shared configuration folder `~/.gemini/config/` instead of
-    the private app-data folder. The entry records the install target only: it
-    names `~/.gemini/config/`, not `~/.gemini/config/plugins/`, and does not
-    say which folders the CLI loads plugins from. The changelog page shows the
-    placeholder date January 1, 2026 for v1.0.0 to v1.0.2; issue 123 reports
-    1.0.1 on 2026-05-22 and announces the change for the next release.
-  - Issue 123 (2026-05-23): a collaborator wrote that the CLI would default
-    installation to `~/.gemini/config/plugins/` in the next release. On
-    2026-09-05 a collaborator wrote on the same issue that the CLI's plugin
-    installation paths had been unified there.
+    plugins to the shared configuration folder `~/.gemini/config/`. The entry
+    does not say which folders the CLI loads plugins from.
   - Issue 1067 (2026-09-20): on CLI 1.2.7, `agy plugin install` placed a plugin
     in `~/.gemini/config/plugins/<name>/`, and a clean session discovered it
     there and loaded its rule.
@@ -52,8 +37,7 @@
     listed by `agy plugin list` and not loaded, while a plugin under
     `~/.gemini/config/plugins/` is discovered. The report names no CLI version.
   - The `/mcp` panel header reads `Plugins (~/.gemini/config/plugins)` on CLI
-    1.2.13 (issue 1127, 2026-09-29); it read
-    `Plugins (~/.gemini/antigravity-cli/plugins)` on 2026-05-29 (issue 233).
+    1.2.13 (issue 1127, 2026-09-29).
 - Supported minimum: none pinned. CLI 1.2.7 is the oldest release with direct
   evidence of loading plugins from `~/.gemini/config/plugins/`; the 1.0.2
   release note records the install target only. The CLI updates itself in the
@@ -61,12 +45,6 @@
   `AGY_CLI_DISABLE_AUTO_UPDATE=true` turns the updater off). Among the
   tracker's issues 1007 to 1407 (filed 2026-09-12 to 2026-11-03), the oldest
   CLI version named in a version field is 1.1.8 (issue 1155).
-- Earlier installs: an install or update over an install that holds the earlier
-  folder backs `~/.gemini/antigravity-cli/plugins/apothem/` up under the Apothem
-  backup root and removes it, then writes the new folder; an uninstall
-  removes the earlier folder and Apothem's files from the current one. A link
-  in the earlier folder, or at its path, is left in place with a warning.
-  Other files under `~/.gemini/antigravity-cli/` are not touched.
 - Shared folder: the App and IDE load the same folder as the CLI (the plugins
   page lists manual placement in `~/.gemini/config/plugins/` for the App and
   for the IDE, and says plugins installed in the App appear in the CLI's
@@ -77,10 +55,9 @@
   definitions apply in the App and IDE as well as the CLI. `plugin.json` has no
   field that limits a plugin to one surface and the docs describe no other
   per-surface switch; issue 1165 asks for one.
-- `~/.gemini/antigravity-cli/plugins/`: CLI 1.6.4 moved that folder to
-  `~/.gemini/config/plugins/` on its first start and left a link in its place
-  (run offline 2026-12-27). An install, a check and an uninstall over that link
-  succeeded. The adapter writes only `~/.gemini/config/plugins/`.
+- `~/.gemini/antigravity-cli/plugins/`: on its first start CLI 1.6.4 makes it a
+  link to `~/.gemini/config/plugins/` (run offline 2026-12-27). An install, a
+  check and an uninstall over that link succeed. The adapter writes only `~/.gemini/config/plugins/`.
 
 ## Plugin rules and manifest (verified 2026-12-26)
 
@@ -136,7 +113,7 @@
   offered as the agent to chat with. `tools` is an allowlist defaulting to all
   tools; the adapter leaves it out (see `conversion_losses` in
   `capabilities.yml`).
-- Skill names: the vendor pages disagree (re-read 2026-12-26). The
+- Skill names: the vendor pages disagree (read 2026-12-26). The
   customization discovery page
   (<https://antigravity.google/docs/customization-discovery.md>) says skills
   from a plugin are named `<plugin>:<skill>`. The plugins pages
@@ -152,7 +129,7 @@
   name both forms and point users at the places Antigravity lists the skills it
   loaded: in the app, Settings (bottom of the left sidebar), then the project,
   then the Customizations section; in the CLI, `/skills`, which groups skills by
-  source (customization discovery page, re-read 2026-12-26). Under either form
+  source (customization discovery page, read 2026-12-26). Under either form
   the install leaves out `plan` and `goal`, because no page says which runs
   when a plugin skill shares a name with a built-in command.
 
@@ -169,12 +146,12 @@
   `<project>/GEMINI.md`.
 - Migration: Google folded the standalone Gemini
   CLI for individual tiers into Antigravity CLI (binary `agy`). The Google
-  Developers Blog transition post, re-read 2026-12-26, is dated 2026-05-19 and
+  Developers Blog transition post, read 2026-12-26, is dated 2026-05-19 and
   sets 2026-06-18 as the date Gemini CLI stops serving Google AI Pro and Ultra
   subscribers and free Gemini Code Assist for individuals; access through
   Gemini Code Assist Standard or Enterprise licenses and through paid API keys
   is unchanged. The post does not mention `GEMINI.md` or `AGENTS.md`; the CLI
-  migration page, re-read 2026-12-26, confirms that `~/.gemini/GEMINI.md`,
+  migration page, read 2026-12-26, confirms that `~/.gemini/GEMINI.md`,
   workspace `GEMINI.md`, and `AGENTS.md` keep working.
 - Customization root: `~/.gemini/config/`, shared by the CLI, the App, and the
   IDE. It holds `rules/`, `skills/`, `agents/`, `plugins/`, `hooks.json`, and
@@ -190,7 +167,7 @@
   `skills/` (the skills page lists it under the IDE), and an MCP
   tool-schema cache under `mcp/<serverName>/` that the MCP page assigns to both
   the App and the IDE (the CLI's is `~/.gemini/antigravity-cli/mcp/`), and the
-  MCP OAuth tokens in `mcp_oauth_tokens.json` (MCP page, re-read
+  MCP OAuth tokens in `mcp_oauth_tokens.json` (MCP page, read
   2026-12-26). Apothem writes no file into these folders.
 - Apothem plugin root: `~/.gemini/config/plugins/apothem/` (see Plugin
   Location).
@@ -214,7 +191,7 @@
   App 2.36.0 (2026-11-27 entry) also discover user-global skills in
   `~/.agents/skills/`, with skills under
   `~/.gemini` winning a name collision; the skills and customization discovery
-  pages list the folder too (re-read 2026-12-26). Apothem installs its
+  pages list the folder too (read 2026-12-26). Apothem installs its
   skills into its own plugin's `skills/` directory, a documented location, so
   the registry skills cell is `native`. Read as the customization discovery
   page puts it (the plugins pages give the unprefixed `/<skill-name>` instead;
@@ -254,9 +231,8 @@
 - Hooks: `hooks.json` at `.agents/hooks.json` (workspace), at
   `~/.gemini/config/hooks.json` (global), and at the root of an installed
   plugin. The hooks page states that hooks in
-  `~/.gemini/antigravity-cli/settings.json` are not loaded (re-read
-  2026-12-26); an archived copy of the page from 2026-10-16 still listed that
-  file as a global location. Each top-level key of `hooks.json` is a named hook
+  `~/.gemini/antigravity-cli/settings.json` are not loaded (read
+  2026-12-26). Each top-level key of `hooks.json` is a named hook
   group; the events are `SessionStart`, `PreToolUse`, `PostToolUse`,
   `PreInvocation`, `PostInvocation`, and `Stop`. `PreToolUse` and
   `PostToolUse` wrap handlers in `{ "matcher": "<tool regex>", "hooks": [...] }`;
@@ -274,11 +250,11 @@
   `hooks.json`, ship as support files under the plugin's
   `.apothem/support/hooks/`, where Antigravity does not read them. Building the
   hook translation is adapter work, not a documentation gap.
-- Memory: the docs index (`antigravity.google/llms.txt`, re-read 2026-12-26)
+- Memory: the docs index (`antigravity.google/llms.txt`, read 2026-12-26)
   lists no durable-memory page, and `antigravity.google/docs/memory` answered
   404 on 2026-12-26, so the registry memory cell stays
   `discovery-pending`.
-- Web fetch: the permissions page (re-read 2026-12-26) documents a built-in
+- Web fetch: the permissions page (read 2026-12-26) documents a built-in
   web-page reader: "When the agent fetches web page Markdown for research, it
   checks your `read_url` grants", and `read_url` defaults to Ask. A browser
   subagent, gated by `execute_url`, opens pages (browser page). The
@@ -321,17 +297,15 @@ Retrieved 2026-12-26, except the issue-tracker entries, retrieved 2026-11-28.
 - <https://antigravity.google/docs/commands/learn> (`/learn`)
 - <https://developers.googleblog.com/en/an-important-update-transitioning-gemini-cli-to-antigravity-cli/> (Gemini CLI transition post, dated 2026-05-19)
 - <https://antigravity.google/llms.txt> (docs index)
-- <https://github.com/google-antigravity/antigravity-cli/issues/123> (plugin installation default; the CLI's and the App's and IDE's install paths on 2026-05-22)
 - <https://github.com/google-antigravity/antigravity-cli/issues/1067> (CLI 1.2.7 installs to `~/.gemini/config/plugins/`)
-- <https://github.com/google-antigravity/antigravity-cli/issues/1165> (plugin staged in the earlier folder is not loaded)
+- <https://github.com/google-antigravity/antigravity-cli/issues/1165> (a plugin staged in `~/.gemini/antigravity-cli/plugins/` is not loaded)
 - <https://github.com/google-antigravity/antigravity-cli/issues/1127> (`/mcp` header on CLI 1.2.13)
-- <https://github.com/google-antigravity/antigravity-cli/issues/233> (`/mcp` header on 2026-05-29)
 - <https://github.com/google-antigravity/antigravity-cli/issues/1155> (oldest CLI version in the sampled issues)
 
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2028-04-17 — re-review whether Apothem should render the profile's MCP inventory into `~/.gemini/config/mcp_config.json` or keep naming it as operator-owned. Decided 2026-12-26: not now. Apothem does not manage MCP servers; users keep their own MCP configuration (`agy mcp add` and `/mcp` edit it), the file can hold secrets, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
-- Agent memory (re-checked 2026-12-26 against the docs index
+- Agent memory (checked 2026-12-26 against the docs index
   <https://antigravity.google/llms.txt> and the `/learn` page
   <https://antigravity.google/docs/commands/learn>): the docs name no memory
   store. The page says agents do not remember conversations; `/learn` reviews

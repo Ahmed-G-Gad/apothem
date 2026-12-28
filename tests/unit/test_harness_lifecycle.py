@@ -120,5 +120,5 @@ def test_the_pin_records_the_vendor_status_and_its_sources() -> None:
         / "STANDARD-CONVENTION-PIN.md"
     )
     text = " ".join(pin.read_text(encoding="utf-8").split())
-    assert "Lifecycle (re-read 2026-11-28" in text
+    assert "Lifecycle (read 2026-11-28" in text
     assert "github.com/google-gemini/gemini-cli/releases" in text

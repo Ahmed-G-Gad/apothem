@@ -3,8 +3,7 @@
 ## Snapshot
 
 - Snapshot date: 2026-12-27
-- Snapshot note: every page under Vendor Sources was re-read on 2026-12-26 from the raw Markdown it serves (`<page>.md`), with the changelogs up to CLI 3.14.0 and IDE 1.7.76 (both 2026-12-22).
-- Snapshot note (2026-12-27): the pages were read again and `kiro-cli` 3.14.0 was run offline, without a sign-in. `kiro-cli powers install` accepted a copy of `plugins/apothem`; `agent list` and `agent validate` need a login, so the agent files were checked against the documented format only. The generated hook commands ran with Kiro's documented input and exited 0. Added sources: <https://kiro.dev/docs/extensions/vscode/>, <https://kiro.dev/docs/powers/create/>, <https://kiro.dev/changelog/cli/2-3/>, <https://kiro.dev/changelog/cli/2-7/>, <https://kiro.dev/changelog/cli/3-7/> and <https://kiro.dev/changelog/ide/1-0-182/>.
+- Read and run on 2026-12-27: every page under Vendor Sources was read from the raw Markdown it serves (`<page>.md`), with the changelogs up to CLI 3.14.0 and IDE 1.7.76 (both 2026-12-22), and `kiro-cli` 3.14.0 was run offline, without a sign-in. `kiro-cli powers install` accepted a copy of `plugins/apothem`; `agent list` and `agent validate` need a login, so the agent files were checked against the documented format only. The generated hook commands ran with Kiro's documented input and exited 0. Also read: <https://kiro.dev/docs/extensions/vscode/>, <https://kiro.dev/docs/powers/create/>, <https://kiro.dev/changelog/cli/2-3/>, <https://kiro.dev/changelog/cli/2-7/>, <https://kiro.dev/changelog/cli/3-7/> and <https://kiro.dev/changelog/ide/1-0-182/>.
 - Kiro for VS Code (1.7.54, 2026-12-18) reads the workspace `.kiro` folder (steering, skills, MCP servers and hooks) with the same agent as the IDE, so the project files serve it too. Its page names no user folder.
 - Adapter source: `src/apothem/harnesses/kiro/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
@@ -269,7 +268,7 @@ Markdown.
   the write, edit and shell guards would run on every tool call and deliver nothing.
   PostToolUse context reaches the model only from CLI 3.10.3 and IDE 1.7.25, and the
   context-size tracker that would use it starts a process on every tool call, so it is
-  not registered while earlier releases that ignore it are in use. UserPromptSubmit
+  not registered while CLI and IDE versions that ignore it are in use. UserPromptSubmit
   does deliver stdout, but Apothem has no handler for it that is worth a process
   start on every prompt. `PostCompact` carries the
   `postcompact` message (the read sequence that restores the working state from
@@ -323,7 +322,7 @@ Markdown.
   update keeps an `enabled` flag the user set on Apothem's hook (Kiro's field
   table: "Set `false` to skip the hook without deleting it (default: `true`)",
   read 2026-12-26), matched by `name`; every other field, `timeout` included, is
-  refreshed because an edited value cannot be told from one an earlier install wrote. An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. The
+  refreshed because an edited value cannot be told from one Apothem wrote. An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. The
   tree is nested under `kiro/` so that another project-scope hook adapter's
   uninstall cannot remove this dispatcher.
 - Committed file: the command names an absolute interpreter and project path,
@@ -332,7 +331,7 @@ Markdown.
   under the gitignored `.apothem/support/`. On a machine without that path the hook
   fails; Kiro shows a warning for a non-zero exit and the session goes on.
 - TODO(clarify): the shell Kiro runs a command action in on Windows is not
-  documented (re-read 2026-12-26; the built-in shell tool is `execute_pwsh` on
+  documented (read 2026-12-26; the built-in shell tool is `execute_pwsh` on
   Windows, which says nothing about hook commands). The command is written for
   sh and cmd.exe, with a quoted program path; PowerShell would need a call
   operator in front of it.
