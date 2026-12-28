@@ -70,6 +70,11 @@ find_real_python() {
                     continue
                 fi
                 [ -x "$_frp_path" ] || continue
+                # On a Mac without Apple's command line tools, this program only
+                # opens a window that offers to install them, at every start.
+                if [ "$_frp_path" = /usr/bin/python3 ] && command -v xcode-select > /dev/null 2>&1 && ! xcode-select -p > /dev/null 2>&1; then
+                    continue
+                fi
                 _frp_size=$(wc -c < "$_frp_path" 2>/dev/null || echo 0)
                 [ "$_frp_size" -lt 1024 ] && continue
                 # -E -s: the probe runs in the opened project folder, so it

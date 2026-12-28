@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -96,3 +97,27 @@ def test_empty_segment_skipped_but_explicit_dot_honored(tmp_path: Path) -> None:
         "an empty PATH segment was resolved to cwd; the cwd interpreter must be "
         f"skipped (got: {hardened.stdout!r})"
     )
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="only a Mac has this python3")
+def test_a_mac_without_command_line_tools_skips_the_system_python(
+    tmp_path: Path,
+) -> None:
+    """There ``/usr/bin/python3`` only opens a window that offers the tools."""
+    assert _BASH is not None
+    stub = _make_executable(tmp_path / "bin", "xcode-select")
+
+    def found() -> str:
+        script = f". {LOCATOR_SH.as_posix()} && find_real_python 3 0"
+        return subprocess.run(
+            [_BASH, "-c", script],
+            capture_output=True,
+            text=True,
+            env={"PATH": f"{stub.parent}:/usr/bin:/bin"},
+            cwd=tmp_path,
+            check=False,
+        ).stdout.strip()
+
+    assert found() == "/usr/bin/python3"
+    stub.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
+    assert found() == ""
