@@ -2,7 +2,7 @@
 title: "Política de ingeniería de publicaciones"
 description: "Cómo Apothem numera y etiqueta las versiones publicadas, marca como obsoletas y elimina funciones, incorpora cambios incompatibles y revierte una mala publicación."
 machineTranslated: true
-sourceHash: "907ab675a679bc2a"
+sourceHash: "892b95c42e60a80d"
 ---
 
 ## 1. Versionado semántico
@@ -82,6 +82,11 @@ Un cambio incompatible necesita las cuatro cosas:
 2. **Al menos 30 días de comentarios** antes de fusionarlo. Los responsables del mantenimiento pueden ampliar este plazo.
 3. **Un incremento MAJOR** en la versión que lo incorpora.
 4. **Una guía de migración** en las [guías prácticas](/docs/how-to-guides).
+
+Cuando no se conoce ninguna instalación que use lo que cambia, el responsable del
+mantenimiento puede prescindir de los puntos 1, 2 y 4, y con ellos del anuncio, del
+ciclo menor y de la entrada de migración de la sección 3. El incremento `MAJOR` y una
+línea **Breaking** en `CHANGELOG.md` siguen siendo obligatorios.
 
 ## 5. Política de reversión
 

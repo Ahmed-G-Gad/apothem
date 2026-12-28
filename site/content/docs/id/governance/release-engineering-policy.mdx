@@ -2,7 +2,7 @@
 title: "Kebijakan rekayasa rilis"
 description: "Cara Apothem memberi versi dan tag pada rilis, menghentikan bertahap dan membuang fitur, memasukkan perubahan yang tidak kompatibel, dan membatalkan rilis yang buruk."
 machineTranslated: true
-sourceHash: "907ab675a679bc2a"
+sourceHash: "892b95c42e60a80d"
 ---
 
 ## 1. Semantic versioning
@@ -86,6 +86,10 @@ Perubahan yang tidak kompatibel membutuhkan keempatnya:
    memperpanjangnya.
 3. **Kenaikan MAJOR** pada rilis yang memasukkannya.
 4. **Panduan migrasi** di [panduan cara melakukan](/docs/how-to-guides).
+
+Jika tidak diketahui ada instalasi yang memakai hal yang berubah, pemelihara boleh
+mengesampingkan butir 1, 2, dan 4, beserta pengumuman, siklus minor, dan entri migrasi di
+bagian 3. Kenaikan `MAJOR` dan baris **Breaking** di `CHANGELOG.md` tetap wajib.
 
 ## 5. Kebijakan rollback
 

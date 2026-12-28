@@ -2,7 +2,7 @@
 title: "Richtlinie für das Release-Engineering"
 description: "Wie Apothem Releases versioniert und taggt, Funktionen abkündigt und entfernt, inkompatible Änderungen einführt und ein fehlerhaftes Release zurücksetzt."
 machineTranslated: true
-sourceHash: "907ab675a679bc2a"
+sourceHash: "892b95c42e60a80d"
 ---
 
 ## 1. Semantische Versionierung
@@ -89,6 +89,11 @@ Eine inkompatible Änderung braucht alle vier Punkte:
    diese Frist verlängern.
 3. **Eine MAJOR-Erhöhung** in dem Release, das sie einführt.
 4. **Eine Migrationsanleitung** in den [Anleitungen](/docs/how-to-guides).
+
+Ist keine Installation bekannt, die das Geänderte verwendet, kann der Maintainer auf
+die Punkte 1, 2 und 4 verzichten und damit auch auf die Ankündigung, den Minor-Zyklus
+und den Migrationseintrag aus Abschnitt 3. Die `MAJOR`-Erhöhung und eine Zeile
+**Breaking** in `CHANGELOG.md` bleiben Pflicht.
 
 ## 5. Rollback-Richtlinie
 

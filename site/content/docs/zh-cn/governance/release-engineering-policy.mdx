@@ -2,7 +2,7 @@
 title: "发布工程政策"
 description: "Apothem 如何为发布版本编号和打标签、弃用和移除功能、合入破坏性变更，以及回滚有问题的发布版本。"
 machineTranslated: true
-sourceHash: "907ab675a679bc2a"
+sourceHash: "892b95c42e60a80d"
 ---
 
 ## 1. 语义化版本
@@ -62,6 +62,9 @@ Apothem 声明了两个：`pyproject.toml` 中的 `requires-python = ">=3.10"` �
 2. 合并前**至少 30 天的意见征询期**。维护者可以延长。
 3. 合入它的发布版本递增 **MAJOR**。
 4. [操作指南](/docs/how-to-guides)中的**迁移指南**。
+
+如果没有已知的安装在使用所变更的内容，维护者可以免去第 1、2、4 项，以及第 3 节中的公告、
+次版本周期和迁移条目。`MAJOR` 递增和 `CHANGELOG.md` 中的 **Breaking** 行仍然必需。
 
 ## 5. 回滚政策
 
