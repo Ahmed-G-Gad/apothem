@@ -115,6 +115,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   settings file open, how to describe a record, a closed set of values and nested data, and what
   belongs in version control instead of a comment. Apothem's own code now follows it throughout;
   no command does anything differently for it.
+- **Every other tool gets its files the way its vendor documents them now.** The nineteen tools
+  besides Claude Code were checked against their official pages on 27 and 28 December 2026, and
+  sixteen of them were also run with files Apothem ships. The pin file beside each tool's adapter
+  names the sources, their dates, and what could only be read, not run.
+- **Long commands load whole in Antigravity.** It loads the first 24,000 bytes of a skill. The
+  install now moves the later parts of a longer command to files beside it, and the skill says
+  when to read each.
+- **Apothem's skills stay clear of more built-in commands.** It now knows more of the names that
+  Cline, Codex, DeepSeek Harness, GitHub Copilot, Muse Code, OpenCode, Trae and Windsurf use
+  themselves.
 
 ### Fixed
 
@@ -165,6 +175,23 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   a `.gitattributes` line that leaves line endings open. Every such line now says `eol=lf`, so
   the PowerShell scripts have LF endings, which PowerShell runs as before. The batch files are
   stored with CRLF, also in the release archives, where a missed label could stop them.
+- **Your GitHub name no longer reads as a file to load.** The profile block wrote it as `@name`,
+  which several tools take as a request to import a file. It is now the address of your GitHub page.
+- **Qwen Code skills hand out no permissions.** A tool list in a skill is a grant for the rest of
+  the session there, and a one-shot run could not load a skill that had one. The install now leaves
+  the list out.
+- **`/apothem` in Gemini CLI and Qwen Code takes more than one word.** What you typed after it
+  reached the command as a single argument, so `/apothem install --harness codex` failed.
+- **GitHub Copilot's failed shell commands are recorded as failures.** Copilot CLI reports such a
+  command as a success and names its exit code only in the text, which the hook now reads.
+- **A skill only you start says so where the tool has no setting for it.** Hermes keeps no skill
+  from the model, so the description of `/release`, for example, opens with "Only when the user
+  asks for it".
+- **An install says when a tool waits for your trust.** Codex runs Apothem's hooks after you trust
+  them in `/hooks`. GitHub Copilot runs them, and the Grok Build terminal app loads the project's
+  rules, in a folder you trust. Before that they are skipped.
+- **The VS Code extension recognizes Devin Desktop,** the present name of the Windsurf editor, and
+  its commands no longer show the name Apothem twice.
 
 ## [2.0.0] - 2026-12-26
 
