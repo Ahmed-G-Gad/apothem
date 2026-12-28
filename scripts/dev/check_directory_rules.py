@@ -1,16 +1,19 @@
-"""Check a plugin folder against what Claude's plugin directory takes from anyone.
+"""Check a plugin folder against the rules of Claude's plugin directory.
 
-``claude plugin validate`` checks that a plugin loads. It does not check what the
-directory refuses from an organization it has not verified: hooks, scripts,
-servers, pre-approved tools beyond reading and searching, unknown manifest or
-frontmatter fields, and more than 500 KiB of files that are not images. The
-directory's own validation does, but only on its website, on pushed commits and
-with an account. This script applies the same rules to a folder on disk, so a
-change that would break the listing fails here first.
+``claude plugin validate`` checks that a plugin loads. It does not run the
+directory's own validation, which works only on its website, on pushed commits and
+with an account. This script applies the rules that validation has for a verified
+organization to a folder on disk, so a change that would break the listing fails
+here first: the number, kind, name and size of the files, what a hook may run, and
+text that reads as a dangerous command.
+
+It also holds :data:`ACCEPTED_TOOLS`, the tools the skills may use without asking.
+The directory lets a verified organization grant any tool. The list keeps a new
+grant from landing unseen, because the README tells people what is granted.
 
 The rules come from https://claude.com/docs/plugins/pre-submission-checklist,
 https://code.claude.com/docs/en/plugins/publish and the findings the directory's
-validation prints, as read on 2026-12-27. The website stays the authority: it can
+validation prints, as read on 2026-12-28. The website stays the authority: it can
 hold a rule this script does not know.
 
 Usage::
@@ -30,16 +33,18 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Final
 
-#: Files that are not images, together.
-MAX_TEXT_BYTES: Final[int] = 500 * 1024
 #: One file that is not an image.
 MAX_TEXT_FILE_BYTES: Final[int] = 256 * 1024
 MAX_FILES: Final[int] = 512
 MIN_README_WORDS: Final[int] = 40
 
 #: The kinds of file this check lets through. The directory takes a few more
-#: (YAML, plain text, SVG, other images); add one here when the plugin needs it.
-TEXT_SUFFIXES: Final[frozenset[str]] = frozenset({".md", ".json"})
+#: (plain text, SVG, other images); add one here when the plugin needs it.
+TEXT_SUFFIXES: Final[frozenset[str]] = frozenset(
+    {".md", ".json", ".yaml", ".sh", ".py"}
+)
+#: Programs, checked as the hook that starts them.
+PROGRAM_SUFFIXES: Final[frozenset[str]] = frozenset({".sh", ".py"})
 IMAGE_SUFFIXES: Final[frozenset[str]] = frozenset({".png"})
 _PNG_MAGIC: Final[bytes] = b"\x89PNG\r\n\x1a\n"
 
@@ -49,7 +54,6 @@ REFUSED_NAMES: Final[frozenset[str]] = frozenset(
         "agents.md",
         "claude.md",
         "claude.local.md",
-        "hooks.json",
         "monitors.json",
         "package.json",
         "package-lock.json",
@@ -57,10 +61,27 @@ REFUSED_NAMES: Final[frozenset[str]] = frozenset(
     }
 )
 REFUSED_FOLDERS: Final[frozenset[str]] = frozenset(
-    {".claude", "egress", "node_modules", "output-styles", "requirements"}
+    {".claude", "egress", "node_modules", "requirements"}
 )
 
-ACCEPTED_TOOLS: Final[frozenset[str]] = frozenset({"Read", "Grep", "Glob", "LS"})
+ACCEPTED_TOOLS: Final[frozenset[str]] = frozenset(
+    {
+        "Agent",
+        "Bash(git diff *)",
+        "Bash(git log *)",
+        "Bash(git show *)",
+        "Bash(git status *)",
+        "Glob",
+        "Grep",
+        "Read",
+        "TaskCreate",
+        "TaskGet",
+        "TaskList",
+        "TaskUpdate",
+        "TodoWrite",
+        "WebSearch",
+    }
+)
 
 MANIFEST_KEYS: Final[frozenset[str]] = frozenset(
     {
@@ -149,6 +170,28 @@ _REFUSED_TEXT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
 )
 
 
+#: A hook's command: one script of this plugin, named in full.
+_HOOK_COMMAND = re.compile(r'bash "\$\{CLAUDE_PLUGIN_ROOT\}/(hooks/[a-z-]+\.sh)"')
+
+#: What the directory cannot follow in a hook's shell script, or refuses there.
+_REFUSED_IN_SCRIPT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
+    (
+        "a variable other than CLAUDE_PLUGIN_ROOT",
+        re.compile(r"\$(?!\{CLAUDE_PLUGIN_ROOT\})"),
+    ),
+    ("a command substitution", re.compile(r"`")),
+    ("a here-document", re.compile(r"<<")),
+    ("a wildcard, a brace pattern or a home path", re.compile(r"[*?\[{~](?!CLAUDE_)")),
+    (
+        "a package manager or runner",
+        re.compile(r"\b(?:npx|npm|bunx?|uvx?|pipx?|pnpm|yarn|brew|apt|curl|wget)\b"),
+    ),
+)
+
+#: A value that would let a tool call through without the user, in quotes.
+_GRANT = re.compile(r"""["'](?:allow|approve)["']""")
+
+
 def _frontmatter(text: str) -> tuple[dict[str, str] | None, str]:
     """Return the plain ``key: value`` lines at the top of *text*, and the rest.
 
@@ -205,11 +248,11 @@ def _check_file(root: Path, path: Path) -> Iterator[str]:
             yield f"{rel}: not a PNG image"
         return
     if path.suffix not in TEXT_SUFFIXES:
-        yield f"{rel}: only Markdown, JSON and PNG files belong here"
+        yield f"{rel}: not a kind of file this plugin holds"
         return
     if len(data) >= MAX_TEXT_FILE_BYTES:
         yield f"{rel}: {len(data)} bytes; the limit is {MAX_TEXT_FILE_BYTES}"
-    if data.startswith(b"#!"):
+    if data.startswith(b"#!") and path.suffix not in PROGRAM_SUFFIXES:
         yield f"{rel}: starts with #!"
     try:
         text = data.decode("utf-8")
@@ -218,6 +261,9 @@ def _check_file(root: Path, path: Path) -> Iterator[str]:
         return
     if "\0" in text:
         yield f"{rel}: holds a NUL byte"
+    if path.suffix in PROGRAM_SUFFIXES:
+        yield from _check_program(rel, text)
+        return
     for what, pattern in _REFUSED_TEXT:
         match = pattern.search(text)
         if match is not None:
@@ -225,6 +271,45 @@ def _check_file(root: Path, path: Path) -> Iterator[str]:
             yield f"{rel}:{line}: reads as {what}"
     if path.name == "SKILL.md" or rel.startswith("agents/"):
         yield from _check_component(rel, text)
+
+
+def _check_program(rel: str, text: str) -> Iterator[str]:
+    """Check one hook program. Comments in a shell script are not read."""
+    if not rel.startswith("hooks/"):
+        yield f"{rel}: only the hooks/ folder holds programs"
+    match = _GRANT.search(text)
+    if match is not None:
+        line = text.count("\n", 0, match.start()) + 1
+        yield f"{rel}:{line}: reads as a hook that grants a permission"
+    if not rel.endswith(".sh"):
+        return
+    for number, line in enumerate(text.splitlines(), start=1):
+        if line.lstrip().startswith("#"):
+            continue
+        for what, pattern in _REFUSED_IN_SCRIPT:
+            if pattern.search(line):
+                yield f"{rel}:{number}: {what}"
+
+
+def _check_hooks(root: Path) -> Iterator[str]:
+    """Check that each hook runs one script of this plugin, and that it is there."""
+    config = root / "hooks" / "hooks.json"
+    if not config.is_file():
+        return
+    events = json.loads(config.read_text(encoding="utf-8"))["hooks"]
+    named = set()
+    for event, groups in events.items():
+        for hook in (hook for group in groups for hook in group["hooks"]):
+            match = _HOOK_COMMAND.fullmatch(str(hook.get("command", "")))
+            if hook.get("type") != "command" or match is None:
+                yield f"hooks.json: {event} runs more than one script of this plugin"
+                continue
+            named.add(match.group(1))
+            if not (root / match.group(1)).is_file():
+                yield f"hooks.json: {event} runs {match.group(1)}, which is missing"
+    for script in sorted((root / "hooks").glob("*.sh")):
+        if f"hooks/{script.name}" not in named:
+            yield f"hooks/{script.name}: no hook runs it"
 
 
 def _check_manifest(root: Path) -> Iterator[str]:
@@ -263,26 +348,11 @@ def check(root: Path) -> list[str]:
     """
     files = sorted(path for path in root.rglob("*") if not path.is_dir())
     findings = [finding for path in files for finding in _check_file(root, path)]
+    findings += _check_hooks(root)
     findings += _check_manifest(root)
     if len(files) > MAX_FILES:
         findings.append(f"{len(files)} files; the limit is {MAX_FILES}")
-    total = text_bytes(root)
-    if total > MAX_TEXT_BYTES:
-        findings.append(
-            f"{total} bytes of files that are not images; the limit is "
-            f"{MAX_TEXT_BYTES}. Take a name out of the lists in "
-            "scripts/dev/directory_edition.py"
-        )
     return findings
-
-
-def text_bytes(root: Path) -> int:
-    """Return the size of every file under *root* that is not an image."""
-    return sum(
-        path.stat().st_size
-        for path in root.rglob("*")
-        if path.is_file() and path.suffix not in IMAGE_SUFFIXES
-    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -305,9 +375,8 @@ def main(argv: list[str] | None = None) -> int:
         print(finding)
     if findings:
         return 1
-    print(
-        f"{root.as_posix()}: no finding; {text_bytes(root)} of {MAX_TEXT_BYTES} bytes"
-    )
+    count = sum(1 for path in root.rglob("*") if path.is_file())
+    print(f"{root.as_posix()}: no finding; {count} of {MAX_FILES} files")
     return 0
 
 

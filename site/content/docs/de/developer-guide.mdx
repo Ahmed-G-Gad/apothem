@@ -2,7 +2,7 @@
 title: "Zu Apothem beitragen – Entwicklerleitfaden"
 description: "Pflegen und erweitern Sie das Apothem-Ökosystem, indem Sie Regeln, Befehle, Helfer, Skills und Hooks mit kanonischen Schemas, Frontmatter-Vorgaben und Validierungsverfahren erstellen."
 machineTranslated: true
-sourceHash: "2edf24abc46207ea"
+sourceHash: "0534538d2df2abc0"
 ---
 
 So fügen Sie eine Regel, einen Befehl, einen Helfer, einen Skill, einen Hook oder einen
@@ -228,10 +228,13 @@ Wenn ein Hook beginnt, etwas Neues zu lesen, zu schreiben oder zu senden, vermer
 `_PLUGIN_README` in `src/apothem/lib/plugin_tree.py`. Der Assembler schreibt diesen Text in die
 `README.md` des Plugins.
 
-Die Ausgabe für das Plugin-Verzeichnis von Claude, `plugins/claude-directory/`, hat keine Hooks.
-`scripts/dev/directory_edition.py` nennt ihre Skills, Agenten und Regeln und enthält ihre
-`README.md`. Wächst ein aufgeführter Skill über die Größengrenze, schlägt
-`scripts/dev/check_directory_rules.py` fehl: Nehmen Sie dann einen Namen aus diesen Listen heraus.
+Die Ausgabe für das Plugin-Verzeichnis von Claude, `plugins/claude-directory/`, ist das volle
+Plugin ohne die Engine und ohne die Teile, die die Richtlinie des Verzeichnisses ablehnt.
+`scripts/dev/directory_edition.py` listet diese Teile auf und enthält die `README.md` und die
+Startskripte der Ausgabe. Es ändert auch einige Textstellen: Wenn Sie eine davon ändern, bricht
+der Bau ab und nennt sie. Passen Sie dann den Eintrag in `EDITS` an.
+`scripts/dev/check_directory_rules.py` schlägt fehl, wenn das Ergebnis gegen eine Regel des
+Verzeichnisses verstößt.
 
 ## Einen Harness-Adapter hinzufügen oder ändern
 

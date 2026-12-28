@@ -1,18 +1,16 @@
 """Assemble the two committed Claude Code plugin folders.
 
 ``plugins/claude-code/`` is the full plugin, which this repository's own
-marketplace serves. ``plugins/claude-directory/`` is the smaller, text-only
-edition Claude's plugin directory lists; :mod:`directory_edition` derives it from
-the full plugin and :mod:`check_directory_rules` holds it to the directory's
-rules.
+marketplace serves. ``plugins/claude-directory/`` is the edition Claude's plugin
+directory lists; :mod:`directory_edition` derives it from the full plugin and
+:mod:`check_directory_rules` holds it to the directory's rules.
 
 The repository is not itself a shippable plugin package. Claude Cowork caps a
-plugin package at 5,000 files; this repository carries over 9,000 tracked
-files, and ``site/`` (the documentation site) and ``tests/`` together account
-for more than 60% of them.
-Neither is plugin content. Claude Code clones a marketplace locally and applies
-no file cap, so a marketplace whose plugin ``source`` is the repository root
-installs there and fails in Cowork.
+plugin package at 5,000 files; this repository carries more than
+7,500 tracked files, almost half of them in ``site/`` (the documentation site) and
+``tests/``. Neither is plugin content. Claude Code clones a marketplace locally and
+applies no file cap, so a marketplace whose plugin ``source`` is the repository
+root installs there and fails in Cowork.
 
 A plugin package has no way to leave files out: there is no ``.pluginignore``
 and no ``exclude`` field in the manifest. So the plugin needs a root that holds
@@ -70,7 +68,7 @@ SRC_ROOT = _REPO_ROOT / "src" / "apothem"
 #: different host.
 PLUGIN_ROOT = _REPO_ROOT / "plugins" / "claude-code"
 
-#: Committed text-only edition for Claude's plugin directory. The directory ties
+#: Committed edition for Claude's plugin directory. The directory ties
 #: a listing to this path for good, so the folder is not renamed.
 DIRECTORY_ROOT = _REPO_ROOT / "plugins" / "claude-directory"
 

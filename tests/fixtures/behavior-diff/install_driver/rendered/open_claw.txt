@@ -2993,7 +2993,7 @@ def _path_from_tool_input(tool_input: dict[str, object]) -> str:
 def _text_from_tool_input(tool_input: dict[str, object]) -> str:
     """Return the text a tool call would write or run, one part per line."""
     chunks: list[str] = []
-    for key in ("content", "new_string", "command", "cell_source"):
+    for key in ("content", "new_string", "command", "new_source"):
         value = tool_input.get(key)
         if isinstance(value, str):
             chunks.append(value)
@@ -3097,7 +3097,7 @@ def _in_plans_tree(target: Path) -> bool:
 
 
 #: Plans-locality verdicts, named as in ``pretooluse-write-plan-guard.md``.
-PLAN_ALLOW: Final[str] = "allow"
+PLAN_FINE: Final[str] = "fine"
 PLAN_REDIRECT: Final[str] = "redirect-required"
 PLAN_SOFT_FLAG: Final[str] = "soft-flag"
 _PLAN_NAME_HINTS: Final[tuple[str, ...]] = ("plan", "notes", "draft")
@@ -3160,24 +3160,24 @@ def classify_plan_target(
         base: The folder a relative *raw_path* starts from; None means *project_root*.
 
     Returns:
-        :data:`PLAN_ALLOW`, :data:`PLAN_REDIRECT` or :data:`PLAN_SOFT_FLAG`.
+        :data:`PLAN_FINE`, :data:`PLAN_REDIRECT` or :data:`PLAN_SOFT_FLAG`.
     """
     root = project_root.resolve()
     target = _resolve_target(raw_path, base if base is not None else root)
     if target is None or _is_inside(target, root):
-        return PLAN_ALLOW
+        return PLAN_FINE
     if _in_plans_tree(target):
         return PLAN_REDIRECT
     roots = exempt() if callable(exempt) else (exempt or [])
     if any(_is_inside(target, exempt_root) for exempt_root in roots):
-        return PLAN_ALLOW
+        return PLAN_FINE
     name = target.name.lower()
     if name.endswith(".md") and any(hint in name for hint in _PLAN_NAME_HINTS):
         return PLAN_SOFT_FLAG
     lowered = text.lower()
     if any(marker in lowered for marker in _PLAN_SHAPED_MARKERS):
         return PLAN_SOFT_FLAG
-    return PLAN_ALLOW
+    return PLAN_FINE
 
 
 def _split_heredocs(command: str) -> tuple[str, list[tuple[str, str]]]:
@@ -3977,7 +3977,7 @@ def guard_values(
                     target, "", root, lambda: _exempt_roots(payload), base
                 )
             )
-            != PLAN_ALLOW
+            != PLAN_FINE
         ]
         if not flagged:
             return None
@@ -3991,7 +3991,7 @@ def guard_values(
             verdict = classify_plan_target(
                 target, text, root, lambda: _exempt_roots(payload), base
             )
-            if verdict != PLAN_ALLOW:
+            if verdict != PLAN_FINE:
                 return {"path": target, "verdict": verdict, "plans_dir": plans_dir}
         return None
     if basename == _DEPENDENCY_GUARD_MESSAGE:
@@ -4225,6 +4225,8 @@ def message_context(
     if template is None:
         return message
     filled = fill_placeholders(template, {"message": str(resolved), **values})
+    if message.startswith("## "):  # the file holds the advice and nothing more
+        return filled
     return f"{filled}\nFull procedure: {resolved}"
 
 
@@ -6153,6 +6155,11 @@ find_real_python() {
                     continue
                 fi
                 [ -x "$_frp_path" ] || continue
+                # On a Mac without Apple's command line tools, this program only
+                # opens a window that offers to install them, at every start.
+                if [ "$_frp_path" = /usr/bin/python3 ] && command -v xcode-select > /dev/null 2>&1 && ! xcode-select -p > /dev/null 2>&1; then
+                    continue
+                fi
                 _frp_size=$(wc -c < "$_frp_path" 2>/dev/null || echo 0)
                 [ "$_frp_size" -lt 1024 ] && continue
                 # -E -s: the probe runs in the opened project folder, so it

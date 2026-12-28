@@ -730,8 +730,20 @@ def without_bindings(text: str) -> str:
     if parts is None:
         raise SkillSplitError("missing frontmatter")
     frontmatter, body = parts
+    return frontmatter + body_without_bindings(body)
+
+
+def body_without_bindings(body: str) -> str:
+    """Drop the maintainer sections, such as ``## Bindings``, from a Markdown body.
+
+    Args:
+        body: Markdown without frontmatter.
+
+    Returns:
+        *body* without those sections.
+    """
     pre, sections = _cut(body, _starts(body, "## "))
     kept = [
         s for s in sections if _kind(s.split("\n", 1)[0][3:].strip()) not in DROP_KINDS
     ]
-    return frontmatter + pre + "".join(kept)
+    return pre + "".join(kept)

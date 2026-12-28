@@ -2,7 +2,7 @@
 title: "Contribuer à Apothem : guide du développeur"
 description: "Maintenez et étendez l'écosystème Apothem en rédigeant des règles, des commandes, des sous-agents, des skills et des hooks avec les schémas canoniques, les exigences de frontmatter et les procédures de validation."
 machineTranslated: true
-sourceHash: "2edf24abc46207ea"
+sourceHash: "0534538d2df2abc0"
 ---
 
 Comment ajouter ou modifier une règle, une commande, un sous-agent, un skill, un
@@ -238,10 +238,12 @@ Quand un hook se met à lire, à écrire ou à envoyer quelque chose de nouveau,
 `_PLUGIN_README`, dans `src/apothem/lib/plugin_tree.py`. L'assembleur écrit ce texte dans le
 `README.md` du plugin.
 
-L'édition destinée à l'annuaire de plugins de Claude, `plugins/claude-directory/`, n'a pas de hooks.
-`scripts/dev/directory_edition.py` nomme ses skills, ses sous-agents et ses règles, et contient son
-`README.md`. Quand un skill listé dépasse la limite de taille,
-`scripts/dev/check_directory_rules.py` échoue : retirez alors un nom de ces listes.
+L'édition destinée à l'annuaire de plugins de Claude, `plugins/claude-directory/`, est le plugin
+complet sans le moteur et sans les parties que refuse la politique de l'annuaire.
+`scripts/dev/directory_edition.py` énumère ces parties et contient le `README.md` et les scripts de
+démarrage de l'édition. Il modifie aussi quelques passages : si vous changez l'un d'eux, la
+génération s'arrête et le nomme, et vous mettez alors à jour son entrée dans `EDITS`.
+`scripts/dev/check_directory_rules.py` échoue quand le résultat enfreint une règle de l'annuaire.
 
 ## Ajouter ou modifier un adaptateur de harnais
 

@@ -19,10 +19,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
-- **A text-only edition of the Claude Code plugin.** `plugins/claude-directory/` holds 20 skills
-  for reviews, tests, refactoring, debugging, diagrams and decisions, and five helper agents, in
-  the form Claude's plugin directory takes: no hooks, scripts or servers. The full plugin stays in
-  this repository's own marketplace.
+- **An edition of the Claude Code plugin for Claude's plugin directory.**
+  `plugins/claude-directory/` holds the skills, helper agents, working rules, output styles and
+  templates of the full plugin, with hooks that check file writes, shell commands and questions.
+  It leaves out what the directory's policy refuses (making video and audio, moving chat Projects,
+  reading Claude's saved memory) and the program that sets up other tools. The full plugin stays
+  in this repository's own marketplace.
 - **A `media-authoring` skill for video, animation and audio.** It covers the whole job for each medium, alone or together: script and storyboard, filming, screen
   recording and generated clips, animation, speech and music, editing, timing sound to picture,
   loudness, captions, transcript and description, reduced motion, checking the finished file,
@@ -152,6 +154,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and Qwen Code.
 - **The message after `apothem rollback` says which install it undid.**
 - **A check's message names the rule section that applies.**
+- **An edit to a notebook cell is checked like an edit to a file:** for identifiers from a plan and
+  for code that evaluates text it may not control.
+- **On a Mac without Apple's command line tools, a hook does not open the window that offers them.**
 - **On Windows, an error prints a path with single backslashes.**
 - **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
   so the note an install prints about a shared skills folder names Kiro too.

@@ -125,7 +125,7 @@ class TestPlanVerdicts:
         root = _project(tmp_path)
         assert (
             ehc.classify_plan_target(str(root / rel), "phases:\n", root)
-            == ehc.PLAN_ALLOW
+            == ehc.PLAN_FINE
         )
 
     def test_a_plans_tree_elsewhere_is_redirect_required(self, tmp_path: Path) -> None:
@@ -143,7 +143,7 @@ class TestPlanVerdicts:
         scratch = tmp_path / "scratch"
         target = scratch / "notes.md"
         exempt = ehc._exempt_roots({"scratchpad_dir": str(scratch)})
-        assert ehc.classify_plan_target(str(target), "", root, exempt) == ehc.PLAN_ALLOW
+        assert ehc.classify_plan_target(str(target), "", root, exempt) == ehc.PLAN_FINE
 
 
 class TestShellWriteTargets:
@@ -353,6 +353,28 @@ class TestShellWriteTargets:
         assert "redirect-required" in text
         assert "Full procedure:" in text
         assert len(text) < 800
+
+
+class TestNotebookCell:
+    """The text of a notebook cell is read like the text of a file."""
+
+    def test_a_plan_id_in_a_new_cell_is_named(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root = _project(tmp_path)
+        payload = {
+            "tool_name": "NotebookEdit",
+            "cwd": str(root),
+            "tool_input": {
+                "notebook_path": str(root / "n.ipynb"),
+                "new_source": "# TM-10 says so",
+            },
+        }
+        text = _run(monkeypatch, capsys, payload, "pretooluse-notebookedit")
+        assert "`TM-10`" in text
 
 
 class TestPlanTerms:
@@ -919,7 +941,7 @@ class TestUnusualPayloads:
         verdict = ehc.classify_plan_target(
             str(target), "", root, lambda: ehc._exempt_roots(None)
         )
-        assert verdict == ehc.PLAN_ALLOW
+        assert verdict == ehc.PLAN_FINE
 
     @pytest.mark.parametrize(
         "command",

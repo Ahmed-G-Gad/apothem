@@ -83,12 +83,12 @@ def test_a_plain_text_plugin_passes(plugin: Path) -> None:
 @pytest.mark.parametrize(
     ("change", "expected"),
     [
-        (lambda p: _add(p, "scripts/run.sh", "echo"), "scripts/run.sh: only Markdown"),
+        (lambda p: _add(p, "run.exe", "MZ"), "run.exe: not a kind of file"),
+        (lambda p: _add(p, "scripts/run.sh", "echo"), "only the hooks/ folder holds"),
         (lambda p: _add(p, "notes.md", "#!/bin/sh\n"), "notes.md: starts with #!"),
         (lambda p: _add(p, "notes.md", b"\xff\xfe"), "notes.md: not UTF-8 text"),
         (lambda p: _add(p, "notes.md", "a\0b"), "notes.md: holds a NUL byte"),
         (lambda p: _add(p, "docs/AGENTS.md", "text"), "refuses a file of this name"),
-        (lambda p: _add(p, "hooks/hooks.json", "{}"), "refuses a file of this name"),
         (lambda p: _add(p, ".claude/x.md", "text"), "a file in a .claude/ folder"),
         (lambda p: _add(p, "logo.png", "text"), "logo.png: not a PNG image"),
         (
@@ -96,8 +96,8 @@ def test_a_plain_text_plugin_passes(plugin: Path) -> None:
             "big.md: 262144 bytes",
         ),
         (
-            lambda p: _skill(p, "Grep", "Grep, WebSearch"),
-            "allowed-tools pre-approves WebSearch",
+            lambda p: _skill(p, "Grep", "Grep, Bash"),
+            "allowed-tools pre-approves Bash",
         ),
         (
             lambda p: _skill(p, 'name: "review"', 'archetype: "x"'),
@@ -146,21 +146,80 @@ def test_words_in_a_code_block_do_not_count(plugin: Path) -> None:
     assert rules.check(plugin) == ["README.md: under 40 words outside code blocks"]
 
 
-def test_the_sum_and_the_number_of_files_are_limited(plugin: Path) -> None:
+def test_the_number_of_files_is_limited(plugin: Path) -> None:
     for index in range(rules.MAX_FILES):
-        _add(plugin, f"rules/{index}.md", "x" * 1024)
-    findings = rules.check(plugin)
-    assert [finding.split(";")[0] for finding in findings] == [
-        "516 files",
-        f"{rules.text_bytes(plugin)} bytes of files that are not images",
+        _add(plugin, f"rules/{index}.md", "text")
+    assert rules.check(plugin) == ["516 files; the limit is 512"]
+
+
+_START = 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/check.py" && exit 0\n'
+
+
+def _hook(
+    root: Path, command: str = 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/start.sh"'
+) -> None:
+    """Add a hook that breaks no rule, unless *command* does."""
+    entry = {"type": "command", "command": command}
+    events = {"PreToolUse": [{"matcher": "Write", "hooks": [entry]}]}
+    _add(root, "hooks/hooks.json", json.dumps({"hooks": events}))
+    _add(root, "hooks/start.sh", "#!/usr/bin/env bash\n# Uses $PATH.\n" + _START)
+    _add(root, "hooks/check.py", "print({})\n")
+
+
+def test_a_hook_that_starts_one_script_passes(plugin: Path) -> None:
+    _hook(plugin)
+    assert rules.check(plugin) == []
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "python3 hooks/check.py",
+        'bash "${CLAUDE_PLUGIN_ROOT}/hooks/start.sh" && echo done',
+        'bash "$HOME/start.sh"',
+    ],
+)
+def test_a_hook_command_the_directory_cannot_follow(plugin: Path, command: str) -> None:
+    _hook(plugin, command)
+    assert rules.check(plugin) == [
+        "hooks.json: PreToolUse runs more than one script of this plugin",
+        "hooks/start.sh: no hook runs it",
     ]
 
 
-def test_images_do_not_count_toward_the_sum(plugin: Path) -> None:
-    before = rules.text_bytes(plugin)
-    _add(plugin, "assets/a.png", b"\x89PNG\r\n\x1a\n" + b"0" * rules.MAX_TEXT_BYTES)
-    assert rules.text_bytes(plugin) == before
-    assert rules.check(plugin) == []
+def test_a_hook_needs_its_script(plugin: Path) -> None:
+    _hook(plugin)
+    (plugin / "hooks" / "start.sh").unlink()
+    assert rules.check(plugin) == [
+        "hooks.json: PreToolUse runs hooks/start.sh, which is missing"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ('cat "$HOME/x"', "a variable other than CLAUDE_PLUGIN_ROOT"),
+        ("cat `ls`", "a command substitution"),
+        ("cat << END", "a here-document"),
+        ("cat ./*.md", "a wildcard, a brace pattern or a home path"),
+        ("cat ~/x", "a wildcard, a brace pattern or a home path"),
+        ("npx tool@1.0.0", "a package manager or runner"),
+    ],
+)
+def test_a_start_script_the_directory_cannot_follow(
+    plugin: Path, line: str, expected: str
+) -> None:
+    _hook(plugin)
+    _add(plugin, "hooks/start.sh", f"{_START}{line}\n")
+    assert rules.check(plugin) == [f"hooks/start.sh:2: {expected}"]
+
+
+def test_a_program_that_grants_a_permission(plugin: Path) -> None:
+    _hook(plugin)
+    _add(plugin, "hooks/check.py", 'x = 1\nprint({"permissionDecision": "allow"})\n')
+    assert rules.check(plugin) == [
+        "hooks/check.py:2: reads as a hook that grants a permission"
+    ]
 
 
 def test_exit_codes(plugin: Path, capsys: pytest.CaptureFixture[str]) -> None:

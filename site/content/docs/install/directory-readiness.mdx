@@ -9,7 +9,7 @@ separate step, with its own checks, and some need details only the publisher can
 supply.
 
 The requirements below were read on the linked pages between 2026-12-19 and
-2026-12-27. Every listing shows the version in `pyproject.toml`, and a test keeps
+2026-12-28. Every listing shows the version in `pyproject.toml`, and a test keeps
 each manifest in step with it.
 
 ## Anthropic's plugin directory
@@ -17,15 +17,18 @@ each manifest in step with it.
 Claude Code, Claude app and Cowork users find plugins here
 ([publish a plugin](https://code.claude.com/docs/en/plugins/publish)).
 
-The directory takes hooks, scripts and local servers only from an organization it
-has verified. So the folder to submit is `plugins/claude-directory/`, a text-only
-edition with 20 skills, five helper agents and the rules they cite most. The full
-plugin stays in this repository's own marketplace.
+The folder to submit is `plugins/claude-directory/`. It holds the full plugin's
+skills, helper agents, working rules, output styles and templates, and hooks that
+check file writes, shell commands and questions. It leaves out the parts listed
+[below](#what-this-edition-leaves-out). The full plugin stays in this repository's own
+marketplace.
 
 | Needs | State |
 |---|---|
 | A plugin folder that passes `claude plugin validate --profile directory --strict` | Ready. Every pull request runs this check on both plugin folders. |
-| Only Markdown, text, JSON, YAML and images, at most 500 KiB without the images, and no hook, script, server or pre-approved tool beyond reading and searching files | Ready. `scripts/dev/check_directory_rules.py` checks the folder on every pull request. The portal's **Validate** button has the last word. |
+| A verified organization, which hooks, scripts and tools pre-approved beyond reading and searching files need ([prepare for review](https://claude.com/docs/directory/publish)) | Ready. |
+| Hook commands and scripts the directory can follow: each path written in full from `${CLAUDE_PLUGIN_ROOT}`, and no other variable or command substitution | Ready. `scripts/dev/check_directory_rules.py` checks the folder on every pull request. A reviewer reads the Python files the hooks run. The portal's **Validate** button has the last word. |
+| No part that the [Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) refuses | Ready. See [below](#what-this-edition-leaves-out). |
 | 512 files or fewer, each under 256 KiB, and a `README.md` of at least 40 words that says what the plugin runs, sends or fetches ([checklist](https://claude.com/docs/plugins/pre-submission-checklist)) | Ready. The same script checks the numbers. |
 | The hosts the plugin reaches, under `network.hosts` in `plugin.json` (optional) | Not declared. The skills have no fixed list: they read the pages and sources a task needs. |
 | An icon inside the plugin, named by `icon` in `plugin.json` | Ready. The plugin ships `.claude-plugin/icon.png`, the 1024 px Apothem logo. |
@@ -59,15 +62,19 @@ holds the packages of other tools.
 
 A listing is tied to its folder: the folder cannot change after the submission.
 
-### What the full plugin would need
+### What this edition leaves out
 
-An organization on a paid plan with a proven domain can ask to be verified
-([prepare for review](https://claude.com/docs/directory/publish)). That lifts the
-limits on hooks, scripts and size, and the full plugin would still need work. The
-script that starts its hooks looks for Python on the user's computer, and the check
-refuses a command whose program it cannot name. The plugin also has more than 512
-files, and its hooks run a Python program the check does not read through, so a
-reviewer would look at both.
+| Part | Reason |
+|---|---|
+| The `media-authoring` skill | The policy refuses software that generates video, speech or music. |
+| The `projectify` skill | It moves chat Projects in and out, and the policy refuses software that reads chats and stored context. |
+| The `memory-auditor` helper and the `auto-memory` rule | The policy refuses software that reads Claude's memory. |
+| The hooks that read the session record, log tool calls or keep lessons between sessions | The policy asks for no more context than a task needs and no log of the conversation. |
+| The hook that checks commit text | It asks Claude to leave out its own credit line, and the policy refuses software that works around Claude's instructions. |
+| The engine that sets up other tools | It has more than 900 files, and the directory takes 512 without a reviewer. |
+
+`scripts/dev/directory_edition.py` holds the list with the policy section for each part,
+and takes the same subjects out of the text that ships.
 
 ## OpenAI's plugin directory
 
