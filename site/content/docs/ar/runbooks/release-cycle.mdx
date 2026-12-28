@@ -2,7 +2,7 @@
 title: "دليل تشغيل دورة الإصدار"
 description: "سير عمل الإصدار الكامل من البوابات المحلية مرورًا بإصدار GitHub Release الموقَّع حتى النشر على npm."
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 كيف تُخرج `vX.Y.Z`، من فرع `main` أخضر إلى إصدار مفحوص. إذا فشلت خطوة، فاذهب إلى [القسم 6](#6-الاستعادة-بعد-الإخفاق).
@@ -67,6 +67,8 @@ python scripts/release/bump_version.py X.Y.Z
   ```
 
 - في نسخة فرعية جديدة، غيّر صف النسخة الفرعية السابقة إلى الدعم الذي تُبقيه لها، مثل <bdi>"Critical security fixes only, until `<date>`"</bdi>. أما إبقاء النسخ الفرعية الأقدم مسرودة فقرارك.
+
+هناك تعديلان آخران يدويان. اضبط التاريخين في `SECURITY-INSIGHTS.yml`. واكتب مقال الإصدار في `site/content/docs/blog/posts/`، ثم أدرجه في `blog/index.mdx` و`blog/meta.json` بكل لغة وفي `site/scripts/author-ia.mjs`. وفي المجلد `site/` يذكر الأمران `npm run ia:check` و`npm run translations -- --check` ما لا يزال ناقصًا.
 
 **3. افحص النتيجة.** يقول `pyproject.toml` إن `version = "X.Y.Z"`، ونص عنوان سجل التغييرات `## [X.Y.Z] - YYYY-MM-DD` ([القسم 4](#4-انضباط-changelog)). راجِع الفرق كله.
 

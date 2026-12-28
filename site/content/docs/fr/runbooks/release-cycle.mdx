@@ -2,7 +2,7 @@
 title: "Procédure du cycle de publication"
 description: "Déroulement complet d'une publication, des contrôles locaux à la GitHub Release signée, puis à la publication sur npm."
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 Comment sortir `vX.Y.Z`, d'un `main` au vert à une version vérifiée. Si une étape échoue, allez à la [section 6](#6-récupération-après-un-échec).
@@ -67,6 +67,8 @@ Le script s'arrête avant de changer quoi que ce soit quand `site/node_modules` 
   ```
 
 - Pour une nouvelle version mineure, changez la ligne de la version mineure précédente pour indiquer la prise en charge que vous lui gardez, comme « Critical security fixes only, until `<date>` ». C'est à vous de décider si des versions mineures plus anciennes restent listées.
+
+Deux autres modifications se font à la main. Mettez à jour les deux dates dans `SECURITY-INSIGHTS.yml`. Écrivez l'article de la version dans `site/content/docs/blog/posts/`, puis ajoutez-le à `blog/index.mdx` et à `blog/meta.json` dans chaque langue, ainsi qu'à `site/scripts/author-ia.mjs`. Dans `site/`, `npm run ia:check` et `npm run translations -- --check` indiquent ce qui manque encore.
 
 **3. Vérifiez le résultat.** `pyproject.toml` indique `version = "X.Y.Z"`, et le titre du journal des modifications est `## [X.Y.Z] - YYYY-MM-DD` ([section 4](#4-discipline-du-changelog)). Relisez tout le diff.
 

@@ -2,7 +2,7 @@
 title: "发布周期运行手册"
 description: "从本地检查，经已签名的 GitHub Release，到发布至 npm 的完整发布流程。"
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 如何从检查全部通过的 `main` 发布 `vX.Y.Z`，直到发布版本经过核对。如果某一步失败，转到[第 6 节](#6-故障恢复)。
@@ -67,6 +67,8 @@ python scripts/release/bump_version.py X.Y.Z
   ```
 
 - 对于新的次版本，把上一个次版本那一行改为你为它保留的支持范围，例如“Critical security fixes only, until `<date>`”。更早的次版本是否继续列出由你决定。
+
+还有两处需要手工修改。在 `SECURITY-INSIGHTS.yml` 中设置两个日期。在 `site/content/docs/blog/posts/` 中撰写发布文章，然后把它加入每种语言的 `blog/index.mdx` 和 `blog/meta.json`，以及 `site/scripts/author-ia.mjs`。在 `site/` 中，`npm run ia:check` 和 `npm run translations -- --check` 会指出还缺少什么。
 
 **3. 检查结果**。`pyproject.toml` 中写着 `version = "X.Y.Z"`，变更日志标题为 `## [X.Y.Z] - YYYY-MM-DD`（[第 4 节](#4-changelog-纪律)）。评审完整的差异。
 

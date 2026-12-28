@@ -2,7 +2,7 @@
 title: "Runbook del ciclo de publicación"
 description: "Flujo completo de publicación, desde los controles locales hasta la publicación en npm, pasando por el GitHub Release firmado."
 machineTranslated: true
-sourceHash: "35a7ca9821c86276"
+sourceHash: "59ba4d572fd5b278"
 ---
 
 Cómo lanzar `vX.Y.Z`, desde un `main` en verde hasta una versión publicada y comprobada. Si un paso falla, ve a la [sección 6](#6-recuperación-ante-fallos).
@@ -67,6 +67,8 @@ El script se detiene antes de cambiar nada cuando falta `site/node_modules`, la 
   ```
 
 - Para una versión menor nueva, cambia la fila de la versión menor anterior al soporte que mantengas para ella, como "Critical security fixes only, until `<date>`". Si las versiones menores más antiguas siguen listadas es decisión tuya.
+
+Hay otros dos cambios a mano. Pon las dos fechas en `SECURITY-INSIGHTS.yml`. Escribe la entrada de la versión en `site/content/docs/blog/posts/` y añádela a `blog/index.mdx` y `blog/meta.json` de cada idioma y a `site/scripts/author-ia.mjs`. En `site/`, `npm run ia:check` y `npm run translations -- --check` indican lo que todavía falta.
 
 **3. Comprueba el resultado.** `pyproject.toml` dice `version = "X.Y.Z"`, y el encabezado del registro de cambios dice `## [X.Y.Z] - YYYY-MM-DD` ([sección 4](#4-disciplina-del-changelog)). Revisa todo el diff.
 
