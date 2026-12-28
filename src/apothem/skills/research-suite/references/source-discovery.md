@@ -22,7 +22,7 @@ answer is for, not by how hard the question sounds.
 | `extended` | A high-stakes or contested question | `full`, plus a second independent pass over every claim rated HIGH, and more discovery rounds and a larger verify panel when the user raises them through `--max-rounds`, `--verify-panel` or the `research.max_rounds` and `research.verify_panel` settings (default 3 each, for both tiers). |
 
 The report's voice follows its purpose: teach a newcomer, survey a field,
-analyse a choice, or argue a position. The purpose is recorded with the
+analyze a choice, or argue a position. The purpose is recorded with the
 question, and so are the reader and any format the user asked for; an argued
 report still shows the strongest contrary evidence.
 
@@ -36,7 +36,7 @@ report still shows the strongest contrary evidence.
    - **Never substitute a weaker source; trust outranks reachability.** When a trusted source is paywalled, login-gated or otherwise out of reach, do not let an accessible but weaker source stand in for it: follow the order of `rules/authoritative-referencing-access.md` §2: the most direct tool, a lawful open copy, access already set up (a library proxy, link resolver, VPN, campus network, signed-in session or licensed connector), and only then ask the user for the full text through the structured-inquiry channel. A claim resting on an unreachable trusted source is reported at LOW confidence with the gap named. Record the decision (which source, its trust tier, whether it was reachable, why any substitute was used) in the disclosure ledger per `rules/disclosure-ledger.md`.
    - **Say which copy was read.** When the full text came from an open-access copy, an accepted manuscript or a preprint, say so, and check every quotation against the version of record before it is used. A note rescued from an archive or cache is treated as containing nothing from the original page until the original is checked.
 4. **Cluster copies.** Group syndicated copies, press releases, preprint and published versions, translations and reposts of one source into one cluster. A cluster counts as one source. Sources that share one upstream origin, or report one underlying study, dataset or sample, are not independent.
-5. **Cross-check each claim.** Seek at least two independent sources that confirm or contradict every extracted claim. Surface contradictions with both sides and their evidence; never resolve them silently in favour of one side.
+5. **Cross-check each claim.** Seek at least two independent sources that confirm or contradict every extracted claim. Surface contradictions with both sides and their evidence; never resolve them silently in favor of one side.
 6. **Stop when rounds go dry.** Repeat steps 2 to 5 in rounds. Stop when a round adds no new cluster and no new claim, deduplicated against both kept and rejected sources, or when the round cap in the `research.max_rounds` setting (default 3) is reached; record which stop fired.
 7. **Write the cited report.** Open with the answer in a few lines, written for its reader. Every claim carries its sources, a confidence level from the closed scale below, and its reason. When the report is meant to support a decision, close with recommendations: each names the claims it rests on and is marked as advice, not as a finding. An open-questions list names what the evidence did not settle.
 

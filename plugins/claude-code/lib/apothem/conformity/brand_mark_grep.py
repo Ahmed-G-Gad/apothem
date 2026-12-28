@@ -27,7 +27,7 @@ only a sentence can put it: after a word such as *the*, *an*, *when* or
 *that*, in the possessive, or before a verb (*is*, *writes*). It skips what is
 spelled lowercase by design: inline code, paths, URLs, the command and its
 subcommands (*the apothem command*, *run apothem verify*), the package, and
-the geometry term, recognised by the words around it (*hexagon*, *polygon*).
+the geometry term, recognized by the words around it (*hexagon*, *polygon*).
 
 Path filter. The matcher early-exits on out-of-scope paths, so tests and
 plan-suite scratch are not inspected. The brand-touched globs at

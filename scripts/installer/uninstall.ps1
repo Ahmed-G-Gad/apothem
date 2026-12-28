@@ -54,7 +54,7 @@ if ($ApothemHome.Length -gt 1 -and $ApothemHome -notmatch '^[A-Za-z]:[\\/]$') {
     $ApothemHome = $ApothemHome.TrimEnd('\', '/')
 }
 
-# Colour only an interactive console. NO_COLOR (https://no-color.org/) or
+# Color only an interactive console. NO_COLOR (https://no-color.org/) or
 # redirected output (a pipe, a file, a CI log) gets plain text.
 $UseColor = (-not $env:NO_COLOR) -and (-not [Console]::IsOutputRedirected)
 

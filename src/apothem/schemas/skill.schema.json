@@ -47,7 +47,7 @@
     },
     "userInvocable": {
       "type": "boolean",
-      "description": "Source-corpus spelling: whether the operator can invoke the skill directly (false hides it from the operator's skill menu where the harness supports that)."
+      "description": "Source-corpus spelling: whether the user can invoke the skill directly (false hides it from the user's skill menu where the harness supports that)."
     },
     "user-invocable": {
       "type": "boolean",
@@ -64,13 +64,13 @@
     },
     "argument-hint": {
       "type": "string",
-      "description": "Optional usage hint shown to the operator describing the skill's accepted arguments and flags."
+      "description": "Optional usage hint shown to the user describing the skill's accepted arguments and flags."
     }
   },
   "examples": [
     {
       "name": "dependency-upgrade",
-      "description": "Changelog-reviewed, pinned, gate-verified dependency upgrade — matched when the operator asks to 'bump deps', 'upgrade dependencies', or 'refresh dependency versions'.",
+      "description": "Changelog-reviewed, pinned, gate-verified dependency upgrade — matched when the user asks to 'bump deps', 'upgrade dependencies', or 'refresh dependency versions'.",
       "version": "0.1.0",
       "updated": "2026-06-09",
       "archetype": "maintenance-template",

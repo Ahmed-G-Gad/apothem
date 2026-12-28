@@ -148,7 +148,7 @@ def _scan_model_ids(rel: str, lineno: int, line: str) -> list[Hit]:
                 remediation=(
                     "Replace the literal model identifier with a reference"
                     " resolved through the host's model selection surface;"
-                    " bake-in defeats the indirection that lets operators"
+                    " bake-in defeats the indirection that lets users"
                     " upgrade."
                 ),
             )

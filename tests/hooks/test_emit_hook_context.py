@@ -481,48 +481,6 @@ class TestFailureEnvelope:
         )
 
 
-class TestIsProjectLocalPlanPath:
-    """The recognizer accepts BOTH plans layouts inside the project root.
-
-    ``.apothem/plans/`` is the canonical tree; a legacy ``.plans/`` tree is
-    still recognized as project-local (its upgrade path is
-    ``apothem migrate-workspace``). A predicate that matched one layout only
-    would treat a write to the other as plan-shaped content outside a plans
-    tree.
-    """
-
-    @pytest.fixture(autouse=True)
-    def _git_project_cwd(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-        (tmp_path / ".git").mkdir()
-        monkeypatch.chdir(tmp_path)
-        return tmp_path
-
-    def test_canonical_apothem_plans_tree_recognized(self, tmp_path: Path) -> None:
-        target = tmp_path / ".apothem" / "plans" / "2026-07-02--suite" / "plan.md"
-        assert ehc._is_project_local_plan_path(str(target)) is True
-
-    def test_legacy_plans_tree_still_recognized(self, tmp_path: Path) -> None:
-        target = tmp_path / ".plans" / "suite" / "plan.md"
-        assert ehc._is_project_local_plan_path(str(target)) is True
-
-    def test_non_plan_project_path_rejected(self, tmp_path: Path) -> None:
-        target = tmp_path / "src" / "module.py"
-        assert ehc._is_project_local_plan_path(str(target)) is False
-
-    def test_apothem_dir_without_plans_child_rejected(self, tmp_path: Path) -> None:
-        target = tmp_path / ".apothem" / "memory" / "note.md"
-        assert ehc._is_project_local_plan_path(str(target)) is False
-
-    def test_explicit_root_arg_anchors_relative_path(self, tmp_path: Path) -> None:
-        # With an explicit resolved root, a relative plans path resolves against
-        # THAT root (not Path.cwd()), so the cwd-differs-from-root case that used
-        # to misclassify a legitimate write is fixed.
-        root = tmp_path / "elsewhere"
-        (root / ".apothem" / "plans").mkdir(parents=True)
-        rel = ".apothem/plans/suite/PHASE.md"
-        assert ehc._is_project_local_plan_path(rel, root) is True
-
-
 class TestBashGitTriggerBoundary:
     """The bash git-reminder fires only on a boundary-matched git-mutation."""
 

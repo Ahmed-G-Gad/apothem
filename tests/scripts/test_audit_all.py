@@ -205,7 +205,7 @@ class TestSelectStages:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the vacuous case where no stages are selected returning zero, and the
     aggregation of stage results into the exit code.

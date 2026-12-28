@@ -209,7 +209,7 @@ class TestEvalGuardPredicate:
         ],
     )
     def test_primitives_match(self, text: str) -> None:
-        assert ehc._has_eval_primitive(text)
+        assert ehc._eval_primitives(text)
 
     @pytest.mark.parametrize(
         "text",
@@ -228,7 +228,7 @@ class TestEvalGuardPredicate:
         ],
     )
     def test_benign_text_does_not_match(self, text: str) -> None:
-        assert not ehc._has_eval_primitive(text)
+        assert not ehc._eval_primitives(text)
 
     @pytest.mark.parametrize(
         "text",
@@ -251,7 +251,7 @@ class TestEvalGuardPredicate:
         ],
     )
     def test_prose_does_not_match(self, text: str) -> None:
-        assert not ehc._has_eval_primitive(text)
+        assert not ehc._eval_primitives(text)
 
     @pytest.mark.parametrize(
         "text",
@@ -270,7 +270,7 @@ class TestEvalGuardPredicate:
         ],
     )
     def test_definitions_and_empty_calls_are_not_calls(self, text: str) -> None:
-        assert not ehc._has_eval_primitive(text)
+        assert not ehc._eval_primitives(text)
 
     @pytest.mark.parametrize(
         ("text", "token"),
@@ -322,7 +322,7 @@ class TestEvalGuardPredicate:
             ";eval x" * 20_000,
             "eval" + " " * 100_000,
         ):
-            assert not ehc._has_eval_primitive(text)
+            assert not ehc._eval_primitives(text)
         assert time.perf_counter() - started < 2.0
 
     def test_adversarial_yaml_calls_stay_fast(self) -> None:
@@ -334,7 +334,7 @@ class TestEvalGuardPredicate:
             "yaml.load(" + "(a)" * 50_000,
             ("yaml.load(" + "(a)" * 150) * 500,
         ):
-            assert ehc._has_eval_primitive(text)
+            assert ehc._eval_primitives(text)
         assert time.perf_counter() - started < 2.0
 
     @staticmethod

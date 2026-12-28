@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "Referensi CLI untuk perintah apothem uninstall."
 machineTranslated: true
-sourceHash: "f358a07649bd03e3"
+sourceHash: "ef9eee2303e2f294"
 ---
 
 Membuang apa yang dipasang Apothem untuk satu harness, atau untuk semuanya. Berkas yang Anda
@@ -29,8 +29,7 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
 Instalasi mencatat SHA-256 setiap berkas yang ditulisnya di catatan instalasi,
 `~/.apothem/state/<harness>/ledger.jsonl`. Pencopotan membuang:
 
-- setiap berkas tercatat yang masih memiliki isi tersebut, termasuk berkas yang ditulis rilis sebelumnya
-  dan tidak lagi disertakan rilis ini;
+- setiap berkas tercatat yang masih memiliki isi tersebut;
 - blok atau entri Apothem di berkas yang dibaginya dengan Anda, seperti `AGENTS.md`,
   berkas pengaturan, atau berkas hook, yang dicadangkannya lebih dulu;
 - folder `memory/`, `contexts/`, dan `learning/` di bawah `.apothem/`, ketika tidak ada
@@ -55,11 +54,10 @@ apa pun yang Anda tambahkan atau sunting di dalamnya. Cadangan tetap tersimpan d
 
 | Catatan terbaru | Yang dilakukan pencopotan |
 | --- | --- |
-| Dibuat rilis sebelumnya, yang tidak mencantumkan berkasnya | Membuang setiap berkas yang byte-nya cocok dengan yang ditulis rilis ini. Berkas dengan nama Apothem yang berbeda tetap ada, dan pencopotan tidak selesai (kode keluar `2`). Berkas dengan nama yang tidak pernah ditulis Apothem adalah milik Anda dan tidak berpengaruh. |
-| Tidak ada (catatan dihapus atau di-rollback) | Hanya membuang baris Apothem di berkas bersama, folder data, dan folder susunan lama. Sisanya tetap ada, termasuk folder home bersama, dan pencopotan tidak selesai (kode keluar `2`). Baris `Note: <harness> - no install record matched` menyebut apa yang ditinggalkannya. |
+| Tidak ada (catatan dihapus atau di-rollback) | Hanya membuang baris Apothem di berkas bersama dan folder data. Sisanya tetap ada, termasuk folder home bersama, dan pencopotan tidak selesai (kode keluar `2`). Baris `Note: <harness> - no install record matched` menyebut apa yang ditinggalkannya. |
 | Pencopotan yang selesai, setelah itu sebuah instalasi berhenti sebelum sempat mencatat dirinya | Membuang setiap berkas yang byte-nya cocok dengan yang ditulis rilis ini, kecuali folder home bersama, lalu selesai. Buang sisanya secara manual jika Anda tidak menginginkannya lagi. |
 
-Untuk menyelesaikan dua kasus pertama:
+Untuk menyelesaikan kasus pertama:
 
 1. Salin setiap berkas terdaftar yang Anda sunting atau tambahkan. Pembaruan menimpa
    berkas yang ditulisnya dan mengganti seluruh folder Apothem; ia mencadangkannya di bawah
@@ -114,12 +112,10 @@ Apothem tidak membuang apa pun melalui tautan simbolis atau junction Windows.
   tautan dan folder tujuannya, lalu keluar dengan `1`. Buat tautan itu mengarah ke folder
   di dalam direktori home Anda, atau ganti dengan foldernya sendiri, lalu jalankan
   lagi.
-- **Berkas milik Apothem berada di balik tautan.** Sebagian besar alat masih memuatnya, sehingga
-  pencopotan tidak selesai (kode keluar `2`). Ganti tautan dengan folder sungguhan
-  yang memuat berkas yang sama, lalu jalankan lagi. Untuk instalasi yang dicatat
-  rilis sebelumnya, berkas apa pun di sana dengan nama Apothem ikut dihitung, jadi ikuti juga
-  langkah-langkah di atas. [OpenClaw](/docs/harnesses/open-claw#uninstalling) memiliki aturannya
-  sendiri.
+- **Berkas milik Apothem berada di balik tautan.** Sebagian besar alat masih memuatnya,
+  sehingga pencopotan tidak selesai (kode keluar `2`). Ganti tautan dengan folder
+  sungguhan yang memuat berkas yang sama, lalu jalankan lagi.
+  [OpenClaw](/docs/harnesses/open-claw#uninstalling) memiliki aturannya sendiri.
 - **Hanya berkas Anda, atau berkas Apothem yang Anda sunting, yang berada di baliknya.** Tautan tetap ada
   dengan peringatan, dan pencopotan selesai.
 
@@ -135,8 +131,6 @@ ketika tidak ada instalasi lain yang memakainya, dan mencadangkannya lebih dulu.
 - Satu alat yang terpasang di dua proyek dihitung sebagai dua instalasi.
 - Instalasi yang folder proyeknya tidak ada lagi tidak dihitung. Pesan catatan
   menyebutnya.
-- Instalasi yang dibuat rilis sebelumnya, tanpa catatan tentang folder ini,
-  tidak membuang apa pun di dalamnya.
 - Jika catatan instalasi yang dapat memakai folder tersebut tidak bisa dibaca,
   pencopotan berhenti sebelum membuang apa pun. Perbaiki atau pindahkan catatan itu, lalu
   jalankan lagi.
@@ -179,8 +173,7 @@ Anda juga bisa keluar dari keadaan ini dengan menjalankan `install`, `update`, a
 membuang berkas yang tersisa secara manual. Harness terbaca sebagai terpasang sampai tidak ada lagi
 dari berikut ini:
 
-- berkas utuh yang ditulis instalasi, selama belum berubah (untuk instalasi yang dicatat
-  rilis sebelumnya, selama berkas itu ada);
+- berkas utuh yang ditulis instalasi, selama belum berubah;
 - berkas apa pun, termasuk milik Anda, di folder tempat Apothem memasang di bawah
   `.apothem`;
 - berkas yang masih memuat blok Apothem, atau baris penandanya yang harus diperbaiki secara manual.
@@ -214,10 +207,6 @@ masih ditemukan setelah tautannya hilang. Berikut ini tidak ditemukan, atau buka
 harapkan:
 
 - Instalasi yang dicatat di bawah `\\localhost\C$\...` tidak ditemukan dari `C:\...`.
-- Instalasi yang dicatat rilis sebelumnya dua kali, sekali dari baris perintah
-  dan sekali dari Python lewat tautan, mempertahankan catatan kedua, dan folder
-  home bersama tetap ada karenanya. Buang dari Python, dengan folder dieja seperti saat
-  dipasang.
 - Ketika tautan diarahkan ulang ke proyek lain, pencopotan mengambil instalasi
   yang berkasnya lebih banyak di folder itu, atau yang lebih baru ketika keduanya memiliki jumlah
   yang sama.

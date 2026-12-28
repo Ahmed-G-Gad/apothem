@@ -46,7 +46,7 @@ from apothem.conformity._safe_open import (
 )
 
 GREP_NAME: Final[str] = "plans-discipline-language-grep"
-RULE_ANCHOR: Final[str] = "CLAUDE.md Plans Discipline (multi-surface language)"
+RULE_ANCHOR: Final[str] = "AGENTS.md Plans Discipline (multi-surface language)"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
@@ -70,8 +70,8 @@ FIXTURE_PATH: Final[str] = "tests/fixtures/plans-discipline.txt"
 # claim, the global ban, and the non-negotiability frame.
 #
 # The canonical-destination entry is the sole project-local plans location
-# ``<project-root>/.apothem/plans/``; a legacy ``<project-root>/.plans/`` tree
-# is no longer canonical — users upgrade it via ``apothem migrate-workspace``.
+# ``<project-root>/.apothem/plans/``; ``apothem migrate-workspace`` moves a
+# ``<project-root>/.plans/`` tree there.
 CANONICAL_TOKENS: Final[tuple[tuple[str, ...], ...]] = (
     ("<project-root>/.apothem/plans/",),
     ("~/.codex/",),

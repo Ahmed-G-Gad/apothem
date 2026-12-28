@@ -2,7 +2,7 @@
 title: "إلغاء التثبيت"
 description: "أزِل Apothem ونظِّف تهيئة المساعدات البرمجية."
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 أزِل أولًا تهيئة كل مساعد برمجي، ثم Apothem نفسه.
@@ -30,7 +30,7 @@ apothem uninstall --harness all --project /path/to/project --yes
 | 1. إضافة <bdi>Claude Code</bdi> | `/plugin uninstall apothem@apothem` داخل <bdi>Claude Code</bdi>، ثم `/plugin marketplace remove apothem` لإزالة الإدراج. |
 | 2. npx | لا شيء مثبَّت. يمسح `npm cache clean --force` النسخة المخزَّنة مؤقتًا. |
 | 3. سكربت المثبِّت | شغِّل [سكربت إلغاء التثبيت](#سكربت-إلغاء-التثبيت). |
-| 4. امتداد عائلة <bdi>VS Code</bdi> | شغِّل **Apothem: Uninstall** من لوحة الأوامر، ثم `code --uninstall-extension ahmed-g-gad.apothem-vscode` (`ahmed-g-gad.apothem` لنسخة من `apothem.vsix` أقدم)، أو أزِله من عرض <bdi>Extensions</bdi>. يعمل عبر npx، فيمسح الصف 2 ذاكرته المؤقتة. |
+| 4. امتداد عائلة <bdi>VS Code</bdi> | شغِّل **Apothem: Uninstall** من لوحة الأوامر، ثم `code --uninstall-extension ahmed-g-gad.apothem-vscode`، أو أزِله من عرض <bdi>Extensions</bdi>. يعمل عبر npx، فيمسح الصف 2 ذاكرته المؤقتة. |
 | 5–7. امتدادات سطر الأوامر وإضافته | استعمل الأداة المضيفة: الأوامر أدناه للصفّين 5 و6، ومتصفّح الإضافات للصف 7. |
 | 8. نسخة محلية من المستودع | احذف النسخة المستنسَخة. |
 
@@ -72,7 +72,7 @@ pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness 
 - ملفك التعريفي، `~/.config/apothem/profile.yaml`. احذفه يدويًا.
 - الملفات التي أضفتها أو عدّلتها في مجلد مساعد برمجي، ومُدخَلاتك الخاصة في
   ملف إعدادات مشترك، مثل قواعد الأذونات وخوادم MCP والخطّافات.
-- الخطط تحت `<project>/.apothem/plans/` (أو `<project>/.plans/` الأقدم).
+- الخطط تحت `<project>/.apothem/plans/`.
 - المجلدات `memory/` و`contexts/` و`learning/`، ما دام مساعد برمجي آخر
   مثبَّت في المكان نفسه يستعملها. وحين يذهب آخرها تُنسَخ
   إلى `~/.apothem/backups/` ثم تُزال.
@@ -95,8 +95,8 @@ Apothem (والرمز `1` إذا لم يتغيّر شيء)، ويُبقي الت
   [خطوات الإصلاح المرقّمة](/docs/install/troubleshooting#follow-a-numbered-fix) في
   التحذير. لا تحذف كتلة Apothem لتُبقي أسطر علامات خاصة بك: فإلغاء التثبيت
   التالي سيُزيل أسطرك.
-- **التثبيت بلا سجل، أو أنشأه إصدار أقدم.** انسخ أي ملف مذكور
-  عدّلته، وشغِّل `apothem update --harness <name>`، ثم ألغِ التثبيت مرة أخرى.
+- **التثبيت بلا سجل.** انسخ أي ملف مذكور عدّلته، وشغِّل `apothem update --harness
+  <name>`، ثم ألغِ التثبيت مرة أخرى.
 
 يشرح [إلغاء تثبيت لم يكتمل](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
 كل رسالة ورمز خروج.

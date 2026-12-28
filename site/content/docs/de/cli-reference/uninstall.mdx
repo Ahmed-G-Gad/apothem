@@ -2,7 +2,7 @@
 title: "uninstall"
 description: "CLI-Referenz für den Befehl apothem uninstall."
 machineTranslated: true
-sourceHash: "f358a07649bd03e3"
+sourceHash: "ef9eee2303e2f294"
 ---
 
 Entfernt, was Apothem für einen oder für alle Harnesses installiert hat. Dateien, die Sie
@@ -30,8 +30,7 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
 Eine Installation hält den SHA-256-Wert jeder geschriebenen Datei im Installationsprotokoll
 fest, `~/.apothem/state/<harness>/ledger.jsonl`. Eine Deinstallation entfernt:
 
-- jede protokollierte Datei, die noch diesen Inhalt hat, auch Dateien, die ein früheres
-  Release geschrieben hat und die dieses nicht mehr enthält;
+- jede protokollierte Datei, die noch diesen Inhalt hat;
 - Apothems Block oder Einträge in einer Datei, die es mit Ihnen teilt, etwa `AGENTS.md`,
   einer Einstellungsdatei oder einer Hooks-Datei, die es vorher sichert;
 - die Ordner `memory/`, `contexts/` und `learning/` unter `.apothem/`, wenn keine andere
@@ -57,11 +56,10 @@ alles, was Sie darin hinzugefügt oder bearbeitet haben. Eine Sicherung bleibt i
 
 | Letzter Protokolleintrag | Was die Deinstallation tut |
 | --- | --- |
-| Von einem früheren Release angelegt, das seine Dateien nicht aufgeführt hat | Entfernt jede Datei, deren Bytes dem entsprechen, was dieses Release schreibt. Eine abweichende Datei unter einem Apothem-Namen bleibt, und die Deinstallation wird nicht abgeschlossen (Exit-Code `2`). Eine Datei unter einem Namen, den Apothem nie schreibt, gehört Ihnen und spielt keine Rolle. |
-| Keiner (das Protokoll wurde gelöscht oder zurückgesetzt) | Entfernt nur Apothems Zeilen in gemeinsamen Dateien, die Datenordner und Ordner eines älteren Layouts. Der Rest bleibt, gemeinsame Ordner im Home-Verzeichnis eingeschlossen, und die Deinstallation wird nicht abgeschlossen (Exit-Code `2`). Eine Zeile `Note: <harness> - no install record matched` sagt, was stehen blieb. |
+| Keiner (das Protokoll wurde gelöscht oder zurückgesetzt) | Entfernt nur Apothems Zeilen in gemeinsamen Dateien und die Datenordner. Der Rest bleibt, gemeinsame Ordner im Home-Verzeichnis eingeschlossen, und die Deinstallation wird nicht abgeschlossen (Exit-Code `2`). Eine Zeile `Note: <harness> - no install record matched` sagt, was stehen blieb. |
 | Eine abgeschlossene Deinstallation, nach der eine Installation abbrach, bevor sie sich protokollieren konnte | Entfernt jede Datei, deren Bytes dem entsprechen, was dieses Release schreibt, außer in den gemeinsamen Ordnern im Home-Verzeichnis, und wird abgeschlossen. Entfernen Sie den Rest von Hand, wenn Sie ihn nicht mehr wollen. |
 
-So schließen Sie die ersten beiden Fälle ab:
+So schließen Sie den ersten Fall ab:
 
 1. Kopieren Sie jede aufgeführte Datei, die Sie bearbeitet oder hinzugefügt haben. Die
    Aktualisierung überschreibt die Dateien, die sie schreibt, und ersetzt ganze
@@ -121,9 +119,7 @@ Apothem entfernt nichts durch einen symbolischen Link oder eine Windows-Junction
 - **Apothems eigene Dateien liegen hinter dem Link.** Die meisten Werkzeuge laden sie
   weiterhin, daher wird die Deinstallation nicht abgeschlossen (Exit-Code `2`). Ersetzen
   Sie den Link durch einen echten Ordner mit denselben Dateien und führen Sie den Befehl
-  erneut aus. Bei einer von einem früheren Release protokollierten Installation zählt jede
-  Datei dort unter einem Apothem-Namen, folgen Sie also auch den Schritten oben.
-  [OpenClaw](/docs/harnesses/open-claw#uninstalling) hat eine eigene Regel.
+  erneut aus. [OpenClaw](/docs/harnesses/open-claw#uninstalling) hat eine eigene Regel.
 - **Nur Ihre Dateien oder von Ihnen bearbeitete Apothem-Dateien liegen dahinter.** Der
   Link bleibt mit einer Warnung, und die Deinstallation wird abgeschlossen.
 
@@ -139,8 +135,6 @@ nur, wenn keine andere Installation ihn verwendet, und sichert ihn vorher.
 - Ein in zwei Projekten installiertes Werkzeug zählt als zwei Installationen.
 - Eine Installation, deren Projektordner nicht mehr existiert, zählt nicht. Der Hinweis
   nennt sie.
-- Eine Installation durch ein früheres Release ohne Protokoll dieser Ordner entfernt darin
-  nichts.
 - Kann das Protokoll einer Installation, die die Ordner verwenden könnte, nicht gelesen
   werden, stoppt die Deinstallation, bevor sie etwas entfernt. Reparieren oder verschieben
   Sie dieses Protokoll und führen Sie dann den Befehl erneut aus.
@@ -183,8 +177,7 @@ Sie können diesen Zustand auch verlassen, indem Sie `install`, `update` oder `r
 ausführen oder die übrigen Dateien von Hand entfernen. Der Harness gilt als installiert,
 bis nichts davon mehr übrig ist:
 
-- eine ganze von der Installation geschriebene Datei, solange sie unverändert ist (bei
-  einer von einem früheren Release protokollierten Installation, solange sie da ist);
+- eine ganze von der Installation geschriebene Datei, solange sie unverändert ist;
 - eine beliebige Datei, auch Ihre, in den Ordnern unter `.apothem`, in die Apothem
   installiert;
 - eine Datei, die noch Apothems Block oder dessen von Hand zu reparierende
@@ -224,10 +217,6 @@ gefunden, oder nicht die, die Sie erwarten:
 
 - Eine unter `\\localhost\C$\...` protokollierte Installation wird von `C:\...` aus nicht
   gefunden.
-- Eine Installation, die ein früheres Release zweimal protokolliert hat, einmal von der
-  Befehlszeile und einmal aus Python über einen Link, behält den zweiten Eintrag, und die
-  gemeinsamen Ordner im Home-Verzeichnis bleiben dafür bestehen. Entfernen Sie diese Installation aus Python heraus, mit dem
-  Ordner so geschrieben, wie er installiert wurde.
 - Wurde ein Link auf ein anderes Projekt umgestellt, nimmt die Deinstallation die
   Installation mit mehr ihrer Dateien in diesem Ordner, bei Gleichstand die neuere.
 - In einem Ordner, der Groß- und Kleinschreibung unterscheidet, sind `Proj` und `proj` zwei

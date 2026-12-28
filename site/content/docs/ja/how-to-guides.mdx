@@ -2,7 +2,7 @@
 title: "作成とパイプラインの手順ガイド"
 description: "内容を仕様書にまとめる、プランスイートを生成する、プランをレビューする、フェーズを実行する、成果物を追加する、品質ゲートを実行するための、作業別の手順。"
 machineTranslated: true
-sourceHash: "20e1140cf44795b7"
+sourceHash: "f04fe3a47240bd8c"
 ---
 
 それぞれの目的に使うコマンドやページを示します。セットアップの作業は[手順ガイド](/docs/how-to)を参照してください。
@@ -23,6 +23,24 @@ sourceHash: "20e1140cf44795b7"
 | プランの状況を確認する | `/plan-status --verbose` |
 
 厳格度レベルが `SHARED` または `PUBLIC_LAUNCH` の場合、レビューに失敗すると、修正するまで構築は止まります。順序は[プランの作成](/docs/usage/authoring-plans)で説明しています。[プランのウォークスルー](/docs/examples/plan-walkthrough)では例を 1 つ実行します。
+
+## 専門家の役割を使う
+
+役割は名前を入力すると起動し、その会話が終わるまで有効です。やりたいことを伝え、資料を貼り付けるか添付してください。役割が合うモードを選びます。お使いのツールでの名前の書き方は[コマンドを開始する](/docs/pipeline#start-a-command)を参照してください。
+
+| 目的 | 入力するもの |
+| --- | --- |
+| 論文、学位論文、研究計画書の査読報告 | `/academic-reviewer` |
+| 学術誌の論文 | `/manuscript-architect` |
+| 学位論文 | `/thesis-architect` |
+| 学術書 | `/monograph-architect` |
+| スライド | `/deck-architect` |
+| 研究計画 | `/research-architect` |
+| メタヒューリスティクスの検証、修正、ベンチマーク | `/metaheuristic-architect` |
+| 1 つのプロンプト | `/prompt-architect` |
+| システム設計、コード、コードレビュー | `/software-architect` |
+
+図、動画と音声、ノート、最適化などのほかのスキルは、タスクが合うと自動で起動します。すべての一覧は[スキル](/docs/reference/skills)にあります。
 
 ## Apothem に追加する
 

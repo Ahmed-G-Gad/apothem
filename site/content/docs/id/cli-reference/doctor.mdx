@@ -2,7 +2,7 @@
 title: "doctor"
 description: "Referensi CLI untuk perintah apothem doctor."
 machineTranslated: true
-sourceHash: "e4e1e7deb71dc197"
+sourceHash: "5e7b1dc8e8e06706"
 ---
 
 Memeriksa semua yang dipasang Apothem di mesin ini: profil bersama, setiap harness yang terpasang,
@@ -78,7 +78,7 @@ kegagalan. Dalam keluaran biasa ia ditandai `!`, atau `not checked` ketika folde
 
 | Alasan | Yang harus dilakukan |
 |---|---|
-| Tidak ada catatan instalasi untuk folder, atau instalasi oleh rilis sebelumnya yang tidak mencatat interpreter maupun checksum | Jalankan `update` dengan opsi yang Anda pakai saat memasang |
+| Tidak ada catatan instalasi untuk folder | Jalankan `update` dengan opsi yang Anda pakai saat memasang |
 | Perintah hook bukan yang ditulis Apothem, skripnya berubah, atau berkas hook bukan JSON valid | Periksa siapa yang mengubahnya. Jika Apothem yang memasangnya, jalankan `update` yang disebut perbaikan |
 | Interpreter berada di dalam proyek | Lihat di bawah |
 | Berkas, skrip, atau folder di jalurnya adalah tautan | Periksa ke mana tautannya mengarah. Jika Anda yang membuatnya, ganti dengan salinan sungguhan dan periksa perintah hook di dalamnya. Jika bukan, buang hanya tautannya, lalu jalankan `update` yang disebut perbaikan |

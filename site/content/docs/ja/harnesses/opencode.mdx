@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Apothem が OpenCode 1 と 2 に設定する内容: 設定、ルール、コマンド、スキル、サブエージェント、MCP サーバー、リンクになっている ~/.config を通したインストール方法、設定ファイルに関する各注記の直し方。"
 machineTranslated: true
-sourceHash: "a1437304d47bb044"
+sourceHash: "397b6346fb5fde76"
 ---
 
 OpenCode には、Apothem のルールを読み込む設定エントリーに加えて、Apothem のコマンド、スキル、サブエージェント、プロファイルの MCP サーバーが入ります。1 回のインストールで OpenCode 1 と OpenCode 2 の両方に対応します。このアダプターは Beta です。
@@ -47,11 +47,6 @@ apothem install --harness opencode
 3. インストールを実行します。以後の更新とアンインストールでも、この変数を設定したままにしてください。設定しないと、リンクで停止します。
 
 さらに下の `~/.config/opencode/` の中にあるリンクも、`target path crosses a link` または `target escapes the folders Apothem may write to` でインストールを停止させます。そのリンクは実際のフォルダーに置き換えてください。
-
-### `~/.config/opencode/` にある以前のインストール
-
-- **リンクの先が同じフォルダーの場合。** インストールは以前の `instructions` エントリーを置き換えるため、各ファイルは 1 回だけ登録されます。同じ設定でアンインストールすると、以前のインストールも削除されます。
-- **`XDG_CONFIG_HOME` がずっと別のフォルダーを指していた場合。** 以前のリリースはそれでも `~/.config/opencode/` に書き込んでいましたが、OpenCode はそこを読んでいませんでした。次のインストールで、その旨が表示されます。削除するには、変数を解除してアンインストールを実行してください。`target path crosses a link` で拒否された場合は、注記が示すフォルダーを変数に設定して、もう一度実行してください。
 
 ## OpenCode 1 と OpenCode 2 [#compatibility-notes]
 

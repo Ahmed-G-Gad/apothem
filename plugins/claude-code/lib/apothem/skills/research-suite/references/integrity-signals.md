@@ -93,7 +93,7 @@ tool's scope before using it and let a hit direct a request for source data.
 ## Paper Mills and Review Manipulation
 
 None of these is proof alone: tortured phrases (paraphrases of standard terms that no
-one in the field uses; the Problematic Paper Screener catalogues them); a templated
+one in the field uses; the Problematic Paper Screener catalogs them); a templated
 structure that does not fit the study; generic or irrelevant data, figures or
 references; sneaked references; signs of authorship for sale; and suggested reviewers
 who cluster and use non-institutional addresses. When signals cluster, recommend an

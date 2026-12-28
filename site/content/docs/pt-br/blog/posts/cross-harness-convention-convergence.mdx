@@ -1,12 +1,12 @@
 ---
 title: "Convergência de convenções entre harnesses"
-description: "Como o Apothem mantém um único fluxo de trabalho do operador consistente em vinte harnesses, apesar de formatos de configuração e superfícies de aplicação diferentes entre fornecedores."
+description: "Como o Apothem mantém um único fluxo de trabalho do usuário consistente em vinte harnesses, apesar de formatos de configuração e superfícies de aplicação diferentes entre fornecedores."
 machineTranslated: true
-sourceHash: "26f1312c53a768ba"
+sourceHash: "21bd00a4de22fc00"
 ---
 
 Vinte harnesses, vinte opiniões sobre onde a configuração fica e que forma ela
-tem. O trabalho do Apothem é fazer o fluxo de trabalho do operador parecer
+tem. O trabalho do Apothem é fazer o fluxo de trabalho do usuário parecer
 idêntico em todos eles: você escreve as convenções uma vez, e elas se comportam da
 mesma maneira, quer você use o Claude Code, o Grok Build ou o Gemini CLI. Este
 artigo trata das duas divergências que o Apothem reconcilia: o formato da
@@ -15,7 +15,7 @@ configuração e a superfície de aplicação.
 ## A divergência de formato
 
 Cada harness lê suas regras de um formato de arquivo diferente. O perfil do Apothem
-guarda a intenção do operador em uma única forma neutra; cada adaptador renderiza
+guarda a intenção do usuário em uma única forma neutra; cada adaptador renderiza
 essa intenção na forma que o harness dele espera.
 
 | Forma | Harnesses (exemplos) | O que o Apothem emite |
@@ -29,7 +29,7 @@ Um harness de `.md` soltos recebe as regras na íntegra. Um harness de arquivo
 mesclado recebe um arquivo de regras cujo frontmatter define quando as regras se
 aplicam. Um harness `.mdc` precisa do cabeçalho de metadados do Grok Build no topo
 do arquivo de regras. Um harness de arquivo único precisa de todo o conjunto de
-regras achatado em um documento com ordem de seções estável, para que o operador
+regras achatado em um documento com ordem de seções estável, para que o usuário
 leia as mesmas convenções na mesma sequência, qualquer que seja o destino. O
 perfil neutro é a única fonte de verdade; a divergência fica inteiramente no passo
 de renderização de cada adaptador.
@@ -40,7 +40,7 @@ Achatar muitas regras em um documento traz o risco de embaralhá-las entre
 harnesses, de modo que as mesmas convenções apareçam em uma ordem em `AGENTS.md`
 diferente da de `GEMINI.md`. O Apothem fixa a ordem no nível do perfil: o conjunto
 de regras tem uma sequência declarada, e todo adaptador de arquivo único a
-percorre nessa ordem. O operador que memoriza "naming conventions come before
+percorre nessa ordem. O usuário que memoriza "naming conventions come before
 commit conventions" em um harness encontra a mesma sequência em todos os outros. A
 convergência não é um acidente de renderização: é uma propriedade que o perfil
 fixa.
@@ -48,7 +48,7 @@ fixa.
 ## A divergência de aplicação
 
 O formato da configuração é a metade visível. A metade mais difícil é a
-aplicação: como uma convenção é cobrada no momento em que o operador (ou o agente)
+aplicação: como uma convenção é cobrada no momento em que o usuário (ou o agente)
 age.
 
 ### Hooks PreToolUse nativos
@@ -70,18 +70,18 @@ convenção é levada como texto de instrução na configuração materializada:
 lê a regra e fica vinculado a ela, mas nenhum mecanismo de runtime intercepta uma
 ação que a viole. O Apothem explicita a diferença em vez de fingir que há
 paridade: uma convenção apoiada em hook e uma convenção apoiada em instrução não
-são a mesma garantia, e o operador vê quais harnesses aplicam a regra em tempo de
+são a mesma garantia, e o usuário vê quais harnesses aplicam a regra em tempo de
 execução e quais dependem da disciplina de instruções.
 
 ## O que a convergência significa na prática
 
-O operador escreve uma convenção. O Apothem a renderiza em vinte formatos e anexa a
+O usuário escreve uma convenção. O Apothem a renderiza em vinte formatos e anexa a
 aplicação mais forte que cada harness suporta: um hook nativo onde a superfície
 existe, texto de instrução onde não existe. O fluxo de trabalho converge; as
 garantias são declaradas com honestidade para cada harness.
 
 É por isso que `apothem verify` importa em todos os casos: onde nenhum hook de
-runtime pode detectar divergência, o operador executa `verify` para descobrir uma
+runtime pode detectar divergência, o usuário executa `verify` para descobrir uma
 configuração de harness que se afastou do perfil. O comando verify é a rede de
 segurança da convergência para todo harness sem aplicação nativa.
 

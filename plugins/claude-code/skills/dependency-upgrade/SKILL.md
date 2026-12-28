@@ -33,7 +33,7 @@ The six steps run in order; each carries a testable post-condition.
 
    | What to find | Where it is found |
    |--------------|-------------------|
-   | Manifest | The file that declares the dependencies, recognised by its ecosystem's documented name |
+   | Manifest | The file that declares the dependencies, recognized by its ecosystem's documented name |
    | Lockfile | The resolved-versions file beside it, when the project keeps one |
    | Outdated query | The package manager's own command that lists newer versions, from its current documentation |
    | Lock command | The command that regenerates the lockfile for one package or all |

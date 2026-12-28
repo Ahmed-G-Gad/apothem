@@ -2,12 +2,12 @@
 title: "Por dentro do design de adaptadores para vários harnesses"
 description: "Uma análise técnica do protocolo HarnessAdapter do Apothem e das três classes de adaptador que materializam um único perfil em vinte harnesses."
 machineTranslated: true
-sourceHash: "4ab7bece99886d0a"
+sourceHash: "4facf1a5757302df"
 ---
 
 O Apothem materializa um único perfil compartilhado em vinte configurações nativas
 de harness. Vinte destinos, vinte formatos de fornecedor, vinte locais de
-instalação, e uma única interface uniforme da qual o operador e a CLI dependem.
+instalação, e uma única interface uniforme da qual o usuário e a CLI dependem.
 Este artigo explica como a camada de adaptadores sustenta esse contrato.
 
 ## O protocolo HarnessAdapter
@@ -101,19 +101,19 @@ artefatos e diretórios de convenção diretamente.
 
 Há um limite deliberado: o adaptador claude-code gerencia apenas um bloco
 delimitado por sentinelas dentro do `CLAUDE.md`; o texto fora desse bloco é
-preservado. O resto do arquivo é território do operador. O Apothem materializa a
+preservado. O resto do arquivo é território do usuário. O Apothem materializa a
 superfície de configuração ao redor (as regras, os hooks, as configurações) e
-mantém na íntegra o texto do operador fora desse bloco. Um adaptador que
+mantém na íntegra o texto do usuário fora desse bloco. Um adaptador que
 reescrevesse o arquivo inteiro apagaria instruções escritas à mão a cada
 `apothem install`; este reescreve apenas o bloco que gerencia.
 
 ## Por que a uniformidade importa
 
-O protocolo dá ao operador um único modelo mental para vinte ferramentas.
+O protocolo dá ao usuário um único modelo mental para vinte ferramentas.
 `apothem install`, `apothem verify` e `apothem uninstall` se comportam da mesma
 forma, quer o destino renderize um único arquivo, quer achate uma árvore de
 diretórios. As diferenças entre fornecedores ficam dentro dos subpacotes de
 adaptador, atrás do protocolo, onde devem estar.
 
-Leia a referência voltada ao operador em [Harnesses](/docs/harnesses) e o modelo de
+Leia a referência voltada ao usuário em [Harnesses](/docs/harnesses) e o modelo de
 perfil em [Conceitos](/docs/concepts).

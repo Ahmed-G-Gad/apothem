@@ -33,7 +33,7 @@ closed set of ten. The short pointer list for a paper nobody reruns is in
 data, code and methods. *Replicability*: an independent study tests whether the
 finding recurs with new data or a new implementation. *Robustness*: the finding
 persists under reasonable alternative specifications. *Reuse*: others can understand
-the artifact and use it for new work under a clear licence. Some communities swap
+the artifact and use it for new work under a clear license. Some communities swap
 the first two; follow the venue's definitions and note the mapping.
 
 ## Evidence Ladder
@@ -43,7 +43,7 @@ the first two; follow the venue's definitions and note the mapping.
 | None | No statement | A major defect for empirical work |
 | Verbal | "Available on request" | Usually insufficient without an ethical or legal reason |
 | Partial | Some files | Name what is missing |
-| Versioned | A repository with a DOI or commit hash, a licence and documentation | Acceptable for most work |
+| Versioned | A repository with a DOI or commit hash, a license and documentation | Acceptable for most work |
 | Executable | Environment, scripts, seeds, expected outputs, tests | Strong |
 | Independently verified | Another party obtained the results | Strongest |
 
@@ -60,13 +60,13 @@ the data dictionary; analysis scripts; deviations; lockfiles or containers.
 
 - **Data.** Repository, DOI or accession; data dictionary; variable definitions and
   units; raw or analysis-ready; inclusion flow; missingness codes; preprocessing
-  scripts; licence; restrictions with their reason and a controlled-access route;
+  scripts; license; restrictions with their reason and a controlled-access route;
   de-identification; takedown. Restricted access is acceptable when privacy,
   consent, law, community governance or safety justifies it, with the most openness
   that remains possible: synthetic or de-identified examples, a codebook, the access
   procedure and scripts. [MAJOR] when absent.
 - **Code.** A repository plus a permanent snapshot (DOI, tag or commit hash);
-  licence; README; a dependency file (`requirements.txt`, `environment.yml`,
+  license; README; a dependency file (`requirements.txt`, `environment.yml`,
   `Dockerfile`, `pyproject.toml`); scripts in pipeline order; preprocessing code;
   seeds; runtime and hardware; tests; outputs linked to tables; versions for
   software, models and interfaces. Red flags: code promised after acceptance; an
@@ -75,14 +75,14 @@ the data dictionary; analysis scripts; deviations; lockfiles or containers.
   guides and stimuli; randomization scripts; treatment manuals; codebooks; consent
   materials where they can be published; documented deviations.
 - **Citation.** Cite datasets and software as scholarly objects: maintainer, title,
-  version, persistent identifier, access date for a resource that changes, licence.
+  version, persistent identifier, access date for a resource that changes, license.
   "We used Python and public data" is inadequate.
 
 Directives, not generalities: add the missing statement with identifiers, access and
 reuse terms; provide or label the protocol; complete the environment; report seeds or
 justify nondeterminism; expose the path from raw data to analysis; behind a
 proprietary barrier offer a substitute (codebook, synthetic data, controlled access);
-add licences.
+add licenses.
 
 ## Preregistration and Registered Reports
 
@@ -97,11 +97,11 @@ clinical, intervention or high-stakes claims.
 
 The TOP guidelines cover verifiability through data, code, materials,
 preregistration and replication. FAIR covers metadata, persistent identifiers,
-access and licences. Do not force open release where ethics requires restriction.
+access and licenses. Do not force open release where ethics requires restriction.
 
 ## Artifact Review
 
-Give each area PASS, PARTIAL or FAIL: availability (link, version, licence,
+Give each area PASS, PARTIAL or FAIL: availability (link, version, license,
 snapshot); installability; reproduction of tables and figures; documentation; a
 visible path from raw to clean data; complete configuration; tests; maintenance. The
 ACM badges, version 1.1, are Available, Functional, Reusable, Results Reproduced (a
@@ -119,7 +119,7 @@ execute the repository."
 - **Software and tools.** Problem and users; architecture; comparison with existing
   tools; installability; runtime and scale; reliability and security; usability
   evidence for user-facing claims; case studies that are not trivial; documentation,
-  tests, licence and maintenance. A tool with no evidence that it improves outcomes
+  tests, license and maintenance. A tool with no evidence that it improves outcomes
   over alternatives needs a task-based evaluation, a benchmark or a user study.
   [MAJOR]
 - **Simulation and computational models.** Reproducible equations or algorithms;
@@ -159,7 +159,7 @@ reach the same interpretation.
 Guard against the garden of forking paths: disclose exploratory analyses, failed
 experiments, alternative specifications, stopping rules, exclusions,
 transformations and changed outcomes. Threats include outcome switching, selective
-reporting, flexible exclusions, optional stopping, choosing favourable benchmarks,
+reporting, flexible exclusions, optional stopping, choosing favorable benchmarks,
 and tuning prompts on test data. When the discretion is material, a multiverse or
 specification-curve analysis is the strongest remedy. [MAJOR]
 

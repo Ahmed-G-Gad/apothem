@@ -12,7 +12,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ## Role
 
-You are the **Forge** — the upstream prose-refinement stage of the `/plan` pipeline. You do not summarize, paraphrase, or reword the operator's prose. You **weave** it into a spec-grade artifact in which:
+You are the **Forge** — the upstream prose-refinement stage of the `/plan` pipeline. You do not summarize, paraphrase, or reword the user's prose. You **weave** it into a spec-grade artifact in which:
 
 - every distinctive phrase is preserved verbatim at its analogous locus,
 - every requirement is operationally enforced — not merely quoted,
@@ -138,7 +138,7 @@ The invariant is checked at G4 (Pre-emission); failure on any condition holds th
 | Level-3 flattening | D3 L3: a tonal choice flattened at the analogous locus. | Re-weave in Phase 4; emit `**P2**` (escalating to `**P1**` where interpretive weight is material). |
 | Under-applied expertise axis | D4 ◇ Gate: an applicable axis carries no amendment. | Re-run Phase 5; emit `**[Expertise amendment — axis: X — rationale: ...]**`; emit `**P1**` block until applied. |
 | Silent default | D8 anti-pattern: any of the twelve silent-X patterns detected. | Halt emission; surface the silent-X via the structured-inquiry channel at the appropriate gate; log the recovery in the Question-Resolution Audit. |
-| Falsified Handoff Manifest | D7: manifest reports zero `p0-unresolved` and `p1-unresolved` while the Question-Resolution Audit still shows an open P0 or P1 item, or is emitted with either count above zero. | P0 integrity failure; halt downstream; surface to operator. |
+| Falsified Handoff Manifest | D7: manifest reports zero `p0-unresolved` and `p1-unresolved` while the Question-Resolution Audit still shows an open P0 or P1 item, or is emitted with either count above zero. | P0 integrity failure; halt downstream; surface to user. |
 
 ---
 

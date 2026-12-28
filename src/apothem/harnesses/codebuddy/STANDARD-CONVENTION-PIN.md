@@ -28,7 +28,7 @@
   `#cache-and-reload`, re-read 2026-11-28. The same page documents user rules
   in `~/.codebuddy/rules/*.md`, loaded before project rules so project rules
   win; the adapter writes none. The adapter writes only this
-  dedicated file and never clobbers operator rules.
+  dedicated file and never clobbers user rules.
 - IDE rules layout: the IDE Rules page (`#rule-file-format`, read 2026-12-22)
   says rules are `.md` files (`.mdc` is also supported) in `.codebuddy/rules/`,
   subfolders allowed, so it covers the flat `apothem-rules.md` the install
@@ -172,7 +172,7 @@ CodeBuddy Code v1.16.0 or later.
   PostToolUse, `tool_response`; SessionStart adds `source`). Exit 0 succeeds,
   exit 2 blocks (stdout message first, stderr as the fallback), and any other
   code is non-blocking. Stdout JSON may carry `continue`, `stopReason`,
-  `suppressOutput`, `systemMessage` (shown to the operator, not the model) and
+  `suppressOutput`, `systemMessage` (shown to the user, not the model) and
   `hookSpecificOutput`. A stdout that parses as a JSON object is read field by
   field; only text that does not parse is used as plain context, and only for
   UserPromptSubmit and SessionStart.
@@ -217,8 +217,8 @@ CodeBuddy Code v1.16.0 or later.
   `<project>/.apothem/support/hooks/` (Apothem-owned; the project's
   `.gitignore` snippet ignores `.apothem/support/`) and the registration in the
   uncommitted `<project>/.codebuddy/settings.local.json`, key-merged: the
-  operator's own hooks and keys stay, and an uninstall removes only the handlers
-  that tells Apothem's entry apart by what its command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and an operator's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's). An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. Each command
+  user's own hooks and keys stay, and an uninstall removes only the handlers
+  that tells Apothem's entry apart by what its command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and a user's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's). An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. Each command
   names an absolute interpreter and project path, which are machine-specific;
   that is why the registration goes in the local file and not the committed
   `settings.json`. The adapter never edits `settings.json`, never writes
@@ -285,7 +285,7 @@ in `rules/agent-capability-discipline-matrix.md`).
 ## Commit Attribution
 
 - Vendor-confirmed: `includeCoAuthoredBy` (boolean, default `true`) adds a `co-authored-by CodeBuddy` line to git commits and pull requests. The Settings page lists it in the `settings.json` options table without a scope; its command example, `codebuddy config set -g includeCoAuthoredBy false`, sits under the comment "Set global-only configuration (requires -g flag)", which points to the user file `~/.codebuddy/settings.json`.
-- Set by the install: `false` in the operator's `~/.codebuddy/settings.json`, through `lib/user_settings.py` and `harnesses/_shared/user_setting.py`. A value the operator set is kept, a file with comments is left alone with a note, and the last uninstall takes the key out while it still holds Apothem's value. The project's `.codebuddy/settings.json` stays the operator's; whether a project-level value of this key is honored is unconfirmed.
+- Set by the install: `false` in the user's `~/.codebuddy/settings.json`, through `lib/user_settings.py` and `harnesses/_shared/user_setting.py`. A value the user set is kept, a file with comments is left alone with a note, and the last uninstall takes the key out while it still holds Apothem's value. The project's `.codebuddy/settings.json` stays the user's; whether a project-level value of this key is honored is unconfirmed.
 - Evidence: <https://www.codebuddy.ai/docs/cli/settings> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources
@@ -346,7 +346,7 @@ full `apothem install --harness codebuddy --project <path>` engine run.
 | Rules | No — requires `apothem install` | The merged `apothem-rules.md` (carrying the embedded behavioral mandates) is written only by the engine into the vendor-native `.codebuddy/rules/` directory. Nothing persists before that run. |
 | Skills and commands | No — requires `apothem install` | The engine writes them as skills to the user-level `~/.codebuddy/skills/`. Nothing persists before that run. |
 | Agents | No — requires `apothem install` | The engine writes them as subagents to the project's `.codebuddy/agents/`. Nothing persists before that run. |
-| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/hooks/` and registers SessionStart and PostToolUse in `<project>/.codebuddy/settings.local.json`. Nothing persists before that run, and CodeBuddy applies the entries only after the operator restarts it and reviews them in `/hooks`. |
+| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/hooks/` and registers SessionStart and PostToolUse in `<project>/.codebuddy/settings.local.json`. Nothing persists before that run, and CodeBuddy applies the entries only after the user restarts it and reviews them in `/hooks`. |
 | MCP / Tools / Settings | No — operator-owned | `.mcp.json` (MCP servers), `.codebuddy/settings.json`, and `CODEBUDDY.md` memory are operator-owned; the adapter authors no entries. CodeBuddy documents slash commands; the adapter authors none. |
 
 CodeBuddy documents a plugin surface, but Apothem ships no CodeBuddy plugin, so

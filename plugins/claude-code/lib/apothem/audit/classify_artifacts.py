@@ -31,8 +31,7 @@ What this tool emits.
 
 Verdict assignment rules apply in order; the first matching rule wins.
 Plan-artifacts receive ``Keep`` under ``.apothem/plans/``, the plans home,
-and ``Migrate-to-Project`` elsewhere (a legacy ``.plans/`` tree, scored
-per suite at the plans-provenance pass). Memory files receive ``Keep``
+and ``Migrate-to-Project`` elsewhere (a ``.plans/`` tree). Memory files receive ``Keep``
 (per-project state, which this audit does not change). For
 narrative artifacts, the rule order is:
 
@@ -175,11 +174,8 @@ def _classify_record(
     if cls == "plan-artifact":
         return (
             "Migrate-to-Project",
-            "Plan-artifact in a legacy .plans/ tree, which apothem"
-            " migrate-workspace moves to .apothem/plans/ — confidence-scored"
-            " per-suite at the plans-provenance pass; canonical"
-            " destination is the host project the suite was authored"
-            " against.",
+            "Plan-artifact in a .plans/ tree, which apothem"
+            " migrate-workspace moves to .apothem/plans/.",
             ["plans-discipline"],
         )
     # Memory: per-project state, which this audit does not change.

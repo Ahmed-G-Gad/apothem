@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "O que o Apothem configura para o OpenCode 1 e 2: configuração, regras, comandos, skills, auxiliares e servidores MCP, como instalar por um ~/.config que é link e a correção para cada nota sobre um arquivo de configuração."
 machineTranslated: true
-sourceHash: "a1437304d47bb044"
+sourceHash: "397b6346fb5fde76"
 ---
 
 O OpenCode recebe uma entrada de configuração que carrega as regras do Apothem, além dos
@@ -84,17 +84,6 @@ Para instalar ali:
 Um link mais abaixo, dentro de `~/.config/opencode/`, também a interrompe, com `target path
 crosses a link` ou `target escapes the folders Apothem may write to`. Substitua-o por uma
 pasta real.
-
-### Uma instalação mais antiga em `~/.config/opencode/`
-
-- **A pasta para a qual o link aponta é a mesma.** A instalação substitui as entradas
-  antigas de `instructions`, então cada arquivo é listado uma vez. Uma desinstalação com a
-  mesma configuração também remove a instalação antiga.
-- **`XDG_CONFIG_HOME` sempre indicou outra pasta.** Uma versão anterior ainda gravava em
-  `~/.config/opencode/`, onde o OpenCode nunca leu. A próxima instalação informa você.
-  Para removê-la, execute a desinstalação com a variável não definida. Se isso for
-  recusado com `target path crosses a link`, defina a variável com a pasta que a nota
-  indica e execute de novo.
 
 ## OpenCode 1 e OpenCode 2 [#compatibility-notes]
 

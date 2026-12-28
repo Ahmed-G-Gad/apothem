@@ -11,8 +11,8 @@ or the corpus drifts.
 Detection strategy. The validator walks the four canonical authoring
 trees (``rules/``, ``commands/``, ``skills/``, ``hooks/messages/``),
 splits every Markdown file into paragraphs on blank-line boundaries,
-normalises each paragraph (lowercase, collapse whitespace, strip
-punctuation), tokenises into a set, and compares pairwise across files
+normalizes each paragraph (lowercase, collapse whitespace, strip
+punctuation), tokenizes into a set, and compares pairwise across files
 using Jaccard similarity. Two paragraphs above ``--threshold`` (default
 0.80) AND carrying at least 40 substantive tokens are reported as a
 duplication finding with the participating file paths and a suggested
@@ -28,7 +28,7 @@ YAML frontmatter is excluded. The ``## Bindings`` tail section is
 excluded — reciprocal binding statements legitimately overlap by
 construction.
 
-Heuristic-status disclaimer. Jaccard on tokenised paragraphs is a
+Heuristic-status disclaimer. Jaccard on tokenized paragraphs is a
 heuristic. False positives are expected on canonical templates (banner
 lines, gate attestation skeletons, common preambles). The reasons that
 allow a repeat are listed at ``rules/operational-mandates.md`` CM-4. The
@@ -94,7 +94,7 @@ _BINDINGS_HEADER_RE: Final[re.Pattern[str]] = re.compile(
     r"^##+\s*Bindings\b", re.MULTILINE
 )
 
-# Markdown ATX heading recogniser. Captures the heading level (count of
+# Markdown ATX heading recognizer. Captures the heading level (count of
 # leading '#') and the title text.
 _HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
@@ -133,12 +133,12 @@ _SCAFFOLDING_HEADING_SUBSTRINGS: Final[tuple[str, ...]] = (
     # corruption-fallback contract that every pipeline suite-skill states in
     # uniform voice (plan-suite cites TM-N/CP-N IDs, research-suite cites the
     # R-mandate/lifecycle IDs) — same scaffolding class as "refusal &
-    # escalation"; per-pipeline specialisation lives in the prose, so the
+    # escalation"; per-pipeline specialization lives in the prose, so the
     # blocks stay self-contained rather than cross-referencing one another.
     "resolution & recovery",
 )
 
-# Punctuation stripper for token normalisation.
+# Punctuation stripper for token normalization.
 _PUNCT_RE: Final[re.Pattern[str]] = re.compile(r"[^\w\s]+")
 
 
@@ -298,8 +298,8 @@ def _split_paragraphs(text: str) -> list[str]:
 
 def _tokenise(paragraph: str) -> frozenset[str]:
     """Lowercase, strip punctuation, split on whitespace; return token set."""
-    normalised = _PUNCT_RE.sub(" ", paragraph.lower())
-    return frozenset(tok for tok in normalised.split() if tok)
+    normalized = _PUNCT_RE.sub(" ", paragraph.lower())
+    return frozenset(tok for tok in normalized.split() if tok)
 
 
 def _jaccard(a: frozenset[str], b: frozenset[str]) -> float:

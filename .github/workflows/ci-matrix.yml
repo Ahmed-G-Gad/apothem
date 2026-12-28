@@ -23,7 +23,7 @@
 #
 # SHA-pinning policy: this workflow contains no direct action references
 # (every `uses:` resolves to the in-repo reusable workflow). The reusable
-# workflow honours the canonical SHA-pinning policy documented in ci.yml.
+# workflow honors the canonical SHA-pinning policy documented in ci.yml.
 
 name: CI Matrix
 

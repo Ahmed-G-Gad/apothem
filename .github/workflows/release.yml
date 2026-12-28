@@ -144,7 +144,7 @@ jobs:
           # above; an isolated build fetches build-system.requires from PyPI
           # unhashed. pyproject.toml pins the same setuptools.
           python -m build --no-isolation
-          # The wheel honours SOURCE_DATE_EPOCH; the sdist's gzip header and
+          # The wheel honors SOURCE_DATE_EPOCH; the sdist's gzip header and
           # tar entries carry build-time and checkout metadata. Normalize them.
           python scripts/release/normalize_sdist.py dist/*.tar.gz
       - name: Add the VS Code extension to dist/

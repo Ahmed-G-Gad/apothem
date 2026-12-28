@@ -163,7 +163,9 @@ TRIVIAL_PROVENANCE_BASENAMES: Final[frozenset[str]] = frozenset(
 MEMORY_INDEX_BASENAMES: Final[frozenset[str]] = frozenset({"MEMORY.md"})
 
 GREP_NAME: Final[str] = "orphan-output-grep"
-RULE_ANCHOR: Final[str] = "M12 canonical-layout + M14 systemicity"
+RULE_ANCHOR: Final[str] = (
+    "rules/canonical-layout-reporting-tiers.md §3 (orphan outputs)"
+)
 
 
 @dataclass(frozen=True)

@@ -78,7 +78,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **Answers show more of what they rest on.** A made-up figure, quotation, link or file
   content is never passed off as real. Where several explanations fit, you see the main ones
   and why one is preferred. A derived number shows its calculation, a fact that changes over
-  time carries its date, and a source named from memory is labelled as such.
+  time carries its date, and a source named from memory is labeled as such.
 - **Fewer needless questions.** When your own message already names the exact action and its
   target, the assistant checks the target and does not ask for the same yes again. It still
   asks before a high-risk change, such as rewriting shared history, a license change or a
@@ -112,14 +112,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   settings file open, how to describe a record, a closed set of values and nested data, and what
   belongs in version control instead of a comment. Apothem's own code now follows it throughout;
   no command does anything differently for it.
+- **Messages and pages speak to you.** Commands, hooks, checks, rules and the documentation
+  say "you" or "the user" throughout, in one spelling.
+- **The documentation describes one version, the current one.** Updating, rolling back and
+  uninstalling are explained as they work now, in all twelve languages.
 
 ### Fixed
 
 - **`apothem rollback` puts back the files an update removed.** An update removes files its
   release no longer has, such as renamed skills and agents. A rollback left them out and still
-  reported success. It now restores them from the backup the update took, also for an update
-  made by 2.0.0. That release kept no backup of Claude Code's old `~/.claude/statuslines/`
-  files, so a rollback names each of those in a warning instead.
+  reported success. It now restores them from the backup the update took.
 - **`apothem rollback` restores the files two tools share.** After an update of two tools that
   use one folder, such as `~/.agents/skills`, rolling both back left the updated skills there
   and gave no warning. Now the earlier versions come back once no install uses the updated
@@ -154,6 +156,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   said it wrote nothing.
 - **The message after `apothem rollback` says which install it undid.** It read as if the files
   were now those of that install.
+- **A check's message names the rule section that applies.** Several checks pointed to a section
+  that did not hold the rule they enforce, so the advice led nowhere.
 - **On Windows, an error prints a path with single backslashes.** A message that showed an error
   from the system, such as a missing permission, doubled each one.
 - **Kiro counts as a reader of `~/.agents/skills/`.** Kiro CLI 3.7.1 and later loads that folder,
@@ -164,57 +168,6 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   stored with CRLF, also in the release archives, where a missed label could stop them.
 
 ## [2.0.0] - 2026-12-26
-
-### Before you update
-
-- **Update Apothem, then run `apothem update` for each tool** (`--harness all --project
-  PATH` for all of them). It writes the new files and removes unchanged ones an earlier
-  release wrote that this one does not include. A file you changed stays, with a warning
-  (see [Updating](https://apothem.ahmedgad.com/docs/install/updating)).
-- **In Claude Code, type `/apothem:<name>`.** `apothem install` now registers the Apothem
-  plugin there, so `/plan` is Claude Code's own plan mode and Apothem's is `/apothem:plan`.
-  Its subagents and output styles are `apothem:<name>` too, so if you use an Apothem output
-  style, pick it again. The install runs the `claude` command when it finds one;
-  `APOTHEM_CLAUDE_CLI=none` stops that.
-  If you also added the plugin from the marketplace, keep one of the two, or hooks can run
-  twice (see [Claude Code](https://apothem.ahmedgad.com/docs/harnesses/claude-code#what-each-install-path-writes)).
-- **In scripts and CI, set `APOTHEM_INCLUDE_ABSENT=1`** if you install for tools that are not
-  on the machine. `install` now writes only for tools it finds
-  (see [Tool detection](https://apothem.ahmedgad.com/docs/cli-reference/install#tool-detection)).
-- **Point your own `statusLine` at the new folder** if it runs Apothem's status line from
-  `~/.claude/statuslines/`: it is now in `~/.claude/.apothem/support/statuslines/`. An
-  update keeps the old copy while `~/.claude/settings.json` runs it, but does not read your
-  project, local or managed settings.
-- **If you set `CLAUDE_CONFIG_DIR`,** Apothem now installs into that folder. An install already
-  in `~/.claude` stays until you remove it
-  (see [Claude Code](https://apothem.ahmedgad.com/docs/harnesses/claude-code#another-configuration-folder)).
-- **If you rely on the default role or language,** set `identity.role` and
-  `preferences.language` in your profile. With neither set, Apothem writes no role and no
-  language into your tools' instructions.
-- **Type these names now:**
-
-  | Before | Type now |
-  | --- | --- |
-  | `/code-review` | `/code-audit --lens craft` |
-  | `/fortress` | `/elevate --scope security` |
-  | `/release-readiness` | `/release check` |
-  | `/github-deploy-fresh` | `/release first` |
-  | `/github-deploy-next` | `/release next` |
-  | `/workflow` | Your request in words, such as "use several agents for this" |
-  | `/perf-audit` | `make benchmarks`, in an Apothem checkout |
-  | `multi-source-research` | `/research --depth light` |
-  | `source-synthesis` | `knowledge-wiki --mode synthesize` |
-  | `projectify` for a chat Project | `/projectify export` |
-  | `/research --quick` | `/research --depth light` |
-  | `dev-toolkit --mode tdd` | `dev-toolkit --mode check` |
-  | `incident-runbook --service` | `incident-runbook --system` |
-  | `codebase-explorer` subagent | Your tool's own exploration agent |
-  | `test-runner` subagent | `quality-gate` |
-  | Output styles Default, Concise Engineer | Baseline, Code First |
-
-- **If a script runs the conformity gate with `--check`,** compare its names with the
-  [list of checks](https://apothem.ahmedgad.com/docs/conformity-gate#validators). The gate exits
-  `3` on a name it does not know.
 
 ### Added
 
@@ -326,8 +279,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **Copy your repository to cloud storage after each push.** A ready GitHub Actions job sends your
   files to Google Drive or another service. It is off until you set it up and stops before it
   removes many files. A dry run, the default when you start it by hand, never stops a copy that is
-  under way
-  (see [Copy a repository to cloud storage](https://apothem.ahmedgad.com/docs/how-to/cloud-copy)).
+  under way.
 - **A check before you go public.** `/release first` looks for secrets and private details in the
   files and every past version, then helps people find the work
   (see [/release](https://apothem.ahmedgad.com/docs/pipeline/release)).
@@ -352,6 +304,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **In Claude Code, Apothem's commands are `/apothem:<name>`.** `apothem install` registers the
+  Apothem plugin there, so `/plan` is Claude Code's own plan mode and Apothem's is
+  `/apothem:plan`. Its subagents and output styles are `apothem:<name>` too. The install runs the
+  `claude` command when it finds one, and `APOTHEM_CLAUDE_CLI=none` stops that
+  (see [Claude Code](https://apothem.ahmedgad.com/docs/harnesses/claude-code#what-each-install-path-writes)).
+- **Fewer commands do more.** `/code-audit --lens craft` covers code review,
+  `/elevate --scope security` hardening, `/release check` release readiness, `/research --depth
+  light` quick research, and `knowledge-wiki --mode synthesize` source synthesis. `quality-gate`
+  runs the tests.
+- **The status line script is in `~/.claude/.apothem/support/statuslines/`.**
+- **No default role or language.** With `identity.role` and `preferences.language` unset, Apothem
+  writes neither into your tools' instructions.
+- **The conformity gate exits `3` on a check name it does not know**
+  (see the [list of checks](https://apothem.ahmedgad.com/docs/conformity-gate#validators)).
 - **Plans and other working state can be committed**, so a session on another machine or in
   the cloud can go on from them. New lines for `.gitignore` let git take plans, goals,
   handoffs, open items and Markdown memory, and keep the rest of `.apothem/` out, `private/`
@@ -380,8 +346,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   only, no longer blocks `build`, `dist`, `node_modules` and cache folders, and does not repeat
   the memory Claude Code loads. In Codex and Qwen Code it no longer registers `PreCompact` and
   `PostCompact`, whose text does not reach the model; recovery text comes with the session start
-  after compaction. An update removes the old entries, and so does an uninstall of an old Qwen
-  Code install.
+  after compaction.
 - **Memory has one home.** The assistant uses a tool's own project memory when that is on, keeps no
   second copy, and never turns it on or off for you. Facts that travel with the repository go to
   `.apothem/memory/MEMORY.md`
@@ -441,12 +406,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **`gitattributes-presence-grep` reports attributes that Claude's plugin directory refuses.** It
   fails on `export-ignore`, `export-subst`, `filter`, `ident` or `working-tree-encoding` in the root
   `.gitattributes`, and no longer asks for `export-ignore` lines.
-- **`apothem verify --harness hermes` also checks the `skills.auto_load` entry,** so it fails on an
-  earlier install until `apothem update` adds it. A `config.yaml` with your own comments is not
-  rewritten; a warning names the entry to add by hand
-  (see [Comments in `config.yaml`](https://apothem.ahmedgad.com/docs/harnesses/hermes#comments-in-configyaml)).
-- **The comment at the top of Hermes's `config.yaml`** now says which entries Apothem adds and that
-  every other key is yours to edit. An update replaces the earlier comment.
+- **`apothem verify --harness hermes` also checks the `skills.auto_load` entry,** so it fails
+  while the entry is missing. A `config.yaml` with your own comments is not rewritten; a warning
+  names the entry to add by hand (see [Comments in
+  `config.yaml`](https://apothem.ahmedgad.com/docs/harnesses/hermes#comments-in-configyaml)).
+- **The comment at the top of Hermes's `config.yaml`** now says which entries Apothem adds and
+  that every other key is yours to edit.
 - **The dependency guard knows more ecosystems,** among them Maven, Gradle, NuGet, Composer, Pub,
   Swift, Deno, Elixir, Julia, Haskell, Conan and Helm.
 - **Goals say what counts.** Only a person changes the requirements of a goal. Working assumptions
@@ -463,10 +428,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   (see [/projectify](https://apothem.ahmedgad.com/docs/pipeline/projectify)).
 - **`ecosystem-audit` checks your own agent setup;** `--mode apothem` checks an Apothem checkout.
   Other skills, such as `incident-runbook` and `test-authoring`, fit any language or platform.
-- **Sessions start with far less text.** Rules load only for the files they govern: reading
-  `CLAUDE.md` loads about 30 KB of rules instead of 300 KB. Descriptions are at most 250
-  characters, so Apothem's skills fit in Claude Code's skill list
-  (see [When a rule loads](https://apothem.ahmedgad.com/docs/reference/rules#when-a-rule-loads)).
+- **Sessions start with little text.** Rules load only for the files they govern: reading
+  `CLAUDE.md` loads about 30 KB of rules. Descriptions are at most 250 characters, so Apothem's
+  skills fit in Claude Code's skill list (see [When a rule
+  loads](https://apothem.ahmedgad.com/docs/reference/rules#when-a-rule-loads)).
 - **Narrow jobs go to subagents by default.** `/security-audit`, `/dependency-audit`, `/test-suite`
   and others hand their sweep to one. For a small job a command may do it itself, and says so in
   its report. Agent teams stay off by default.
@@ -481,15 +446,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
-- **Installs go where the tool reads them.** Apothem follows `CLAUDE_CONFIG_DIR` and `HERMES_HOME`,
-  and on Windows installs Hermes into `%LOCALAPPDATA%\hermes`. An update moves an Apothem install
-  out of `~/.hermes` there, unless that folder holds anything else
-  (see [Hermes](https://apothem.ahmedgad.com/docs/harnesses/hermes#where-it-installs)).
-- **Qwen Code reads your projects' `AGENTS.md` again.** Earlier installs set `context.fileName` to
-  `QWEN.md`, which hid that file and replaced a list you had set. An update or uninstall removes
-  the value Apothem added, or puts yours back from the install's backup. When nothing shows who
-  set the value, it stays and the run prints a note
-  (see [Qwen Code](https://apothem.ahmedgad.com/docs/harnesses/qwen-code)).
+- **Installs go where the tool reads them.** Apothem follows `CLAUDE_CONFIG_DIR` and
+  `HERMES_HOME`, and on Windows installs Hermes into `%LOCALAPPDATA%\hermes` (see
+  [Hermes](https://apothem.ahmedgad.com/docs/harnesses/hermes#where-it-installs)).
+- **Qwen Code reads your projects' `AGENTS.md`.** The install no longer sets `context.fileName`,
+  which hid that file and replaced a list you had set (see [Qwen
+  Code](https://apothem.ahmedgad.com/docs/harnesses/qwen-code)).
 - **Kiro and Kimi Code notes are right.** Kiro's steering file counts both of its hooks, and a
   Kimi Code install names Qwen Code among the tools that load the project's `AGENTS.md`.
 - **The status line shows a phase or goal in any script** when its output is UTF-8.
@@ -565,96 +527,6 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   check it (see [the minimum version](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version)).
 
 ## [1.6.0] - 2026-11-28
-
-### Data loss in earlier releases: recover your files
-
-- **Releases 1.0.1 to 1.5.0 deleted folders that hold your own files.** Every
-  `apothem install` and `apothem update` of these adapters removed the whole
-  folder, with everything you had placed in it:
-  - Claude Code: `~/.claude/commands/` (your slash commands), `~/.claude/hooks/`
-    (your hook scripts; a `settings.json` entry that runs one now points at
-    nothing), and `scripts/`, `templates/`, `tools/`, `lib/`, `docs/`,
-    `config/`, `src/`, `tests/`, `schemas/`, `conformity/`, `packaging/`,
-    `mcp/`, `examples/`, `assets/`, `site/` and `public/` under `~/.claude/`,
-    plus the `AGENTS.md` files in
-    `~/.claude/{agents,rules,skills,statuslines,output-styles}/`.
-  - Codex: `~/.codex/rules/` (Codex's own `.rules` execution policies) and
-    `~/.codex/commands/`, plus `~/.config/apothem/hooks/` and
-    `~/.agents/skills/AGENTS.md`.
-  - Gemini CLI: a project's own `skills/AGENTS.md`.
-  - Hermes: `~/.hermes/cli-config.yaml` and `~/.hermes/profile.yaml`. Open-Claw:
-    `~/.open-claw/config.yaml`.
-  - Antigravity: `~/.gemini/antigravity/`, the Antigravity App's own data folder
-    (MCP sign-in tokens, session transcripts, skills).
-
-  No release ever installed a file into any of these places, so this release
-  stops removing them. It still sweeps the folders in Apothem's own namespace
-  that a release wrote into, files of yours in them included, after saving
-  them under `~/.apothem/backups/`: `apothem/rules/` under the OpenCode,
-  Qwen Code, Hermes and Open-Claw folders, Kimi Code's
-  `.kimi-code/.apothem/support/{skills,agents}/`, and Antigravity's earlier
-  plugin folder, `~/.gemini/antigravity-cli/plugins/apothem/`. Every install
-  and update of OpenCode, Qwen Code, Hermes and Open-Claw deletes each file in
-  that tool's `apothem/rules/` folder except the profile document Apothem
-  writes there (`00-apothem-profile.md`), so keep your own files elsewhere.
-  Every Antigravity install, update and uninstall also still backs up and
-  removes `~/.antigravity/profile.yaml`, a path no release installed into.
-
-  **To recover:** each removed folder was copied first to
-  `~/.apothem/backups/<timestamp>/<harness>/`, under its path relative to your
-  home, or to the project for a project install (for example
-  `claude_code/.claude/commands/`). Releases 1.2.0 to 1.5.0 keep only the newest
-  10 backup sets per harness and add one on every install, update, uninstall
-  and rollback, so older sets may already be gone; 1.0.x and 1.1.0 kept every
-  set. This release never deletes a backup set that holds one of these paths,
-  automatically or through `apothem backups prune`.
-
-  1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-  2. Copy the files you need from that copy back to their place by hand.
-  3. Run `apothem update` afterwards.
-
-  `apothem rollback --install-id ID` is not a recovery step for this: it
-  reverses the whole old install, including the files that install wrote or
-  changed, such as `settings.json` and `CLAUDE.md`. For the swept folder alone,
-  rollback now puts back each missing file and keeps every file that is there.
-
-- **Releases 1.0.1 to 1.5.0 removed your text below a broken managed block.**
-  An `apothem uninstall` of a file where Apothem keeps a managed block
-  (`CLAUDE.md`, `AGENTS.md` and the like) whose END marker line was gone
-  removed everything from the BEGIN marker line to the end of the file, your
-  own text below it included. A BEGIN marker line left above a whole block
-  took the text between the two with it.
-
-  **To recover:** the uninstall copied the file first, to
-  `~/.apothem/backups/<timestamp>/<harness>/`. That set is not kept for good:
-  releases 1.2.0 to 1.5.0 kept only the newest 10 sets per harness, and this
-  release does the same for it unless an install record it keeps refers to
-  it, so it may already be gone. Every install, update, uninstall and
-  rollback adds a set.
-
-  1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-  2. Copy your text from that copy back into the file by hand.
-
-- **Releases 1.0.1 to 1.5.0 wrote over a marker example of yours.** In a file
-  where Apothem keeps a managed block (`CLAUDE.md`, `AGENTS.md` and the like),
-  they took the first BEGIN marker, and the END marker after it, for
-  Apothem's block, wherever the two were. When the file held a marker pair
-  you quote, in a code example say, above Apothem's block or before any
-  install wrote one, `apothem install` and `apothem update` wrote Apothem's
-  block over that pair and the text between its markers, and
-  `apothem uninstall` removed them and left Apothem's block in place.
-
-  **To recover:** each of these commands copied the file first, to
-  `~/.apothem/backups/<timestamp>/<harness>/`. Those sets are not kept for
-  good: releases 1.2.0 to 1.5.0 kept only the newest 10 sets per harness, and
-  this release does the same for them unless an install record it keeps
-  refers to one, so the copy you need may already be gone. Every install,
-  update, uninstall and rollback adds a set.
-
-  1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-  2. In that copy, find the newest backup of the file that still holds your
-     example, and copy the example back into the file by hand, in place of
-     any Apothem text written over it.
 
 ### Added
 
@@ -1100,6 +972,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- **Install and update keep every folder that is not Apothem's.** Releases 1.0.1 to 1.5.0 removed
+  whole folders that can hold your files, after a copy to `~/.apothem/backups/`: `commands/`,
+  `hooks/` and others under `~/.claude/`, `rules/` and `commands/` under `~/.codex/`, and the
+  Antigravity App's data folder `~/.gemini/antigravity/`. No release writes there, and none of
+  them is removed now.
+- **An uninstall keeps your text below a broken managed block.** When the END marker line of
+  Apothem's block was gone, releases 1.0.1 to 1.5.0 removed everything from its BEGIN marker line
+  to the end of the file.
+- **A marker pair that you quote stays yours.** Releases 1.0.1 to 1.5.0 took the first pair of
+  markers in a file for Apothem's block, also one in a code example of yours, and wrote over it.
 - **The documentation sidebar shows at full width again, with each page
   listed once, in every language.** On every tablet and desktop page the
   sidebar had collapsed to a strip a few pixels wide, so its links could not
@@ -1496,16 +1378,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   plugin's `rules/AGENTS.md` or `rules/GEMINI.md`, and skips a rule file that
   does not open with frontmatter. The Kimi Code, OpenClaw, Claude Code and
   CodeBuddy rule notes now say what the count leaves out.
-- **A `CODEX_HOME` that starts with `~` now names the folder Codex uses.**
-  Codex takes `CODEX_HOME` as written, without expanding `~`, and resolves a
-  relative value against the current folder, but Apothem expanded `~` to your
-  home folder. With a value such as `"~/codex"`, Codex installs, updates and
-  verify then worked on a folder Codex never reads, and the conformity gate
-  watched the wrong folder. Apothem now takes the value the same way Codex
-  does. If your `CODEX_HOME` starts with a literal `~`, run
-  `apothem install --harness codex` again so the files land where Codex reads
-  them; the files an earlier release wrote under your home folder stay until
-  you delete them.
+- **A `CODEX_HOME` that starts with `~` now names the folder Codex uses.** Codex
+  takes `CODEX_HOME` as written, without expanding `~`, and resolves a relative
+  value against the current folder, but Apothem expanded `~` to your home
+  folder. With a value such as `"~/codex"`, Codex installs, updates and verify
+  then worked on a folder Codex never reads, and the conformity gate watched the
+  wrong folder. Apothem now takes the value the same way Codex does.
 - **The Antigravity install writes its plugin where the CLI loads it.**
   Current Antigravity CLI releases load plugins from
   `~/.gemini/config/plugins/<name>/`. On CLI 1.2.7, `agy plugin install` put
@@ -1539,14 +1417,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   first release, so each one removed the App's MCP sign-ins, its session
   transcripts and any skills kept there. The CLI's own settings and session
   history, in `~/.gemini/antigravity-cli/`, were not affected. The install,
-  update and uninstall now leave `~/.gemini/antigravity/` alone. The copies
-  an earlier install or update took are in
-  `~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`, one set
-  for each install or update that found the folder, each holding the folder
-  as it stood then. Apothem keeps only the newest 10 Antigravity backup sets,
-  so copies from older installs may already be gone, and the next install,
-  update, uninstall or rollback prunes again: copy the sets you need out of
-  `~/.apothem/backups/` first.
+  update and uninstall now leave `~/.gemini/antigravity/` alone.
 - **Removing a leftover folder no longer deletes files through a link.**
   Releases up to 1.5.0 remove folders that earlier layouts wrote, such as
   `~/.config/opencode/apothem/rules/` or
@@ -1659,132 +1530,121 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   Apothem's block.** Release 1.5.0 took the first BEGIN marker in a file, and
   the END marker after it, for its block wherever they were: an update wrote
   over a marker pair you quote in a code example above the block, and the
-  uninstall took that pair out and left the block (to recover such an
-  example, see "Data loss in earlier releases" above). It also updated
-  Apothem's block in place when the block sat inside a code block of yours (a
-  code fence you left open above it, closed by a fence you added below it),
-  and the uninstall removed it. Apothem now reads its markers only outside
-  code (see the entry above), so it cannot tell its block inside your code
-  block from a pair you quote there. While an install record lists the file
-  (until an uninstall finishes; an install ledger that cannot be read counts
-  as one; a record made under another spelling of the folder, such as your
-  home reached through a link, counts too, as it does for the uninstall, when
-  the spelling you run under has an install of its own still in place and the
-  tool writes the shared folders in your home directory), install
-  and update now leave such a file as
+  uninstall took that pair out and left the block. It also updated Apothem's
+  block in place when the block sat inside a code block of yours (a code fence
+  you left open above it, closed by a fence you added below it), and the
+  uninstall removed it. Apothem now reads its markers only outside code (see the
+  entry above), so it cannot tell its block inside your code block from a pair
+  you quote there. While an install record lists the file (until an uninstall
+  finishes; an install ledger that cannot be read counts as one; a record made
+  under another spelling of the folder, such as your home reached through a
+  link, counts too, as it does for the uninstall, when the spelling you run
+  under has an install of its own still in place and the tool writes the shared
+  folders in your home directory), install and update now leave such a file as
   it is and print a warning that names each marker pair in it by the lines of
-  its two markers and says where each of those lines reads: inside a code
-  block that opens at a given line, in indented code, as part of the
-  paragraph above it, or outside code. It then gives its fixes as numbered
-  steps (see the entry "Each fix for marker lines Apothem cannot place changes
-  marker lines in place" below): one for each pair whose two marker lines
-  read outside code, for the case that it is Apothem's block, where the
-  layout of the file shows it then reads whole, and one that changes every
-  BEGIN marker line. The same happens, record or
-  not, when a BEGIN marker outside code has its END marker in code and another
-  marker pair follows. A block an earlier release wrote from a rule in your
-  profile that opens a code block and never closes it can cause that; no fix
-  keeps that older block, since a line of yours below it closes its code
-  block and would open one once the next update replaced the block.
-  This release closes such a code block at the
-  end of the block it
-  writes, so that block stays whole beside a marker example of yours. That
-  closing line, or one a rule writes, can still close a code block of yours
-  that opens above Apothem's block and never closes. The block then reads as
-  code from its BEGIN marker on, and the install or update that writes it
-  prints the warning at once, whose fix changes that BEGIN marker line, so
-  the next update writes Apothem's block at the end of the file. So does an
-  update that writes its block below an
-  older block that lost its END marker, where a rule left a code block open;
-  its warning also names that older BEGIN marker. The warning also names,
-  before the pairs, each BEGIN marker that starts no marker pair (its END
-  marker is gone, or the marker is yours), and each fix changes it: left in
-  place, it can pair with an END marker below it once the pairs are fixed.
-  Such a BEGIN marker does not change what install and update do while an
-  install record lists the file, even when every marker pair is quoted in code
-  below it: a pair in code may be Apothem's block inside a code block of
-  yours, so the file is left as it is.
-  An install or update that leaves such a file as it is ends as partial,
-  since the tool gets no current Apothem block from it: in place of its `✓`
-  line it prints a `✗` line on standard error that names the file, its
-  `--format json` `status` is `"partial"` (the file's warning carries
-  `"detail": {"left_as_is": "1"}`), and it exits with code `2`; a dry run
-  still ends with `status` `"dry_run"` and exit code `0`. A `quickstart`
-  whose install leaves such a file as it is ends as partial too, after it
-  prints its recommended next steps, which then start with fixing each file
-  the install left and running `apothem update`, in place of
-  `apothem verify`, which fails until you fix the file. Without `--quiet`,
-  the summary line
-  that ends a `--harness all` run then starts with `!` and counts the files
-  left as they are. `install --clean` then does not print its next step,
-  `apothem verify`, which fails until you fix the file. The warning says
-  that install and update leave the file as it is, and end as partial, until
-  you fix those marker lines (from the next run on, in the warning of a run
-  that wrote the file and ends as a success), and that a marker example of
+  its two markers and says where each of those lines reads: inside a code block
+  that opens at a given line, in indented code, as part of the paragraph above
+  it, or outside code. It then gives its fixes as numbered steps (see the entry
+  "Each fix for marker lines Apothem cannot place changes marker lines in place"
+  below): one for each pair whose two marker lines read outside code, for the
+  case that it is Apothem's block, where the layout of the file shows it then
+  reads whole, and one that changes every BEGIN marker line. The same happens,
+  record or not, when a BEGIN marker outside code has its END marker in code and
+  another marker pair follows. A block an earlier release wrote from a rule in
+  your profile that opens a code block and never closes it can cause that; no
+  fix keeps that older block, since a line of yours below it closes its code
+  block and would open one once the next update replaced the block. This release
+  closes such a code block at the end of the block it writes, so that block
+  stays whole beside a marker example of yours. That closing line, or one a rule
+  writes, can still close a code block of yours that opens above Apothem's block
+  and never closes. The block then reads as code from its BEGIN marker on, and
+  the install or update that writes it prints the warning at once, whose fix
+  changes that BEGIN marker line, so the next update writes Apothem's block at
+  the end of the file. So does an update that writes its block below an older
+  block that lost its END marker, where a rule left a code block open; its
+  warning also names that older BEGIN marker. The warning also names, before the
+  pairs, each BEGIN marker that starts no marker pair (its END marker is gone,
+  or the marker is yours), and each fix changes it: left in place, it can pair
+  with an END marker below it once the pairs are fixed. Such a BEGIN marker does
+  not change what install and update do while an install record lists the file,
+  even when every marker pair is quoted in code below it: a pair in code may be
+  Apothem's block inside a code block of yours, so the file is left as it is. An
+  install or update that leaves such a file as it is ends as partial, since the
+  tool gets no current Apothem block from it: in place of its `✓` line it prints
+  a `✗` line on standard error that names the file, its `--format json` `status`
+  is `"partial"` (the file's warning carries `"detail": {"left_as_is": "1"}`),
+  and it exits with code `2`; a dry run still ends with `status` `"dry_run"` and
+  exit code `0`. A `quickstart` whose install leaves such a file as it is ends
+  as partial too, after it prints its recommended next steps, which then start
+  with fixing each file the install left and running `apothem update`, in place
+  of `apothem verify`, which fails until you fix the file. Without `--quiet`,
+  the summary line that ends a `--harness all` run then starts with `!` and
+  counts the files left as they are. `install --clean` then does not print its
+  next step, `apothem verify`, which fails until you fix the file. The warning
+  says that install and update leave the file as it is, and end as partial,
+  until you fix those marker lines (from the next run on, in the warning of a
+  run that wrote the file and ends as a success), and that a marker example of
   yours in a code block, or one that reads as part of a paragraph, holds the
   file back the same way until you change its BEGIN marker line: while an
-  install record lists the file, nothing else ends that.
-  Until you fix those lines, `verify` fails, `doctor` reports the file (as
-  `harness.stray_begin`) and, for a file the current install writes,
-  `status --profile` shows drift; then run `apothem update` again. A dry run's
-  warning says Apothem would leave the file as it is. With no install record,
-  `verify` and `doctor` do not check `CLAUDE.md` or the profile documents,
-  since only the record shows that the install wrote them; the OpenClaw verify
-  still checks the rules file in each workspace it finds, and fails without
-  naming the file. With an install record, the uninstall leaves such a file as
-  it is, removes the rest of the install, and stays unfinished (exit code `2`,
-  a second run included), so the install record stays and a later install
-  still leaves the file as it is. While the install ledger cannot be read,
-  such a file counts as an install too: the uninstall stops on the damaged
-  ledger and names it (exit code `1`), and `doctor` reports the install.
-  `doctor` names the ledger in its `ledger.unreadable` check when it goes on
-  to start the tool's hooks, as it does for a tool that verifies and for one
-  whose failed check names files with Apothem markers; a ledger it cannot
-  open (another program holds it open, say) gets that check too, with a fix
-  that says to make the file readable. The uninstall's warning for such a
-  file gives numbered fixes the same way, then says to run the uninstall
-  again, which then finishes: any marker pair left in the file keeps it
-  unfinished, one of yours included, so each fix changes the BEGIN marker line
-  of every pair it does not call Apothem's block. With no install record,
-  only such a BEGIN marker gets the uninstall's warning, and the uninstall
-  stays unfinished (exit code `2`) for it and for the paths no record shows; a
-  marker pair you quote in code is then your text, and the install adds its
-  block after it (in a rules file that Apothem writes with frontmatter, that
+  install record lists the file, nothing else ends that. Until you fix those
+  lines, `verify` fails, `doctor` reports the file (as `harness.stray_begin`)
+  and, for a file the current install writes, `status --profile` shows drift;
+  then run `apothem update` again. A dry run's warning says Apothem would leave
+  the file as it is. With no install record, `verify` and `doctor` do not check
+  `CLAUDE.md` or the profile documents, since only the record shows that the
+  install wrote them; the OpenClaw verify still checks the rules file in each
+  workspace it finds, and fails without naming the file. With an install record,
+  the uninstall leaves such a file as it is, removes the rest of the install,
+  and stays unfinished (exit code `2`, a second run included), so the install
+  record stays and a later install still leaves the file as it is. While the
+  install ledger cannot be read, such a file counts as an install too: the
+  uninstall stops on the damaged ledger and names it (exit code `1`), and
+  `doctor` reports the install. `doctor` names the ledger in its
+  `ledger.unreadable` check when it goes on to start the tool's hooks, as it
+  does for a tool that verifies and for one whose failed check names files with
+  Apothem markers; a ledger it cannot open (another program holds it open, say)
+  gets that check too, with a fix that says to make the file readable. The
+  uninstall's warning for such a file gives numbered fixes the same way, then
+  says to run the uninstall again, which then finishes: any marker pair left in
+  the file keeps it unfinished, one of yours included, so each fix changes the
+  BEGIN marker line of every pair it does not call Apothem's block. With no
+  install record, only such a BEGIN marker gets the uninstall's warning, and the
+  uninstall stays unfinished (exit code `2`) for it and for the paths no record
+  shows; a marker pair you quote in code is then your text, and the install adds
+  its block after it (in a rules file that Apothem writes with frontmatter, that
   frontmatter and the block go at the top instead), unless that pair holds
   exactly the block the install writes: then the install leaves the file as it
-  is, with the warning. So if the install record is gone, delete Apothem's
-  block from your code block by hand: a later install treats it as your text.
+  is, with the warning. So if the install record is gone, delete Apothem's block
+  from your code block by hand: a later install treats it as your text.
 - **Install and update leave a file with two whole blocks as it is.** Release
-  1.5.0 took the first marker pair in a file for Apothem's block (see "Data
-  loss in earlier releases" above), so in a file with two whole blocks between
-  Apothem's markers it rewrote the first one. A file gets there from a marker
-  pair of yours outside code, a block pasted in twice, or an old block whose
-  END marker you put back after an update had written a fresh block below it.
-  Apothem writes one block per file and cannot tell which one is its own, so
-  install and update now leave such a file as it is and print a warning that
-  names each block by its lines, for example "holds 2 whole blocks between
-  Apothem's markers (lines 1 to 32, and lines 36 to 67)". Such a run ends as
-  partial (exit code `2`, `status` `"partial"`), as for a file where Apothem
-  cannot tell its block from your text (see the entry above). The warning
-  gives one numbered fix for each block, for the case that it is Apothem's
-  block: the fix changes the BEGIN marker line of each other block, which
-  keeps a marker pair of yours as your text, and leaves an older or pasted
+  1.5.0 took the first marker pair in a file for Apothem's block, so in a file
+  with two whole blocks between Apothem's markers it rewrote the first one. A
+  file gets there from a marker pair of yours outside code, a block pasted in
+  twice, or an old block whose END marker you put back after an update had
+  written a fresh block below it. Apothem writes one block per file and cannot
+  tell which one is its own, so install and update now leave such a file as it
+  is and print a warning that names each block by its lines, for example "holds
+  2 whole blocks between Apothem's markers (lines 1 to 32, and lines 36 to 67)".
+  Such a run ends as partial (exit code `2`, `status` `"partial"`), as for a
+  file where Apothem cannot tell its block from your text (see the entry above).
+  The warning gives one numbered fix for each block, for the case that it is
+  Apothem's block: the fix changes the BEGIN marker line of each other block,
+  which keeps a marker pair of yours as your text, and leaves an older or pasted
   Apothem block's text for you to delete by hand (in a file that starts with
   Apothem's frontmatter, Apothem's block is the one right below it). Do not
-  delete Apothem's block to keep a pair of yours: the next run would then
-  read your pair as Apothem's block. The uninstall gives the same text. When
-  a BEGIN marker above Apothem's block and an END marker below it make a
-  second block only once Apothem's block is out, the uninstall's warning
-  names Apothem's block and those two marker lines, and its one fix changes
-  that BEGIN marker line, not Apothem's block. An update
-  does not fix such a file either. Every line number these warnings give
-  counts lines as Apothem reads the file, where a line ends at CRLF, at LF or
-  at a CR on its own, so in a file with CR endings, or one stray CR, the
-  marker lines named are the ones around Apothem's block, not its own.
-  Until you fix the file, `verify` and `verify --profile` fail, `doctor`
-  reports the file (as `harness.stray_begin`, with "Apothem markers to fix by
-  hand") and, for a file the current install writes, `status --profile` shows
-  drift.
+  delete Apothem's block to keep a pair of yours: the next run would then read
+  your pair as Apothem's block. The uninstall gives the same text. When a BEGIN
+  marker above Apothem's block and an END marker below it make a second block
+  only once Apothem's block is out, the uninstall's warning names Apothem's
+  block and those two marker lines, and its one fix changes that BEGIN marker
+  line, not Apothem's block. An update does not fix such a file either. Every
+  line number these warnings give counts lines as Apothem reads the file, where
+  a line ends at CRLF, at LF or at a CR on its own, so in a file with CR
+  endings, or one stray CR, the marker lines named are the ones around Apothem's
+  block, not its own. Until you fix the file, `verify` and `verify --profile`
+  fail, `doctor` reports the file (as `harness.stray_begin`, with "Apothem
+  markers to fix by hand") and, for a file the current install writes, `status
+  --profile` shows drift.
 - **Each fix for marker lines Apothem cannot place changes marker lines in
   place.** The warnings for a file whose marker lines Apothem cannot place,
   for a file with two or more whole blocks, for a BEGIN marker with no END
@@ -2796,27 +2656,26 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   opportunistic lock on a file can still make a read wait, as it could
   before.
 
-- **`apothem doctor --project` starts only hook commands that run Apothem's
-  own code.** Doctor started any command in a project's hook files that named
-  a `hooks/dispatch.py`, so a command someone else committed to
+- **`apothem doctor --project` starts only hook commands that run Apothem's own
+  code.** Doctor started any command in a project's hook files that named a
+  `hooks/dispatch.py`, so a command someone else committed to
   `.cursor/hooks.json`, `.github/hooks/apothem.json` or `.kiro/hooks/`, or a
   changed script in `.apothem/support/`, ran when you ran doctor, even if you
-  never opened the project in the tool. Doctor now takes hook commands only
-  from the places the tool reads them, and starts one only when its
-  interpreter is the one the install recorded (outside the project) or the
-  Python Apothem runs under, its options run no code, its script is the hook
-  script the install wrote, in a folder whose files still match the SHA-256
-  checksums the install recorded and that holds no other Python file and no
-  link, and its arguments are the ones Apothem writes. It starts those known
-  paths rather than the text it read, and looks up no other path a hook
-  command names, such as a network share. A recorded interpreter or script
-  that is gone is reported as unable to start, without anything being
-  started; any other command is reported as `hook.unchecked`, which the plain
-  output now shows too, with any control character in it spelled out. Install
-  records now keep the interpreter written into hook commands, so hooks
-  installed by an earlier release stay unchecked until you run
-  `apothem update`. An install now keeps only a true or false `enabled` flag
-  on Kiro's hooks, so no other value can ride along in the file.
+  never opened the project in the tool. Doctor now takes hook commands only from
+  the places the tool reads them, and starts one only when its interpreter is
+  the one the install recorded (outside the project) or the Python Apothem runs
+  under, its options run no code, its script is the hook script the install
+  wrote, in a folder whose files still match the SHA-256 checksums the install
+  recorded and that holds no other Python file and no link, and its arguments
+  are the ones Apothem writes. It starts those known paths rather than the text
+  it read, and looks up no other path a hook command names, such as a network
+  share. A recorded interpreter or script that is gone is reported as unable to
+  start, without anything being started; any other command is reported as
+  `hook.unchecked`, which the plain output now shows too, with any control
+  character in it spelled out. Install records now keep the interpreter written
+  into hook commands, so `doctor` can check them. An install now keeps only a
+  true or false `enabled` flag on Kiro's hooks, so no other value can ride along
+  in the file.
 - **A checked project's git settings no longer make the conformity gate start
   a program.** `--all`, `--all-perwrite`, three standalone validators
   (`no-global-plans-grep`, `conventional-commit-grep` and
@@ -2888,32 +2747,28 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   from any folder, or set `APOTHEM_SOURCE`.
 - **The current folder no longer shadows the engine's Python modules
   (GHSA-4rh9-7m5x-94j9).** In releases 1.0.1 to 1.5.0, Python put the current
-  folder first on its module search path when the installers checked for
-  `click` and `rich`, when they and the `apothem` command shim started the
-  engine, and when `npx @ahmed-g-gad/apothem` did. A file such as `click.py`,
-  or a folder named `rich` or `apothem`, in the folder you ran the command from
-  ran instead of the real package. Every one of these starts (the installers,
-  the updaters, the uninstallers, the start of `pip` for the dependency
-  install, the `apothem` shims they write for POSIX and Windows, and the npm
-  launcher) now keeps the current folder off the module search path on
-  Python 3.10 to 3.14. Empty and relative entries in your own `PYTHONPATH`,
-  which Python reads as the current folder, are no longer passed on by any of
-  these launchers: the POSIX shim, the Windows `apothem.cmd` shim, the
-  installers, the updaters, the uninstallers and the npm launcher. A kept
-  entry must be a full path: on Windows a drive path such as `C:\lib` or a
-  network path, elsewhere a path that starts with `/`. A rooted `\lib` or a
-  drive-relative `C:lib` is dropped. The sh scripts ask the Python they run
-  which form it reads, and the `apothem` shim they write keeps that form. A
-  Windows Python (the usual one under Git Bash) gets the engine paths in
-  Windows form, joined with `;`, and keeps only the drive and network paths
-  of your `PYTHONPATH`. A POSIX Python, including Cygwin's and MSYS2's own
-  `python3`, gets POSIX paths joined with `:` and keeps only entries that
-  start with `/`. The conformity gate starts its validators the same way.
-  Your working directory and the arguments you pass are not changed, and your
-  full-path `PYTHONPATH` entries and user-installed packages still work. The
-  updaters do not rewrite an existing shim: to replace a shim written by an
-  earlier release, run the installer (`install.sh` or `install.ps1`) again.
-  Updating alone does not.
+  folder first on its module search path when the installers checked for `click`
+  and `rich`, when they and the `apothem` command shim started the engine, and
+  when `npx @ahmed-g-gad/apothem` did. A file such as `click.py`, or a folder
+  named `rich` or `apothem`, in the folder you ran the command from ran instead
+  of the real package. Every one of these starts (the installers, the updaters,
+  the uninstallers, the start of `pip` for the dependency install, the `apothem`
+  shims they write for POSIX and Windows, and the npm launcher) now keeps the
+  current folder off the module search path on Python 3.10 to 3.14. Empty and
+  relative entries in your own `PYTHONPATH`, which Python reads as the current
+  folder, are no longer passed on by any of these launchers: the POSIX shim, the
+  Windows `apothem.cmd` shim, the installers, the updaters, the uninstallers and
+  the npm launcher. A kept entry must be a full path: on Windows a drive path
+  such as `C:\lib` or a network path, elsewhere a path that starts with `/`. A
+  rooted `\lib` or a drive-relative `C:lib` is dropped. The sh scripts ask the
+  Python they run which form it reads, and the `apothem` shim they write keeps
+  that form. A Windows Python (the usual one under Git Bash) gets the engine
+  paths in Windows form, joined with `;`, and keeps only the drive and network
+  paths of your `PYTHONPATH`. A POSIX Python, including Cygwin's and MSYS2's own
+  `python3`, gets POSIX paths joined with `:` and keeps only entries that start
+  with `/`. The conformity gate starts its validators the same way. Your working
+  directory and the arguments you pass are not changed, and your full-path
+  `PYTHONPATH` entries and user-installed packages still work.
 - **A link no longer takes an install out of your home directory through
   `~/.config` or a moved tool folder.** A junction at `~/.config` leading out
   of your home directory let an OpenCode install, and the starter profile of a
@@ -3023,22 +2878,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   [install guide](https://apothem.ahmedgad.com/docs/install#trust-model)
   explains each mode.
 - **OpenCode helpers no longer turn off the `.env` read prompt
-  (GHSA-qpmp-8g2h-296c).** OpenCode allows every tool by default and asks
-  before reading `.env` and `.env.*` files. A helper's rules come after those
-  defaults and after the operator's own `permission` config, and the last
-  matching rule wins, in OpenCode 1
-  (v1.19.5) and OpenCode 2 (v2.2.5). Every helper the OpenCode install wrote
-  carried `read: allow`, which turned that prompt off, and `allow` rules for
-  the other tools it may use, which overrode a stricter rule the operator set,
-  such as a global `bash: ask`. Helpers now carry only `deny` rules, for the
-  tools they must not use, so the `.env` prompt and the operator's rules apply
-  to them. Releases 1.0.1 to 1.5.0 are affected. Upgrading leaves the
-  installed helpers as they are: after the upgrade, run `apothem update` (or
-  `apothem install --harness opencode`), then check that no Apothem helper
-  still has an `allow` line. The helpers are in the `agents` folder under
-  the OpenCode config folder (`$XDG_CONFIG_HOME/opencode` when that is set,
-  else `~/.config/opencode`). Earlier releases ignored `XDG_CONFIG_HOME`, so
-  the helpers they wrote are in `~/.config/opencode/agents`.
+  (GHSA-qpmp-8g2h-296c).** OpenCode allows every tool by default and asks before
+  reading `.env` and `.env.*` files. A helper's rules come after those defaults
+  and after the operator's own `permission` config, and the last matching rule
+  wins, in OpenCode 1 (v1.19.5) and OpenCode 2 (v2.2.5). Every helper the
+  OpenCode install wrote carried `read: allow`, which turned that prompt off,
+  and `allow` rules for the other tools it may use, which overrode a stricter
+  rule the operator set, such as a global `bash: ask`. Helpers now carry only
+  `deny` rules, for the tools they must not use, so the `.env` prompt and the
+  operator's rules apply to them. Releases 1.0.1 to 1.5.0 are affected. `apothem
+  update` writes the new helpers.
 - **The VS Code packaging tool's lockfile takes the `minimatch` fix.** The
   locked `vsce` toolchain (`tools/vsce`) moves its transitive `minimatch` from
   10.2.6 to 11.0.1, which fixes GHSA-g3hv-75wg-m249 (a denial of service
@@ -3071,15 +2920,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   with `-E -s` too, plus `-X utf8`, so a validator still reads git output and
   files as UTF-8 under any Windows code page; the docs run the gate by its
   script path with `-E -s`, which keeps the checked project's Python files and
-  your `PYTHONPATH` out of the gate. An install made by an earlier release
-  keeps its old
-  hook commands until you run `apothem install` or `apothem update`; an update
-  replaces them without touching your own hooks, and an uninstall removes the
-  old and the new form. The Claude Code statusline snippet in
+  your `PYTHONPATH` out of the gate. An update replaces Apothem's hook commands
+  without touching your own hooks. The Claude Code statusline snippet in
   `~/.claude/statuslines/conformity.json` also starts Python with `-E -s`, and
   its renderer reads its input as UTF-8. No install or update writes the
-  `statusLine` setting, so if you copied an earlier snippet's command into your
-  `settings.json`, add `-E -s` after the interpreter yourself.
+  `statusLine` setting.
 - **An update in place checks more of the clone's own setup, and sooner.**
   `install.sh`, `install.ps1`, `update.sh` and `update.ps1` now read both
   `.git/config` and `.git/config.worktree` of an existing clone and accept only
@@ -3798,11 +3643,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   words like "retire" or "drop it from the copies".
 - **The GLM adapter describes Z.ai's own coding tool.** Z.ai ships ZCode, an
   agentic development environment; the docs and the `glm.toml` template no
-  longer say it ships none, and say this adapter configures GLM only as a
-  model backend. The template's model mapping stays a placeholder because
-  Z.ai's pages give conflicting values. An unedited `glm.toml` written by an
-  earlier release no longer matches the template, so uninstall leaves it in
-  place.
+  longer say it ships none, and say this adapter configures GLM only as a model
+  backend. The template's model mapping stays a placeholder because Z.ai's pages
+  give conflicting values.
 - **The dynamic-evaluation guard ignores prose.** A call now needs its
   parenthesis right after the name and an argument, definitions named `eval`
   or `compile` are skipped, a shell `eval` must start a statement and expand
@@ -4219,8 +4062,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **Codex hooks on Windows run the install-resolved interpreter.** The
   `commandWindows` entries in `hooks.json` ran the `py -3` launcher; they now
   run the CPython that install resolves, as the Claude Code hooks do, and an
-  install with no CPython 3.10+ stops before it writes any file. Run
-  `apothem update --harness codex` to re-render an existing install.
+  install with no CPython 3.10+ stops before it writes any file.
 - **Shipped Markdown renders as written.** A row in the Bash plan-guard hook
   message no longer splits on an unescaped pipe, two trace-matrix template
   cells and the host-discovery default marker keep their nested code spans

@@ -316,14 +316,12 @@ deleted. The message lists each folder and what it holds.
 | --- | --- |
 | `.apothem-old.<name>.*` | The earlier install, in `home`. The line can say instead that `home` holds the old clone's tree, which you can move elsewhere if you still need it, or a folder that holds no Apothem install: check it before you remove it. |
 | `.apothem-extract.<name>.*`, `.apothem-clone.<name>.*` | The new source. The line names every entry already moved into it from `APOTHEM_HOME`, such as `backups` and `state`. |
-| `<APOTHEM_HOME>.before-apothem-<time>` | The earlier contents of `APOTHEM_HOME`, in a folder named after its last part, or directly inside for a folder an earlier installer made: the line says which. Listed only when `APOTHEM_HOME` is missing. |
+| `<APOTHEM_HOME>.before-apothem-<time>` | The earlier contents of `APOTHEM_HOME`, in a folder named after its last part. Listed only when `APOTHEM_HOME` is missing. |
 
-`<name>` is the last part of `APOTHEM_HOME`. On Windows and macOS, capitals in it
-are ignored, so the folders of another Apothem folder whose name differs only in capitals
-are listed too. A folder with no `<name>` part comes with a note that it may
-belong to any Apothem folder beside it: check which one first, and look inside,
-because the line may name only Apothem's data folders. "could not be read" means
-the installer lacks permission to look inside.
+`<name>` is the last part of `APOTHEM_HOME`. On Windows and macOS, capitals in it are
+ignored, so the folders of another Apothem folder whose name differs only in capitals
+are listed too. "could not be read" means the installer lacks permission to look
+inside.
 
 Only an install that downloads Apothem checks this, dry runs included.
 
@@ -477,13 +475,6 @@ A file such as `click.py` in the folder you work in has no effect on the
 installers, the `apothem` command, the npx command or the hooks. It does on
 `python -m apothem`, which reads modules from the current folder first: run that
 only from a folder you trust.
-
-### An old `apothem` command still looks at my current folder
-
-An `apothem` command written by an earlier release can load Python files from
-the folder you run it in. Updating does not replace the command. Run the
-installer (`install.sh` or `install.ps1`) again. The uninstallers remove both the
-old and the new `apothem` command.
 
 ### Git Bash: my `/c/...` PYTHONPATH entries are ignored
 
@@ -687,11 +678,9 @@ Deleting Apothem's block instead does not work:
   again in the same place. The fix makes it write the block at the end of the
   file instead.
 
-Two cases need your own edit. If the install record is gone (you deleted the
-ledger, say), delete Apothem's block from your code block by hand, because a
-later install treats it as your text. If an earlier release wrote a block whose
-rules left a code block open, no fix keeps that block: do the fix, then delete
-its text.
+One case needs your own edit. If the install record is gone (you deleted the ledger,
+say), delete Apothem's block from your code block by hand, because a later install
+treats it as your text.
 
 ### Follow a numbered fix
 

@@ -2,7 +2,7 @@
 title: "Gemini CLI"
 description: "Was Apothem für Gemini CLI in einem Projekt einrichtet, wer das Werkzeug noch nutzen kann, wie Werkzeuggrenzen und MCP-Freigaben für Helfer funktionieren und was eine Erweiterungsaktualisierung fragt."
 machineTranslated: true
-sourceHash: "8edb04122641fb4d"
+sourceHash: "e6b3f520eb839a4f"
 ---
 
 Googles Gemini CLI erhält in Ihrem Projekt einen Anweisungsblock, Befehle, Skills und Helfer.
@@ -77,18 +77,6 @@ Installation ausführt.
   Erweiterung ändert, und jedes Apothem-Release ändert `/apothem`. Lehnen Sie ab,
   behalten Sie die Version, die Sie haben
   ([Erweiterungsreferenz](https://geminicli.com/docs/extensions/reference/)).
-
-## Wenn Ihre `skills/AGENTS.md` verschwunden ist
-
-Frühere Releases haben bei jeder Installation und Aktualisierung die eigene `skills/AGENTS.md` eines Projekts (im Projektstamm, nicht unter
-`.gemini/`) entfernt. Dieses Release lässt sie unverändert. Zuvor wurde eine Kopie
-unter `~/.apothem/backups/<timestamp>/gemini_cli/` gespeichert.
-
-1. Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem erneut ausführen.
-2. Kopieren Sie die Datei von dort von Hand zurück in das Projekt.
-
-Der [Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) nennt die
-Releases.
 
 Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
 [Konformitäts-Gate](/docs/harnesses#conformity-gate) und

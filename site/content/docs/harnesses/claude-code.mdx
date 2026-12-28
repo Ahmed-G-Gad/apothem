@@ -50,10 +50,7 @@ copies load, and an Apothem hook can run twice. To turn the published one off, r
   `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` in your own `settings.json`.
 - **Hooks start Python with `-E -s`,** so `PYTHONPATH`, the other `PYTHON*` variables
   and your user site-packages never load into one.
-- **Your own files stay,** `commands/` and `hooks/` included. Skills, helpers and
-  output styles an earlier release copied to `~/.claude/skills/`, `agents/` and
-  `output-styles/` are backed up and removed where the install record shows Apothem
-  wrote them. One you changed stays, with a warning.
+- **Your own files stay,** `commands/` and `hooks/` included.
 - **Other tools read this `CLAUDE.md`,** so they see the block too. The install
   names them, and the
   [registry](/docs/reference/harness-registry#shared-roots) says when each does.
@@ -110,12 +107,6 @@ paths are already filled in:
 - The [usage pause](/docs/reference/hooks#usage-pause) needs this status line.
 - The Python path is not in quotes. If yours has a space, the install writes its
   short Windows form when the drive has one.
-- If you copied the command from an earlier release, add `-E -s` after the
-  interpreter yourself. No update changes `statusLine`.
-- Earlier releases kept the script in `~/.claude/statuslines/`. An update removes an
-  unchanged copy once your `statusLine` no longer uses it, and names each one it
-  keeps. It checks only `~/.claude/settings.json`: change the path yourself in any
-  project, local or managed settings file.
 
 ## Rules
 
@@ -157,15 +148,13 @@ keys the install renames.
 
 ### Names Claude Code already uses
 
-Claude Code has its own `/plan` (plan mode) and `/goal`. Apothem's are
-`/apothem:plan` and `/apothem:goal`, so both work and neither replaces the other.
-The planning stages carry the prefix too: `/apothem:plan-spec`, not `/plan-spec` as
-in earlier releases.
+Claude Code has its own `/plan` (plan mode) and `/goal`. Apothem's are `/apothem:plan`
+and `/apothem:goal`, so both work and neither replaces the other. The planning stages
+carry the prefix too: `/apothem:plan-spec`, not `/plan-spec`.
 
 A skill in `~/.claude/skills/` does
 [replace a built-in one with the same name](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
-Apothem writes nothing there, and an update removes the unchanged `plan`, `goal` and
-`code-review` an earlier release put there.
+Apothem writes nothing there.
 
 ### Command skills and reference files
 
@@ -256,23 +245,6 @@ For Claude Code:
   or changed in it, and removes `apothem-local`. If Claude Code still lists them and
   there is no `claude` command to run, a warning gives you the commands.
   `apothem rollback` does the same when it leaves no Apothem plugin turned on.
-
-### Recovering files an earlier release removed
-
-Some earlier releases removed whole folders from `~/.claude/` on each install and
-update, such as `commands/`, `hooks/`, `scripts/` and `templates/`, with your files
-in them. The
-[changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) names
-the releases. Each folder was first copied to
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. This release never
-deletes such a copy, but an earlier one may have.
-
-1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-2. Copy the files you need from there into `~/.claude/` by hand.
-3. Run `apothem update --harness claude-code`.
-
-Do not use `apothem rollback --install-id` for this. It undoes the whole earlier
-install, `settings.json` and `CLAUDE.md` included.
 
 ## Settings
 

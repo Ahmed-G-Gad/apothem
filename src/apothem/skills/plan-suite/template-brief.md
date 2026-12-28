@@ -44,7 +44,7 @@ review before implementation. Create a draft plan, then iterate to refine:
 
 ---
 
-## 0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)
+## 0.S Scalability Tier (`rules/canonical-layout.md` §7)
 
 > **Tier classification.** Every plan suite declares its scalability tier at the top of the plan body. The tier governs validation cadence, indexing requirements, and decomposition heuristics per `rules/canonical-layout-reporting-tiers.md` §7.1. The higher tier of the two counts wins.
 

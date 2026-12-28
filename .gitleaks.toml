@@ -18,9 +18,6 @@ useDefault = true
 [allowlist]
 description = "Project-specific exemptions"
 paths = [
-  '''(?i)\.audit/.*''',
-  '''(?i)\.plans/.*''',
-  '''(?i)^projects/''',
   '''(?i)^examples/''',
   '''(?i)^site/content/docs/.*\.mdx?$''',
   '''(?i).*\.lock$''',

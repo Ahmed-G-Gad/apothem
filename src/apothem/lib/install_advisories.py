@@ -2049,7 +2049,7 @@ def _opencode_message(path: Path, target: Path, missing: list[str], total: int) 
 
 # MCP profile advisories
 
-# The MCP specification deprecates the HTTP+SSE transport in favour of
+# The MCP specification deprecates the HTTP+SSE transport in favor of
 # Streamable HTTP (https://modelcontextprotocol.io/specification/2026-07-28/deprecated,
 # retrieved 2026-10-02).
 _DEPRECATED_TRANSPORTS: dict[str, str] = {"sse": "streamable-http"}

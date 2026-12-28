@@ -175,11 +175,6 @@ class CleanSlateResult:
         """The targets removed during this run."""
         return tuple(d.path for d in self.dispositions if d.removed)
 
-    @property
-    def present_targets(self) -> tuple[Path, ...]:
-        """The targets that existed on disk when the run began."""
-        return tuple(d.path for d in self.dispositions if d.present)
-
 
 def bounded_targets(home: Path) -> list[Path]:
     """Return the closed removal target set under ``home``.

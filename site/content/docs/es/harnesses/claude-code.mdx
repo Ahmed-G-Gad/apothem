@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Qué configura Apothem para Claude Code: el plugin con sus skills y ayudantes, reglas, hooks, permisos y línea de estado, dónde va cada cosa y qué puede fallar."
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "96964a337ab4a14a"
 ---
 
 Claude Code, de Anthropic, recibe el conjunto completo de Apothem: skills, ayudantes y estilos de salida como un plugin,
@@ -50,10 +50,7 @@ y un hook de Apothem puede ejecutarse dos veces. Para desactivar el publicado, e
   `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` en tu propio `settings.json`.
 - **Los hooks inician Python con `-E -s`,** así que `PYTHONPATH`, las demás variables `PYTHON*` y tus site-packages de
   usuario nunca se cargan en uno.
-- **Tus propios archivos se conservan,** incluidos los de `commands/` y `hooks/`. De las skills, los ayudantes y los
-  estilos de salida que una versión publicada anterior copió en `~/.claude/skills/`, `agents/` y `output-styles/` se hace
-  una copia de seguridad, y se eliminan donde el registro de instalación muestra que los escribió Apothem. Uno que hayas
-  cambiado se conserva, con una advertencia.
+- **Tus propios archivos se conservan,** incluidos los de `commands/` y `hooks/`.
 - **Otras herramientas leen este `CLAUDE.md`,** así que también ven el bloque. La instalación las nombra, y el
   [registro](/docs/reference/harness-registry#shared-roots) dice cuándo lo lee cada una.
 - **Los ajustes `workspace` del perfil mueven solo la carpeta del plugin,** no las tres carpetas de datos. Con
@@ -103,11 +100,6 @@ Claude Code toma su línea de estado únicamente del ajuste `statusLine`, que Ap
 - La [pausa por consumo](/docs/reference/hooks#usage-pause) necesita esta línea de estado.
 - La ruta de Python no va entre comillas. Si la tuya tiene un espacio, la instalación escribe su forma corta de Windows
   cuando la unidad tiene una.
-- Si copiaste el comando de una versión publicada anterior, agrega tú `-E -s` después del intérprete. Ninguna
-  actualización cambia `statusLine`.
-- Las versiones publicadas anteriores guardaban el script en `~/.claude/statuslines/`. Una actualización elimina una copia
-  sin cambios cuando tu `statusLine` ya no la usa, y nombra cada una que conserva. Comprueba solo
-  `~/.claude/settings.json`: cambia tú la ruta en cualquier archivo de ajustes de proyecto, local o administrado.
 
 ## Reglas
 
@@ -144,14 +136,14 @@ nombre cambia la instalación.
 
 ### Nombres que Claude Code ya usa
 
-Claude Code tiene sus propios `/plan` (modo de planificación) y `/goal`. Los de Apothem son `/apothem:plan` y
-`/apothem:goal`, así que ambos funcionan y ninguno reemplaza al otro. Las etapas de planificación también llevan el
-prefijo: `/apothem:plan-spec`, no `/plan-spec` como en versiones publicadas anteriores.
+Claude Code tiene sus propios `/plan` (modo de planificación) y `/goal`. Los de Apothem
+son `/apothem:plan` y `/apothem:goal`, así que ambos funcionan y ninguno reemplaza al
+otro. Las etapas de planificación también llevan el prefijo: `/apothem:plan-spec`, no
+`/plan-spec`.
 
 Una skill en `~/.claude/skills/` sí
 [reemplaza a una integrada con el mismo nombre](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
-Apothem no escribe nada allí, y una actualización elimina las copias sin cambios de `plan`, `goal` y `code-review` que puso
-allí una versión publicada anterior.
+Apothem no escribe nada allí.
 
 ### Skills de comandos y archivos de referencia
 
@@ -233,21 +225,6 @@ ninguno de esos tres. `~/.claude/CLAUDE.md` no cuenta.
 - **La desinstalación** también desactiva el plugin, borra su carpeta con todo lo que hayas agregado o cambiado en ella y
   elimina `apothem-local`. Si Claude Code todavía los muestra y no hay un comando `claude` que ejecutar, una advertencia te
   da los comandos. `apothem rollback` hace lo mismo cuando no deja ningún plugin de Apothem activado.
-
-### Recuperar archivos que eliminó una versión anterior
-
-Algunas versiones publicadas anteriores eliminaban carpetas enteras de `~/.claude/` en cada instalación y actualización, como
-`commands/`, `hooks/`, `scripts/` y `templates/`, con tus archivos dentro. El
-[registro de cambios](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) nombra las versiones. Antes, cada
-carpeta se copiaba en `~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. Esta versión nunca borra una copia así,
-pero una anterior puede haberla borrado.
-
-1. Copia `~/.apothem/backups/` en otro lugar antes de volver a ejecutar Apothem.
-2. Copia a mano los archivos que necesites desde allí a `~/.claude/`.
-3. Ejecuta `apothem update --harness claude-code`.
-
-No uses `apothem rollback --install-id` para esto. Deshace por completo la instalación anterior, incluidos `settings.json` y
-`CLAUDE.md`.
 
 ## Ajustes
 

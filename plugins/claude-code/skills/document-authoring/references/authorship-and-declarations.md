@@ -24,7 +24,7 @@ with it. Which reporting standard fits a study is in
 An author meets all four criteria of the International Committee of Medical Journal
 Editors (ICMJE):
 
-1. A substantial contribution to the conception or design, or to acquiring, analysing or
+1. A substantial contribution to the conception or design, or to acquiring, analyzing or
    interpreting the data.
 2. Drafting the work, or revising it critically for important intellectual content.
 3. Final approval of the version to be published.
@@ -61,7 +61,7 @@ cited as a primary source. The human authors stay fully responsible.
 | Use | Where it is disclosed |
 | --- | --------------------- |
 | Writing or editing help | Acknowledgments, and the cover letter |
-| Collecting or analysing data, or making a figure | Methods, with tool, version and use |
+| Collecting or analyzing data, or making a figure | Methods, with tool, version and use |
 
 "During preparation of this work the authors used <tool> for <use>. The authors reviewed
 and edited the output and take full responsibility for the content."
@@ -134,7 +134,7 @@ here, before a reviewer finds it.
 
 ## Checking That a Rule Is Current
 
-Checklist versions, authorship wording, disclosure policy, licences and outlet limits can
+Checklist versions, authorship wording, disclosure policy, licenses and outlet limits can
 change. With web access, open the governing body's page, quote it and cite it with the
 date. Without it, say "I cannot confirm this", name the body, and assert nothing specific.
 
@@ -146,7 +146,7 @@ date. Without it, say "I cannot confirm this", name the body, and assert nothing
 | Identifiers that resolve | DOI Foundation, Crossref, DataCite, ORCID |
 | Citing data | FORCE11 data citation principles |
 | Citation style | The style's owner: APA, Chicago, AMA, IEEE, ICMJE |
-| Licence text | The issuer, for example Creative Commons |
+| License text | The issuer, for example Creative Commons |
 
 The ICMJE Recommendations were last found updated in January 2026, with a separate section
 on AI in publishing (checked 2026-12-27).

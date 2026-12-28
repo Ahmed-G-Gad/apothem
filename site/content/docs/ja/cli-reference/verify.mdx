@@ -2,7 +2,7 @@
 title: "verify"
 description: "apothem verify コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "a4aa1bfd9caf6711"
+sourceHash: "8b993fab5da5e1d8"
 ---
 
 ハーネス向けに Apothem がインストールしたものが存在し、有効であることを確認します。選択したすべてのハーネスが合格した場合にのみ、終了コード 0 で終了します。
@@ -29,7 +29,7 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
 | --- | --- |
 | 存在しない | [`install`](/docs/cli-reference/install) を実行します。 |
 | Apothem のスキル名だが、Apothem が書き込んだものではない | 自分のフォルダーの名前を変えるか移動してから、[`update`](/docs/cli-reference/update) を実行します。 |
-| Apothem が書き込んだことを証明できない: 自分で作成または編集した、あるいは以前のリリースがファイルを記録しなかった | 残したい場合は、そのままにします。確認は失敗し続けます。Apothem の版を使う場合は、スキルフォルダーの外へ移動してから、そのハーネスに `update` を実行します。プロジェクト単位のハーネスでは `--project` を付けます。 |
+| Apothem が書き込んだことを証明できない: 自分で作成または編集した | 残したい場合は、そのままにします。確認は失敗し続けます。Apothem の版を使う場合は、スキルフォルダーの外へ移動してから、そのハーネスに `update` を実行します。プロジェクト単位のハーネスでは `--project` を付けます。|
 
 `--harness all` は `install` と同じように、プロファイルの `exclude_harnesses` をスキップします。この値は `--profile` から、指定がなければ既定のプロファイルから読み込みます。既定のプロファイルがないか読めない場合は、警告を出してすべてのハーネスを確認します。
 

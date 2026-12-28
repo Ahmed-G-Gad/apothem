@@ -1,6 +1,6 @@
 # Apothem
 
-> **Role.** Apothem is a harness-agnostic AI-configuration manager. It maintains one shared corpus of rules, agents, commands, skills, output-styles, and templates, and materializes that corpus into each AI tool's native configuration directory through a per-harness adapter. Author the conventions once; Apothem propagates them to every harness the operator runs.
+> **Role.** Apothem is a harness-agnostic AI-configuration manager. It maintains one shared corpus of rules, agents, commands, skills, output-styles, and templates, and materializes that corpus into each AI tool's native configuration directory through a per-harness adapter. Author the conventions once; Apothem propagates them to every harness the user runs.
 
 ## Package Map
 
@@ -14,7 +14,7 @@
 | [`conformity/`](conformity/) | Pre-emission conformity validators — the gate orchestrator plus mechanical `*_grep` matchers and the link checker. |
 | [`harnesses/`](harnesses/) | Per-harness adapter subpackages implementing the `HarnessAdapter` protocol — one per supported AI tool. |
 | [`hooks/`](hooks/) | The hook dispatcher, bootstrap stubs, event vocabulary, and per-event Markdown context messages. |
-| [`lib/`](lib/) | Shared internal helpers (frontmatter probing, materializer building blocks, parallel sweep, reporting). |
+| [`lib/`](lib/) | Shared internal helpers (frontmatter probing, materializer building blocks, reporting). |
 | [`statuslines/`](statuslines/) | The conformity-posture statusline renderer, its `statusLine` settings snippet, and reference docs. |
 
 ### Content / asset directories

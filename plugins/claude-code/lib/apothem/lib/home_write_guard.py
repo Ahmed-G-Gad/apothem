@@ -548,7 +548,7 @@ def refuse_project_root_at_home(
     rollback) whose project root is the account home, or a home added with
     :func:`also_protect_home`, would write project files straight into that
     home. The pass calls this before its first write, so a refusal leaves the
-    project untouched. Every spelling the write checks recognise counts (a link
+    project untouched. Every spelling the write checks recognize counts (a link
     to the home, a short name, a loopback admin share). Only the home itself is
     refused: a project folder inside the home stays allowed, and one inside a
     protected folder is refused by the write checks.

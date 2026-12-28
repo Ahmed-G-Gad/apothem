@@ -27,8 +27,7 @@ apothem uninstall --harness NAME|all [--yes] [--project PATH]
 An install records the SHA-256 of every file it writes in the install record,
 `~/.apothem/state/<harness>/ledger.jsonl`. An uninstall removes:
 
-- each recorded file that still has that content, files an earlier release wrote
-  and this one no longer includes too;
+- each recorded file that still has that content;
 - Apothem's block or entries in a file it shares with you, such as `AGENTS.md`,
   a settings file or a hooks file, which it backs up first;
 - the `memory/`, `contexts/` and `learning/` folders under `.apothem/`, when no
@@ -53,11 +52,10 @@ anything you added or edited in it. A backup stays in `~/.apothem/backups/`.
 
 | Latest record | What the uninstall does |
 | --- | --- |
-| Made by an earlier release, which did not list its files | Removes each file whose bytes match what this release writes. A file at an Apothem name that differs stays, and the uninstall does not finish (exit code `2`). A file at a name Apothem never writes is yours and does not matter. |
-| None (the record was deleted or rolled back) | Removes only Apothem's lines in shared files, the data folders, and folders of an older layout. The rest stays, shared home folders included, and the uninstall does not finish (exit code `2`). A `Note: <harness> - no install record matched` line says what it left. |
+| None (the record was deleted or rolled back) | Removes only Apothem's lines in shared files and the data folders. The rest stays, shared home folders included, and the uninstall does not finish (exit code `2`). A `Note: <harness> - no install record matched` line says what it left. |
 | A finished uninstall, after which an install stopped before it could record itself | Removes each file whose bytes match what this release writes, apart from the shared home folders, and finishes. Remove the rest by hand if you no longer want it. |
 
-To finish the first two:
+To finish the uninstall in the first case:
 
 1. Copy any listed file that you edited or added. The update overwrites the
    files it writes and replaces whole Apothem folders; it backs them up under
@@ -113,11 +111,9 @@ Apothem removes nothing through a symbolic link or a Windows junction.
   inside your home directory, or replace it with the folder itself, then run it
   again.
 - **Apothem's own files are behind the link.** Most tools still load them, so the
-  uninstall does not finish (exit code `2`). Replace the link with a real folder
-  that holds the same files, then run it again. For an install recorded by an
-  earlier release, any file there at an Apothem name counts, so also follow the
-  steps above. [OpenClaw](/docs/harnesses/open-claw#uninstalling) has its own
-  rule.
+  uninstall does not finish (exit code `2`). Replace the link with a real folder that
+  holds the same files, then run it again.
+  [OpenClaw](/docs/harnesses/open-claw#uninstalling) has its own rule.
 - **Only your files, or Apothem files you edited, are behind it.** The link stays
   with a warning, and the uninstall finishes.
 
@@ -133,8 +129,6 @@ when no other install uses it, and backs it up first.
 - One tool installed in two projects counts as two installs.
 - An install whose project folder no longer exists does not count. The note
   names it.
-- An install that an earlier release made, with no record of these folders,
-  removes nothing in them.
 - If the record of an install that could use the folders cannot be read, the
   uninstall stops before it removes anything. Repair or move that record, then
   run it again.
@@ -177,8 +171,7 @@ You can also leave this state by running `install`, `update` or `rollback`, or b
 removing the remaining files by hand. The harness reads as installed until none
 of these is left:
 
-- a whole file the install wrote, while it is unchanged (for an install an
-  earlier release recorded, while it is there);
+- a whole file the install wrote, while it is unchanged;
 - any file, yours included, in the folders Apothem installs into under
   `.apothem`;
 - a file that still holds Apothem's block, or its marker lines to fix by hand.
@@ -212,10 +205,6 @@ still found after the link is gone. These are not found, or not the one you
 expect:
 
 - An install recorded under `\\localhost\C$\...` is not found from `C:\...`.
-- An install that an earlier release recorded twice, once from the command line
-  and once from Python through a link, keeps the second record, and the shared
-  home folders stay for it. Remove it from Python, with the folder spelled as it
-  was installed.
 - When a link was re-pointed at another project, the uninstall takes the install
   with more of its files in that folder, or the newer one when both have the
   same.

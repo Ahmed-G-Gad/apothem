@@ -15,7 +15,7 @@ the parenthesized-tuple form that contains a broad type
 inspects whether the body contains a `raise` statement. A clause that
 catches broadly without re-raising is the canonical violation; bare
 `except:` is always flagged. The `except*` exception-group form
-(PEP 654) is recognised identically to plain `except`.
+(PEP 654) is recognized identically to plain `except`.
 
 Continuation handling. A tuple clause split across physical lines
 (`except (\n    ValueError,\n    Exception,\n):`) is joined onto its
@@ -63,7 +63,7 @@ RAISE_RE: Final[re.Pattern[str]] = re.compile(r"^\s+raise\b")
 # so an inline re-raise is recognized as faithfully as a subsequent-line one.
 INLINE_RAISE_RE: Final[re.Pattern[str]] = re.compile(r"(?:^|;)\s*raise\b")
 GREP_NAME: Final[str] = "bare-except-grep"
-RULE_ANCHOR: Final[str] = "M13.3 error handling"
+RULE_ANCHOR: Final[str] = "rules/code-craft-conventions.md §5 (errors)"
 
 
 @dataclass(frozen=True)

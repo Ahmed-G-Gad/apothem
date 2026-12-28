@@ -63,7 +63,7 @@ Run it as a checklist. Each row is answered **met**, **not met** with the locati
 |---|---|
 | Need | Each figure, table, chart, diagram or map answers a question the prose names; none is decoration. |
 | Honesty | Encodings do not mislead; intervals are named; images disclose processing (`skills/research-suite/references/figure-integrity.md`). |
-| Precision | Axes, units, labels and legends are present and readable at the printed size and without colour. |
+| Precision | Axes, units, labels and legends are present and readable at the printed size and without color. |
 | Captions | A caption says what to see, so the figure stands alone. |
 | Consistency | One style, palette and notation across all visuals; composite figures share scales where compared. |
 | Source | Each visual has a source file and is rendered through `skills/diagram-authoring/SKILL.md` or the project's own tool. |

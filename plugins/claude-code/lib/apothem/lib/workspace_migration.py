@@ -301,7 +301,7 @@ def migrate_workspace(
     Raises:
         WorkspaceMigrationError: When *base* is not an existing directory, or
             when *directory_name* is not the default. Only the migration
-            TARGET honours the name — discovery (``_legacy_data_home``,
+            TARGET honors the name — discovery (``_legacy_data_home``,
             ``detect_legacy_layout``) resolves the legacy tree from the module
             constant instead. Accepting a custom name would therefore read the
             legacy homes from ``.apothem/`` while merging them into the named

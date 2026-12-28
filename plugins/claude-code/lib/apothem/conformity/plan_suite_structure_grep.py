@@ -83,8 +83,7 @@ from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "plan-suite-structure-grep"
 RULE_ANCHOR: Final[str] = (
-    "context-management-scratch 2 (suite-locality + closed vocab) + "
-    "canonical-layout-reporting-tiers 2.1 (numeric-prefix discipline)"
+    "rules/context-management-scratch.md §2 (plan-workflow directories)"
 )
 
 EXIT_PASS: Final[int] = 0

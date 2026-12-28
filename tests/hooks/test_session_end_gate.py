@@ -249,7 +249,7 @@ class TestSessionIsolation:
 
 
 class TestFailOpen:
-    """Fail-open behaviour.
+    """Fail-open behavior.
 
     Covers a corrupt state file degrading to fresh, a none payload being
     handled, valid JSON still emitted when evaluation raises, and silence when

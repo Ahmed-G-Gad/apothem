@@ -218,7 +218,7 @@ LOCKS: tuple[Lock, ...] = (
     ),
     Lock(
         filename="requirements-ci-pip-licenses.txt",
-        purpose="pip-licenses, the licence inventory tool, and its closure",
+        purpose="pip-licenses, the license inventory tool, and its closure",
         installed_by="license-audit.yml",
         sources=("-",),
         stdin_requirements=("pip-licenses==5.5.5",),

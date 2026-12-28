@@ -35,7 +35,7 @@ Every hit outside an exclusion zone (§3) is a high-severity finding.
 
 Hits in these contexts are definitional or preserved, not violations:
 
-- **Preserved conversation** — a file marked `purpose: preserved-conversation`, a `<raw-notes>…</raw-notes>` fence, or a blockquote labelled as preserved conversation.
+- **Preserved conversation** — a file marked `purpose: preserved-conversation`, a `<raw-notes>…</raw-notes>` fence, or a blockquote labeled as preserved conversation.
 - **The defining rules themselves** — the parent rule's scope, fallback and anti-pattern bodies, `rules/interactive-questions-canonical-shapes.md` (including its deliberate "Before" anti-example), `rules/interactive-questions-detail.md`, and this catalog, which quote the patterns they regulate.
 - **Migration ledgers** — `ecosystem-remediation-ledger.md` and per-phase `ledger-fragment.md` files quoting a before-state.
 - **Code fences and blockquotes tagged as preserved conversation** inside otherwise in-scope files.

@@ -60,7 +60,7 @@ __all__ = ["DIRECTIONS_FULL", "DIRECTIONS_HOOK_MESSAGE", "Finding", "check"]
 
 GREP_NAME: Final[str] = "binding-five-direction-grep"
 RULE_ANCHOR: Final[str] = (
-    "M10 bidirectional-binding §1 (five-direction Bindings section)"
+    "rules/bidirectional-binding.md §1 (five-direction Bindings section)"
 )
 
 # Content-root candidates, tried in order: the repository checkout keeps the

@@ -57,7 +57,7 @@ function MainContainer({ className, ...props }: ComponentProps<'article'>) {
 }
 
 /**
- * The sidebar inside a labelled `nav` landmark.
+ * The sidebar inside a labeled `nav` landmark.
  *
  * A section folder is a `DisclosureFolder`: the section title is the link to its
  * overview page, and the open/close chevron is a button of its own (see
@@ -81,7 +81,7 @@ const SIDEBAR_SLOT = {
   useSidebar,
 };
 
-/** Fumadocs `DocsLayout` with the sidebar inside a labelled `nav` landmark. */
+/** Fumadocs `DocsLayout` with the sidebar inside a labeled `nav` landmark. */
 export function LandmarkDocsLayout(props: DocsLayoutProps) {
   return <DocsLayout {...props} slots={{ ...props.slots, sidebar: SIDEBAR_SLOT }} />;
 }

@@ -2,7 +2,7 @@
 title: "doctor"
 description: "apothem doctor 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "e4e1e7deb71dc197"
+sourceHash: "5e7b1dc8e8e06706"
 ---
 
 检查 Apothem 在本机安装的一切：共享配置档案、每个已安装的工具，以及其钩子能否启动。[`apothem verify`](/docs/cli-reference/verify) 只检查你选定的工具。
@@ -61,7 +61,7 @@ doctor 在一个临时文件夹中，不经 shell，带 `--help` 和空载荷，
 
 | 原因 | 处理办法 |
 |---|---|
-| 该文件夹没有安装记录，或由未记录解释器和校验和的早期发布版本安装 | 用你安装时的选项运行 `update` |
+| 该文件夹没有安装记录 | 用你安装时的选项运行 `update` |
 | 钩子命令不是 Apothem 所写、其脚本已改动，或钩子文件不是有效的 JSON | 查清是谁改的。如果是 Apothem 安装的，运行修复方法中指明的 `update` |
 | 解释器位于项目内部 | 见下文 |
 | 该文件、脚本或路径上的某个文件夹是链接 | 查看它指向哪里。如果是你建的，用真实副本替换它，并检查其中的钩子命令。如果不是，只删除链接本身，然后运行修复方法中指明的 `update` |

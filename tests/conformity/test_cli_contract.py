@@ -9,7 +9,7 @@ and reports how many targets it inspected; a validator that inspected nothing
 cannot pass unless it declares that an empty scope is expected.
 
 The ``--help`` / unknown-flag sweep runs each module in-process through
-``runpy`` (fast); the gate's own process-level behaviour, which the CI and the
+``runpy`` (fast); the gate's own process-level behavior, which the CI and the
 pre-commit hooks see, is pinned with real subprocesses.
 """
 

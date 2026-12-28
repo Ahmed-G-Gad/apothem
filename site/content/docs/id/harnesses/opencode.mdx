@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Yang disiapkan Apothem untuk OpenCode 1 dan 2: konfigurasi, aturan, perintah, skill, agen pembantu, dan server MCP, cara memasang lewat ~/.config yang berupa tautan, dan perbaikan untuk tiap catatan tentang berkas konfigurasi."
 machineTranslated: true
-sourceHash: "a1437304d47bb044"
+sourceHash: "397b6346fb5fde76"
 ---
 
 OpenCode mendapat entri konfigurasi yang memuat aturan Apothem, ditambah perintah, skill,
@@ -75,16 +75,6 @@ belum ada profil, `Apothem could not create the starter profile`. Untuk memasang
 
 Tautan yang lebih dalam, di dalam `~/.config/opencode/`, juga menghentikannya, dengan `target path crosses a link`
 atau `target escapes the folders Apothem may write to`. Ganti dengan folder nyata.
-
-### Instalasi lama di `~/.config/opencode/`
-
-- **Folder yang dituju tautan adalah folder yang sama.** Instalasi mengganti entri `instructions`
-  yang lama, sehingga tiap berkas tercantum sekali. Pencopotan dengan pengaturan yang sama
-  juga membuang instalasi lama.
-- **`XDG_CONFIG_HOME` sejak awal menyebut folder lain.** Rilis sebelumnya tetap menulis ke
-  `~/.config/opencode/`, yang tidak pernah dibaca OpenCode. Instalasi berikutnya memberi tahu Anda. Untuk
-  membuangnya, jalankan pencopotan dengan variabel tidak diatur. Jika itu ditolak dengan `target path crosses a link`,
-  atur variabel ke folder yang disebut catatan itu dan jalankan lagi.
 
 ## OpenCode 1 dan OpenCode 2 [#compatibility-notes]
 

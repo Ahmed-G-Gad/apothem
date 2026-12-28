@@ -110,7 +110,7 @@ repository:
           Automated supply-chain and code-security controls run in CI: OpenSSF
           Scorecard, CodeQL, zizmor, pip-audit, npm audit, dependency-review,
           Trivy and gitleaks scanning, a REUSE/license-compatibility audit, and
-          DCO. ClusterFuzzLite fuzzes the operator-file parsers on each pull
+          DCO. ClusterFuzzLite fuzzes the user-file parsers on each pull
           request that touches the engine and in a daily batch. Dependabot
           security and version updates and secret scanning with push
           protection are enabled. The GitHub Release, npm and VS Code

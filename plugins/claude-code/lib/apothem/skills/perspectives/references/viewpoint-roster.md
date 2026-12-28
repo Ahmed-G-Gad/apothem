@@ -4,7 +4,7 @@ Detail for steps 2 to 6 of the perspectives workflow. Read it when choosing view
 
 ## Roster
 
-A viewpoint is a stance with a stake and a place to look, not a character. Give it no name, voice, or backstory. The stake is what it protects or optimises; two viewpoints with the same stake add length, not coverage.
+A viewpoint is a stance with a stake and a place to look, not a character. Give it no name, voice, or backstory. The stake is what it protects or optimizes; two viewpoints with the same stake add length, not coverage.
 
 | Role | Stance | Stake | Where it looks |
 |------|--------|-------|----------------|

@@ -69,7 +69,9 @@ from apothem.conformity._safe_open import (
 )
 
 GREP_NAME: Final[str] = "oidc-trusted-publishing-grep"
-RULE_ANCHOR: Final[str] = "OIDC trusted publishing"
+RULE_ANCHOR: Final[str] = (
+    "rules/production-ready-prs-surfaces.md §2 (OIDC trusted publishing)"
+)
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

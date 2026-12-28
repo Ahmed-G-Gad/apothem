@@ -11,7 +11,7 @@ matcher with more report keys, or with flags of its own such as ``--staged`` or
 
 Command-line contract. Every conformity entry point parses its arguments with
 the one minimal parser built here (:func:`make_parser`), so they share one
-behaviour: ``--help`` prints usage and exits 0; an unknown flag, a missing file,
+behavior: ``--help`` prints usage and exits 0; an unknown flag, a missing file,
 or a root directory that does not exist is a usage error that prints a one-line
 message and exits :data:`EXIT_USAGE` (3), never a traceback. A root-based
 validator resolves its root to an absolute path before scanning, so ``.`` and
@@ -49,7 +49,7 @@ import sys
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Final, NoReturn, Protocol
+from typing import Any, Final, NoReturn
 
 from apothem.conformity._project_paths import (
     DIR_ENTRY,
@@ -1238,7 +1238,7 @@ def iter_tree_files(
 # scanning. The families diverge only in two parameters (the fence-delimiter
 # regex and whether inline-code spans are blanked), so the loop is hoisted here
 # as a parametrized generator. Each matcher passes its own regexes, preserving
-# its exact matching behaviour: the column-0 fence form (``^```) or the
+# its exact matching behavior: the column-0 fence form (``^```) or the
 # indent-tolerant form (``^[ \t]*```), with or without inline blanking.
 def _blank_span(match: re.Match[str]) -> str:
     """Replace a matched span with equal-length spaces (column-preserving)."""
@@ -1280,17 +1280,6 @@ def iter_prose_lines(
             else raw_line
         )
         yield line_number, raw_line, scanned
-
-
-class _Finding(Protocol):
-    """Structural marker for a per-matcher finding dataclass.
-
-    Documentation only — not enforced at runtime or by the type checker:
-    ``GrepResult.findings`` is typed loosely and each frozen finding dataclass
-    is serialized by duck-typing through ``dataclasses.asdict``. This Protocol
-    records the shape matcher findings are expected to satisfy; it is not wired
-    as a bound on ``findings``.
-    """
 
 
 @dataclass(frozen=True)

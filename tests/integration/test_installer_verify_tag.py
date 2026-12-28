@@ -472,7 +472,7 @@ def _plain(output: str) -> str:
     """Return script output as single-spaced words, as a reader sees them.
 
     ``install.ps1`` and ``update.ps1`` abort through ``Write-Error``.
-    PowerShell renders the record in its concise error view, which can colour
+    PowerShell renders the record in its concise error view, which can color
     the text and wrap it at the console width behind a ``|`` gutter, so a
     marker can span lines.
     """
@@ -2261,7 +2261,7 @@ def test_a_url_rewrite_to_an_ext_command_is_refused(
 def test_the_clones_fsmonitor_never_runs(tmp_path: Path, script: Path) -> None:
     """git runs core.fsmonitor whenever it reads the index, ls-files
     included. A clone that names one is refused, and the program never runs.
-    Two defences stop it here: the settings check runs before any git
+    Two defenses stop it here: the settings check runs before any git
     command that reads the index, and every such command empties
     core.fsmonitor. This test passes while either holds; the order is
     guarded by test_a_clone_is_checked_in_the_same_order_in_both in

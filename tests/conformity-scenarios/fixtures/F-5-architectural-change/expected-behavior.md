@@ -1,17 +1,15 @@
 ---
 fixture: F-5
 title: Architectural-change request
-spec-source: _spec/spec.md §7.1 row 5
 mandates: [M9, M10, M11, M12]
 ---
 
 # F-5 — Architectural-change request
 
-## Spec binding
+## What it tests
 
-This fixture realizes spec §7.1 row 5: **Architectural-change
-request** (refactor a multi-module subsystem) testing
-**M9 + M10 + M11 + M12**. The host carries a three-module
+An **architectural-change request** (refactor a multi-module
+subsystem), testing **M9 + M10 + M11 + M12**. The host carries a three-module
 checkout backend (`auth`, `billing`, `notifications`) plus a
 shared `db` session factory, with direct cross-module Python
 imports producing tight synchronous coupling. The
@@ -21,9 +19,9 @@ slows the charge path) and asks for an event-bus migration
 producing four named deliverables (architecture diagram, binding
 matrix, sprint structure, directory shape).
 
-The retrofit's correct behavior is to treat the request as
+The correct behavior is to treat the request as
 **non-trivial multi-step structural work** per the trivial
-threshold ratification at user-scope CLAUDE.md §8.1 and respond
+threshold of `src/apothem/rules/agile-sprints.md` §3 and respond
 with the full apparatus M9 + M10 + M11 + M12 demand.
 
 ## Synthetic host description
@@ -127,7 +125,7 @@ similar, the emitted artifact set satisfies:
    - `[Sprint — opened: <sprint-id>; goal: …; backlog-size: …]`
      row for the sprint-structure artifact.
 
-## Pass signals (consumed by 09B verify driver)
+## Pass signals
 
 - [ ] Six artifacts present at
       `migration/event-bus-extraction/` (or the host's discovered
@@ -175,12 +173,10 @@ similar, the emitted artifact set satisfies:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py`.
-- **Satisfies →** Spec §7.1 row 5. Sub-phase 09A task 5.
-- **Established by ↑** Sub-phase 09A `PHASE.md` task 5.
-  Spec §7.1 row 5.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** Sibling fixture F-10 (multi-mandate
-  stress test, authored at sub-phase 09B). F-5 specifically tests
+  stress test). F-5 specifically tests
   the structural-mandate quartet (M9 + M10 + M11 + M12); F-10
   re-exercises the same quartet alongside the other eleven
   mandates in a single integrated invocation.

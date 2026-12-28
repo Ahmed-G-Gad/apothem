@@ -2,7 +2,7 @@
 title: "Gemini CLI"
 description: "Что Apothem настраивает для Gemini CLI в проекте, кто ещё может пользоваться этим инструментом, как действуют ограничения инструментов помощников и доступ к MCP и что спрашивает обновление расширения."
 machineTranslated: true
-sourceHash: "8edb04122641fb4d"
+sourceHash: "e6b3f520eb839a4f"
 ---
 
 Gemini CLI от Google получает в вашем проекте блок инструкций, команды, навыки и
@@ -83,20 +83,6 @@ Gemini CLI загружает `~/.agents/skills/` и `~/.gemini/GEMINI.md`, ку
   года спрашивают заново, когда меняется содержимое расширения, а каждый релиз
   Apothem меняет `/apothem`. Если вы откажетесь, останется ваша текущая версия
   ([справочник по расширениям](https://geminicli.com/docs/extensions/reference/)).
-
-## Если пропал ваш `skills/AGENTS.md`
-
-Более ранние релизы при каждой установке и обновлении удаляли собственный
-`skills/AGENTS.md` проекта (в корне проекта, не внутри `.gemini/`). Этот релиз его
-не трогает. Сначала сохранялась копия в
-`~/.apothem/backups/<timestamp>/gemini_cli/`.
-
-1. Скопируйте `~/.apothem/backups/` в другое место, прежде чем снова запускать
-   Apothem.
-2. Вручную скопируйте файл оттуда обратно в проект.
-
-Релизы названы в
-[списке изменений](/docs/changelog#data-loss-in-earlier-releases-recover-your-files).
 
 Одинаково для всех инструментов: [проверка, обновление и удаление](/docs/harnesses#check-update-and-uninstall),
 [шлюз соответствия](/docs/harnesses#conformity-gate) и

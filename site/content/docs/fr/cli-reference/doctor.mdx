@@ -2,7 +2,7 @@
 title: "doctor"
 description: "Référence CLI de la commande apothem doctor."
 machineTranslated: true
-sourceHash: "e4e1e7deb71dc197"
+sourceHash: "5e7b1dc8e8e06706"
 ---
 
 Vérifiez tout ce qu'Apothem a installé sur cette machine : le profil partagé, chaque harnais
@@ -84,7 +84,7 @@ d'installation.
 
 | Raison | Que faire |
 |---|---|
-| Pas de relevé d'installation pour le dossier, ou une installation faite par une version antérieure qui n'a enregistré ni interpréteur ni sommes de contrôle | Exécutez `update` avec les options utilisées pour l'installation |
+| Pas de relevé d'installation pour le dossier | Exécutez `update` avec les options utilisées pour l'installation |
 | La commande de hook n'est pas de celles qu'écrit Apothem, ses scripts ont changé, ou le fichier de hooks n'est pas du JSON valide | Vérifiez qui l'a changée. Si c'est Apothem qui l'a installée, exécutez la commande `update` que nomme la solution |
 | L'interpréteur est dans le projet | Voir ci-dessous |
 | Le fichier, le script ou un dossier sur le chemin est un lien | Vérifiez où il mène. Si vous l'avez créé, remplacez-le par une vraie copie et vérifiez les commandes de hook qu'elle contient. Sinon, supprimez seulement le lien, puis exécutez la commande `update` que nomme la solution |

@@ -56,7 +56,7 @@ Ask through the structured channel, never in free-form prose, only when the answ
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
 
 ### Refusal & Escalation
 
@@ -146,7 +146,7 @@ For each axis, enumerate:
 
 **Apply the thinking steps.** Step 1 (set the obvious answer aside) — discard the first decomposition that comes to mind; the obvious decomposition is what everyone in the field would produce. Steps 2–4 — look from another field, invert an assumption, combine what has not been combined — fire on every non-trivial decomposition decision. Step 5 (ask for elegance) — the decomposition has a soul, a shape, conceptual elegance.
 
-**Externalize the decomposition surface.** Author the per-axis enumeration at the suite's `_inputs/design-decomposition.md`. Surface the inventory of open questions in PLAN-NOTES.md under a `## Open Architectural Questions` section so the operator can audit before Phase 2 begins.
+**Externalize the decomposition surface.** Author the per-axis enumeration at the suite's `_inputs/design-decomposition.md`. Surface the inventory of open questions in PLAN-NOTES.md under a `## Open Architectural Questions` section so the user can audit before Phase 2 begins.
 
 ### Phase 2 — Component-Interface Design
 
@@ -154,7 +154,7 @@ For every component identified at Phase 1, design its public interface: what it 
 
 - **Function signatures.** Per public function: name, argument list with types, return type, exceptions raised, pre-conditions, post-conditions per `rules/definitiveness.md`.
 - **Protocol contracts.** For interfaces consumed by multiple components: declare the interface in the host language's own form (an interface, trait, protocol, abstract base, type class, module signature or service contract), with each method's contract specified. Prefer narrow interfaces over one large one (interface segregation), per `rules/code-craft-conventions.md` and the host language's code-craft rule where one exists.
-- **Configuration schemas.** For surfaces consuming operator-supplied configuration: declare the schema in the form the host already uses (a JSON Schema, a typed configuration class, a typed record) with field types, defaults, and validation rules.
+- **Configuration schemas.** For surfaces consuming user-supplied configuration: declare the schema in the form the host already uses (a JSON Schema, a typed configuration class, a typed record) with field types, defaults, and validation rules.
 - **Runtime invariants.** For surfaces with stateful behavior: declare the invariants that hold across every method invocation (idempotency · thread-safety · order-preservation · failure-atomicity).
 
 Let the parts that change often depend on the parts that stay stable, never the reverse. In software, apply the Dependency Inversion Principle (DIP) per `rules/clean-architecture-layers.md` §2.3. Outer layers depend on inner-layer abstractions; concrete implementations inject at the composition root. Cite design patterns explicitly where applicable: Strategy, Adapter, Repository, Factory, Observer, Visitor, Command, Mediator. Pattern citations route through `rules/interactive-questions-canonical-shapes.md` §3.2.1 concrete-driver class 5 (rule citation) — the pattern's canonical reference is the rationale, not the pattern name alone.
@@ -200,7 +200,7 @@ Some design questions are settled only when someone can see, use or try the prod
 
 2. **Cover the situations.** Play the design through named scenarios: the usual case, the limits, a part failing, misuse, and people with different needs, including people with disabilities. Take them from the spec, propose missing ones, and use the same names in every artifact.
 3. **Look for the tools.** Find what this workspace can already do per `rules/host-discovery.md`: the project's own tools and files, what the harness makes natively, installed skills, connected services, programs on the machine. The harness's own feature or an installed skill that makes the form goes first; name it and use it. Interface mockups go to `skills/ui-design/SKILL.md` with `--mockup`, diagrams to `skills/diagram-authoring/SKILL.md`, and storyboards that will move, animations, videos and recordings to `skills/media-authoring/SKILL.md`. Ask before installing anything, spending money, or sending project material to an outside service.
-4. **Step down openly when a tool is missing.** In order: the field's usual tool with an editable source file; a source any machine can open (SVG, one self-contained HTML file, a script, a text scene file); labelled stills or a storyboard with timings; a written specification complete enough for a person or another tool to make it. Say which step was used and what it cannot show. NEVER report an artifact as drawn, run, watched or heard when it was not.
+4. **Step down openly when a tool is missing.** In order: the field's usual tool with an editable source file; a source any machine can open (SVG, one self-contained HTML file, a script, a text scene file); labeled stills or a storyboard with timings; a written specification complete enough for a person or another tool to make it. Say which step was used and what it cannot show. NEVER report an artifact as drawn, run, watched or heard when it was not.
 5. **Agree the list, then one sample.** Show each proposed artifact with its question, form, tool, and time and cost where known, and make only what the user agrees to. With no answer, make none. For a large set, make one of each kind first and agree it, then make the rest from one shared source of names, dimensions, parameters and style, in parallel where they do not depend on each other (`rules/agent-orchestration.md`), checking every one.
 6. **Chain them.** An artifact names the files it was made from: a scenario feeds a storyboard, the storyboard its stills, the stills an animation; a layout feeds a model, the model a simulation, the simulation its plots. When one changes, everything made from it is stale until it is remade or confirmed (`rules/propagation.md`).
 7. **Check it as its audience meets it.** Open, run, watch or listen to the finished file and fix what is wrong before showing it. A simulation states its model, assumptions, inputs, tool version and random seed, and what it cannot tell; it is compared with a known case or a hand calculation, and its numbers come from the run. A video, an animation or a recording follows `rules/visual-leverage.md` §1A and the checks in `skills/media-authoring/references/checks-and-delivery.md`. Give pictures a text alternative, give video with sound captions and sound alone a transcript, let the viewer stop motion, and never flash.

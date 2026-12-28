@@ -14,7 +14,7 @@ exercised rather than only dispatched.
 
 The matcher walks the four canonical authoring subtrees under a project root
 (``src/apothem/{rules,commands,skills,hooks/messages}``), so each case
-materialises a throwaway corpus under ``tmp_path`` and drives the real entry
+materializes a throwaway corpus under ``tmp_path`` and drives the real entry
 points against it.
 """
 

@@ -11,11 +11,11 @@ constant or exempts it (see exemption list below).
 Detection strategy. The grep walks Python source, locates every numeric
 literal not in an exempt context, and reports duplicates within a single
 file (two or more occurrences of the same value strongly indicate the
-literal should be a named constant). Recognised literal forms are decimal
+literal should be a named constant). Recognized literal forms are decimal
 integers and floats, scientific notation, and base-prefixed hexadecimal
 (``0xFF``), binary (``0b1010``), and octal (``0o17``) — the base prefixes
 match as whole literals, not as a bare leading ``0``. A binary-subtraction
-minus (``x - 3`` and ``x-3`` alike) is normalised so the literal keys on
+minus (``x - 3`` and ``x-3`` alike) is normalized so the literal keys on
 ``3`` symmetrically; a unary sign (``= -3``) is kept with the literal.
 Exemptions: the integers 0, 1, -1, 2
 (idiomatic boundary values — 0, 1, -1 are sentinel and index bounds; 2 is
@@ -62,7 +62,7 @@ NUMERIC_LITERAL_RE: Final[re.Pattern[str]] = re.compile(
 # Keywords that syntactically introduce a unary operand context: a ``-``
 # after one of these is a sign, not a subtraction. ``return -3`` /
 # ``yield -3`` keep the sign; the token is excluded from binary-minus
-# normalisation. Python ``re`` forbids variable-width lookbehind, so the
+# normalization. Python ``re`` forbids variable-width lookbehind, so the
 # keyword check is done in code (``_normalize_binary_minus``) rather than
 # in the pattern.
 _UNARY_KEYWORDS: Final[frozenset[str]] = frozenset(
@@ -195,7 +195,7 @@ NON_CODE_BASENAMES: Final[frozenset[str]] = frozenset(
 )
 
 GREP_NAME: Final[str] = "magic-number-grep"
-RULE_ANCHOR: Final[str] = "M13.10 magic numbers"
+RULE_ANCHOR: Final[str] = "rules/code-craft-conventions.md §5 (named constants)"
 
 
 @dataclass(frozen=True)
@@ -218,7 +218,7 @@ def _strip_strings_and_comments(line: str) -> str:
     """Remove quoted string spans; return empty if the line is a comment.
 
     After stripping strings, a binary-subtraction minus (``x - 3``, ``x-3``)
-    is normalised to a single space so the trailing literal keys on ``3``
+    is normalized to a single space so the trailing literal keys on ``3``
     regardless of surrounding whitespace — closing the asymmetry where the
     two spacings counted the same subtraction under ``3`` versus ``-3``.
     """

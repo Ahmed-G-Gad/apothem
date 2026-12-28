@@ -80,7 +80,7 @@ jobs:
           # deny forms that miss the `-only` / `-or-later` SPDX variants modern
           # package metadata declares.
           allow-licenses: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PSF-2.0, Unlicense, MPL-2.0
-          # Named exception, deliberately per-package rather than a licence
+          # Named exception, deliberately per-package rather than a license
           # added to the list above. The @img/sharp-libvips-* packages are
           # prebuilt libvips binaries under LGPL-3.0-or-later, pulled in
           # transitively by Next.js image optimization. They are platform
@@ -88,14 +88,14 @@ jobs:
           # redistributes in its sdist or wheel.
           #
           # Dependency review compares head against base, so it reports these
-          # packages only when their version moves. The licence question does
+          # packages only when their version moves. The license question does
           # not depend on a single bump, so it is answered here once, by name.
           #
           # Listing the packages keeps the allow-list itself permissive-only:
           # a future LGPL dependency outside this set still fails the gate
           # rather than inheriting an exception made for these binaries.
           #
-          # The set is derived by licence, not by name: the sharp-libvips-*
+          # The set is derived by license, not by name: the sharp-libvips-*
           # packages declare LGPL alone, while sharp-wasm32 and the sharp-win32-*
           # variants link libvips statically and declare it inside a compound
           # `Apache-2.0 AND LGPL-3.0-or-later` expression. Enumerating on the
@@ -110,9 +110,9 @@ jobs:
           # neither tree ships: the sdist and wheel carry no npm code, and the
           # vsix holds only vscode-extension/, which declares no dependencies.
           # The Claude Code and @vscode/vsce-sign packages are proprietary. The
-          # rest declare permissive licences outside the list above
+          # rest declare permissive licenses outside the list above
           # (Artistic-2.0, BlueOak-1.0.0, 0BSD), or declare MIT while GitHub's
-          # licence detection adds CC0-1.0, Unicode or unknown references
+          # license detection adds CC0-1.0, Unicode or unknown references
           # (lodash.*, xmlbuilder, typed-rest-client).
           #
           # The action matches each entry by package name alone: it applies in
@@ -125,13 +125,13 @@ jobs:
           # Third named exception: the hash-locked CI tool closures in
           # scripts/ci, which CI jobs install with pip and nothing ships.
           # wcwidth, which prettytable brings into the pip-licenses lock,
-          # declares MIT, but GitHub's licence detection reports
+          # declares MIT, but GitHub's license detection reports
           # `HPND-Markus-Kuhn AND MIT` for it.
           #
           # Fourth named exception: docutils, which twine brings into the
           # release build lock (scripts/release/requirements-build-linux.txt)
           # through readme-renderer. It is mostly public domain and BSD, with
-          # one GPL file, so its detected licences include the GPL. The
+          # one GPL file, so its detected licenses include the GPL. The
           # release job runs it to check the readme, and no package ships it.
           allow-dependencies-licenses: >-
             pkg:npm/%40img/sharp-libvips-darwin-arm64,

@@ -1,7 +1,7 @@
 /*
- * Apothem's design tokens: colours, type, spacing, corners and shadows.
+ * Apothem's design tokens: colors, type, spacing, corners and shadows.
  *
- * :root holds the colour ramps and the names a page uses for them, in their dark
+ * :root holds the color ramps and the names a page uses for them, in their dark
  * values; the prefers-color-scheme: light block gives those names their light values.
  * Use the names (--apothem-text), not the steps of a ramp (--apothem-color-slate-50),
  * so a page follows the theme.
@@ -58,7 +58,7 @@
   --apothem-text-muted: var(--apothem-color-slate-300);
   --apothem-text-subtle: var(--apothem-color-slate-400);
 
-  /* The accent has a fill (contrast of 3:1 or more) and a text or link colour
+  /* The accent has a fill (contrast of 3:1 or more) and a text or link color
      (4.5:1 or more). On a dark background both use the lighter steps. */
   --apothem-accent-graphic: var(--apothem-color-emerald-400);
   --apothem-accent-text: var(--apothem-color-emerald-400);

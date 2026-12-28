@@ -18,7 +18,7 @@
   Transitioning Gemini CLI to Antigravity CLI" (2026-05-19,
   <https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/>)
   says Gemini CLI stopped serving Google AI Pro and Ultra plans and free
-  Gemini Code Assist for individuals on 2026-06-18, in favour of Antigravity
+  Gemini Code Assist for individuals on 2026-06-18, in favor of Antigravity
   CLI (binary `agy`). Organizations with a Gemini Code Assist Standard or
   Enterprise license keep unchanged access, with continued updates, and so do
   paid Gemini and Gemini Enterprise Agent Platform API keys; the post gives no
@@ -54,7 +54,7 @@
   Notification).
   Apothem keeps its hook prose as support material under
   `<project>/.gemini/.apothem/support/` and registers no native hooks (the
-  operator owns `settings.json`).
+  user owns `settings.json`).
 - Skills (re-read 2026-11-28): built-in, extension, user (`~/.gemini/skills/` or `~/.agents/skills/`),
   and workspace (`.gemini/skills/` or `.agents/skills/`, the `.agents` alias
   taking precedence) tiers, each a `SKILL.md` folder. Apothem installs to

@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Ce qu'Apothem met en place pour OpenCode 1 et 2 : configuration, règles, commandes, skills, sous-agents et serveurs MCP, comment installer à travers un ~/.config lié, et la solution pour chaque remarque sur un fichier de configuration."
 machineTranslated: true
-sourceHash: "a1437304d47bb044"
+sourceHash: "397b6346fb5fde76"
 ---
 
 OpenCode reçoit une entrée de configuration qui charge les règles d'Apothem, plus les commandes, les
@@ -77,16 +77,6 @@ profil encore créé, `Apothem could not create the starter profile`. Pour y ins
 
 Un lien situé plus bas, dans `~/.config/opencode/`, l'arrête aussi, avec `target path crosses
 a link` ou `target escapes the folders Apothem may write to`. Remplacez-le par un vrai dossier.
-
-### Une installation plus ancienne dans `~/.config/opencode/`
-
-- **Le dossier où mène le lien est le même.** L'installation remplace les anciennes entrées
-  `instructions` : chaque fichier n'est donc listé qu'une fois. Une désinstallation avec le même réglage
-  supprime aussi l'installation plus ancienne.
-- **`XDG_CONFIG_HOME` nommait un autre dossier depuis le début.** Une version antérieure écrivait quand
-  même dans `~/.config/opencode/`, où OpenCode n'a jamais rien lu. L'installation suivante vous le dit. Pour
-  supprimer cette ancienne installation, exécutez la désinstallation avec la variable non définie. Si elle est refusée avec `target
-  path crosses a link`, réglez la variable sur le dossier que nomme la remarque et relancez-la.
 
 ## OpenCode 1 et OpenCode 2 [#compatibility-notes]
 

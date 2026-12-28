@@ -10,16 +10,13 @@ workflows and not others:
 (a) The lock file exists and pins exactly one requirement, ``pip==X.Y.Z``, with
    at least one ``--hash=sha256:<64 hex>`` and a version at or above the
    CVE floor.
-(b) No workflow file (``*.yml`` / ``*.yaml``) under ``.github/workflows``
-   mentions ``PIP_PIN_VERSION``, the retired per-workflow env pin. Markdown
-   files in that folder are not scanned, so a README may name the retired
-   variable.
-(c) Every workflow line that installs pip itself (a ``pip install`` whose
+(b) Every line of a workflow file (``*.yml`` / ``*.yaml``) under
+   ``.github/workflows`` that installs pip itself (a ``pip install`` whose
    requirement is ``pip``, ``pip==<version>`` or ``--upgrade pip`` / ``-U pip``)
    uses ``--require-hashes -r scripts/ci/requirements-ci-pip.txt``. A line is
    split at ``&&``, ``||``, ``;`` and ``|`` first, so each chained install is
    judged on its own.
-(d) Every other ``pip install`` that starts a command (``pip install`` or
+(c) Every other ``pip install`` that starts a command (``pip install`` or
    ``<interpreter> -m pip install``) is pinned the way OpenSSF Scorecard's
    Pinned-Dependencies check counts it: it carries a literal
    ``--require-hashes``, or is ``--no-deps -e <local path>`` with no other
@@ -34,8 +31,8 @@ workflows and not others:
 Limits: only workflow files are scanned (not composite actions under
 ``.github/actions``), and only backslash line continuations are joined, so a
 PowerShell backtick continuation, a heredoc, or a requirement read from a shell
-variable is not recognised. The scan is line-oriented and does not read the
-``shell:`` of a step, so rule (d) also holds PowerShell lines to the bash rule,
+variable is not recognized. The scan is line-oriented and does not read the
+``shell:`` of a step, so rule (c) also holds PowerShell lines to the bash rule,
 which keeps them consistent with their bash siblings.
 
 Exit 0 when the lock and the workflows agree, 1 (with a diagnostic naming the
@@ -62,7 +59,6 @@ WORKFLOW_RELDIR = ".github/workflows"
 PIP_CVE_FLOOR = (26, 2)
 _PIP_CVE_FLOOR_TEXT = ".".join(str(part) for part in PIP_CVE_FLOOR)
 
-_RETIRED_ENV_NAME = "PIP_PIN_VERSION"
 _LOCK_REQUIREMENT_RE = re.compile(r"^pip==(?P<version>\d+\.\d+(?:\.\d+)*)$")
 _LOCK_HASH_RE = re.compile(r"^--hash=sha256:[0-9a-f]{64}$")
 _INLINE_COMMENT_RE = re.compile(r"(?:^|\s)#.*$")
@@ -75,7 +71,7 @@ _CHAIN_SPLIT_RE = re.compile(r"&&|\|\||;|\|")
 # `--upgrade pip` / `-U pip`) or `pip` followed by a version operator.
 _PIP_ITSELF_RE = re.compile(r"^pip(?:$|(?:==|>=|<=|~=|!=|<|>)\S*)")
 
-# The only install that rule (d) does not hold to Scorecard's definition.
+# The only install that rule (c) does not hold to Scorecard's definition.
 # npm-shim.yml installs the engine's own host prerequisites (HOST_PREREQUISITES
 # in src/apothem/__main__.py) through an interpreter held in a shell variable,
 # `"$APOTHEM_PYTHON" -m pip install "${specs[@]}"`. Scorecard does not scan that
@@ -135,7 +131,7 @@ class Report:
         version: The pip version the lock pins, or None when it could not be read.
         hash_count: How many hashes the lock holds for it.
         install_sites: How many workflow lines install pip itself.
-        judged_installs: How many other ``pip install`` commands were held to rule (d).
+        judged_installs: How many other ``pip install`` commands were held to rule (c).
         exempt_installs: How many of those :data:`ENGINE_PREREQUISITE_INSTALLS` allows.
     """
 
@@ -329,7 +325,7 @@ def _command_pip_install(segment: str) -> re.Match[str] | None:
 def _check_scorecard_pinning(
     rel: str, workflow_name: str, number: int, rest: str, report: Report
 ) -> None:
-    """Rule (d): report a command-position ``pip install`` that Scorecard flags."""
+    """Rule (c): report a command-position ``pip install`` that Scorecard flags."""
     report.judged_installs += 1
     install = _parse_install(rest)
     if _is_scorecard_pinned(install):
@@ -348,7 +344,7 @@ def _check_scorecard_pinning(
 
 
 def _check_workflows(repo_root: Path, report: Report) -> None:
-    """Validate every workflow: no retired env pin, pip installed from the lock."""
+    """Validate every workflow: pip and each CI tool installed from a lock."""
     workflow_dir = repo_root / WORKFLOW_RELDIR
     if not workflow_dir.is_dir():
         report.problems.append(
@@ -364,14 +360,6 @@ def _check_workflows(repo_root: Path, report: Report) -> None:
     for workflow in workflows:
         rel = workflow.relative_to(repo_root).as_posix()
         text = workflow.read_text(encoding="utf-8")
-
-        for number, raw in enumerate(text.splitlines(), start=1):
-            if _RETIRED_ENV_NAME in raw:
-                report.problems.append(
-                    f"{rel}:{number}: `{_RETIRED_ENV_NAME}` is retired; delete it and "
-                    f"install pip with `python -m pip install --require-hashes -r "
-                    f"{LOCK_RELPATH}`"
-                )
 
         for number, line in _logical_lines(text):
             if line.lstrip().startswith("#"):
@@ -400,7 +388,7 @@ def _check_workflows(repo_root: Path, report: Report) -> None:
 def check(repo_root: Path) -> Report:
     """Check the lock file and the workflows of a checkout.
 
-    The rules are (a) to (d) of the module docstring.
+    The rules are (a) to (c) of the module docstring.
 
     Args:
         repo_root: The checkout to check.

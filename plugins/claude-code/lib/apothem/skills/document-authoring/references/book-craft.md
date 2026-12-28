@@ -126,7 +126,7 @@ From about 80 pages or five chapters on:
 - **Accessibility:** an equation paraphrased at first use, a text description for a complex
   figure, and captions that stand alone.
 - **Permissions register** at the top of `frontmatter/copyright.tex`: asset, source,
-  licence, status. Provenance comments beside the figures feed it. Report unresolved rows
+  license, status. Provenance comments beside the figures feed it. Report unresolved rows
   every turn.
-- **Open access:** add a licence notice only when the author states that intent, and check
+- **Open access:** add a license notice only when the author states that intent, and check
   the exact text with the issuer.

@@ -5,10 +5,10 @@ Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls.
 This guard surfaces the Plans-Locality discipline: planning artifacts live at
 the sole canonical project-local plans tree `<project-root>/.apothem/plans/` —
 never at the active harness's config root and never at any other global
-location. A legacy `<project-root>/.plans/` tree is no longer canonical;
-operators upgrade it via `apothem migrate-workspace`. It reports a write that
+location. `apothem migrate-workspace` moves a `<project-root>/.plans/` tree
+there. The guard reports a write that
 would land a plan outside the canonical tree and recommends a redirection; the
-operator decides. Mechanical enforcement of Plans-Locality runs in CI and
+user decides. Mechanical enforcement of Plans-Locality runs in CI and
 pre-commit via the strict conformity corpus gate (`no_global_plans_grep`), not
 at this tool call.
 
@@ -18,7 +18,7 @@ a non-canonical plans path with plan-shaped content. Enforces the
 foundational Plans-Locality mandate: planning artifacts live at the sole
 canonical project-local plans tree `<project-root>/.apothem/plans/`, never at
 the active harness's config root and never at any other global location (per
-`CLAUDE.md` Plans Discipline and the suite-locality and operator-authorship
+`CLAUDE.md` Plans Discipline and the suite-locality and user-authorship
 contract).
 
 **Decision predicate.**
@@ -32,8 +32,8 @@ contract).
 
 In the conditions below, the **canonical project-local plans tree** is the sole
 location `<project-root>/.apothem/plans/` (the shared Apothem working
-directory's plans child). A legacy `<project-root>/.plans/` tree is no longer
-canonical; the session-start bootstrap recommends upgrading it to `.apothem/plans/`. A **global plans
+directory's plans child). For a project that holds a `<project-root>/.plans/`
+tree, the session-start bootstrap recommends moving it to `.apothem/plans/`. A **global plans
 location** is a `.plans/` OR `.apothem/plans/` directory under a root that is
 NOT the resolved project root (a harness-config root such as `~/.claude/`, the
 user home such as `~/.apothem/plans/`, or any other non-project location).
@@ -49,7 +49,7 @@ user home such as `~/.apothem/plans/`, or any other non-project location).
 
 **Action — redirect-required path.**
 
-Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the operator decides.
+Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the user decides.
 
 Recursion-self case: when the resolved project root IS the Apothem source repo itself, the write IS canonical. Pass through silently with no structured inquiry. The recursion case is the ONLY allowed write path under the apothem-source-repo plans tree `.apothem/plans/`.
 
@@ -64,7 +64,7 @@ a structured failure envelope on stdout and the write proceeds, so a harness
 error never silently blocks the tool call. (b) The assistant's interpretation of
 this context is fail-closed on a detected verdict: when the predicate returns
 redirect-required or soft-flag, the directive is to surface the redirection via
-the structured-inquiry channel and let the operator decide before re-issuing the
+the structured-inquiry channel and let the user decide before re-issuing the
 write. The two layers are non-redundant: the dispatcher protects the runtime,
 this context protects the Plans-Locality discipline. The Plans-Locality
 invariant itself is enforced mechanically in CI and pre-commit via the strict
@@ -74,7 +74,7 @@ conformity corpus gate (`no_global_plans_grep`).
 
 <!-- The only text this guard injects when it fires; placeholders are filled by hooks/emit_hook_context.py. -->
 
-Plans locality ({verdict}): {path} is a plan-shaped write outside this project's plans tree `{plans_dir}`. Ask the operator whether to redirect it there (recommended) or write as proposed; do not write first.
+Plans locality ({verdict}): {path} is a plan-shaped write outside this project's plans tree `{plans_dir}`. Ask the user whether to redirect it there (recommended) or write as proposed; do not write first.
 
 ## Bindings
 

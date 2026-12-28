@@ -75,7 +75,7 @@ from typing import Any, Final
 GIT_TIMEOUT_SECONDS: Final[int] = 60
 
 GREP_NAME: Final[str] = "semver-stability-grep"
-RULE_ANCHOR: Final[str] = "M15 semver-stability"
+RULE_ANCHOR: Final[str] = "rules/production-ready-prs-surfaces.md §3 (semver stability)"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

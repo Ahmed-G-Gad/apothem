@@ -401,7 +401,7 @@ def test_a_clones_fsmonitor_never_runs(tmp_path: Path, path: str) -> None:
     """A core.fsmonitor program in the clone's own config runs whenever git
     reads the index. It never runs here, in an update in place or when -Yes
     replaces the clone with the archive (git status checks it for local
-    work), and the run names the key. Two defences each stop it: the config
+    work), and the run names the key. Two defenses each stop it: the config
     check refuses the key, and every git command empties core.fsmonitor, so
     this test cannot tell which came first. The static order checks in
     tests/scripts/test_installer_parity.py guard that the config check runs

@@ -50,7 +50,7 @@ When a skill folder fails, a `Note:` says which case it is:
 | --- | --- |
 | Missing | Run [`install`](/docs/cli-reference/install). |
 | Not written by Apothem, under an Apothem skill's name | Rename or move your folder, then run [`update`](/docs/cli-reference/update). |
-| Apothem cannot prove it wrote it: you made or edited it, or an earlier release did not record its files | To keep it, leave it there; the check keeps failing. To use Apothem's version, move it out of the skills folder, then run `update` for that harness, with `--project` for a project harness. |
+| Apothem cannot prove it wrote it: you made or edited it | To keep it, leave it there; the check keeps failing. To use Apothem's version, move it out of the skills folder, then run `update` for that harness, with `--project` for a project harness. |
 
 `--harness all` skips the profile's `exclude_harnesses`, as `install` does. They
 come from `--profile`, or else from the default profile. If that one is missing

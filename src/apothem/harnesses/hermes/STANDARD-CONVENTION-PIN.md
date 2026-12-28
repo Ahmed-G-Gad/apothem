@@ -4,7 +4,7 @@
 
 - Snapshot date: 2026-12-22
 - Snapshot note (instructions for every session, 2026-12-25): the command-line, configuration, personality and context-files pages and the source at the v1.0.8 tag were read for a file or setting Hermes loads in every session; see Session Instructions.
-- Snapshot note (configuration page, 2026-12-25): the live configuration page was read in full, every section, through its source on the `main` branch of the vendor repository; a line-by-line comparison found that text on the live page. It agrees with what the adapter writes, which sets none of the behaviour keys listed under Long Context and Compaction. Two facts were new here. The web tools work without a search-provider key (see Web fetch below), so `capabilities.yml` `web_fetch` is now `yes`. The skill list shows the model only the first characters of each description (see Skill list below).
+- Snapshot note (configuration page, 2026-12-25): the live configuration page was read in full, every section, through its source on the `main` branch of the vendor repository; a line-by-line comparison found that text on the live page. It agrees with what the adapter writes, which sets none of the behavior keys listed under Long Context and Compaction. Two facts were new here. The web tools work without a search-provider key (see Web fetch below), so `capabilities.yml` `web_fetch` is now `yes`. The skill list shows the model only the first characters of each description (see Skill list below).
 - Snapshot note: re-read on 2026-12-22 for release v1.0.8 on the live docs at `hermesagent.com/docs`, whose source is `apps/docs/content/en/` in `github.com/NousResearch/hermes-agent`; the docs moved to that host from `hermes-agent.nousresearch.com`. Every claim below still holds. A skill whose name matches a built-in slash command gets no `/<name>` of its own, `quick_commands` take only the `exec` and `alias` types, and the `web` toolset (`web_search` and `web_extract`) and the `browser` toolset are pinned for the web-fetch cell. A remote MCP server that speaks SSE needs `transport: sse`; Hermes reads no `type` key. On 2026-11-28 the skills page settled the two open questions on name clashes and frontmatter keys, and `hermes import-agent claude-code` was found to come from the `agent-importers` plugin. Skills and context files were re-checked against the live Hermes docs on 2026-10-24; the rest was refreshed against the Hermes docs at commit `1c56fed0480e67ffd56675d10862e607fb61a55b` of `github.com/NousResearch/hermes-agent` (configuration, MCP, skills, hooks, context files, slash commands). Corrections: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`, not an `auxiliary.mcp` block; `skills.external_dirs` is a documented key for extra skill directories, which the adapter now points at its support skills directory; and `skills.config` stores per-skill settings rather than a package list. Previous 2026-10-03 at that commit.
 - Adapter source: `src/apothem/harnesses/hermes/`
 - Evidence level: the live docs site and the source at the v1.0.8 tag, re-read
@@ -29,7 +29,7 @@
     ledger does not name. A home Hermes uses does: the configuration page lists
     `.env`, `auth.json`, `SOUL.md`, `memories/`, `skills/`, `cron/`, `sessions/`
     and `logs/` beside `config.yaml`, and names `state.db` (read 2026-12-23). With the variable set, or on another platform, the
-    folder can be a home the operator chose, and it stays.
+    folder can be a home the user chose, and it stays.
   - Config: `~/.hermes/config.yaml`.
   - MCP: the top-level `mcp_servers` map. Each entry is a stdio server
     (`command`, `args`, `env`) or a remote server (`url`, with optional
@@ -50,10 +50,10 @@
     `skills.config`.
   - Adapter skill wiring: the adapter appends `~/.hermes/.apothem/support/skills`
     (for any other home folder, its absolute path)
-    to `skills.external_dirs` and owns only that entry. The operator's own
+    to `skills.external_dirs` and owns only that entry. The user's own
     `external_dirs` entries stay first and survive an uninstall, and the adapter
     writes into none of the earlier locations in the precedence order, so
-    install, update and uninstall never replace a skill the operator keeps in
+    install, update and uninstall never replace a skill the user keeps in
     any of them. `apothem verify` requires the entry.
   - Skill slash commands (slash-commands reference, re-read 2026-12-22): a
     skill whose name matches a built-in command or one of its aliases gets no
@@ -241,7 +241,7 @@ Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607f
   release wrote under `auxiliary.mcp` (only while it still holds exactly that
   value), and so does an uninstall over such an install with no update since.
   Uninstall otherwise removes only the server entries the install ledger
-  records as Apothem's, so the operator's own `auxiliary` routing and
+  records as Apothem's, so the user's own `auxiliary` routing and
   `mcp_servers` entries survive.
 
 ## Long Context and Compaction

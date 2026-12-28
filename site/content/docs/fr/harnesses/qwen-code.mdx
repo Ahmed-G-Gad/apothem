@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Ce qu'Apothem met en place pour Qwen Code : paramètres, hooks, instructions, commandes, skills et sous-agents dans ~/.qwen, les réglages de co-auteur, et ce qu'efface une mise à jour."
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "3fc6a28499d4ae66"
 ---
 
 Qwen Code d'Alibaba Cloud reçoit des paramètres avec des hooks, un fichier d'instructions, des
@@ -43,10 +43,7 @@ apothem install --harness qwen-code
 - **L'`AGENTS.md` de vos projets se charge aussi.** Qwen Code lit `QWEN.md` et `AGENTS.md` par
   défaut, et l'installation ne touche pas à cette liste. Si vous définissez `context.fileName`, votre
   valeur remplace la liste ; l'installation et la désinstallation la gardent.
-- **Si `context.fileName` vaut `QWEN.md`,** Qwen Code ne lit pas `AGENTS.md`. Les anciennes
-  installations écrivaient cette valeur. Une mise à jour la supprime, ou remet la valeur qu'elle
-  avait remplacée. Quand rien n'indique qui l'a définie, la mise à jour la laisse et affiche une
-  remarque : supprimez la clé pour retrouver le comportement par défaut de Qwen Code.
+- **Si `context.fileName` vaut `QWEN.md`,** Qwen Code ne lit pas `AGENTS.md`.
 
 **Navigateur et bureau :** le contrôle du navigateur et du bureau passe par le serveur MCP de l'éditeur pour Computer Use, que vous enregistrez dans vos paramètres (Node.js 22 ou plus récent).
 

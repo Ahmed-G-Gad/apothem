@@ -24,7 +24,7 @@ class _GoodAdapter:
     """Adapter double whose lifecycle calls all succeed.
 
     Paired with a failing double so the sweep can be observed isolating one
-    adapter's failure without disturbing its neighbours.
+    adapter's failure without disturbing its neighbors.
     """
 
     name = "alpha"

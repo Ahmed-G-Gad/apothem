@@ -3,7 +3,7 @@
 CI installs pip from one hash-locked file, ``scripts/ci/requirements-ci-pip.txt``,
 and every other Python dependency from a hash-locked file beside it. The checker
 holds that file and every workflow's pip install line to the contract (rules a
-to c for the pip lock, rule d for OpenSSF Scorecard's definition of a pinned
+and b for the pip lock, rule c for OpenSSF Scorecard's definition of a pinned
 install); these tests pin its verdicts on small trees built under ``tmp_path``
 and on the committed tree.
 """
@@ -198,33 +198,7 @@ def test_cve_floor_constant_is_26_2() -> None:
     assert check_pip_pin_drift.PIP_CVE_FLOOR == (26, 2)
 
 
-# Rule (b): the retired env pin
-
-
-def test_retired_env_name_in_a_workflow_is_reported(tmp_path: Path) -> None:
-    text = 'env:\n  PIP_PIN_VERSION: "26.2.1"\n' + _workflow_text(GOOD_INSTALL)
-    root = _build_tree(tmp_path, _lock_text(), {"ci.yml": text})
-    problems = _problems(root)
-    assert len(problems) == 1
-    assert ".github/workflows/ci.yml:2" in problems[0]
-    assert "PIP_PIN_VERSION" in problems[0]
-
-
-def test_retired_env_name_in_a_comment_is_reported(tmp_path: Path) -> None:
-    text = "# PIP_PIN_VERSION was removed\n" + _workflow_text(GOOD_INSTALL)
-    root = _build_tree(tmp_path, _lock_text(), {"other.yaml": text})
-    assert any("other.yaml:1" in problem for problem in _problems(root))
-
-
-def test_retired_env_name_in_a_readme_is_not_scanned(tmp_path: Path) -> None:
-    root = _good_tree(tmp_path)
-    (root / ".github" / "workflows" / "README.md").write_text(
-        "PIP_PIN_VERSION is retired.\n", encoding="utf-8", newline="\n"
-    )
-    assert _problems(root) == []
-
-
-# Rule (c): pip installs go through the lock
+# Rule (b): pip installs go through the lock
 
 
 @pytest.mark.parametrize(
@@ -348,14 +322,13 @@ def test_every_problem_in_a_tree_is_listed(tmp_path: Path) -> None:
         tmp_path,
         _lock_text(requirement="pip==25.3", hashes=()),
         {
-            "a.yml": 'env:\n  PIP_PIN_VERSION: "25.3"\n'
-            + _workflow_text('python -m pip install "pip==25.3"'),
+            "a.yml": _workflow_text('python -m pip install "pip==25.3"'),
             "b.yml": _workflow_text(GOOD_INSTALL),
         },
     )
     problems = _problems(root)
-    assert len(problems) == 4, problems
-    assert sum("a.yml" in problem for problem in problems) == 2
+    assert len(problems) == 3, problems
+    assert sum("a.yml" in problem for problem in problems) == 1
     assert not any("b.yml" in problem for problem in problems)
 
 
@@ -368,7 +341,7 @@ def test_missing_workflow_directory_is_reported(tmp_path: Path) -> None:
     assert "workflow directory not found" in problems[0]
 
 
-# Rule (d): installs are pinned the way Scorecard counts them
+# Rule (c): installs are pinned the way Scorecard counts them
 
 INSTALL_PREFIX = "python -m pip install --require-hashes -r scripts/ci/"
 DEV_LOCK_INSTALL = f"{INSTALL_PREFIX}requirements-ci-dev.txt"
@@ -477,7 +450,7 @@ def test_rule_d_reports_a_plain_project_install(tmp_path: Path) -> None:
 
 
 # Six single-tool installs as exact pins. Each tool installs from its own
-# hash-locked file, so rule (d) must refuse the unhashed form.
+# hash-locked file, so rule (c) must refuse the unhashed form.
 FORMER_TOOL_PINS = [
     ("ci.yml", 'python -m pip install "bandit[toml]==1.9.4"'),
     ("ci.yml", 'python -m pip install "pip-audit==2.10.1"'),
@@ -513,7 +486,7 @@ def test_rule_d_accepts_a_tool_install_from_its_lock(
     root = _build_tree(tmp_path, _lock_text(), {name: _workflow_text(line)})
     report = check_pip_pin_drift.check(root)
     assert report.problems == []
-    # The tool locks are not the pip lock: they are judged by rule (d), not (c).
+    # The tool locks are not the pip lock: they are judged by rule (c), not (b).
     assert report.install_sites == 0
     assert report.judged_installs == 2
     assert report.exempt_installs == 0

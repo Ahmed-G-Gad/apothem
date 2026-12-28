@@ -64,7 +64,7 @@ Two checks run, one per contract.
    that backs the attestation is a gate claim of its own, and check 1 judges it
    wherever it is written.
 
-   Known noise (advisory by design). Recognising a gate claim in free prose is
+   Known noise (advisory by design). Recognizing a gate claim in free prose is
    a heuristic. A gate noun used as a modifier beside a check mark (a table
    row reading "docs build notes" with a check mark) and a gate noun in a
    sentence whose "pass" is about something else ("coverage of the spec is
@@ -78,7 +78,7 @@ directory or a single suite. Plan suites are optional working state, so a
 checkout may hold none and an empty scope is expected.
 
 Advisory by default. The contract states the three items as mandatory, but
-recognising a gate claim in free Markdown is a heuristic, and the shared gate
+recognizing a gate claim in free Markdown is a heuristic, and the shared gate
 posture keeps quality gates advisory. ``_main`` therefore prints the report and
 exits 0 regardless of findings; ``--strict`` exits 2 on findings. The
 ``check()`` verdict (``passed = not findings``) is honest either way.
@@ -113,8 +113,7 @@ from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "gate-evidence-grep"
 RULE_ANCHOR: Final[str] = (
-    "commands/plan-execute.md Gate evidence; "
-    "rules/pre-emission-gate-bars.md section 2 (attestation schema)"
+    "rules/pre-emission-gate-bars.md §2 (attestation schema); commands/plan-execute.md"
 )
 
 EXIT_PASS: Final[int] = 0
@@ -145,7 +144,7 @@ _BAR_COUNT: Final[int] = 15
 
 # Claim vocabulary
 # A name is not a gate when it is part of a path (``tests/``, ``lint.py``), so
-# every pattern refuses a neighbouring slash, backslash or ``.ext`` suffix.
+# every pattern refuses a neighboring slash, backslash or ``.ext`` suffix.
 _EDGE_BEFORE: Final[str] = r"(?<![\w/\\.])"
 _EDGE_AFTER: Final[str] = r"(?![\w/\\]|\.\w)"
 

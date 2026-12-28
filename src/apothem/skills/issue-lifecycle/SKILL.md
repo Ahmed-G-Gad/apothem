@@ -34,7 +34,7 @@ Pick the stage from the first argument, or from the request. When the stage is u
 
 1. Read the repository's issue templates and contribution guide; pick the template that fits the report.
 2. Search open and closed issues for the same symptom with at least two phrasings. Show the closest matches. When one matches, stop and offer to add evidence to it instead.
-3. Draft the issue in the chosen template: observed behaviour, expected behaviour, minimal steps, environment, and the evidence the user supplied. Mark anything not known as `unknown`; invent no versions, logs, or steps.
+3. Draft the issue in the chosen template: observed behavior, expected behavior, minimal steps, environment, and the evidence the user supplied. Mark anything not known as `unknown`; invent no versions, logs, or steps.
 4. Present the draft. Nothing is filed until the user approves the exact text.
 
 ### Stage 2: size
@@ -59,7 +59,7 @@ Report the class, the files that would change, the reasoning in two to four sent
 
 ### Stage 4: fix
 
-1. Require the `repro/<n>` checkpoint. When it is missing, run `reproduce` first, or record the user's decision to proceed without one. Then decide ownership with evidence: does the defect live in this repository's code, or in a dependency or the platform? Cite the file, version, or upstream behaviour that shows it.
+1. Require the `repro/<n>` checkpoint. When it is missing, run `reproduce` first, or record the user's decision to proceed without one. Then decide ownership with evidence: does the defect live in this repository's code, or in a dependency or the platform? Cite the file, version, or upstream behavior that shows it.
 2. Offer two or three options, each with its trade-offs (risk, size, reversibility, who maintains it afterwards). For a dependency-rooted defect the options normally span a local workaround, a version change (see `skills/dependency-upgrade/SKILL.md`), and an upstream report; draft the report for the user and do not file it. Mark one option as recommended and ask the user to choose.
 3. Create `fix/<n>` from the reproducing commit, implement the chosen option, and rerun the reproducing test until it passes, then the wider suite.
 4. Reference the issue as related (`Refs #<n>`, or the host's equivalent). Use a closing keyword only when the user asks for auto-close.
@@ -116,7 +116,7 @@ A new file follows the project's own conventions, found per `rules/host-discover
 
 ### Structured Inquiry on Ambiguity
 
-Route the question through the structured-inquiry channel with a rationale, a recommendation, and a default pointer per `rules/interactive-questions.md` when the report lacks reproduction steps, the expected behaviour, the affected version, or the ownership evidence, when the options in stage 4 are close, and at each `publish` gate. Never invent steps, versions, or logs.
+Route the question through the structured-inquiry channel with a rationale, a recommendation, and a default pointer per `rules/interactive-questions.md` when the report lacks reproduction steps, the expected behavior, the affected version, or the ownership evidence, when the options in stage 4 are close, and at each `publish` gate. Never invent steps, versions, or logs.
 
 ## Recommended Next Step
 

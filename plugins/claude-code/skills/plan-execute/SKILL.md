@@ -45,7 +45,7 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 | `path/to/plan-suite/` | Path | No | Root directory of the plan suite (must contain `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, `phases/`). Omit to use the most recently modified suite under `<project-root>/.apothem/plans/`, skipping quick plans (see the Sequence Gate's suite resolution). |
 | `phase-id` | String | No | Specific phase or sub-phase to execute (e.g., `03`, `02A`). Omit to auto-select the next pending phase per `PROGRESS.md`. |
 | `--dry-run` | Flag | No | Analyze what would be executed and report — no files modified, no commits made. |
-| `--no-pause` | Flag | No | Opt into `continuous` mode for this invocation and suppress the granular per-phase amendment loop. Continuous advancement is opt-in — the shipped default halts at each phase boundary — so this flag (or the profile `enforcement.continuous_execution` flag) is how the operator opts in. With it set, execution advances phase-to-phase inside the same session: each boundary runs the Phase Exit Protocol, compacts, bootstraps, and continues to the next unblocked phase. |
+| `--no-pause` | Flag | No | Opt into `continuous` mode for this invocation and suppress the granular per-phase amendment loop. Continuous advancement is opt-in — the shipped default halts at each phase boundary — so this flag (or the profile `enforcement.continuous_execution` flag) is how the user opts in. With it set, execution advances phase-to-phase inside the same session: each boundary runs the Phase Exit Protocol, compacts, bootstraps, and continues to the next unblocked phase. |
 | `--override` | Flag | No | Bypass the Sequence Gate; the bypass is recorded as a finding with its rationale and the missing precondition (see the Sequence Gate). |
 
 ---
@@ -137,7 +137,7 @@ All template and config mandates are in effect. Governance scales with seriousne
 | Mandate | Enforcement Point |
 | ------- | ----------------- |
 | CM-7 | Step 3.3, Step 6.7: plan-internal isolation |
-| CM-12d | Step 1 item 10: per-phase effort calibration (D3 stratified). No shipped preset, per the agnostic posture; effort follows `rules/model-routing.md`, and the operator may author a PHASE.md `effort:` field to set it for one phase (e.g. a higher level for an architectural rework). Calibration scope is single-phase only and never persists. |
+| CM-12d | Step 1 item 10: per-phase effort calibration. No shipped preset, per the agnostic posture; effort follows `rules/model-routing.md`, and the user may author a PHASE.md `effort:` field to set it for one phase (e.g. a higher level for an architectural rework). Calibration scope is single-phase only and never persists. |
 | CM-11 | Step 2: conformity check |
 | CM-12 | All steps: lean context management |
 | CM-13A | Step 3.6: per-task commits |

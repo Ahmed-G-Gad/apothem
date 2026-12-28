@@ -39,22 +39,15 @@ apothem rollback --harness NAME|all [--install-id ULID | --last] [--yes]
   entries of yours stays with a `Warning:` line, and the next install uses it.
 - **Folders the install created** go once they are empty. An empty folder you
   made inside a skill or another folder it copied goes too.
-- **Folders of an older layout** that the install cleared come back. One that may
-  hold your own files gets back only the files that are missing now. A file it
-  cannot write is listed for you to copy by hand, and the rollback exits `2` (`1`
-  when it changed nothing else). Nothing is restored where the path is now a
-  link, where a file stands in place of a folder (or the other way round), or
-  where the backup is gone: a `Warning:` names the backup to copy from.
 - **Files an update removed**, because its release no longer has them, come back from
   the backup it took, a folder with all the files it held then. A file or folder you put
-  at that path since stays, with a `Warning:` that names the backup. A `Warning:` also names
-  each file that has no backup in this update. The first 2.0 release kept none of Claude
-  Code's old `~/.claude/statuslines/` files. Where two tools share a skills folder, the last
-  one updated removed the skill, so roll that tool back too.
+  at that path since stays, with a `Warning:` that names the backup. A `Warning:` also
+  names each file that has no backup in this update. Where two tools share a skills
+  folder, the last one updated removed the skill, so roll that tool back too.
 
 A rollback changes the files, not the Apothem release you run. The next `apothem update`
-removes those files again. To stay on an earlier release, follow
-[Move to version 2](/docs/how-to/updating-to-2#go-back-to-16).
+removes those files again. To stay on an earlier release, follow [Moving to an older
+release](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
 
 Everything it removes or replaces is copied to `~/.apothem/backups/` first, so
 you can undo a rollback by hand.
@@ -62,10 +55,6 @@ you can undo a rollback by hand.
 Rolling back an older install touches only what that install recorded, and also
 drops every later install at the same folder from the active ones. Files a later
 install added elsewhere stay.
-
-An install made by an earlier release may not say what it wrote. Rollback then
-restores the files it overwrote and leaves the ones it created, with a `Warning:`
-where it can name them.
 
 ### Shared folders in your home directory
 

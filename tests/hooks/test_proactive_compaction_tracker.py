@@ -232,7 +232,7 @@ class TestEnvOverride:
 
 
 class TestFailOpen:
-    """Fail-open behaviour on malformed or hostile input.
+    """Fail-open behavior on malformed or hostile input.
 
     Covers a missing session id counting under the default key, a garbage
     session id not crashing, a none payload counting under the default key, a
@@ -322,7 +322,7 @@ class TestEstimateOutputBytes:
     """Measuring the size of a tool response.
 
     Covers a string response measured as UTF-8 bytes, a dict response measured
-    after serialisation, and the two zero cases: an absent response and a none
+    after serialization, and the two zero cases: an absent response and a none
     payload.
     """
 
@@ -341,7 +341,7 @@ class TestEstimateOutputBytes:
 
 
 class TestMain:
-    """Process-level entry point behaviour.
+    """Process-level entry point behavior.
 
     Covers the empty envelope below the threshold, the advisory at the
     threshold, and that a TTY stdin never raises — the hook must not crash when

@@ -71,7 +71,7 @@ Do not mix modes unless a combined deliverable was asked for. Run the dominant m
 
 ### Step 4: Run the Phases
 
-Run them as labelled sections, not as continuous prose. A required phase with a null finding states the null result with a one-sentence justification.
+Run them as labeled sections, not as continuous prose. A required phase with a null finding states the null result with a one-sentence justification.
 
 1. **Formulation and deconstruction.** Reformulate the input into a falsifiable research question. Produce the metaphor-to-mathematics translation table; the formal notation (search space, objective and its assumptions, population, budget, stochastic primitives, constraints); the canonical update rules; and the operator triad: exploration, exploitation, and selection with its exact comparison primitive.
 2. **Critique and audit.** Classify within the canonical families, name the isomorphic parent, and tag `⟦ISOMORPHISM⟧`. Run the seven-probe stress test as separate sub-findings: complexity, structural bias, the four-part invariance audit, variance collapse and ergodicity, boundary handling, parameter coupling, selection pressure. Deliver the novelty verdict, exactly one of **genuinely novel**, **trivial re-parameterization**, or **metaphorical relabeling**, citing the critique literature where a duplicate exists.
@@ -92,7 +92,7 @@ Severity runs **S3 Fatal**, **S2 Major**, **S1 Minor**, **S0 Cosmetic**, and **N
 - `[DERIVED]`: follows from stated premises.
 - `[SUSPECTED]`: a plausible pathology, paired with the probe that would confirm it.
 - `[UNKNOWN]`: cannot be established.
-- `[INTERPRETATION]`: a labelled judgment.
+- `[INTERPRETATION]`: a labeled judgment.
 
 **Flags**, inline at the point of detection and never aggregated: `⟦CANONICALIZATION⟧` an inferred definition; `⟦ISOMORPHISM⟧` a structural duplicate, cited; `⟦DIAGNOSTIC⟧` a structural pathology; `⟦DESK-REJECT⟧` a defect that ends in editorial rejection; `⟦GAP⟧` a missing publication component; `⟦REMEDIATION⟧` a grounded fix paired to a diagnostic.
 

@@ -217,8 +217,7 @@ dev = [
     "pytest-xdist>=3.8.0",
     # Hypothesis drives the property tests at tests/property/, which exercise
     # invariants (round-trip, idempotence, schema-validity) across
-    # generated inputs. Scorecard's Fuzzing check does not detect Python
-    # property tests, so .scorecard.yml annotates it as not-supported.
+    # generated inputs.
     # Floor below 6.156.0: that release begins the Rust-internals migration
     # (native wheels; source builds need a Rust toolchain). Verify wheel
     # coverage for every CI OS/arch target before floating past it.
@@ -237,7 +236,9 @@ release = [
 # concerns: assert statements (pytest idiom), subprocess calls with
 # locally-constructed argv, partial-path executable lookup (`git`,
 # `python`), fail-open try/except/pass in the dispatcher.
-exclude_dirs = ["tests", ".plans", ".apothem", "projects", "memory", "examples", "backups", "src/apothem/_vendor", "*/_vendor/*"]
+# Entries match anywhere in a path, so name only what must be left out: a short
+# word such as "memory" would also leave out `lib/memory.py`.
+exclude_dirs = ["src/apothem/_vendor/"]
 skips = [
     "B101",  # assert_used — covered by ruff S101 + per-file ignores
     "B110",  # try_except_pass — fail-open dispatcher pattern (intentional)
@@ -251,21 +252,8 @@ skips = [
 line-length = 88
 target-version = "py310"
 extend-exclude = [
-    "backups",
-    "cache",
-    "debug",
-    "downloads",
-    "file-history",
-    "ide",
-    ".plans",
     ".apothem",
     "plugins",
-    "projects",
-    "session-env",
-    "sessions",
-    "shell-snapshots",
-    "statsig",
-    "todos",
     "tests/conformity-scenarios/fixtures",
     # The install_driver behavior-diff golden corpus is a frozen, generated
     # oracle (rendered native config copies + ledger/plan snapshots); it is

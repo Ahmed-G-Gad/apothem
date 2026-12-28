@@ -163,7 +163,7 @@ def test_two_profiles_produce_two_install_records(
 def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Ledger-driven uninstall honours the install record under manifest drift.
+    """Ledger-driven uninstall honors the install record under manifest drift.
 
     A synthetic install record + a controlled root + a monkeypatched manifest
     isolate the two drift properties precisely:

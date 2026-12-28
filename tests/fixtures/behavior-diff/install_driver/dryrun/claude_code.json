@@ -4,7 +4,7 @@
       "capability": "mcp_servers",
       "status": "discovery-pending"
     },
-    "message": "MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+    "message": "MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
     "operation": "capability_projection",
     "outcome": "warning",
     "path": "src/apothem/harnesses/claude_code/capabilities.yml"

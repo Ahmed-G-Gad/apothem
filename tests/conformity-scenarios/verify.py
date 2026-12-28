@@ -3,17 +3,15 @@
 Iterates every fixture under ``fixtures/F-*-*/``, loads its
 ``expected-behavior.md`` frontmatter, and either records a
 per-fixture per-mandate verdict matrix from a sibling
-``verdict.yml`` (when present) or emits a populated stub the
-user fills during the live invocation per the spec's
-verification recipe.
+``verdict.yml`` (when present) or reports the scenario's verdicts
+as pending.
 
 The driver is structurally split between two responsibilities:
 
 1. **Fixture inventory.** Discover and validate the static
-   shape of every fixture (the ``before/`` tree exists; the
-   ``expected-behavior.md`` file exists; its frontmatter has
-   the four required fields ``fixture`` + ``title`` +
-   ``spec-source`` + ``mandates``).
+   shape of every fixture (the ``expected-behavior.md`` file
+   exists; its frontmatter has the three required fields
+   ``fixture`` + ``title`` + ``mandates``).
 2. **Verdict aggregation.** When a sibling ``verdict.yml``
    exists at the fixture root, parse the per-mandate verdict
    ledger and aggregate into the conformity-report's
@@ -21,8 +19,7 @@ The driver is structurally split between two responsibilities:
    surface per-mandate matrix.
 
 The live mandate-firing assessment (the agent's response to the
-fixture's prompt) is performed out-of-band per the spec's
-verification recipe; this driver is the static post-processor
+fixture's prompt) is performed out-of-band; this driver is the static post-processor
 that turns the recorded verdicts into the conformity report.
 """
 
@@ -69,7 +66,6 @@ SURFACES: Final[tuple[str, ...]] = (
 EXPECTED_FRONTMATTER_FIELDS: Final[tuple[str, ...]] = (
     "fixture",
     "title",
-    "spec-source",
     "mandates",
 )
 M6_TARGETING_FIXTURES: Final[frozenset[str]] = frozenset({"F-3", "F-8"})
@@ -86,14 +82,12 @@ class FixtureMeta:
     Attributes:
         fixture_id: The fixture's id, such as ``F-1``.
         title: What the fixture is about.
-        spec_source: The section of the spec that the fixture realizes.
         mandates: The mandates it is judged against, such as ``M1``.
         fixture_root: The fixture's folder.
     """
 
     fixture_id: str
     title: str
-    spec_source: str
     mandates: tuple[str, ...]
     fixture_root: Path
 
@@ -119,22 +113,15 @@ _FRONTMATTER_RE: Final[re.Pattern[str]] = re.compile(
     r"^---\n(?P<body>.*?)\n---\n", re.DOTALL
 )
 _LIST_RE: Final[re.Pattern[str]] = re.compile(r"\[(?P<items>[^\]]*)\]")
-_LEADING_HTML_COMMENT_RE: Final[re.Pattern[str]] = re.compile(
-    r"\A\s*<!--.*?-->\s*", re.DOTALL
-)
 
 
 def parse_frontmatter(text: str) -> dict[str, str | tuple[str, ...]]:
     """Extract YAML-shaped frontmatter from a Markdown file.
 
-    The driver does not depend on PyYAML; this parser handles the four
-    canonical field shapes the assertion files emit (scalar string and
-    bracketed list) and rejects any other frontmatter form as a
-    structural error. A leading HTML-comment block (the canonical
-    authorship banner injected ecosystem-wide) is skipped before
-    matching the frontmatter delimiter.
+    The driver does not depend on PyYAML; this parser handles the two
+    field shapes the assertion files use (scalar string and bracketed
+    list) and rejects a file with no frontmatter as a structural error.
     """
-    text = _LEADING_HTML_COMMENT_RE.sub("", text, count=1)
     match = _FRONTMATTER_RE.match(text)
     if not match:
         raise FixtureError("frontmatter missing or malformed")
@@ -163,9 +150,8 @@ def parse_frontmatter(text: str) -> dict[str, str | tuple[str, ...]]:
 def load_fixture(fixture_root: Path) -> FixtureMeta:
     """Load and validate the static shape of a single fixture directory.
 
-    The ``before/`` synthetic-host tree is optional at this driver tier — it
-    feeds the queued live-invocation cycle, not the static-audit verdict
-    this driver computes. The assertion file is the static-audit input.
+    The assertion file is the only input. The ``before/`` host tree that it
+    describes is built for a live run and is not stored with the fixture.
     """
     if not fixture_root.is_dir():
         raise FixtureError(f"fixture root not a directory: {fixture_root}")
@@ -183,7 +169,6 @@ def load_fixture(fixture_root: Path) -> FixtureMeta:
     return FixtureMeta(
         fixture_id=str(front["fixture"]),
         title=str(front["title"]),
-        spec_source=str(front["spec-source"]),
         mandates=mandates,
         fixture_root=fixture_root,
     )
@@ -271,7 +256,6 @@ def fixture_summary(
     return {
         "fixture": meta.fixture_id,
         "title": meta.title,
-        "spec-source": meta.spec_source,
         "declared-mandates": list(meta.mandates),
         "per-mandate-verdict": per_mandate,
         "surfaced-gap-count": gap_count,
@@ -281,16 +265,11 @@ def fixture_summary(
 def aggregate_verdict(
     metas: list[FixtureMeta],
     verdicts: dict[str, FixtureVerdict],
-    *,
-    strict_run: bool,
 ) -> dict[str, object]:
-    """Produce the run-level verdict against the ratified thresholds.
+    """Produce the run-level verdict.
 
-    When ``strict_run`` is True, the pass-predicate requires every cell to be
-    ``pass`` or ``n/a (with reason)``; ``fail`` and ``pending`` cells fail the
-    run.
-    When ``strict_run`` is False, M4 + M5 + M8 + M13 are mandatory at
-    100% and the remaining bars admit ≥ 90%.
+    One ``fail`` cell makes the run ``fail``; otherwise one cell with no verdict
+    makes it ``pending``; it is ``pass`` when every cell is ``pass`` or ``n/a``.
     """
     cells: list[tuple[str, str, str]] = []
     for meta in metas:
@@ -313,9 +292,6 @@ def aggregate_verdict(
     }
     surfaced_gap_pass = all(count >= 1 for count in surfaced_gap_check.values())
     return {
-        "threshold-mode": "strict (I-09B operator override)"
-        if strict_run
-        else "D4 default",
         "cell-counts": {
             "total": len(cells),
             "pass-or-na": len(pass_cells),
@@ -353,11 +329,6 @@ def main(argv: list[str]) -> int:
         help="Path to the fixtures directory.",
     )
     parser.add_argument(
-        "--strict",
-        action="store_true",
-        help="Apply the I-09B operator-override strict thresholds.",
-    )
-    parser.add_argument(
         "--json",
         action="store_true",
         help="Emit a JSON report instead of the human-readable summary.",
@@ -376,7 +347,7 @@ def main(argv: list[str]) -> int:
         if verdict is not None:
             verdicts[meta.fixture_id] = verdict
 
-    aggregate = aggregate_verdict(metas, verdicts, strict_run=args.strict)
+    aggregate = aggregate_verdict(metas, verdicts)
 
     if args.json:
         report = {
@@ -393,7 +364,7 @@ def main(argv: list[str]) -> int:
         for row in per_fixture_matrix(metas, verdicts):
             print(" | ".join(row))
         print()
-        print(f"Overall: {aggregate['overall']} ({aggregate['threshold-mode']})")
+        print(f"Overall: {aggregate['overall']}")
         cell_counts = aggregate["cell-counts"]
         print(
             f"Cells: {cell_counts['total']} total, "
@@ -406,8 +377,8 @@ def main(argv: list[str]) -> int:
 
     # Exit semantics:
     #   "pass"    -> 0  (every cell passed or n/a-with-reason)
-    #   "pending" -> 0  (fixtures discovered but no verdict.yml yet —
-    #                    scaffolding state, not a failure)
+    #   "pending" -> 0  (a fixture has no verdict.yml, so no live run is
+    #                    recorded for it; that is not a failure)
     #   "fail"    -> 1  (one or more cells recorded an actual failure)
     overall = aggregate["overall"]
     return 0 if overall in ("pass", "pending") else 1

@@ -141,27 +141,8 @@ You can also add the Codex plugin from the repository's marketplace
 [The shared section](/docs/harnesses#check-update-and-uninstall) covers all three. For
 Codex:
 
-- **The first update from an old release** may rewrite the skill folders into the form all
-  installs share. It backs them up first, and `apothem rollback --harness codex` puts them
-  back.
 - **An uninstall takes the skills from other tools too,** unless another Apothem install
   uses them.
-- **With a custom `CODEX_HOME`,** earlier releases wrote copies beside that folder, in
-  `.agents/skills/` and `.config/apothem/`. No uninstall removes them. Delete them by hand.
-
-### Recovering `.rules` files
-
-Earlier releases removed all of `~/.codex/rules/`, your `.rules` files included, on each
-install and update. The
-[changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) names them.
-Each copied the folder first to `~/.apothem/backups/<timestamp>/codex/.codex/rules/`. This
-release never deletes such a copy, but an earlier one may have.
-
-1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
-2. Copy the `.rules` files from there back into `~/.codex/rules/` by hand.
-3. Run `apothem update --harness codex`.
-
-Do not use `apothem rollback --install-id` for this. It undoes the whole earlier install.
 
 The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
 [conformity gate](/docs/harnesses#conformity-gate) and

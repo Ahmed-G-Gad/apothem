@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Apothem이 Google Antigravity에 설정하는 것: CLI, App, IDE용 플러그인(스킬, 규칙, 도우미), 각 부분이 놓이는 곳, 업데이트가 제거하는 것."
 machineTranslated: true
-sourceHash: "3fb75bedaf50414b"
+sourceHash: "4743df59853d96b2"
 ---
 
 Google의 Antigravity에는 `~/.gemini/GEMINI.md`의 블록 하나와, Apothem의 스킬,
@@ -94,38 +94,6 @@ Antigravity의 경우:
 
 - **Verify**는 `plugin.json`의 플러그인 이름을 검사하지 않습니다. 이름을
   바꿨다면 직접 확인하세요.
-- **이전 경로 두 곳은** 설치, 업데이트, 제거를 할 때마다 그 안에 있는 여러분의
-  파일까지 함께 제거됩니다. 둘 다 먼저 백업합니다.
-  - `~/.gemini/antigravity-cli/plugins/apothem/`: 이전 릴리스가 플러그인을 두던
-    곳입니다.
-  - `~/.antigravity/profile.yaml`: 어떤 Apothem 릴리스도 이 파일을 작성하지
-    않으므로, 여러분의 파일이 있다면 먼저 다른 곳으로 옮기세요.
-- **링크가 있으면 제거를 멈춥니다.** 이전 플러그인 경로, 그 상위, 또는 그 안에
-  있는 심볼릭 링크나 Windows 정션은 이름을 밝히는 경고와 함께 남으며, 링크가
-  가리키는 대상은 건드리지 않습니다. 링크가 현재 플러그인을 가리킨다면, 이전
-  경로를 쓰는 것이 없어진 뒤 직접 삭제하세요.
-- **이전 플러그인 폴더를 제거할 수 없으면** 제거(uninstall)가 실패합니다.
-
-### App 데이터가 사라진 경우
-
-이전 릴리스는 설치와 업데이트 때마다 App 자체 폴더인 `~/.gemini/antigravity/`를
-제거했습니다. 이 폴더에는 MCP 서버의 로그인 토큰(`mcp_oauth_tokens.json`), 세션
-트랜스크립트(`brain/`), 이전의 전역 스킬(`skills/`), `sidecar_data/`가
-있습니다. 이번 릴리스는 이 폴더를 절대 건드리지 않습니다. CLI
-(`~/.gemini/antigravity-cli/`)와 IDE(`~/.gemini/antigravity-ide/`)의 폴더는
-설정과 기록이 유지되었습니다.
-
-제거할 때마다 먼저
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`에 사본을
-저장했습니다. 이번 릴리스는 이런 사본을 절대 삭제하지 않지만, 이전 릴리스는
-최신 10개만 남겼으므로 삭제했을 수 있습니다.
-
-1. Apothem을 다시 실행하기 전에 `~/.apothem/backups/`를 다른 곳에 복사하세요.
-2. 필요한 것을 그 사본에서 `~/.gemini/antigravity/`로 직접 다시 복사하세요. 각
-   `<timestamp>`에는 해당 설치나 업데이트 시점의 폴더가 담겨 있습니다.
-
-해당 릴리스는 [변경 이력](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)에
-나와 있습니다.
 
 모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
 [적합성 게이트](/docs/harnesses#conformity-gate),

@@ -67,7 +67,7 @@ from apothem.conformity._safe_open import read_project_text
 __all__ = ["EXIT_FAIL", "EXIT_PASS", "Finding", "check"]
 
 GREP_NAME: Final[str] = "binding-reciprocity-corpus-grep"
-RULE_ANCHOR: Final[str] = "M10 bidirectional-binding §2 (↔ self-reciprocal)"
+RULE_ANCHOR: Final[str] = "rules/bidirectional-binding.md §2 (↔ self-reciprocal)"
 
 # The rules corpus lives at ``<root>/src/apothem/rules`` in a repo checkout and
 # at ``<root>/rules`` in an installed harness tree; the walk tries both so the
@@ -153,7 +153,7 @@ def _bindings_lines(text: str) -> list[str]:
     H1/H2 heading (or end-of-file). An artifact with no Bindings section outside
     a fence yields an empty list. ``iter_prose_lines`` toggles the fence flag and
     yields only non-fenced lines, matching the sibling per-file matcher's
-    fence-exclusion behaviour.
+    fence-exclusion behavior.
     """
     collected: list[str] = []
     started = False

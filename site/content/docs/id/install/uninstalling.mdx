@@ -2,7 +2,7 @@
 title: "Mencopot"
 description: "Buang Apothem dan bersihkan konfigurasi harness."
 machineTranslated: true
-sourceHash: "7cacdec9360580d8"
+sourceHash: "8af68b7e167c95f4"
 ---
 
 Buang dulu konfigurasi setiap harness, baru Apothem sendiri.
@@ -30,7 +30,7 @@ Pakai baris untuk [metode yang Anda gunakan saat memasang](/docs/install#choose-
 | 1. Plugin Claude Code | `/plugin uninstall apothem@apothem` di dalam Claude Code, lalu `/plugin marketplace remove apothem` untuk menghapus entrinya. |
 | 2. npx | Tidak ada yang terpasang. `npm cache clean --force` mengosongkan salinan yang tersimpan di cache. |
 | 3. Pemasang berbasis skrip | Jalankan [skrip pencopot](#skrip-pencopot). |
-| 4. Ekstensi keluarga VS Code | Jalankan **Apothem: Uninstall** dari palet perintah, lalu `code --uninstall-extension ahmed-g-gad.apothem-vscode` (`ahmed-g-gad.apothem` untuk salinan dari `apothem.vsix` yang lebih lama), atau buang di tampilan Extensions. Ekstensi ini berjalan lewat npx, jadi baris 2 mengosongkan cache-nya. |
+| 4. Ekstensi keluarga VS Code | Jalankan **Apothem: Uninstall** dari palet perintah, lalu `code --uninstall-extension ahmed-g-gad.apothem-vscode`, atau buang di tampilan Extensions. Ekstensi ini berjalan lewat npx, jadi baris 2 mengosongkan cache-nya. |
 | 5–7. Ekstensi dan plugin baris perintah | Pakai alat induknya: perintah di bawah untuk 5 dan 6, dan browser plugin untuk 7. |
 | 8. Checkout | Hapus klonnya. |
 
@@ -72,7 +72,7 @@ Apothem dibuang dan Anda tidak membutuhkannya lagi, hapus `~/.apothem/`.
 - Profil Anda, `~/.config/apothem/profile.yaml`. Hapus secara manual.
 - Berkas yang Anda tambahkan atau sunting di folder sebuah harness, dan entri Anda sendiri dalam
   berkas pengaturan bersama, seperti aturan izin, server MCP, dan hook.
-- Rencana di bawah `<project>/.apothem/plans/` (atau `<project>/.plans/` yang lebih lama).
+- Rencana di bawah `<project>/.apothem/plans/`.
 - Folder `memory/`, `contexts/`, dan `learning/`, selama harness lain
   yang terpasang di tempat yang sama memakainya. Saat harness terakhir dibuang, folder tersebut disalin
   ke `~/.apothem/backups/`, lalu dibuang.
@@ -95,8 +95,8 @@ Dua kasus memerlukan satu langkah lebih dulu:
   [perbaikan bernomor](/docs/install/troubleshooting#follow-a-numbered-fix) dalam
   peringatan. Jangan hapus blok Apothem demi mempertahankan baris penanda milik Anda sendiri:
   pencopotan berikutnya akan membuang baris Anda.
-- **Instalasi tidak punya catatan, atau dibuat oleh rilis yang lebih lama.** Salin setiap
-  berkas tercantum yang pernah Anda sunting, jalankan `apothem update --harness <name>`, lalu copot lagi.
+- **Instalasi tidak punya catatan.** Salin setiap berkas tercantum yang pernah Anda
+  sunting, jalankan `apothem update --harness <name>`, lalu copot lagi.
 
 [Pencopotan yang tidak selesai](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
 menjelaskan setiap pesan dan kode keluar.

@@ -93,11 +93,11 @@ time budget.
 ## Figures in talks and posters
 
 - A data figure is the paper's own figure file, or it is regenerated from the recorded data by the analysis stage's script (R2). It is never redrawn, traced or re-rendered by a generative image tool or by hand. A regeneration keeps the data, axes, scales and labels of the paper's figure; a change to what the figure shows is a change to a claim.
-- The adaptations allowed are cropping, uniform scaling, and font or colour changes made in the regeneration script. A crop never removes an axis, a label or a legend entry, and an edit that touches a plotted mark, an axis or a label is not an adaptation.
+- The adaptations allowed are cropping, uniform scaling, and font or color changes made in the regeneration script. A crop never removes an axis, a label or a legend entry, and an edit that touches a plotted mark, an axis or a label is not an adaptation.
 - An image that records an observation (a photograph, a micrograph, a scan) is the paper's own file. A generative tool never supplies, extends or sharpens one.
 - A conceptual diagram that plots no data is drawn through `skills/diagram-authoring/SKILL.md`, and the plan labels it as schematic.
 - The plan keeps a figure-provenance table: the slide or panel, the paper figure number or the regeneration script with its data path, and the adaptation applied.
-- A figure is checked at the size the audience sees it, on the projector or at poster reading distance, for label size, line weight and distinguishability without colour, per `skills/research-suite/references/figure-integrity.md`.
+- A figure is checked at the size the audience sees it, on the projector or at poster reading distance, for label size, line weight and distinguishability without color, per `skills/research-suite/references/figure-integrity.md`.
 - Each results figure SHOULD carry a text alternative of one or two sentences stating what it shows and its main result, in the speaker notes or the alternative-text field.
 
 ## Host-skill hand-off
@@ -137,7 +137,7 @@ Checks 1 to 4 read the file, 5 and 6 read the rendered page, 7 is asked of the v
 4. **Document properties.** Read the file's metadata fields (author, creator, producer and similar) and compare them with the confirmed author line and the venue's anonymity policy. Under a double-blind policy the fields hold no identity, and the other file-property surfaces in `skills/research-suite/references/blinding-and-disclosure.md` apply (R6).
 5. **Layout.** Render each page to an image and inspect the edges, margins, columns, overlaps and clipping, and each figure and table in place. For a large-format poster, also view a reduced-scale render from the distance that corresponds to reading the full size.
 6. **Printed codes and links.** Scan or resolve each printed code or link from the rendered page. It MUST reach the destination recorded in the publication record.
-7. **Print requirements.** Bleed, safe margin, colour profile, the print-standard PDF variant, and a resolution floor the specification does not state are asked per `rules/authority-inquiry.md`, never assumed.
+7. **Print requirements.** Bleed, safe margin, color profile, the print-standard PDF variant, and a resolution floor the specification does not state are asked per `rules/authority-inquiry.md`, never assumed.
 8. **Derived files.** A compressed, resized, converted or re-exported copy is a new artifact. Keep the original and run the check again on the copy.
 
 Discover the inspection tooling through `rules/host-discovery.md`; do not

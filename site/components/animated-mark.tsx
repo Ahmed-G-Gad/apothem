@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * its own internal CSS animation (the emerald apothem drawing from the center
  * to the top edge, then the five quiet apothems fanning out) and a
  * `prefers-reduced-motion` guard that holds the static mark for visitors who
- * ask for reduced motion. The two files are colour-tuned per surface, as
+ * ask for reduced motion. The two files are color-tuned per surface, as
  * BrandMark's are: logo-animated-light.svg for the light theme and
  * logo-animated.svg (light strokes) for the dark theme. CSS theme classes swap
  * them so the hexagon outline stays legible on either surface without a

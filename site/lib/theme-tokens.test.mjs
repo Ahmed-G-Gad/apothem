@@ -1,6 +1,6 @@
 // Contrast test for the light theme's `--primary` token (app/global.css).
 //
-// `--primary` colours the text of the active navigation entry: in the docs sidebar on a
+// `--primary` colors the text of the active navigation entry: in the docs sidebar on a
 // background of 10% primary, and in "On this page", where the entry can be inline code,
 // on the secondary background. WCAG 1.4.3 requires 4.5:1 on each. This test reads the
 // token from the stylesheet and checks it on every background. Run:
@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-/** Convert an OKLCH colour to sRGB hex (CSS Color 4 matrices). */
+/** Convert an OKLCH color to sRGB hex (CSS Color 4 matrices). */
 function oklchToHex(l, c, h) {
 	const a = c * Math.cos((h * Math.PI) / 180);
 	const b = c * Math.sin((h * Math.PI) / 180);
@@ -32,12 +32,12 @@ function oklchToHex(l, c, h) {
 	return `#${linear.map((x) => Math.round(encode(x) * 255).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** The red, green and blue of a hex colour, 0 to 255. */
+/** The red, green and blue of a hex color, 0 to 255. */
 function channels(hex) {
 	return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 }
 
-/** The relative luminance of a hex colour, as WCAG 2 defines it. */
+/** The relative luminance of a hex color, as WCAG 2 defines it. */
 function luminance(hex) {
 	const [r, g, b] = channels(hex)
 		.map((v) => v / 255)
@@ -45,13 +45,13 @@ function luminance(hex) {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** The WCAG contrast ratio of two hex colours, from 1 to 21. */
+/** The WCAG contrast ratio of two hex colors, from 1 to 21. */
 function contrast(a, b) {
 	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 	return (hi + 0.05) / (lo + 0.05);
 }
 
-/** The hex colour of `fg` at opacity `alpha` over `bg`. */
+/** The hex color of `fg` at opacity `alpha` over `bg`. */
 function mix(fg, bg, alpha) {
 	const [f, b] = [channels(fg), channels(bg)];
 	return `#${f.map((v, i) => Math.round(alpha * v + (1 - alpha) * b[i]).toString(16).padStart(2, '0')).join('')}`;
@@ -75,7 +75,7 @@ function darkToken(name) {
 	return oklchToHex(Number(match[1]), Number(match[2]), Number(match[3]));
 }
 
-/** Hex distance between two colours, as the largest per-channel difference. */
+/** Hex distance between two colors, as the largest per-channel difference. */
 function channelDelta(a, b) {
 	const [x, y] = [channels(a), channels(b)];
 	return Math.max(...x.map((v, i) => Math.abs(v - y[i])));

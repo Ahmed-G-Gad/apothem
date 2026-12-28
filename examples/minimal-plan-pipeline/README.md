@@ -6,7 +6,7 @@ A walkthrough of the minimal plan pipeline: prose refinement → generation → 
 
 - The full command sequence for taking an unstructured idea and landing it as code.
 - The hand-off contracts between each stage.
-- Where operator approval gates fire.
+- Where user approval gates fire.
 
 ## The six commands
 
@@ -24,9 +24,8 @@ A walkthrough of the minimal plan pipeline: prose refinement → generation → 
 
 Plan suites live under `<project-root>/.apothem/plans/<suite>/`, where `<suite>`
 is `<YYYY-MM-DD>-<slug>` — the sole canonical plans home, inside the project you are working in, never under a
-harness's installed location. A legacy `<project-root>/.plans/` tree is no
-longer canonical; upgrade an existing one via `apothem migrate-workspace`. The
-snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
+harness's installed location. `apothem migrate-workspace` moves a
+`<project-root>/.plans/` tree there. The snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
 directory.
 
 ```sh
@@ -65,13 +64,13 @@ finding remediation), `/plan-amend` (revise a suite without losing resolved
 decisions), and `/plan-status` (read-only progress reporting) — each operates on
 the same `<project-root>/.apothem/plans/<suite>/` directory.
 
-## Operator approval gates
+## User approval gates
 
 - After `/plan-spec`: review the spec; iterate via the same command if the spec needs refinement.
 - After `/plan-generate`: review the master plan and dependency graph; iterate if the decomposition is wrong.
 - After `/plan-review`: address findings; iterate if any scorecard is below the threshold for the chosen seriousness level.
 - During `/plan-verify`: each group of findings is put to you with a recommended fix; nothing changes until you agree.
-- During `/plan-execute`: the per-phase report and the dependency-graph cursor advance the pipeline; operator decisions surface only when authored apply-time work requires them.
+- During `/plan-execute`: the per-phase report and the dependency-graph cursor advance the pipeline; user decisions surface only when authored apply-time work requires them.
 
 ## Layout
 

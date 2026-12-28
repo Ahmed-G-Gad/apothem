@@ -80,7 +80,7 @@ baseline fairness.
 ## Construct Validity and Measurement
 
 - **Definition.** Constructs are defined before they are measured and can be told
-  apart from their neighbours.
+  apart from their neighbors.
 - **Operationalization.** The instrument captures the construct, not whatever was
   easy to collect.
 - **Validity evidence.** Content, criterion, convergent, discriminant and
@@ -139,7 +139,7 @@ controls, placebo tests, or target-trial emulation.
   effect for an observational design.
 - **Multiplicity.** Primary outcomes stand apart from secondary and exploratory
   ones; corrections or an ordered testing plan are used where they apply;
-  exploratory findings are labelled. [MAJOR]
+  exploratory findings are labeled. [MAJOR]
 - **Model specification.** Check the model and link, distributional assumptions,
   nonlinearity, interactions, clustering, overdispersion or unequal variance,
   autocorrelation, separation, collinearity, identifiability and diagnostics. Ask

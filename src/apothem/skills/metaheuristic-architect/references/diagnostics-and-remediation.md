@@ -26,9 +26,9 @@ would confirm it. State a clean probe as NAD.
    dimensions. Overhead matters only when the objective is cheap; a surrogate is the lever
    when it is expensive.
 2. **Structural bias:** drift of the search distribution toward a fixed region,
-   independent of the objective. Forms: pull to the domain centre from centroid
+   independent of the objective. Forms: pull to the domain center from centroid
    recombination, axis-parallel bias from coordinate-wise operators, cluster or lattice
-   artefacts. Detect it on a flat objective, where only the operator acts, so any drift
+   artifacts. Detect it on a flat objective, where only the operator acts, so any drift
    reveals the bias. Tooling: BIAS, Vermetten, van Stein, Caraffini, Minku and Kononova
    2022, *IEEE Transactions on Evolutionary Computation* 26(6), doi
    10.1109/TEVC.2022.3189848, and Deep-BIAS, van Stein et al. 2023. `[VERIFIED]`
@@ -57,11 +57,11 @@ would confirm it. State a clean probe as NAD.
    or success-based re-inflation. Ask whether the chain can reach any region in finite
    time: a contraction-only method is non-ergodic and cannot recover without restarts.
    Where it is clean, sketch a drift or martingale argument (Doerr and Neumann 2020
-   survey), labelled `[DERIVED]` with its assumptions.
+   survey), labeled `[DERIVED]` with its assumptions.
 5. **Boundary handling.** Clipping piles mass on the boundary. Reflection is mild but
    axis-aligned, so strict rotational invariance breaks at the boundary: name this
    residual. Reinitialization adds variance and can stall. Toroidal wrapping distorts
-   boundary distance. Midpoint moves interact with centre bias.
+   boundary distance. Midpoint moves interact with center bias.
 6. **Parameter coupling.** Identify coefficients whose product sets the effective
    perturbation, flag defaults the authors do not justify, and require an automated
    sensitivity sweep on held-out instances, not hand-tuning.
@@ -114,7 +114,7 @@ strongest single-objective restart variant on the noiseless suite. Triggers: bes
 stagnation over a window, step size below a floor, condition number above a cap.
 
 **Niching** (restricted tournament, clearing or crowding) keeps several optima at
-$\mathcal{O}(N^2 D)$ naive neighbour cost. A niche radius in raw coordinates is
+$\mathcal{O}(N^2 D)$ naive neighbor cost. A niche radius in raw coordinates is
 axis-aligned and breaks strict rotation invariance unless the distance uses the adapted
 metric.
 

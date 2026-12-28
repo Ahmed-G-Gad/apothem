@@ -11,7 +11,7 @@ https://google-gemini.github.io/gemini-cli/docs/.
 The gemini-cli adapter is project-scope only: user-scope ``~/.gemini/``
 is reserved for the antigravity adapter, which owns
 ``~/.gemini/GEMINI.md`` as its anchor. The gemini-cli adapter avoids the
-shared namespace by materialising under ``<project>/`` exclusively.
+shared namespace by materializing under ``<project>/`` exclusively.
 
 The adapter opts into the project-scope contract via
 ``requires_project = True``; the CLI rejects an install / update /

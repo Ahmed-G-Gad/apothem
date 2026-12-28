@@ -95,7 +95,7 @@ On `--fast`: a one-line intake note instead of the question, and three lines of 
 
 ### Redesign, audit, component, and app scope
 
-A redesign or an audit routes to `references/redesign.md`, which replaces Step 1 and adds the before-record. Audit first, always: the before-record comes before any edit. Then fix in a fixed order of passes (structure and layout, then typography, then colour and surfaces, then interaction and states, then copy), so a later pass never undoes an earlier one. When the audit finds the surface already meets the floor, say so and limit the work to small refinements, listed one by one. An audit stops after the before-record and edits no project source; a read-only host prints it. Component and app scope skip the checks the catalog's "Flags and downgrades" lists.
+A redesign or an audit routes to `references/redesign.md`, which replaces Step 1 and adds the before-record. Audit first, always: the before-record comes before any edit. Then fix in a fixed order of passes (structure and layout, then typography, then color and surfaces, then interaction and states, then copy), so a later pass never undoes an earlier one. When the audit finds the surface already meets the floor, say so and limit the work to small refinements, listed one by one. An audit stops after the before-record and edits no project source; a read-only host prints it. Component and app scope skip the checks the catalog's "Flags and downgrades" lists.
 
 ## Reference loading
 

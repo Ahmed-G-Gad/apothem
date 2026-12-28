@@ -1,6 +1,6 @@
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+The four standing surfaces every user inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
 
 ### Refusal & Escalation
 

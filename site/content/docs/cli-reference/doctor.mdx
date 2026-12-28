@@ -77,7 +77,7 @@ failure. In the plain output it is marked `!`, or `not checked` when the folder 
 
 | Reason | What to do |
 |---|---|
-| No install record for the folder, or an install by an earlier release that recorded no interpreter or checksums | Run `update` with the options you installed with |
+| No install record for the folder | Run `update` with the options you installed with |
 | The hook command is not one Apothem writes, its scripts changed, or the hook file is not valid JSON | Check who changed it. If Apothem installed it, run the `update` the fix names |
 | The interpreter is inside the project | See below |
 | The file, the script or a folder on the way is a link | Check where it leads. If you made it, replace it with a real copy and check the hook commands in it. If not, remove only the link, then run the `update` the fix names |

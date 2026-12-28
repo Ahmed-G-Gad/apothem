@@ -190,7 +190,7 @@ analysis, variance across runs, and qualified claims. [MAJOR]
 **Benchmarks.** Construct validity (the target ability, not a shortcut); difficulty
 and expected life before saturation; diversity; annotation quality; correct splits
 with a protected hidden test; contamination resistance; metrics that match the
-task's value; strong baselines; governance, ethics and licence. Red flags: items
+task's value; strong baselines; governance, ethics and license. Red flags: items
 likely in pretraining data; labels produced by an evaluated model with no
 independent validation; "human-level" with no human-baseline protocol. Near
 saturation, small differences carry no information, and an apparent "emergent" jump
@@ -198,14 +198,14 @@ can come from a discontinuous metric (Schaeffer et al., NeurIPS 2023).
 
 **Datasets.** Motivation and intended uses; collection and permissions; annotation
 task, annotators, adjudication and quality control; schema, labels and missingness;
-sampling bias; licence, consent, privacy and takedown; subgroup coverage; version,
+sampling bias; license, consent, privacy and takedown; subgroup coverage; version,
 persistent identifier and maintenance; utility baselines; a datasheet. Critical:
-identifiable data with no governance; an unclear licence; claims the data cannot
+identifiable data with no governance; an unclear license; claims the data cannot
 support; circular annotation.
 
 **Model cards and datasheets.** Intended and out-of-scope use, data provenance,
 preprocessing and annotation, subgroup performance, ethical considerations,
-limitations and failure modes, licence, and maintenance. Absence is [MAJOR] when
+limitations and failure modes, license, and maintenance. Absence is [MAJOR] when
 the artifact is meant for reuse or deployment.
 
 ## Bindings

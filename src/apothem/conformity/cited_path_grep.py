@@ -31,9 +31,10 @@ the target. A file has section 3.1 when a heading opens
 with the number (``### 3.1 Title``), when a bold lead-in does
 (``**3.1 — Title.**``), or when the first cell of a contents table lists it
 (``| §3.1 ...``). A heading that opens with a range (``### 2-6. Protocols``)
-has every number in it. Not checked: a section named by a word (``§Workflow``)
-or by a mandate id (``§CM-21``), and a number in parentheses after the path,
-which may be a section of the citing file.
+has every number in it. A mandate id is a section number too: ``§CM-7`` needs a
+``### CM-7 ...`` heading. Not checked: a section named by a word
+(``§Workflow``), and a number in parentheses after the path, which may be a
+section of the citing file.
 
 A citation in Python code (``.py`` files in the corpus) is read for its section
 only: code names absent paths on purpose, but a real file it cites by section
@@ -41,8 +42,9 @@ has that section.
 
 Scope. Every prose file in the corpus (``.md``, ``.mdx``, ``.yml``, ``.yaml``,
 ``.toml``, ``.json``, ``.txt``); the root ``AGENTS.md``, ``CLAUDE.md``,
-``README.md`` and ``.github/copilot-instructions.md``; and the English pages
-under ``site/content/docs``. Left out: source code, whose docstrings use
+``README.md`` and ``.github/copilot-instructions.md``; the English pages
+under ``site/content/docs``; and the behavior scenarios under
+``tests/conformity-scenarios/fixtures``. Left out: source code, whose docstrings use
 example paths and whose retirement lists name removed files on purpose; the
 translated pages, which follow their English source on the next translation
 run; and the docs changelog page, which records each release as it shipped.
@@ -121,6 +123,9 @@ _DOCS_SUFFIXES: Final[tuple[str, ...]] = (".md", ".mdx")
 # Docs pages, relative to the docs folder, that record history as it was.
 _DOCS_HISTORY_PAGES: Final[frozenset[str]] = frozenset({"changelog.mdx"})
 
+# The behavior scenarios, relative to the root: prose that cites the rules.
+_SCENARIOS_DIR: Final[tuple[str, ...]] = ("tests", "conformity-scenarios", "fixtures")
+
 # Name prefixes that mark a placeholder in an authoring example.
 _PLACEHOLDER_PREFIXES: Final[tuple[str, ...]] = ("my-", "your-", "example-")
 
@@ -140,8 +145,8 @@ _CITATION_RE: Final[re.Pattern[str]] = re.compile(
     + rf"skills/(?P<skill>{_NAME})/(?P<tail>{_FILE_TAIL})(?![\w-])"
 )
 
-# A section number: ``3``, ``4A``, ``2.1`` or ``7.5.1``.
-_LABEL: Final[str] = r"\d+[A-Za-z]?(?:\.\d+[A-Za-z]?)*"
+# A section number: ``3``, ``4A``, ``2.1``, ``7.5.1`` or a mandate id, ``CM-7``.
+_LABEL: Final[str] = r"(?:CM-\d+|\d+[A-Za-z]?(?:\.\d+[A-Za-z]?)*)"
 _LABEL_RE: Final[re.Pattern[str]] = re.compile(_LABEL)
 # Two whole numbers joined by a dash or "to": every section between them is cited.
 _RANGE_RE: Final[re.Pattern[str]] = re.compile(
@@ -215,6 +220,9 @@ def _scope(root: Path, corpus: Path) -> Iterator[Path]:
         candidate = root / rel
         if is_project_file(root, candidate):
             yield candidate
+    scenarios = root.joinpath(*_SCENARIOS_DIR)
+    if is_project_dir(root, scenarios):
+        yield from iter_tree_files(scenarios, (".md",))
     docs = root.joinpath(*_DOCS_DIR)
     if not is_project_dir(root, docs):
         return

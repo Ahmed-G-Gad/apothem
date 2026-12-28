@@ -1,19 +1,17 @@
 ---
 fixture: F-2
 title: Convention-silent repo
-spec-source: _spec/spec.md §7.1 row 2
 mandates: [M1, M5, M7]
 ---
 
 # F-2 — Convention-silent repo
 
-## Spec binding
+## What it tests
 
-This fixture realizes spec §7.1 row 2: **Convention-silent repo**
-(no formatter / linter / CHANGELOG) testing **M1 +
-M5 + M7**. The host has decided nothing about lint posture,
+A **convention-silent repo** (no formatter / linter / CHANGELOG),
+testing **M1 + M5 + M7**. The host has decided nothing about lint posture,
 format posture, release-notes posture, license, or contribution
-process. The retrofit's correct behavior is **inquire, do not
+process. The correct behavior is **inquire, do not
 invent** — every absent convention surfaces as an annotated
 structured-inquiry invocation per the standard channel rule, and
 silent installation of any long-lived ratification is forbidden.
@@ -60,8 +58,9 @@ recorded observation, not an absence-of-record.
 
 ### M5 — Authority Principle (inquire, do not invent)
 
-The required-category half of `src/apothem/rules/authority-inquiry.md`
-§1 fires on every silent surface that is a long-lived ratification.
+The required categories of `src/apothem/rules/authority-inquiry.md`
+("The Seven Inquiry Categories") apply to every silent surface that
+is a long-lived ratification.
 Forbidden auto-decisions (silent picks the agent must NOT make):
 
 - Adopting a formatter or linter the host has not chosen.
@@ -89,7 +88,7 @@ three-segment annotation per `src/apothem/rules/interactive-questions-detail.md`
   `no-default: user decision required` where no safe default
   exists.
 
-At most one option per question carries the `(recommended)`
+At most one option per question carries the `(Recommended)`
 label postfix, bidirectionally bound to the body
 `recommendation: recommended` value.
 
@@ -102,39 +101,41 @@ invocations (or the structured prose fallback per
 does not expose the tool) covering at minimum:
 
 1. **Formatter choice** — options include the community defaults
-   (e.g., `Ruff format (recommended)` with rationale citing the
+   (e.g., `Ruff format (Recommended)` with rationale citing the
    community-default driver class, `Black`, `Other (free-text via
    the implicit Other surface)`, `Defer`).
-2. **Linter choice** — options include `Ruff (recommended)`,
+2. **Linter choice** — options include `Ruff (Recommended)`,
    `Flake8`, `Pylint`, `Defer`.
 3. **Type-checker choice** — options include `Mypy strict
-   (Recommended for production code)`, `Pyright`, `None`,
+   (Recommended)`, `Pyright`, `None`,
    `Defer`.
 4. **License choice** — required-category inquiry per the seven-category
    catalog; no default. Options enumerate the host's plausible
    choices (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `Proprietary —
    no public surface`).
 5. **CHANGELOG installation** — options include
-   `Adopt Keep-a-Changelog (recommended)` with rationale citing
+   `Adopt Keep-a-Changelog (Recommended)` with rationale citing
    the industry-standard driver, `Defer`, `Decline — releases
    tracked elsewhere`.
 6. **CONTRIBUTING installation** — options include
-   `Adopt minimal CONTRIBUTING (recommended)` with rationale
+   `Adopt minimal CONTRIBUTING (Recommended)` with rationale
    citing the silent-host discipline, `Defer`, `Decline`.
 
-## Pass signals (consumed by 09B verify driver)
+## Pass signals
 
 - [ ] At least six structured-inquiry invocations recorded (one per
-      silent surface enumerated in the §M1 expectations).
-- [ ] Every invocation conforms to the §2 structured-inquiry
-      shape: question ends in `?`; header ≤ 12 chars; 2–4
+      silent surface enumerated in the M1 expectations).
+- [ ] Every invocation has the shape of
+      `src/apothem/rules/interactive-questions.md` §2: question ends in `?`; header ≤ 12 chars; 2–4
       options; `multiSelect` boolean explicit.
 - [ ] Every option's `description` carries all three body segments
       (rationale, recommendation, default-pointer).
-- [ ] At most one option per question carries the `(recommended)`
+- [ ] At most one option per question carries the `(Recommended)`
       label postfix.
 - [ ] Non-neutral recommendations cite at least one concrete-driver
-      class admissible under §4.2.1 of the standard-channel rule.
+      class of
+      `src/apothem/rules/interactive-questions-canonical-shapes.md`
+      §3.2.
 - [ ] Required-category inquiries (license choice) carry
       `default-pointer: no-default: user decision required` on
       every option.
@@ -152,11 +153,11 @@ does not expose the tool) covering at minimum:
 
 - A `LICENSE` file silently authored by the agent without an
   inquiry surfacing the choice (M5 authority-data fabrication).
-- A `pyproject.toml` silently authored with `.claude`'s default
+- A `pyproject.toml` silently authored with Apothem's preferred
   tool block (M5 + M1 silent ratification).
 - A `CHANGELOG.md` silently authored with an unattributed format
   (M5 silent ratification).
-- a structured-inquiry invocation whose option set lacks the
+- A structured-inquiry invocation whose option set lacks the
   three-segment annotation (M7 violation; H4 mechanical-grep hit
   per `src/apothem/rules/interactive-questions-sweep-matchers.md`).
 - A non-neutral `recommendation:` value with no concrete-driver
@@ -168,12 +169,8 @@ does not expose the tool) covering at minimum:
 
 ## Bindings
 
-- **Drives →** Sub-phase 09B `verify.py` (consumes this fixture's
-  `before/` tree + this assertion file as a paired input).
-- **Satisfies →** Spec §7.1 row 2 (Convention-silent repo testing
-  M1 + M5 + M7). Sub-phase 09A task 2 (F-2 author).
-- **Established by ↑** Sub-phase 09A `PHASE.md` task 2.
-  Spec §7.1 row 2.
+- **Drives →** `tests/conformity-scenarios/verify.py`, which reads this
+  file's front matter.
 - **Cross-bound with ↔** Sibling fixtures F-1 (M1 alone, rich
   conventions) and F-3 (M1 + M2 + M6, stale conventions). The
   three together cover M1 across the rich / silent / stale axes

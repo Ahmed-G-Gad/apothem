@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Apothem이 Qwen Code에 설정하는 것: ~/.qwen의 설정, 훅, 지침, 명령, 스킬, 서브에이전트, 공동 작성자 스위치, 업데이트가 지우는 것."
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "3fc6a28499d4ae66"
 ---
 
 Alibaba Cloud의 Qwen Code에는 훅이 포함된 설정, 지침 파일, 명령, 스킬, 서브에이전트가 모두 홈
@@ -40,10 +40,7 @@ apothem install --harness qwen-code
 - **프로젝트의 `AGENTS.md`도 로드됩니다.** Qwen Code는 기본적으로 `QWEN.md`와 `AGENTS.md`를
   읽으며, 설치는 이 목록을 건드리지 않습니다. `context.fileName`을 설정하면 여러분의 값이 목록을
   대체하며, 설치와 제거는 그 값을 유지합니다.
-- **`context.fileName`이 `QWEN.md`이면** Qwen Code는 `AGENTS.md`를 읽지 않습니다. 예전 설치가 이
-  값을 썼습니다. 업데이트는 이 값을 제거하거나, 이 값이 대체했던 원래 값으로 되돌립니다. 누가
-  설정했는지 알 수 없으면 그대로 두고 안내를 출력합니다. Qwen Code의 기본값을 쓰려면 이 키를
-  삭제하세요.
+- **`context.fileName`이 `QWEN.md`이면** Qwen Code는 `AGENTS.md`를 읽지 않습니다.
 
 **브라우저와 데스크톱:** 브라우저 제어와 데스크톱 제어는 벤더의 Computer Use용 MCP 서버에서 오며, 설정에 직접 등록합니다(Node.js 22 이상).
 

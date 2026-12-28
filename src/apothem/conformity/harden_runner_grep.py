@@ -55,7 +55,9 @@ _INPUTS_EXPR: Final[re.Pattern[str]] = re.compile(
 )
 
 GREP_NAME: Final[str] = "harden-runner-grep"
-RULE_ANCHOR: Final[str] = "harden-runner egress baseline"
+RULE_ANCHOR: Final[str] = (
+    "rules/production-ready-prs-surfaces.md §2 (harden-runner egress baseline)"
+)
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

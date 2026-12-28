@@ -233,7 +233,7 @@ Read 2026-12-21 (<https://docs.grok.com/build/agents-window/hooks>,
   `<project>/.apothem/support/grok-build/hooks/` (Apothem-owned; nested under the
   harness name; the project's `.gitignore` snippet ignores `.apothem/support/`) and one
   entry in `<project>/.cursor/hooks.json`, which both apps read and which is the
-  operator's file: the `native_hooks` mode (operator-owned) keeps their entries
+  user's file: the `native_hooks` mode (operator-owned) keeps their entries
   and other keys ahead of Apothem's, tells Apothem's entry apart by what its
   command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a
   `--contract` argument, read from the command text alone), and on an uninstall

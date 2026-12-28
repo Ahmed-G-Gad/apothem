@@ -68,9 +68,9 @@ identifier, so the same record applies across every installation target.
 
 | File | Validates |
 |------|-----------|
-| [`memory-record.schema.json`](memory-record.schema.json) | One durable, operator-portable knowledge record in the memory surface — a fact, convention, preference, insight, or reference. |
+| [`memory-record.schema.json`](memory-record.schema.json) | One durable, user-portable knowledge record in the memory surface — a fact, convention, preference, insight, or reference. |
 | [`context-fragment.schema.json`](context-fragment.schema.json) | One named, injectable prompt or context fragment with an enable/disable switch and activation metadata. |
-| [`learning-signal.schema.json`](learning-signal.schema.json) | One captured signal in the opt-in continuous-learning loop — the raw observation the capture stage records once the operator opts in. |
+| [`learning-signal.schema.json`](learning-signal.schema.json) | One captured signal in the opt-in continuous-learning loop — the raw observation the capture stage records once the user opts in. |
 
 ## Fixtures
 

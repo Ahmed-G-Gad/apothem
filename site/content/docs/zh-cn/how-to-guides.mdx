@@ -2,7 +2,7 @@
 title: "编写与流水线操作指南"
 description: "面向任务的分步讲解：把内容提炼为规格说明、生成计划套件、评审计划、执行阶段、添加部件，以及运行质量闸门。"
 machineTranslated: true
-sourceHash: "20e1140cf44795b7"
+sourceHash: "f04fe3a47240bd8c"
 ---
 
 每个问题对应哪个命令或页面。安装配置类任务见[操作指南](/docs/how-to)。
@@ -24,6 +24,24 @@ sourceHash: "20e1140cf44795b7"
 | 查看计划进展 | `/plan-status --verbose` |
 
 在 `SHARED` 或 `PUBLIC_LAUNCH` 严格级别下，评审未通过会中止构建，直到你修复问题。[编写计划](/docs/usage/authoring-plans)解释执行顺序，[计划演练](/docs/examples/plan-walkthrough)走一遍完整示例。
+
+## 使用专家角色
+
+输入角色的名称即可启动，它会在会话的其余部分一直有效。说明你的需求，并粘贴或附上材料；角色会选择合适的模式。[启动命令](/docs/pipeline#start-a-command)说明你的工具如何书写名称。
+
+| 用途 | 输入 |
+| --- | --- |
+| 论文、学位论文或申请书的审稿报告 | `/academic-reviewer` |
+| 期刊论文 | `/manuscript-architect` |
+| 学位论文 | `/thesis-architect` |
+| 学术专著 | `/monograph-architect` |
+| 幻灯片 | `/deck-architect` |
+| 研究计划 | `/research-architect` |
+| 检查、修复或评测元启发式算法 | `/metaheuristic-architect` |
+| 单个提示词 | `/prompt-architect` |
+| 系统设计、代码或代码评审 | `/software-architect` |
+
+其他技能，例如图表、视频和音频、笔记以及优化方面的技能，会在任务匹配时自行启动。[技能](/docs/reference/skills)列出全部技能。
 
 ## 向 Apothem 添加内容
 

@@ -1,4 +1,4 @@
-# Behavioural evals — manual dispatch only, billed per run.
+# Behavioral evals — manual dispatch only, billed per run.
 #
 # Runs the eval suite under evals/ against the shipped plugin package with
 # `claude plugin eval`. Every run calls the model with the ANTHROPIC_API_KEY

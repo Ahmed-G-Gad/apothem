@@ -2,7 +2,7 @@
 title: "update"
 description: "Referencia de la CLI para el comando apothem update."
 machineTranslated: true
-sourceHash: "44dcc166ae826184"
+sourceHash: "6dfb146566b0cfc9"
 ---
 
 Vuelve a escribir la configuración de un harness a partir de tu perfil actual.
@@ -35,11 +35,10 @@ tu carpeta personal y da forma a su JSON como lo hace
   `.apothem/support/hooks/mine.py`, no se tocan.
 - **Archivos que esta versión ya no tiene.** La actualización hace una copia de
   seguridad y elimina un comando, skill, subagente, regla o archivo de soporte que
-  escribió una versión anterior, si el registro de instalación muestra que Apothem
-  lo escribió y no ha cambiado. `rollback` no lo vuelve a poner, y ni `--dry-run`
-  ni [`diff`](/docs/cli-reference/diff) lo listan. Una copia que hayas cambiado se
-  queda con una advertencia, y lo mismo una de una versión que no registró ningún
-  SHA-256: elimínala a mano si ya no la quieres. En una carpeta personal
+  escribió una versión anterior, si el registro de instalación muestra que Apothem lo
+  escribió y no ha cambiado. `rollback` lo vuelve a poner. Ni `--dry-run` ni
+  [`diff`](/docs/cli-reference/diff) lo listan. Una copia que hayas cambiado se queda
+  con una advertencia: elimínala a mano si ya no la quieres. En una carpeta personal
   compartida, la copia se queda hasta que se actualice o desinstale la última
   instalación que la incluye.
 

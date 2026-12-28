@@ -246,7 +246,7 @@ MAINTAINER_FINGERPRINT="5C8998F9F241720445D3F28B70396FED9C634163"
 RUNTIME_DEPS="click rich"
 VENDORING_DOC="https://apothem.ahmedgad.com/docs/architecture/vendoring-strategy/"
 
-# Colour only an interactive terminal. NO_COLOR (https://no-color.org/) or a
+# Color only an interactive terminal. NO_COLOR (https://no-color.org/) or a
 # redirected stream (a pipe, a file, a CI log) gets plain text; stdout and
 # stderr are checked separately because die() writes to stderr.
 COLOR_OUT=0
@@ -256,7 +256,7 @@ if [ -z "${NO_COLOR:-}" ]; then
     if [ -t 2 ]; then COLOR_ERR=1; fi
 fi
 
-# paint ENABLED SGR TEXT — print TEXT, wrapped in the SGR colour code when
+# paint ENABLED SGR TEXT — print TEXT, wrapped in the SGR color code when
 # ENABLED is 1.
 paint() {
     if [ "$1" = "1" ]; then
@@ -1066,7 +1066,7 @@ is_apothem_source() {
 # Resolve a Python interpreter >= 3.10, rejecting Microsoft Store launcher shims.
 PY=""
 for _cand in python3 python python3.15 python3.14 python3.13 python3.12 python3.11 python3.10; do
-    # Probe the path PATH resolves the name to, so a shim can be recognised
+    # Probe the path PATH resolves the name to, so a shim can be recognized
     # before it is run. Running a Store alias opens the Store page instead
     # of Python, so a candidate under a WindowsApps directory is skipped.
     # The prefix-strip test is the one find-python.sh uses; update.ps1

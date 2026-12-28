@@ -18,7 +18,7 @@ append_system_prompt: |
 
   Applies whenever the artifact under change belongs to **published work** — software that publishes to a public registry or keeps a public documentation site, README or release surface, and equally a public paper, dataset or course. The eight surfaces below are written for software; for other work, apply each to its nearest counterpart and name the field's exemplars. It does not apply to internal dev-tool harnesses or private artifacts; the CM-7 codebase-vs-process-tooling distinction governs that split. Trivial-scope edits per the trivial-vs-non-trivial threshold still honor the SOTA floor on the surfaces they touch.
 
-  ## Required behaviour
+  ## Required behavior
 
   ### 1. Eight SOTA Evaluation Surfaces (Companion Sub-Rule Anchor)
 

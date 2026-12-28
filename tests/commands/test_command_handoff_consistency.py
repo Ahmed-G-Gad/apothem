@@ -18,7 +18,7 @@ the nine-command audit chain:
   ``/plan-verify`` closing check last;
 * every ``/plan`` stage file embeds the verbatim canonical plan sequence;
 * ``/plan-audit`` is documented as the orthogonal pre-execute closure,
-  never modelled as the audit chain's downstream.
+  never modeled as the audit chain's downstream.
 
 These assertions are the regression guard for the operating loop: any
 edit that reorders the chain, drops ``/code-audit`` as the entry, or

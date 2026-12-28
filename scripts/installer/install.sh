@@ -192,7 +192,7 @@ COSIGN_IDENTITY_REPO="Ahmed-G-Gad/apothem"
 COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
 COSIGN_INSTALL_DOC="https://docs.sigstore.dev/cosign/system_config/installation/"
 
-# Colour only an interactive terminal. NO_COLOR (https://no-color.org/) or a
+# Color only an interactive terminal. NO_COLOR (https://no-color.org/) or a
 # redirected stream (a pipe, a file, a CI log) gets plain text; stdout and
 # stderr are checked separately because die() writes to stderr.
 COLOR_OUT=0
@@ -202,7 +202,7 @@ if [ -z "${NO_COLOR:-}" ]; then
     if [ -t 2 ]; then COLOR_ERR=1; fi
 fi
 
-# paint ENABLED SGR TEXT — print TEXT, wrapped in the SGR colour code when
+# paint ENABLED SGR TEXT — print TEXT, wrapped in the SGR color code when
 # ENABLED is 1.
 paint() {
     if [ "$1" = "1" ]; then
@@ -2001,7 +2001,7 @@ fi
 
 if [ -z "$PY" ]; then
     for _cand in python3 python python3.15 python3.14 python3.13 python3.12 python3.11 python3.10; do
-        # Probe the path PATH resolves the name to, so a shim can be recognised
+        # Probe the path PATH resolves the name to, so a shim can be recognized
         # before it is run: a Store alias opens the Store page, not Python. So a
         # candidate under a WindowsApps directory is skipped, as in install.ps1.
         # The prefix-strip test is the one find-python.sh uses.

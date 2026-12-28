@@ -2,7 +2,7 @@
 title: "update"
 description: "Referência da CLI para o comando apothem update."
 machineTranslated: true
-sourceHash: "44dcc166ae826184"
+sourceHash: "6dfb146566b0cfc9"
 ---
 
 Grave novamente a configuração de um harness a partir do seu perfil atual.
@@ -35,15 +35,14 @@ diferente.
 - **Seus arquivos ao lado dos do Apothem.** Arquivos e pastas seus que estão
   diretamente em uma pasta em que o Apothem grava, como
   `.apothem/support/hooks/mine.py`, não são tocados.
-- **Arquivos que esta versão não tem mais.** A atualização faz backup e remove
-  um comando, skill, subagente, regra ou arquivo de suporte que uma versão
-  anterior gravou, se o registro de instalação mostrar que o Apothem o gravou e
-  ele não tiver sido alterado. O `rollback` não o traz de volta, e `--dry-run` e
-  [`diff`](/docs/cli-reference/diff) não o listam. Uma cópia que você alterou
-  permanece, com um aviso, e o mesmo vale para uma cópia de uma versão que não
-  registrou nenhum SHA-256: remova-a manualmente se não a quiser mais. Em uma
-  pasta compartilhada na pasta do usuário, a cópia permanece até que a última
-  instalação que a lista seja atualizada ou desinstalada.
+- **Arquivos que esta versão não tem mais.** A atualização faz backup e remove um
+  comando, skill, subagente, regra ou arquivo de suporte que uma versão anterior gravou,
+  se o registro de instalação mostrar que o Apothem o gravou e ele não tiver sido
+  alterado. O `rollback` o traz de volta. `--dry-run` e
+  [`diff`](/docs/cli-reference/diff) não o listam. Uma cópia que você alterou permanece,
+  com um aviso: remova-a manualmente se não a quiser mais. Em uma pasta compartilhada na
+  pasta do usuário, a cópia permanece até que a última instalação que a lista seja
+  atualizada ou desinstalada.
 
 Uma pasta de skill na sua pasta do usuário que o Apothem não gravou, ou não
 consegue provar que gravou, é ignorada com um aviso que traz a correção (veja

@@ -2,7 +2,7 @@
 title: "update"
 description: "Référence CLI de la commande apothem update."
 machineTranslated: true
-sourceHash: "44dcc166ae826184"
+sourceHash: "6dfb146566b0cfc9"
 ---
 
 Écrivez à nouveau la configuration d'un harnais à partir de votre profil actuel.
@@ -33,16 +33,14 @@ votre dossier personnel et structure son JSON comme le fait
 - **Vos fichiers à côté de ceux d'Apothem.** Les fichiers et dossiers à vous placés
   directement dans un dossier où Apothem écrit, tels que
   `.apothem/support/hooks/mine.py`, ne sont pas touchés.
-- **Fichiers que cette version n'a plus.** La mise à jour sauvegarde et supprime
-  une commande, un skill, un sous-agent, une règle ou un fichier annexe qu'une
-  version antérieure a écrit, si le relevé d'installation montre qu'Apothem l'a
-  écrit et qu'il n'a pas changé. `rollback` ne le remet pas en place, et
-  `--dry-run` comme [`diff`](/docs/cli-reference/diff) ne le listent pas. Une copie
-  que vous avez modifiée reste en place avec un avertissement, tout comme une copie
-  provenant d'une version qui n'enregistrait pas de SHA-256 : supprimez-la à la
-  main si vous n'en voulez plus. Dans un dossier personnel partagé, la copie reste
-  jusqu'à la mise à jour ou la désinstallation de la dernière installation qui la
-  liste.
+- **Fichiers que cette version n'a plus.** La mise à jour sauvegarde et supprime une
+  commande, un skill, un sous-agent, une règle ou un fichier annexe qu'une version
+  antérieure a écrit, si le relevé d'installation montre qu'Apothem l'a écrit et qu'il
+  n'a pas changé. `rollback` le remet en place. Ni `--dry-run` ni
+  [`diff`](/docs/cli-reference/diff) ne le listent. Une copie que vous avez modifiée
+  reste en place avec un avertissement : supprimez-la à la main si vous n'en voulez
+  plus. Dans un dossier personnel partagé, la copie reste jusqu'à la mise à jour ou la
+  désinstallation de la dernière installation qui la liste.
 
 Un dossier de skill de votre dossier personnel qu'Apothem n'a pas écrit, ou qu'il
 ne peut pas prouver avoir écrit, est ignoré avec un avertissement qui donne la

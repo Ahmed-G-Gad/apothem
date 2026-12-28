@@ -2,7 +2,7 @@
 """The always-on rule set is four core rules plus the rule index, and no more.
 
 Every rule file that carries ``alwaysApply: true`` is loaded into every session
-by a harness that honours the key, so the set is held small by decision. This
+by a harness that honors the key, so the set is held small by decision. This
 module is the gate on that decision:
 
 * the always-on set equals the core list below, so promoting a rule is an

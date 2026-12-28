@@ -6,7 +6,7 @@ A walkthrough of the thirteen-stage research pipeline: idea → framing → theo
 
 - The full command sequence for taking a raw research question and landing it as a disseminated, peer-reviewed paper.
 - The hand-off contracts between each stage (each stage's Handoff Manifest is the return contract the next stage consumes).
-- Where operator approval gates fire.
+- Where user approval gates fire.
 
 ## The thirteen commands
 
@@ -36,9 +36,8 @@ research-review → research-publish → research-disseminate`.
 
 Research suites live under `<project-root>/.apothem/plans/<suite>/` — the sole
 canonical plans home, inside the project you are working in, never under a
-harness's installed location. A legacy `<project-root>/.plans/` tree is no
-longer canonical; upgrade an existing one via `apothem migrate-workspace`. The
-snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
+harness's installed location. `apothem migrate-workspace` moves a
+`<project-root>/.plans/` tree there. The snippets below use `<project-root>/.apothem/plans/<suite>/` for that suite
 directory. Paper, data, and figure deliverables land at host-natural locations
 (`paper/`, `data/`, `analysis/figures/`), never inside `.apothem/plans/`.
 
@@ -99,7 +98,7 @@ independent-critique verification, named return contracts, and a deterministic
 result surface — without reimplementing any stage. Pass `--quick` to run
 `/research-sources` + `/research-synthesis` only for a one-shot cited report.
 
-## Operator approval gates
+## User approval gates
 
 - The wrapped `/research` workflow halts at each stage boundary for confirmation
   by default; continuous chaining engages only under the `--autonomous` opt-in.

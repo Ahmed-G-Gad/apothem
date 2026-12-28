@@ -99,7 +99,7 @@ def _cells(matrix: dict) -> list[dict]:
     sets no matrix key and no key an earlier entry set is merged into every
     cell, including cells an earlier include added (GitHub merges it only
     into the original combinations). GitHub's full rule, under which an entry merges into the cells it
-    would not overwrite, is not modelled, so a new include shape must extend
+    would not overwrite, is not modeled, so a new include shape must extend
     this function before the tests can trust its context names.
     """
     keys = [key for key in matrix if key not in ("include", "exclude")]

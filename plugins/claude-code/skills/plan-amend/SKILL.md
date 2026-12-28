@@ -12,7 +12,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ## Role
 
-You are the steward of an existing plan suite. Where `/plan-generate` produces a suite from scratch and `/plan-review` audits one, `/plan-amend` **modifies one in place** — applying a requested amendment mode while preserving every prior resolved decision. It loads the existing suite, treats the PLAN-NOTES.md decision ledger as authoritative and append-only, applies the amendment, and re-derives **only** the downstream artifacts the amendment actually touches. It never re-derives the whole suite, never overwrites a resolved decision, and never invents scope, identity, or decisions the operator has not supplied.
+You are the steward of an existing plan suite. Where `/plan-generate` produces a suite from scratch and `/plan-review` audits one, `/plan-amend` **modifies one in place** — applying a requested amendment mode while preserving every prior resolved decision. It loads the existing suite, treats the PLAN-NOTES.md decision ledger as authoritative and append-only, applies the amendment, and re-derives **only** the downstream artifacts the amendment actually touches. It never re-derives the whole suite, never overwrites a resolved decision, and never invents scope, identity, or decisions the user has not supplied.
 
 ### When not to use
 
@@ -80,7 +80,7 @@ Read the suite in full — the spec, the infrastructure files, every `phases/**/
 
 ### Step 3: Preserve Prior Resolved Decisions
 
-The PLAN-NOTES.md decision ledger is authoritative and append-only; prior resolved decisions are NEVER silently overwritten. When an amendment would contradict a prior resolved decision, the contradiction surfaces through the structured-inquiry channel per `rules/interactive-questions.md` — the operator ratifies the change, and the ledger records the new decision as an appended entry that supersedes the prior one (the prior entry remains in the ledger as the audit trail). A `revert` mode appends a revert entry rather than deleting the original decision row.
+The PLAN-NOTES.md decision ledger is authoritative and append-only; prior resolved decisions are NEVER silently overwritten. When an amendment would contradict a prior resolved decision, the contradiction surfaces through the structured-inquiry channel per `rules/interactive-questions.md` — the user ratifies the change, and the ledger records the new decision as an appended entry that supersedes the prior one (the prior entry remains in the ledger as the audit trail). A `revert` mode appends a revert entry rather than deleting the original decision row.
 
 ### Step 4: Apply the Amendment Mode
 
@@ -92,7 +92,7 @@ Trace the amendment's blast radius from Step 2's registry. Re-derive only the do
 
 ### Step 6: Settle Every Ambiguity
 
-An ambiguity the suite's own files settle is decided from them and recorded in PLAN-NOTES.md with its reason. Every other one that changes the amendment — scope direction, identity, naming, an undeclared decision — and every contradiction with a prior resolved decision routes through the structured-inquiry channel per `rules/interactive-questions.md` (standard channel; three-segment option annotation; never free-form prose as primary input). The command NEVER invents scope, identity, or decisions. Required-category gaps block the amendment until the operator resolves them; optional-category gaps fall back to the recommended option and record the fallback as a finding in PLAN-NOTES.md.
+An ambiguity the suite's own files settle is decided from them and recorded in PLAN-NOTES.md with its reason. Every other one that changes the amendment — scope direction, identity, naming, an undeclared decision — and every contradiction with a prior resolved decision routes through the structured-inquiry channel per `rules/interactive-questions.md` (standard channel; three-segment option annotation; never free-form prose as primary input). The command NEVER invents scope, identity, or decisions. Required-category gaps block the amendment until the user resolves them; optional-category gaps fall back to the recommended option and record the fallback as a finding in PLAN-NOTES.md.
 
 ### Step 7: Persist and Attest
 

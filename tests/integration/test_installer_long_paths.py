@@ -317,7 +317,7 @@ def _run_git_bash(
 
 
 def _squashed(text: str) -> str:
-    """TEXT without colour codes, PowerShell's error gutter or whitespace:
+    """TEXT without color codes, PowerShell's error gutter or whitespace:
     Windows PowerShell 5.1 wraps an error record at the console width, which
     can split a long path."""
     words = _ANSI_ESCAPE.sub("", text).split()

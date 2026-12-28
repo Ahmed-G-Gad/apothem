@@ -257,7 +257,7 @@ def test_migrate_reports_a_legacy_home_it_could_not_remove(
 def test_migrate_refuses_a_custom_working_directory_name(tmp_path: Path) -> None:
     """A non-default directory_name is refused, not silently mishandled.
 
-    Only the migration target honours the name; discovery resolves the legacy
+    Only the migration target honors the name; discovery resolves the legacy
     tree from the module constant. Accepting a custom name would read the
     legacy homes from `.apothem/` and merge them into the named tree -- the
     wrong source, in code that moves and deletes a user's records. Nothing

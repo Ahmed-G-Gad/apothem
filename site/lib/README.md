@@ -26,9 +26,9 @@ derive from it rather than re-declaring it.
   drift rather than hard-coding a divergent copy.
 - **`code-theme.mjs`** — the Shiki `colorReplacements` map `source.config.ts`
   passes to the code highlighter, lifting the github-light / github-dark token
-  colours that fail WCAG 1.4.3 contrast on the code-block surfaces. Its
+  colors that fail WCAG 1.4.3 contrast on the code-block surfaces. Its
   `node --test` check (`code-theme.test.mjs`, run by `npm test`) holds every
-  token colour of both themes to 4.5:1 on every code surface.
+  token color of both themes to 4.5:1 on every code surface.
 - **`theme-tokens.test.mjs`** — reads the light theme's `--primary`,
   `--background` and `--secondary` tokens from `app/global.css` and holds
   `--primary` text to 4.5:1 on the active-item wash, the secondary surface and

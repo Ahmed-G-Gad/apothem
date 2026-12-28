@@ -26,12 +26,6 @@ def _clear_scope_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(gate, "_DEFAULT_CLAUDE_SCOPE", Path.home() / ".claude")
 
 
-def test_resolve_scope_defaults_to_harness_root() -> None:
-    """When the env var is unset, the legacy scope resolves to ~/.claude/."""
-    scope = gate._resolve_scope()
-    assert scope == (Path.home() / ".claude").resolve()
-
-
 def test_resolve_scopes_defaults_to_hook_capable_user_roots() -> None:
     """Default hook scopes include Claude Code and Codex user roots."""
     scopes = gate._resolve_scopes()
@@ -49,23 +43,20 @@ def test_resolve_scopes_honors_codex_home(
     assert (tmp_path / "codex-home").resolve() in gate._resolve_scopes()
 
 
-def test_resolve_scope_honours_env_var(
+def test_resolve_scopes_honours_env_var(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """The env var overrides the default scope; the result is an absolute path."""
     monkeypatch.setenv(gate.SCOPE_ENV_VAR, str(tmp_path))
-    scope = gate._resolve_scope()
-    assert scope == tmp_path.resolve()
     assert gate._resolve_scopes() == (tmp_path.resolve(),)
 
 
-def test_resolve_scope_expands_user_home(
+def test_resolve_scopes_expands_user_home(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A ~-prefixed env-var value is expanded against the user home."""
     monkeypatch.setenv(gate.SCOPE_ENV_VAR, "~")
-    scope = gate._resolve_scope()
-    assert scope == Path.home().resolve()
+    assert gate._resolve_scopes() == (Path.home().resolve(),)
 
 
 def test_path_in_scope_returns_true_for_in_scope_target(tmp_path: Path) -> None:

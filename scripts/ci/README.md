@@ -22,7 +22,7 @@ The version of each tool is the spec in the table in `scripts/dev/ci_lock_table.
 ## Why a hash-locked file
 
 - Integrity: `--require-hashes` makes pip verify each download against the hashes in the file. pip checks hashes only when it downloads, so a runner that already has the locked version reports "Requirement already satisfied" and verifies nothing.
-- Scorecard: OpenSSF Scorecard's Pinned-Dependencies check counts a `pip install` as pinned only when the command carries `--require-hashes`, installs a local path with `--no-deps -e`, or installs only `*.whl` files; an exact `==` pin without a hash is unpinned. `scripts/dev/check_pip_pin_drift.py` (rule d) holds every workflow `pip install` to that definition, so a tool installed as `pip install ruff==X` fails the build.
+- Scorecard: OpenSSF Scorecard's Pinned-Dependencies check counts a `pip install` as pinned only when the command carries `--require-hashes`, installs a local path with `--no-deps -e`, or installs only `*.whl` files; an exact `==` pin without a hash is unpinned. `scripts/dev/check_pip_pin_drift.py` (rule c) holds every workflow `pip install` to that definition, so a tool installed as `pip install ruff==X` fails the build.
 - One pip pin: every lock is compiled with `--no-emit-package pip`. pip-audit depends on `pip-api`, which depends on pip, so without the flag the pip-audit lock would pin a second pip and replace the one in `requirements-ci-pip.txt` on install, outside Dependabot's reach. `tests/scripts/test_ci_locks_fresh.py` fails when any lock but the pip lock pins pip.
 
 ## What CI tests
@@ -64,7 +64,7 @@ python scripts/dev/refresh_ci_locks.py --cooldown-days 0
 python scripts/dev/refresh_ci_locks.py --check
 ```
 
-`--check` needs uv and network access, so it is an operator command and does not run in required CI. It also fails on a header whose cutoff is not its lock date less its cooldown, or whose `Cooldown exception:` lines differ from the table. `--date` and `--cooldown-days` do not apply to `--check`, which reads the dates each file records. `tests/scripts/test_ci_locks_fresh.py` runs offline and fails when a lock no longer satisfies its inputs (for example after a floor in `pyproject.toml` is raised or a tool spec changes): it evaluates each file's markers for Python 3.10 to 3.15 on Linux, macOS and Windows. A refresh that moves a library the mypy pre-commit hook lists fails `tests/scripts/test_ci_tool_locks.py` until the hook pins the new version (see Bumping mypy).
+`--check` needs uv and network access, so a person runs it; required CI does not. It also fails on a header whose cutoff is not its lock date less its cooldown, or whose `Cooldown exception:` lines differ from the table. `--date` and `--cooldown-days` do not apply to `--check`, which reads the dates each file records. `tests/scripts/test_ci_locks_fresh.py` runs offline and fails when a lock no longer satisfies its inputs (for example after a floor in `pyproject.toml` is raised or a tool spec changes): it evaluates each file's markers for Python 3.10 to 3.15 on Linux, macOS and Windows. A refresh that moves a library the mypy pre-commit hook lists fails `tests/scripts/test_ci_tool_locks.py` until the hook pins the new version (see Bumping mypy).
 
 Before committing a refresh, audit every lock the way the weekly run does, with Python 3.11 or later. The cooldown can lock a version whose fix is younger than the cutoff, and pip-audit's default PyPI feed lists an advisory later than GitHub does, so name the OSV service:
 

@@ -142,7 +142,7 @@ MIN_SIGNATURE_CLASSES: Final[int] = 2
 MIN_BLOCK_LINES: Final[int] = 3
 
 GREP_NAME: Final[str] = "commented-out-code-grep"
-RULE_ANCHOR: Final[str] = "M13.1 why-not-what comments"
+RULE_ANCHOR: Final[str] = "rules/code-craft-conventions.md §5 (no commented-out code)"
 
 
 @dataclass(frozen=True)

@@ -86,7 +86,7 @@ Stale links are findings per `rules/visual-leverage.md` §4 staleness-check patt
 
 - **Language tag.** Every fenced block declares its language (for example ` ```yaml `, ` ```json `, ` ```text `, or the source language it shows). Use `text` for plain output. An untagged block forgoes syntax highlighting; the missing tag is a finding where the renderer reads tags.
 - **Code craft in blocks.** Block contents meet the floor in `code-craft-conventions.md` and the host's conventions for that language, plus any language rule that exists for it.
-- **Runnable examples.** Examples claiming to be runnable MUST run as-shown. Pseudocode is labelled (a `title="pseudocode"` attribute or a comment marker) so the reader is not misled.
+- **Runnable examples.** Examples claiming to be runnable MUST run as-shown. Pseudocode is labeled (a `title="pseudocode"` attribute or a comment marker) so the reader is not misled.
 - **Inline-code discipline.** Backticks for symbols, paths, command names, file names; plain prose for natural-language usage. A symbol such as `parse_config` is backticked; "the parser" (a noun) is not.
 
 ### 8. Heading Hierarchy

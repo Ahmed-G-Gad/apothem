@@ -1,7 +1,7 @@
 # Harness-native layouts
 
 Examples of how a harness's configuration looks in its own **native** layout —
-both the files an install materializes and the operator-authored local
+both the files an install materializes and the user-authored local
 overrides that sit beside them. Use these to understand where artifacts land
 for a given tool before you install, and as a starting point for your own
 project-local configuration.
@@ -13,7 +13,7 @@ project-local configuration.
 | [`claude-code/native-install/settings.json`](claude-code/native-install/settings.json) | A materialized Claude Code `settings.json` — the shape an install writes into the harness's native location. |
 | [`claude-code/settings.local.example.json`](claude-code/settings.local.example.json) | A template for a project-local `settings.local.json`. Copy it to `<project-root>/.claude/settings.local.json`, edit, and keep it out of version control (add `settings.local.json` to your `.gitignore`). |
 | [`opencode/native-install/opencode.json`](opencode/native-install/opencode.json) | A materialized OpenCode `opencode.json` — a profile-rendered native config: the `$schema` pin, the `instructions` list naming each always-on rule in the `.apothem/support/` subtree, and the shared MCP inventory rendered into OpenCode's native `mcp` surface (`type: local`/`remote`, `{env:VAR}` secret indirection, written from a profile `${VAR}`). |
-| [`grok-build/native-install/apothem-rules.mdc`](grok-build/native-install/apothem-rules.mdc) | A materialized Grok Build rules file — the shape a project-scope install writes into `<project-root>/.cursor/rules/`, which the Grok Build desktop and terminal apps both read. The template's frontmatter opens the file, and the rest of the template and the profile-projected section are folded together inside the `<!-- BEGIN/END APOTHEM MANAGED BLOCK -->` sentinels that follow it; operator prose outside them is preserved on re-install. |
+| [`grok-build/native-install/apothem-rules.mdc`](grok-build/native-install/apothem-rules.mdc) | A materialized Grok Build rules file — the shape a project-scope install writes into `<project-root>/.cursor/rules/`, which the Grok Build desktop and terminal apps both read. The template's frontmatter opens the file, and the rest of the template and the profile-projected section are folded together inside the `<!-- BEGIN/END APOTHEM MANAGED BLOCK -->` sentinels that follow it; user prose outside them is preserved on re-install. |
 
 ## Three adapter classes, side by side
 
@@ -36,7 +36,7 @@ calls Class I, Class II-A, and Class II-B:
 - **Grok Build (Class I, project-scope) — raw propagation into a project tree.**
   Grok Build is a project-scope harness with no materializer:
   `apothem install --harness grok-build --project <path>` merges the Apothem
-  template into the operator's project at `<project-root>/.cursor/rules/apothem-rules.mdc`
+  template into the user's project at `<project-root>/.cursor/rules/apothem-rules.mdc`
   rather than a user-scope config home, and writes its skills and the shared
   rules and templates folders into your user home. The `apothem-rules.mdc`
   above shows the project file for the shared `profile.example.yaml`: the

@@ -5,9 +5,9 @@ against per-surface canonical form: display surfaces render the PascalCase
 wordmark, identifier surfaces render the lowercase distribution name. This
 fixture pins one passing case (compliant per-surface forms) and one failing
 case (lowercase wordmark on a display heading) so the matcher's verdict has a
-regression anchor the coverage loop recognises.
+regression anchor the coverage loop recognizes.
 
-The richer behaviour contract — out-of-scope skips, fenced-code exclusion,
+The richer behavior contract — out-of-scope skips, fenced-code exclusion,
 cross-surface per-line flagging — lives at ``tests/conformity/test_brand_mark_grep.py``;
 this in-directory fixture exists so the matcher-coverage loop resolves a
 ``test_*.py`` under ``brand-mark-grep/`` for the matcher.

@@ -2,7 +2,7 @@
 title: "작성과 파이프라인 사용 방법"
 description: "내용을 명세로 다듬고, 계획 스위트를 생성하고, 계획을 검토하고, 페이즈를 실행하고, 산출물을 추가하고, 품질 게이트를 실행하는 작업 중심 안내."
 machineTranslated: true
-sourceHash: "20e1140cf44795b7"
+sourceHash: "f04fe3a47240bd8c"
 ---
 
 어떤 질문에 어떤 명령이나 페이지가 답하는지 정리했습니다. 설정 작업은
@@ -27,6 +27,27 @@ sourceHash: "20e1140cf44795b7"
 `SHARED`나 `PUBLIC_LAUNCH` 심각도 등급에서는 검토가 실패하면 고칠 때까지 구현이 멈춥니다.
 순서는 [계획 작성하기](/docs/usage/authoring-plans)에서 설명하며,
 [계획 따라 하기](/docs/examples/plan-walkthrough)에서 예시 하나를 실행해 볼 수 있습니다.
+
+## 전문가 역할과 작업하기
+
+역할은 이름을 입력하면 시작되고 대화가 끝날 때까지 적용됩니다. 원하는 것을 말하고 자료를
+붙여넣거나 첨부하면 역할이 맞는 모드를 고릅니다. 도구마다 이름을 쓰는 방법은
+[명령 시작하기](/docs/pipeline#start-a-command)에 있습니다.
+
+| 하려는 일 | 입력할 이름 |
+| --- | --- |
+| 논문, 학위 논문, 제안서의 심사 보고서 | `/academic-reviewer` |
+| 학술지 논문 | `/manuscript-architect` |
+| 학위 논문 | `/thesis-architect` |
+| 학술서 | `/monograph-architect` |
+| 슬라이드 | `/deck-architect` |
+| 연구 계획 | `/research-architect` |
+| 메타휴리스틱 점검, 수정, 벤치마크 | `/metaheuristic-architect` |
+| 프롬프트 하나 | `/prompt-architect` |
+| 시스템 설계, 코드 또는 코드 리뷰 | `/software-architect` |
+
+다이어그램, 영상과 오디오, 노트, 최적화 같은 다른 스킬은 작업이 맞으면 스스로 시작됩니다.
+전체 목록은 [스킬](/docs/reference/skills)에 있습니다.
 
 ## Apothem에 추가하기
 

@@ -42,7 +42,7 @@ Detection. Walk ``<root>/.github/workflows/*.yml``. For each workflow:
    the caller's own matrix, because GitHub evaluates ``with:`` in the
    caller's context. The limit of this check: the validator does not read
    a callee in another repository or one it cannot find or parse, and it
-   does not recognise a callee job that reads the input in another way,
+   does not recognize a callee job that reads the input in another way,
    such as ``inputs['timeout-minutes']``; for those, the caller's matrix
    alone sets the ceiling, the stricter reading.
 
@@ -83,7 +83,7 @@ from apothem.conformity._safe_open import (
 )
 
 GREP_NAME: Final[str] = "workflow-concurrency-grep"
-RULE_ANCHOR: Final[str] = "workflow concurrency + per-job timeouts"
+RULE_ANCHOR: Final[str] = "rules/production-ready-prs-surfaces.md §5 (CI discipline)"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2

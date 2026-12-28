@@ -2,7 +2,7 @@
 title: "Gemini CLI"
 description: "Apothem がプロジェクトの Gemini CLI 向けに設定するもの、このツールを引き続き使えるユーザー、サブエージェントのツール制限と MCP の許可の仕組み、拡張機能の更新で求められる操作。"
 machineTranslated: true
-sourceHash: "8edb04122641fb4d"
+sourceHash: "e6b3f520eb839a4f"
 ---
 
 Google の Gemini CLI には、指示ブロック、コマンド、スキル、サブエージェントがプロジェクトに入ります。このアダプターはレガシーです。修正は入りますが、新機能は追加されません。
@@ -51,14 +51,5 @@ Gemini CLI は `~/.agents/skills/` と `~/.gemini/GEMINI.md` を読み込みま�
 
 - **コンテナサンドボックスでは `/apothem` が失敗することがあります。** `npx` が必要ですが、2026 年 12 月 15 日以降のリリースの既定のサンドボックスイメージには含まれていません。サンドボックスの外で実行するか、`npx` を含むイメージを使ってください（[sandboxing](https://geminicli.com/docs/cli/sandbox/)）。
 - **更新のたびに同意を求められます。** 2026 年 12 月 8 日以降のリリースは、拡張機能の内容が変わると再び確認し、Apothem のリリースはどれも `/apothem` を変更します。拒否すると、現在のバージョンのままになります（[extension reference](https://geminicli.com/docs/extensions/reference/)）。
-
-## `skills/AGENTS.md` がなくなった場合
-
-以前のリリースは、インストールと更新のたびに、プロジェクト独自の `skills/AGENTS.md`（`.gemini/` 配下ではなく、プロジェクトのルートにあるもの）を削除していました。このリリースはこのファイルを変更せずに残します。削除の前に、コピーが `~/.apothem/backups/<timestamp>/gemini_cli/` に保存されました。
-
-1. Apothem を再び実行する前に、`~/.apothem/backups/` を別の場所にコピーしてください。
-2. そこからファイルを、手作業でプロジェクトにコピーして戻してください。
-
-該当するリリースは[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)に記載しています。
 
 どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。
