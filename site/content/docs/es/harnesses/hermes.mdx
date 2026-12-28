@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Qué configura Apothem para Hermes: skills, disciplinas de trabajo y servidores MCP, la carpeta en la que instala en cada sistema, qué reglas le llegan y qué elimina una actualización."
 machineTranslated: true
-sourceHash: "e6d51e67bf5bda75"
+sourceHash: "171cde7792c8ba10"
 ---
 
 Hermes, de Nous Research, recibe las skills de Apothem, los servidores MCP de tu perfil y una skill breve con las
@@ -98,6 +98,15 @@ predeterminada
 el 2026-12-25). Las descripciones de Apothem tienen hasta 250. Si Hermes elige la skill equivocada, o ninguna,
 ejecuta `hermes config set skills.index_desc_limit 250`. La lista más larga gasta más tokens en cada sesión, así
 que la instalación no define ese ajuste.
+
+- **Skills que inicias tú.** Hermes no tiene ningún ajuste que mantenga una skill fuera del alcance
+  del modelo. La descripción de cada una de ellas, `/release` por ejemplo, empieza con "Only when
+  the user asks for it". Para ocultar una, desactívala con `hermes skills config`.
+- **Hermes puede editar una skill,** también las de Apothem
+  ([skills](https://hermesagent.com/docs/user-guide/features/skills)). La siguiente actualización
+  restaura el texto de Apothem y guarda la copia editada bajo `~/.apothem/backups/`. Para conservar
+  un cambio, copia la skill a `~/.hermes/skills/`. Para que te pregunte antes, define
+  `skills.write_approval: true`.
 
 ### Disciplinas de trabajo
 

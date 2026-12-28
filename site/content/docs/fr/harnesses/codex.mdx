@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Ce qu'Apothem met en place pour OpenAI Codex : instructions, hooks, agents et skills partagés, où va chaque élément, comment élargir la liste des skills, et ce qui peut empêcher un fichier de se charger."
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "d5e9c655efdd3017"
 ---
 
 Codex d'OpenAI reçoit un bloc d'instructions, des hooks, des agents dans son propre format
@@ -17,6 +17,10 @@ apothem install --harness codex
 L'installation demande CPython 3.10 ou plus récent et s'arrête avant d'écrire quoi que ce
 soit quand elle n'en trouve aucun. Les hooks exécutent ce Python par son chemin complet. Si
 vous le déplacez ou le supprimez, exécutez `apothem update --harness codex`.
+
+**Approuvez ensuite les hooks.** Ouvrez `/hooks` dans Codex et approuvez les hooks d'Apothem. Avant
+cela, Codex les ignore et le dit au démarrage. Il redemande pour un hook qui a changé : regardez
+donc `/hooks` après une mise à jour ([hooks](https://learn.chatgpt.com/docs/hooks)).
 
 ## Ce qui est écrit
 
@@ -78,7 +82,8 @@ couvre que cette liste : Codex lit un skill en entier quand il l'exécute.
 | `PreToolUse`, sur les commandes shell et les modifications de fichiers | Des [garde-fous](/docs/reference/hooks) qui conseillent le modèle |
 | `Stop` | Le protocole de fin de session, si vous l'avez activé |
 
-Si un garde-fou échoue ou dépasse le délai, l'action a lieu.
+Aucun d'eux ne s'exécute avant que vous [l'ayez approuvé](#installer). Si un garde-fou échoue ou
+dépasse le délai, l'action a lieu.
 
 ## Sous-agents
 
@@ -105,6 +110,12 @@ vérification affichent une remarque qui le nomme ; la vérification réussit qu
 - Un fichier de remplacement vide, ou un lien symbolique vers `AGENTS.md`, convient. Un lien
   physique ou une copie ne convient pas : il devient un fichier distinct quand une
   installation réécrit `AGENTS.md`.
+
+## Problèmes et solutions
+
+| Ce que vous voyez | Que faire |
+| --- | --- |
+| Aucun contexte d'Apothem au début d'une session, ou un avertissement au démarrage qui nomme des hooks | Ouvrez `/hooks` dans Codex et approuvez les hooks d'Apothem |
 
 ## Un autre dossier Codex
 
@@ -144,6 +155,8 @@ Apothem. `apothem install --harness codex` écrit toujours tout ce que décrit c
 - **Aucun sous-agent, hook ni serveur MCP.** Codex ne documente aucun sous-agent dans un plugin. Il
   limite les hooks de plugin aux plugins installés à la main dans Codex desktop, et ne leur
   accorde pas automatiquement sa confiance.
+- **Ordinateur seulement.** Le manifeste dit que le plugin a besoin de votre ordinateur
+  (`requires_local_executor`), parce que son skill y exécute une commande.
 - **Politique de la marketplace.** `policy.installation` vaut `AVAILABLE` et
   `policy.authentication` vaut `ON_INSTALL`, les valeurs par défaut que documente Codex.
 

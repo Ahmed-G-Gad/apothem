@@ -2,7 +2,7 @@
 title: "Apothem vs konfigurasi mentah Qwen Code"
 description: "Yang Anda tulis manual di folder ~/.qwen milik Qwen Code, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "b26748280e246001"
+sourceHash: "bbef60cb89ac5184"
 ---
 
 Qwen Code membaca `~/.qwen/settings.json` dan `~/.qwen/QWEN.md`, serta perintah, skill,
@@ -12,7 +12,7 @@ dan subagen dari folder di sampingnya
 | Apa | Manual | Dengan Apothem |
 | --- | --- | --- |
 | Instruksi | `~/.qwen/QWEN.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
-| Aturan | Teks di `QWEN.md` | Berkas di `~/.qwen/.apothem/support/rules/` yang dirujuk blok itu |
+| Aturan | Berkas di `~/.qwen/rules/`, atau teks di `QWEN.md` | Berkas di `~/.qwen/.apothem/support/rules/` yang dirujuk blok itu |
 | Skill dan perintah | Berkas di `~/.qwen/skills/` dan `~/.qwen/commands/` | Ditulis ke folder yang sama |
 | Agen pembantu | Berkas di `~/.qwen/agents/` | Dua belas berkas di folder itu, sudah dikonversi |
 | Hook | Entri di `settings.json` | Entri untuk `SessionStart`, `PreToolUse`, dan `Stop` di berkas itu |

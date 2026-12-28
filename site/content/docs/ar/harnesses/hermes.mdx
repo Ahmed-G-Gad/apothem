@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "ما يُعدّه Apothem لأداة Hermes: المهارات وضوابط العمل وخوادم MCP، والمجلد الذي يُثبَّت فيه على كل نظام، وأي القواعد يصلها، وما يزيله التحديث."
 machineTranslated: true
-sourceHash: "e6d51e67bf5bda75"
+sourceHash: "171cde7792c8ba10"
 ---
 
 تحصل <bdi>Hermes</bdi>، من <bdi>Nous Research</bdi>، على مهارات Apothem، وخوادم MCP
@@ -96,6 +96,14 @@ Apothem. لا يسمّي سؤاله إلا المجلد الحالي؛ ويسم�
 قُرئت في 2026-12-25). ويصل طول أوصاف Apothem إلى 250. إذا اختارت <bdi>Hermes</bdi> مهارة غير مناسبة، أو لم تختر أيًّا منها،
 فشغِّل `hermes config set skills.index_desc_limit 250`. تستهلك القائمة الأطول رموزًا مميِّزة أكثر في كل
 جلسة، لذلك لا يضبط التثبيت هذا الإعداد.
+
+- **مهارات تبدؤها بنفسك.** ليس في <bdi>Hermes</bdi> إعداد يُبقي مهارة بعيدة عن النموذج. يبدأ وصف كل
+  منها، مثل `/release`، بعبارة <bdi>"Only when the user asks for it"</bdi>. ولإخفاء واحدة، أوقفها
+  بالأمر `hermes skills config`.
+- **يستطيع Hermes تعديل مهارة،** ومنها مهارات Apothem
+  ([المهارات](https://hermesagent.com/docs/user-guide/features/skills)). يعيد التحديث التالي نص
+  Apothem ويحفظ النسخة المعدّلة تحت `~/.apothem/backups/`. وللإبقاء على تغيير، انسخ المهارة إلى
+  `~/.hermes/skills/`. وكي يسألك أولًا، اضبط `skills.write_approval: true`.
 
 ### ضوابط العمل
 

@@ -2,7 +2,7 @@
 title: "Skills"
 description: "Die Skills, die Apothem installiert, wie sie sich von Befehlen unterscheiden, das Frontmatter einer SKILL.md-Datei und was die Installation je Harness daran ändert."
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 Ein Skill ist wiederverwendbares Wissen, das der Assistent lädt, wenn eine Aufgabe zu seiner
@@ -51,17 +51,19 @@ Manche Harnesses lesen andere Schlüssel, daher übersetzt die Installation sie:
 
 | Harness | Was die Installation ändert |
 | --- | --- |
-| Claude Code (Installation und Plugin) | Benennt `userInvocable` in `user-invocable` um, den Schlüssel, den Claude Code liest. Ohne ihn erschiene ein mit `false` markierter Skill trotzdem im `/`-Menü. Lässt `version`, `updated`, `archetype` und `portability` weg, die nur Apothem liest |
+| Jedes Harness | Benennt `userInvocable` in `user-invocable` um. Unter dem Namen der Quelle erschiene ein mit `false` markierter Skill trotzdem im `/`-Menü |
+| Claude Code (Installation und Plugin) | Lässt `version`, `updated`, `archetype` und `portability` weg, die nur Apothem liest |
 | Gemeinsame Ordner: `~/.agents/skills/` (Codex, GitHub Copilot, Grok Build, Windsurf, Zed), `~/.codebuddy/skills/`, `~/.kiro/skills/`, `~/.trae/skills/` | Eine Form für alle, unten beschrieben, sodass Installationen nie gegenseitig ihre Dateien überschreiben |
-| Qwen Code | Schreibt die Zeichenkette `allowed-tools` als YAML-Liste `allowedTools` um, die einzige Form, die Qwen Code liest. Jeder Eintrag behält seine Schreibweise, auch Muster wie `Bash(git status *)` |
-| Andere Harnesses | Nichts |
+| Antigravity | Schreibt `disable-slash-command: true` für einen Skill, den `userInvocable: false` ausblendet. Verschiebt die späteren Teile eines langen Befehls in Dateien unter `references/`, weil nur die ersten 24.000 Byte eines Skills geladen werden |
+| Hermes | Beginnt die Beschreibung eines nur manuell startbaren Skills mit „Only when the user asks for it:“, weil Hermes dafür keinen Schlüssel hat |
+| Qwen Code | Lässt die Werkzeugliste weg, weil sie diese Werkzeuge für die ganze Sitzung erlauben würde |
 
 In den gemeinsamen Ordnern:
 
-- Aus `userInvocable` wird `user-invocable`, und `version`, `updated`, `archetype` und `portability`
-  wandern unter eine Zuordnung `metadata:` mit Zeichenketten in Anführungszeichen. Als Schlüssel der
-  obersten Ebene bleiben `name`, `description`, `user-invocable`, `disable-model-invocation`,
-  `allowed-tools`, `argument-hint` und `metadata`.
+- `version`, `updated`, `archetype` und `portability` wandern unter eine Zuordnung `metadata:` mit
+  Zeichenketten in Anführungszeichen. Als Schlüssel der obersten Ebene bleiben `name`,
+  `description`, `user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint` und
+  `metadata`.
 - Ein Skill mit `disable-model-invocation: true` erhält zusätzlich `agents/openai.yaml` mit
   `policy.allow_implicit_invocation: false`. Codex ignoriert den ersten Schlüssel und liest
   `~/.agents/skills/`, gleich welcher Adapter ihn geschrieben hat.

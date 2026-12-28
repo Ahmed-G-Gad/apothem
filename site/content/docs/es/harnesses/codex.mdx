@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Qué configura Apothem para OpenAI Codex: instrucciones, hooks, agentes y skills compartidas, dónde va cada cosa, cómo ampliar la lista de skills y qué puede impedir que se cargue un archivo."
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "d5e9c655efdd3017"
 ---
 
 Codex, de OpenAI, recibe un bloque de instrucciones, hooks, agentes en su propio formato TOML y las
@@ -17,6 +17,11 @@ apothem install --harness codex
 La instalación necesita CPython 3.10 o posterior y se detiene antes de escribir nada cuando no
 encuentra ninguno. Los hooks ejecutan ese Python por su ruta completa. Si lo mueves o lo eliminas,
 ejecuta `apothem update --harness codex`.
+
+**Después, aprueba los hooks.** Abre `/hooks` en Codex y marca los hooks de Apothem como de
+confianza. Antes de eso, Codex los omite y lo dice al arrancar. Vuelve a preguntar por un hook que
+ha cambiado, así que mira `/hooks` después de una actualización
+([hooks](https://learn.chatgpt.com/docs/hooks)).
 
 ## Qué escribe
 
@@ -76,7 +81,8 @@ ejecuta.
 | `PreToolUse`, en comandos de shell y ediciones de archivos | [Guardas](/docs/reference/hooks) que orientan al modelo |
 | `Stop` | El protocolo de fin de sesión, si lo activaste |
 
-Si una guarda falla o se le acaba el tiempo, la acción sigue adelante.
+Ninguno de ellos se ejecuta hasta que [lo marcas como de confianza](#instalación). Si una guarda falla o
+se le acaba el tiempo, la acción sigue adelante.
 
 ## Ayudantes
 
@@ -102,6 +108,12 @@ pasa de todos modos.
   del bloque.
 - Un override vacío, o un enlace simbólico a `AGENTS.md`, no causa problemas. Un enlace duro o una
   copia sí: se convierte en un archivo aparte cuando una instalación reescribe `AGENTS.md`.
+
+## Problemas y soluciones
+
+| Lo que ves | Qué hacer |
+| --- | --- |
+| No hay contexto de Apothem al empezar una sesión, o una advertencia de arranque que nombra hooks | Abre `/hooks` en Codex y marca los hooks de Apothem como de confianza |
 
 ## Otra carpeta de Codex
 
@@ -139,6 +151,8 @@ También puedes agregar el plugin de Codex desde el marketplace del repositorio
 - **Sin agentes, hooks ni servidores MCP.** Codex no documenta agentes en un plugin. Limita los hooks
   de plugins a los plugins instalados a mano en Codex desktop, y no confía en ellos
   automáticamente.
+- **Solo en tu ordenador.** El manifiesto dice que el plugin necesita tu ordenador
+  (`requires_local_executor`), porque su skill ejecuta allí un comando.
 - **Política del marketplace.** `policy.installation` es `AVAILABLE` y `policy.authentication` es
   `ON_INSTALL`, los valores predeterminados que documenta Codex.
 

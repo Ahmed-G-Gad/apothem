@@ -2,7 +2,7 @@
 title: "Muse Code"
 description: "Apothem 为 Muse Code 配置的内容：项目指令文件和共享技能，你的哪些文件会遮盖它，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "c82bfd6514823ca3"
+sourceHash: "3639a59f6882ab3b"
 ---
 
 Meta 的 Muse Code（`muse` 命令）会得到一个项目指令文件和 Apothem 的技能。它的适配器已正式可用（GA）。
@@ -26,11 +26,12 @@ apothem install --harness muse-code --project /path/to/project
 
 - **项目的 `AGENTS.md` 和 `CLAUDE.md`。** 其他工具共用它们，[Kimi Code](/docs/harnesses/kimi-code) 安装也会把自己的区块写入 `AGENTS.md`。
 - **你的 `settings.json`，** 包括其中的 MCP 服务器。
-- **子代理**（`.agents/agents/`、`~/.config/muse/agents/`）。Muse Code 的文档没有列出子代理
-  `tools` 列表可用的工具名，因此 Apothem 的子代理无法保留它们的工具限制。
-- **钩子**（`.muse/hooks.json`，或设置中的 `hooks`）。Muse Code 记载了钩子放在哪里，但没有记载其格式。
+- **子代理**（`.agents/agents/`、`~/.config/muse/agents/`）。只有使用 Muse Code 自己的工具名称，子代理才能保留它的限制，而文档没有列出这些名称。
+- **钩子**（`.muse/hooks.json`，或设置中的 `hooks`）。文档说明了钩子放在哪里，但没有说明其格式。
 
-**浏览器与桌面：** Muse Code 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
+**Apothem 的 Claude Code 插件无法安装到 Muse Code 中。** Muse Code 1.5 拒绝该插件的钩子在 Windows 上需要的一个键。请使用上面的命令。
+
+**浏览器与桌面：** 桌面控制是内置的，用 `/computer-use on` 启动。它的设置说明针对 macOS，没有页面提到其他平台。浏览器来自你添加的 MCP 服务器。
 
 ## Muse Code 读取哪个指令文件
 
@@ -53,15 +54,13 @@ CLAUDE.md
 还有两点需要知道：
 
 - **Antigravity 也读取 `.agents/AGENTS.md`，** 因此它在此项目中也会得到该区块。安装时会告知这一点。
-- **为 Claude Code 做的 Apothem 安装也会影响 Muse Code。** Muse Code 从
-  `~/.claude/CLAUDE.md` 读取用户规则；如果你把规则放在它自身的配置文件夹中，则从那里读取。因此它同样会加载该文件中的区块（[哪些工具读取它](/docs/reference/harness-registry#shared-roots)）。
+- **为 Claude Code 做的 Apothem 安装也会影响 Muse Code。** Muse Code 从 `~/.config/muse/AGENTS.md` 读取用户规则，没有该文件时从 `~/.claude/CLAUDE.md` 读取，因此它也可能加载后一个文件中的区块（[哪些工具读取它](/docs/reference/harness-registry#shared-roots)）。
 
 ## Muse Code 已占用的名称
 
 Muse Code 自带 `/plan` 技能和 `/goal` 命令。安装时省略 `goal`、`plan` 和 `research`，因为共用技能文件夹的工具在使用这些名称（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
 
-Muse Code 的文档按文件夹命名技能，没有列出任何 `SKILL.md` 头部键。Apothem 尚未确认它如何处理
-Apothem 技能携带的键。
+**技能键。** Muse Code 1.5 读取 Apothem 技能携带的键。标为手动的技能只在你键入其名称时启动。`allowed-tools` 不授予任何东西，也不限制任何东西。
 
 ## 问题与解决办法
 
@@ -69,5 +68,7 @@ Apothem 技能携带的键。
 | --- | --- |
 | Muse Code 不遵循 Apothem 规则 | 查看项目中是否有 `AGENTS.md` 或 `CLAUDE.md`。[Muse Code 会优先读取它](#muse-code-读取哪个指令文件) |
 | Muse Code 不读取任何项目指令 | 在 Muse Code 中信任工作区 |
+| 启动时显示 "`skills_catalog` was trimmed to fit its size limit" | 无需处理。Muse Code 给它的技能列表 32 KB，并对部分技能显示较短的描述。Apothem 的描述会保留每个技能所响应的请求说法 |
+| `apothem install`、`update` 或 `profile set` 失败，并显示 "Read-only file system" | 在你自己的终端中运行该命令。Muse Code 运行的命令不能写入 `.agents`，也不能写入你的用户主目录 |
 
 所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

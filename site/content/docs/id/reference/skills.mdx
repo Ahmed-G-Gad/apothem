@@ -2,7 +2,7 @@
 title: "Skill"
 description: "Skill yang dipasang Apothem, bedanya dengan perintah, frontmatter berkas SKILL.md, dan apa yang diubah instalasi tiap harness di dalamnya."
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 Skill adalah pengetahuan praktis yang dapat dipakai ulang dan dimuat asisten saat tugas cocok dengan
@@ -51,17 +51,18 @@ Beberapa harness membaca kunci yang berbeda, sehingga instalasi menerjemahkannya
 
 | Harness | Yang diubah instalasi |
 | --- | --- |
-| Claude Code (instalasi dan plugin) | Mengganti nama `userInvocable` menjadi `user-invocable`, kunci yang dibaca Claude Code. Tanpa itu, skill bertanda `false` tetap muncul di menu `/`. Tidak menyertakan `version`, `updated`, `archetype`, dan `portability`, yang hanya dibaca Apothem |
+| Semua harness | Mengganti nama `userInvocable` menjadi `user-invocable`. Dengan nama di sumbernya, skill bertanda `false` tetap muncul di menu `/` |
+| Claude Code (instalasi dan plugin) | Tidak menyertakan `version`, `updated`, `archetype`, dan `portability`, yang hanya dibaca Apothem |
 | Folder bersama: `~/.agents/skills/` (Codex, GitHub Copilot, Grok Build, Windsurf, Zed), `~/.codebuddy/skills/`, `~/.kiro/skills/`, `~/.trae/skills/` | Satu bentuk untuk semua, dijelaskan di bawah, sehingga instalasi tidak pernah saling menulis ulang berkas |
-| Qwen Code | Menulis ulang string `allowed-tools` sebagai daftar YAML `allowedTools`, satu-satunya bentuk yang dibaca Qwen Code. Ejaan setiap entri dipertahankan, termasuk pola seperti `Bash(git status *)` |
-| Harness lain | Tidak ada |
+| Antigravity | Menulis `disable-slash-command: true` untuk skill yang disembunyikan `userInvocable: false`. Memindahkan bagian akhir perintah yang panjang ke berkas di bawah `references/`, karena hanya 24.000 byte pertama sebuah skill yang dimuat |
+| Hermes | Mengawali deskripsi skill yang dimulai dengan tangan dengan "Only when the user asks for it: ", karena Hermes tidak punya kunci untuk itu |
+| Qwen Code | Tidak menyertakan daftar alat, karena daftar itu akan memberikan alat-alat tersebut selama seluruh sesi |
 
 Di folder bersama:
 
-- `userInvocable` menjadi `user-invocable`, dan `version`, `updated`, `archetype`, serta `portability`
-  dipindahkan ke bawah peta `metadata:` berisi string berkutip. Kunci tingkat atas yang tersisa adalah
-  `name`, `description`, `user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint`,
-  dan `metadata`.
+- `version`, `updated`, `archetype`, dan `portability` dipindahkan ke bawah peta `metadata:` berisi
+  string berkutip. Kunci tingkat atas yang tersisa adalah `name`, `description`, `user-invocable`,
+  `disable-model-invocation`, `allowed-tools`, `argument-hint`, dan `metadata`.
 - Skill dengan `disable-model-invocation: true` juga mendapat `agents/openai.yaml` berisi
   `policy.allow_implicit_invocation: false`. Codex mengabaikan kunci pertama, dan membaca
   `~/.agents/skills/` adapter mana pun yang menulisnya.

@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Apothem が書き込むファイルを使い、互換性のあるコーディングツールを Z.ai の GLM モデルに向ける方法: 3 つのエンドポイント、設定する変数、あなたに任されるモデルの選択。"
 machineTranslated: true
-sourceHash: "3ad57e24c7e2ffea"
+sourceHash: "fc6dbe9839bdea45"
 ---
 
 GLM は Z.ai のモデル群で、Apothem がスキルやルールを追加するツールではありません。インストールは、互換性のあるコーディングツールが GLM を使うために必要なアドレスと設定を書いたファイルを、プロジェクトに 1 つ書き込みます。このアダプターは一般提供（GA）です。
@@ -17,23 +17,29 @@ apothem install --harness glm --project /path/to/project
 
 `--harness all` は GLM を省くため、名前を指定してインストールしてください。次に `<project>/.apothem/providers/glm.toml` を開き、各 `<...>` プレースホルダーを置き換え、ファイルに記載された変数をあなたのツール向けに設定してください。Apothem は実際のキーを書き込みません。プロファイルからこのファイルに追加されるものはありません。
 
+**正しいキーを選んでください。** 課金を決めるのはキーの種類で、アドレスは関係ありません（[キーのガイド](https://docs.z.ai/devpack/notice/api-key-management)）。
+
+- Coding Plan の割り当てを使うには、Personal Coding Plan または Team Coding Plan のキーを取得し、[プランが対応するツール](https://docs.z.ai/devpack/tool/others)でのみ使ってください。
+- 標準のキーは、使った分だけ課金されます。
+- 2026 年 10 月 16 日より前に作成したキーには、以前の規則がそのまま適用されます。
+
 インストールは、プロジェクトのデータフォルダー `.apothem/` も作成します。
 
 ## エンドポイント
 
 | ツールが使う API | ベース URL | 変数 |
 | --- | --- | --- |
-| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`、必要に応じて `API_TIMEOUT_MS`、加えて [3 つのモデルの役割](#モデルを選ぶ) |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`、必要に応じて `API_TIMEOUT_MS`、加えて [3 つのモデルの役割](#モデルを選ぶ)。`CLAUDE_CODE_AUTO_COMPACT_WINDOW` は、`[1m]` で終わるモデル名と組み合わせます |
 | OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`、`OPENAI_API_KEY` |
 | OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`、`OPENAI_API_KEY` |
 
-Z.ai はこれらを [quick-start](https://docs.z.ai/devpack/quick-start) に掲載しています。モデル ID を直接指定するツール向けに、ファイルには `default`、`fast`、`reasoning` を持つ `[models]` テーブルもあります。
+Z.ai はこれらのアドレスを [quick-start](https://docs.z.ai/devpack/quick-start) に掲載しています。ガイドには `OPENAI_` で始まる変数は書かれていません。一般的な OpenAI クライアントライブラリーはこの 2 つを読むため、使うツールが読むかどうかを確認してください。モデルのプロバイダーを `config.toml` から読むツールは、これらを読みません（[Z.ai のガイド](https://docs.z.ai/devpack/tool/codex)）。モデル ID を直接指定するツール向けに、ファイルには `default`、`fast`、`reasoning` を持つ `[models]` テーブルもあります。
 
 **ブラウザーとデスクトップ:** 該当しません。GLM はモデルのバックエンドなので、GLM を使うツール側で決まります。
 
 ## モデルを選ぶ
 
-`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` は、各役割を担う GLM モデルを指定します。Z.ai 自身の記述は食い違っているため（2026-12-26 閲覧）、Apothem はどれかを選ばず、ファイルにはプレースホルダーを入れています。
+`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` は、各役割を担う GLM モデルを指定します。Z.ai 自身の記述は食い違っているため（2026-12-27 閲覧）、Apothem はどれかを選ばず、ファイルにはプレースホルダーを入れています。
 
 | 情報源 | Opus と sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
 | --- | --- | --- | --- |

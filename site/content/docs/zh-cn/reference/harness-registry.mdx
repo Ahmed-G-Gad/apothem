@@ -2,7 +2,7 @@
 title: "工具注册表"
 description: "内置 Apothem 工具适配器的技术注册表参考。"
 machineTranslated: true
-sourceHash: "f4def97f95bc5e1f"
+sourceHash: "4d585013f368c06c"
 ---
 
 Apothem 可安装到的二十个工具：各自从哪里获取文件、每类内容如何处理、哪些文件夹被多个工具读取，以及命令名称有何不同。每个工具还有[自己的页面](/docs/harnesses)。
@@ -101,10 +101,11 @@ Apothem 可安装到的二十个工具：各自从哪里获取文件、每类内
 
 | 路径 | 归属方 | 共同安装方 | 读取方 |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, CodeBuddy, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`、`~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | 无：已安装的技能和指令文件引用这些文件 |
 | `~/.kiro/skills/` | Kiro | 无 | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | 无 | Muse Code, OpenCode, Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | 无 | Grok Build, Muse Code, OpenCode, Windsurf |
+| `~/.claude/rules/` | Claude Code | 无 | Grok Build |
 | `~/.gemini/GEMINI.md` | Antigravity | 无 | Gemini CLI |
 | `<project>/AGENTS.md` | Kimi Code | 无 | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
 | `<project>/.agents/AGENTS.md` | Muse Code | 无 | Antigravity |
@@ -147,11 +148,11 @@ Zed 按顺序加载以下文件中第一个存在的：`.rules`、`.cursorrules`
 
 - **Windsurf 与 Kiro**：Devin 把每个技能列为 `/agents:<name>` 和 `/kiro:<name>`。[Windsurf 页面](/docs/harnesses/windsurf)说明如何关闭 Kiro 导入。
 - **Antigravity 与写入 `~/.agents/skills/` 的安装并存**：Antigravity 自己的副本在其插件中。它的文档对插件技能的名称给出两种形式：`apothem:<skill>`（每个技能列出两次），以及 `/<skill>`（两个副本同名，且未说明运行哪一个）。两者的文本相同。
-- **Kiro 与写入 `~/.agents/skills/` 的安装并存**：Kiro 把每个技能列出一次，以它自己在 `~/.kiro/skills/` 中的副本为准。
+- **Kiro 或 CodeBuddy 与写入 `~/.agents/skills/` 的安装并存**：两者都把每个技能列出一次，以它们自己在 `~/.kiro/skills/` 或 `~/.codebuddy/skills/` 中的副本为准。
 
 ### 不共享的文件夹
 
-- `~/.codebuddy/skills/`、`~/.trae/skills/` 和 `~/.codex/agents/`：只有拥有它们的工具加载。CodeBuddy 和 Trae 有各自的技能文件夹，因为它们的文档没有说明默认加载 `~/.agents/skills/`；Kiro 也有自己的，因为它的文档只说明其 CLI 会加载。Trae 只在你开启某个设置后才加载项目的 `.agents/skills/`。
+- `~/.codebuddy/skills/`、`~/.trae/skills/` 和 `~/.codex/agents/`：只有拥有它们的工具加载。Trae 有自己的技能文件夹，因为它的文档没有说明默认加载 `~/.agents/skills/`。CodeBuddy 和 Kiro 有各自的，因为只有它们的命令行工具加载共用文件夹，而且是从较新的版本才开始。Trae 只在你开启某个设置后才加载项目的 `.agents/skills/`。
 - `~/.config/apothem/agents/`：只有 Cline 安装写入的参考文件。
 - `~/.claude/skills/` 和 `~/.claude/agents/`：OpenCode 读取前者，Grok Build 两者都读取，但 Claude Code 安装两者都不写入。
 
@@ -175,10 +176,10 @@ Zed 按顺序加载以下文件中第一个存在的：`.rules`、`.cursorrules`
 | Kimi Code | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan` |
 | Kiro | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan` |
 | Muse Code | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
-| Open-Claw | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal` |
-| OpenCode | 无 | 命令和技能 | `/<name>` | 无 |
+| Open-Claw | 无 | 命令（以技能形式）和技能 | `/<name>`，每个 `-` 换成 `_` | `goal` |
+| OpenCode | 无 | 命令和技能 | `/<name>` | `goal` |
 | Qwen Code | 带一个 `/apothem` 命令的扩展 | 命令和技能 | `/<name>` | `goal`, `plan` |
-| Trae | 无 | 命令（以技能形式）和技能 | `/<name>` | `plan` |
+| Trae | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan` |
 | Windsurf | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
 | Zed | 无 | 命令（以技能形式）和技能 | `/<name>` | `goal`, `plan`, `research` |
 

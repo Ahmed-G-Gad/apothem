@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Qué configura Apothem para Windsurf, ahora Devin Desktop: un archivo de reglas, ayudantes como subagentes, dos hooks y skills compartidas, qué importa Devin de otras herramientas y qué puede fallar."
 machineTranslated: true
-sourceHash: "27a302ee8b21d6ba"
+sourceHash: "2b5c2743750b8fbd"
 ---
 
 Windsurf, antes de Codeium, ahora es Devin Desktop. Recibe un archivo de reglas, nueve de
@@ -45,7 +45,10 @@ mientras está en Restricted Mode.
 Tu configuración de usuario es `~/.config/devin/config.json`, o
 `%APPDATA%\devin\config.json` en Windows.
 
-**Navegador y escritorio:** el control del navegador viene integrado: Devin Local puede manejar las pestañas Browser de Devin Desktop. El control del escritorio proviene de un servidor MCP que tú agregas; el computer use propio de Devin solo se ejecuta en sesiones en la nube.
+**Navegador y escritorio:** ambos vienen integrados. Devin Local puede manejar las pestañas Browser
+de Devin Desktop, y Devin Desktop a partir de la versión 3.18 y la CLI de Devin pueden controlar el
+escritorio ([Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md)). Devin te
+pide que apruebes cada acción, salvo que la permitas por más tiempo.
 
 ## Subagentes
 
@@ -59,8 +62,9 @@ a tu carpeta de usuario.
   interruptor **Subagents (Preview)** en Devin Settings. En la CLI es `subagents_enabled`,
   activado de forma predeterminada.
 - **Tres ayudantes no se instalan:** `citation-auditor`, `fact-checker` y `research-scout`.
-  Necesitan búsqueda web y obtención de páginas web, y Devin no dice que `allowed-tools`
-  acepte ninguna de las dos. Un archivo tuyo con uno de estos nombres nunca se toca.
+  Necesitan búsqueda web y obtención de páginas web, y Devin no dice si `allowed-tools` en un
+  archivo de ayudante concede alguna de las dos. Un archivo tuyo con uno de estos nombres nunca se
+  toca.
 - **Herramientas.** Además de `name` y `description`, un archivo tiene `allowed-tools`: lo
   que el ayudante puede usar, menos lo que se le deniega, porque Devin no tiene una clave
   que deniegue una herramienta. Los nombres son `read`, `edit`, `grep`, `glob`, `exec`
@@ -69,8 +73,9 @@ a tu carpeta de usuario.
 - **Modelo.** Devin ejecuta un subagente con su propio modelo predeterminado para
   subagentes, no con el modelo de tu sesión. Apothem no escribe `model`, `max-nesting` ni
   un límite de turnos.
-- **Otras fuentes.** Devin también lee `.agents/agents/`, donde Apothem nunca escribe, y
-  dice que importa subagentes de una carpeta `.claude/` sin nombrar la ruta.
+- **Otras fuentes.** Devin también lee `.agents/agents/`, donde Apothem nunca escribe. No importa
+  los ayudantes de Claude Code, según su
+  [página sobre la importación](https://docs.devin.ai/cli/reference/configuration/read-config-from.md).
 - **Sin confirmar:** qué valores acepta `model`, y cómo se lee una lista `allowed-tools`
   vacía.
 
@@ -83,7 +88,7 @@ llamada a una herramienta ni una sesión.
 
 | Evento | Qué agrega |
 | --- | --- |
-| `SessionStart` | Los datos de la sesión, el índice de skills y resúmenes de la memoria y los planes |
+| `SessionStart` | Los datos de la sesión, un resumen de la memoria y los planes, y las comprobaciones permanentes |
 | `PostToolUse` | Después de cualquier herramienta, un recordatorio para guardar el estado de trabajo o compactar, cuando la sesión ha crecido. Como máximo `context.advisory_limit` veces (2 de forma predeterminada) por compactación |
 
 - **Los hooks van en el archivo local a propósito.** Solo
@@ -154,16 +159,21 @@ usuario o en el `.devin/config.json` del proyecto:
 
 ## Skills en Devin
 
-- **`allowed-tools` no limita nada.** Las herramientas que enumera una skill se ejecutan sin
-  pedir permiso mientras ella se ejecuta, y cualquier otra herramienta pregunta como de
-  costumbre. Las skills de Apothem enumeran herramientas que leen, buscan y planifican, con
-  los nombres de Claude Code. Apothem no ha confirmado que Devin reconozca esos nombres.
-  Una herramienta que no reconoce sigue pidiendo permiso.
-- **Nombres.** Windsurf tiene su propio `/plan`. La instalación omite `goal`, `plan` y
-  `research`, porque las herramientas que comparten esta carpeta los usan
+- **`allowed-tools` no limita nada.** Las herramientas que enumera una skill se ejecutan sin pedir
+  permiso mientras ella se ejecuta, y cualquier otra herramienta pregunta como de costumbre. De los
+  nombres en las skills de Apothem, la CLI de Devin acepta `Read`, `Glob` y `Grep` y descarta el
+  resto, como la búsqueda web, el inicio de ayudantes y los comandos de `git`. Así que esos siguen
+  preguntando.
+- **Nombres.** Windsurf tiene su propio `/plan`, y la CLI de Devin su propio `/goal`. La instalación
+  omite `goal`, `plan` y `research`, porque las herramientas que comparten esta carpeta los usan
   ([nombres en cada instalación](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Sin confirmar:** cómo trata Devin una clave de encabezado de `SKILL.md` que no enumera,
-  como `user-invocable`, `disable-model-invocation` o `metadata`.
+- **Skills que solo tú puedes iniciar.** Las páginas de Devin no enumeran
+  `disable-model-invocation`, pero la misma CLI de Devin la respeta: solo tú puedes iniciar una
+  skill así. También carga skills que tienen una clave `metadata`.
+- **El plugin de Claude Code.** Devin
+  [puede leer](https://docs.devin.ai/cli/extensibility/plugins/overview.md) plugins en el formato de
+  Claude Code. El de Apothem no se ha probado allí, así que usa
+  `apothem install --harness windsurf`.
 
 ## Problemas y soluciones
 

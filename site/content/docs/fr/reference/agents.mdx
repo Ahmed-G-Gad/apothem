@@ -2,7 +2,7 @@
 title: "Sous-agents"
 description: "Les sous-agents livrés par Apothem, les outils que chacun peut utiliser et ce que chaque harnais impose quand il les installe."
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 Un sous-agent (subagent) fait un seul type de tâche, comme un audit ou une
@@ -80,7 +80,7 @@ refuser `Write` et `Edit` le met en lecture seule. Un sous-agent en lecture seul
 | --- | --- | --- |
 | Claude Code | `tools` et `disallowedTools` tels qu'écrits, plus les serveurs MCP que vous accordez | `maxTurns` |
 | Gemini CLI | Liste d'autorisation `tools` avec les noms Gemini, plus les serveurs MCP que vous accordez. Sans `tools` : la liste qu'impliquent les refus, plus `mcp_*` | `max_turns` |
-| Qwen Code | `tools` et `disallowedTools` avec les noms Qwen. Sans `tools`, pas de liste : les outils MCP sont donc hérités | Aucune |
+| Qwen Code | `tools` et `disallowedTools` avec les noms Qwen. Sans `tools`, pas de liste : les outils MCP sont donc hérités | `maxTurns` |
 | OpenCode | Un `deny` par outil refusé et aucun `allow` : les valeurs par défaut d'OpenCode (comme demander avant de lire les fichiers `.env`) et vos règles s'appliquent donc. Les outils MCP ne sont pas limités | Aucune |
 | CodeBuddy | `tools` et `disallowedTools`, seulement les noms que CodeBuddy documente | `maxTurns` |
 | Trae | `tools` et `disallowedTools`, seulement les noms que Trae documente | Aucune |

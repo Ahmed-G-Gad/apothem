@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "O que o Apothem configura no Claude Code: o plugin com skills e auxiliares, regras, hooks, permissões e linha de status, onde vai cada um e o que pode dar errado."
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "a8436a5a587b009c"
 ---
 
 O Claude Code, da Anthropic, recebe o conjunto completo do Apothem: skills, auxiliares
@@ -56,9 +56,10 @@ publicado, execute `claude plugin disable apothem@apothem` ou use `/plugin`.
   auxiliares e estilos de saída que uma versão anterior copiou para `~/.claude/skills/`,
   `agents/` e `output-styles/` passam por backup e são removidos quando o registro de
   instalação mostra que o Apothem os gravou. Um que você alterou permanece, com um aviso.
-- **Outras ferramentas leem este `CLAUDE.md`,** por isso elas também veem o bloco. A
-  instalação as indica, e o
-  [registro](/docs/reference/harness-registry#shared-roots) diz quando cada uma o faz.
+- **Outras ferramentas leem este `CLAUDE.md`,** por isso elas também veem o bloco. O aplicativo de
+  terminal do Grok Build também carrega por inteiro cada arquivo de `~/.claude/rules/`, a menos que
+  você [desative isso](/docs/harnesses/grok-build#together-with-claude-code). A instalação as
+  indica, e o [registro](/docs/reference/harness-registry#shared-roots) diz quando cada uma o faz.
 - **As configurações `workspace` do perfil movem apenas a pasta do plugin,** não as três
   pastas de dados. Com `workspace.scope: user-home` e um `CLAUDE_CONFIG_DIR` diferente de
   `~/.claude`, a pasta é `plugins/claude-code-<id>/apothem/`, de modo que cada instalação

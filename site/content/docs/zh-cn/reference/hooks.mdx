@@ -2,7 +2,7 @@
 title: "钩子"
 description: "Apothem 的钩子在会话开始、工具调用前后和会话结束时做什么，在哪些工具上运行，如何调整或静音，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 钩子在助手开始会话、调用工具或停止时运行。Apothem 的钩子会给助手补充简短的指引。它们只提建议：只有[钩子限制](#各工具的钩子限制)下列出的两种应答能阻止工具调用。
@@ -33,7 +33,7 @@ sourceHash: "10d4b85b8c521e94"
 | Windsurf（Devin Local） | SessionStart、PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart、postToolUse、postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart、PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build（桌面版和终端版） | sessionStart | `.cursor/hooks.json` |
+| Grok Build（桌面应用） | sessionStart | `.cursor/hooks.json` |
 
 其他工具没有钩子，指引由规则承载。只有当某个工具会把事件的输出交给助手时，才注册该事件。Claude Code、Codex 和 Qwen Code 对两个压缩事件的输出都不传递，因此在那里，恢复文本随压缩后的会话开始事件一起送达。
 
@@ -130,7 +130,7 @@ Claude Code 把对话保存在提示缓存中五分钟；订阅用户在套餐�
 - 超过 5 MB 后，该文件移动为 `signals.jsonl.1`。
 - 把 `orchestration.blender` 设为 `false` 即可停止记录。
 
-**失败的调用**。你取消的调用，或开始前就被拒绝的调用，Claude Code 不发送任何事件，因此记录中没有它们。GitHub Copilot 通过单独的事件报告失败的调用，Apothem 会记录。CodeBuddy 和 Windsurf（Devin Local）在结果表明失败时记录失败。只有为 Windsurf 安装了 Apothem 时，Devin Local 的调用才会被记录，通过它导入的 Claude Code 设置不会记录。
+**失败的调用**。你取消的调用，或开始前就被拒绝的调用，Claude Code 不发送任何事件，因此记录中没有它们。GitHub Copilot 对失败的工具有单独的事件，Apothem 会记录。以错误结束的 shell 命令，它按普通调用报告，Apothem 读取输出末尾的 exit code。CodeBuddy 和 Windsurf（Devin Local）在结果表明失败时记录失败。只有为 Windsurf 安装了 Apothem 时，Devin Local 的调用才会被记录，通过它导入的 Claude Code 设置不会记录。
 
 **经验记录**。当 `enforcement.learning_loop` 开启时（默认关闭），失败的调用还会作为一条观察记录保存到工作区的 `learning/` 文件夹；子代理的失败记在该子代理名下。被中断的调用不保存。此功能需要插件随附的 `apothem` 包；无法加载它时，什么也不保存。
 
@@ -184,7 +184,7 @@ Claude Code、CodeBuddy、Codex 和 Qwen Code 直接把它显示给你。在其�
 
 ## 一台机器上的两个工具
 
-Grok Build 桌面应用和 Devin Local 也会加载 Claude Code 设置中的钩子，因此若为两者都安装了 Apothem，可能有两套钩子同时运行。会话开始文本只送达一次。上下文建议性提示则不然：两处都会计数，提示会提前出现。安装过程会给出关闭导入的开关：Grok Build 的“Include Third-Party Plugins, Skills, and Other Configs”，或 Devin 的 `read_config_from.claude`。
+Grok Build 和 Devin Local 也会加载 Claude Code 设置中的钩子，因此若为两者都安装了 Apothem，可能有两套钩子同时运行。会话开始文本只送达一次。上下文建议性提示则不然：两处都会计数，提示会提前出现。安装过程会给出关闭导入的开关：Grok Build 桌面应用中的“Include Third-Party Plugins, Skills, and Other Configs”、其终端应用的 `config.toml` 中的 `[compat.claude]`，或 Devin 的 `read_config_from.claude`。
 
 ## 你自己的钩子
 

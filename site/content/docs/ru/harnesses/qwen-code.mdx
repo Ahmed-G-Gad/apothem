@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Что Apothem настраивает для Qwen Code: настройки, хуки, инструкции, команды, навыки и субагентов в ~/.qwen, переключатели соавторства и что очищает обновление."
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "38842f5d27b1ca19"
 ---
 
 Qwen Code от Alibaba Cloud получает настройки с хуками, файл инструкций, команды, навыки и
@@ -56,12 +56,15 @@ apothem install --harness qwen-code
 
 ## Навыки и команды
 
-- **Списки инструментов.** Разрешённые инструменты навыка Qwen Code читает из `allowedTools`
-  в виде YAML-списка и игнорирует `allowed-tools`. Установка переписывает этот ключ и
-  сохраняет каждый элемент как есть, включая шаблоны вроде `Bash(git status *)`. Apothem не
-  подтвердил, как Qwen Code читает шаблон. Все остальные ключи не меняются.
-- **Два лишних пункта в меню `/`.** `plan-suite` и `research-suite` — это папки шаблонов, а
-  не навыки для запуска. Ключ, который их скрывает, Qwen Code не читает.
+- **Без списка инструментов.** В Qwen Code `allowedTools` навыка разрешает этим инструментам
+  работать без запроса до конца сессии
+  ([навыки](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)), а разовый запуск
+  `qwen -p` не может загрузить навык с таким списком
+  ([разовые запуски](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  Установка его опускает, поэтому перед веб-поиском Qwen Code спрашивает, как обычно.
+- **Правила.** Qwen Code загружает правила из `~/.qwen/rules/`
+  ([правила](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). Apothem туда не
+  пишет. Его правила — справочные файлы, которые называет блок в `QWEN.md`.
 - **Одно имя в двух папках.** Qwen Code читает также `~/.agents/skills/`, а в проекте —
   `.qwen/skills/` и `.agents/skills/`. Навык из `.qwen` имеет приоритет над навыком из
   `.agents`, поэтому навыки Apothem из `~/.qwen/skills/` побеждают копию, которую другая

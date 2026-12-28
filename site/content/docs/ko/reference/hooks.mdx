@@ -2,7 +2,7 @@
 title: "훅"
 description: "Apothem의 훅이 세션 시작, 도구 호출 전후, 세션 종료 때 하는 일, 어느 하니스에서 동작하는지, 조정하거나 끄는 방법, 잘못될 수 있는 것을 설명합니다."
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 훅은 어시스턴트가 세션을 시작하거나, 도구를 호출하거나, 멈출 때 실행됩니다. Apothem의 훅은
@@ -36,7 +36,7 @@ sourceHash: "10d4b85b8c521e94"
 | Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build (데스크톱과 터미널) | sessionStart | `.cursor/hooks.json` |
+| Grok Build (데스크톱 앱) | sessionStart | `.cursor/hooks.json` |
 
 다른 하니스에는 훅이 설치되지 않습니다. 그곳에서는 규칙이 지침을 전달합니다. 이벤트는 하니스가
 그 출력을 어시스턴트에게 넘기는 경우에만 등록됩니다. Claude Code, Codex, Qwen Code는
@@ -175,11 +175,10 @@ Claude Code는 대화를 프롬프트 캐시에 5분 동안 보관합니다. 구
 - 5 MB를 넘으면 파일이 `signals.jsonl.1`로 옮겨집니다.
 - 끄려면 `orchestration.blender`를 `false`로 설정하세요.
 
-**실패한 호출.** Claude Code는 여러분이 취소한 호출이나 시작 전에 거부된 호출에 대해서는 이벤트를 보내지
-않으므로, 이런 호출은 빠집니다. GitHub Copilot은 실패한 호출을 별도 이벤트로 알리며 Apothem이
-기록합니다. CodeBuddy와 Windsurf(Devin Local)는 결과가 실패라고 할 때 실패를 기록합니다. Devin Local
-호출은 Apothem이 Windsurf용으로 설치된 경우에만 기록됩니다. Devin Local이 가져오는 Claude Code 설정을
-통해서는 기록되지 않습니다.
+**실패한 호출.** Claude Code는 여러분이 취소한 호출이나 시작 전에 거부된 호출에 대해서는 이벤트를 보내지 않으므로, 이런 호출은 빠집니다. GitHub
+Copilot에는 실패한 도구를 위한 별도 이벤트가 있으며 Apothem이 기록합니다. 오류로 끝난 셸 명령은 일반 호출로 알리므로, Apothem은 출력 끝의 exit code를
+읽습니다. CodeBuddy와 Windsurf(Devin Local)는 결과가 실패라고 할 때 실패를 기록합니다. Devin Local 호출은 Apothem이 Windsurf용으로
+설치된 경우에만 기록됩니다. Devin Local이 가져오는 Claude Code 설정을 통해서는 기록되지 않습니다.
 
 **교훈.** `enforcement.learning_loop`가 켜져 있으면(기본값은 꺼짐) 실패한 호출도 워크스페이스의
 `learning/` 폴더에 관찰 기록으로 저장됩니다. 도우미의 실패는 그 도우미 이름으로 저장됩니다. 중단된
@@ -271,10 +270,10 @@ Git for Windows를 설치하거나, 훅에 셸이 필요 없는 CLI 설치 `apot
 
 ## 한 컴퓨터에 하니스 두 개
 
-Grok Build 데스크톱 앱과 Devin Local은 Claude Code 설정의 훅도 불러오므로, 둘 다에 Apothem을 설치하면 두
-벌이 실행될 수 있습니다. 세션 시작 텍스트는 한 번만 전달됩니다. 컨텍스트 권고는 그렇지 않습니다. 양쪽에서
-모두 세어 일찍 나옵니다. 설치할 때 가져오기를 끄는 스위치를 알려 줍니다. Grok Build의 “Include
-Third-Party Plugins, Skills, and Other Configs” 또는 Devin의 `read_config_from.claude`입니다.
+Grok Build와 Devin Local은 Claude Code 설정의 훅도 불러오므로, 둘 다에 Apothem을 설치하면 두 벌이 실행될 수 있습니다. 세션 시작 텍스트는 한
+번만 전달됩니다. 컨텍스트 권고는 그렇지 않습니다. 양쪽에서 모두 세어 일찍 나옵니다. 설치할 때 가져오기를 끄는 스위치를 알려 줍니다. Grok Build 데스크톱 앱의
+“Include Third-Party Plugins, Skills, and Other Configs”, 터미널 앱의 `config.toml`에 있는
+`[compat.claude]`, 또는 Devin의 `read_config_from.claude`입니다.
 
 ## 직접 만든 훅
 

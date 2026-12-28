@@ -2,7 +2,7 @@
 title: "素の Cline 設定と Apothem の比較"
 description: "Cline のグローバルルールとスキルのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "e899ec3170f55830"
+sourceHash: "f11e9f39cf3ccdd4"
 ---
 
 Cline は、グローバルルールを `~/.cline/rules/` から、スキルを `~/.cline/skills/` と `~/.agents/skills/` から読み込みます（[configuration](https://docs.cline.bot/getting-started/config.md)）。`CLINE_DIR` が設定されている場合、Cline は `~/.cline/` の代わりにそのフォルダーを使います。Apothem も同じです。
@@ -12,7 +12,7 @@ Cline は、グローバルルールを `~/.cline/rules/` から、スキルを 
 | 指示 | `~/.cline/rules/` 内の Markdown ファイル | あなたのファイルと並ぶ 1 つのファイル `~/.cline/rules/apothem-rules.md` |
 | スキルとコマンド | 1 つにつき 1 フォルダー、`name` はフォルダー名と同じ | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
 | サブエージェント | Cline で設定 | ルールファイルが参照する `~/.config/apothem/agents/` 内の参照ファイル |
-| フック | JavaScript または TypeScript のプラグインコード | インストールしません |
+| フック | プラグインコード、またはフックフォルダー内のスクリプトファイル | インストールしません |
 
 更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 

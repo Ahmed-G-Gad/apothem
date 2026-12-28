@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Yang disiapkan Apothem untuk OpenCode 1 dan 2: konfigurasi, aturan, perintah, skill, agen pembantu, dan server MCP, cara memasang lewat ~/.config yang berupa tautan, dan perbaikan untuk tiap catatan tentang berkas konfigurasi."
 machineTranslated: true
-sourceHash: "a1437304d47bb044"
+sourceHash: "0a599e1a53f0bb25"
 ---
 
 OpenCode mendapat entri konfigurasi yang memuat aturan Apothem, ditambah perintah, skill,
@@ -37,6 +37,10 @@ apothem install --harness opencode
   membaca berkas `.env`. Aturan `allow` dalam agen pembantu akan mematikan pertanyaan itu dan
   menimpa aturan Anda yang lebih ketat, sehingga Apothem tidak menulis satu pun. Agen pembantu mengikuti
   pengaturan `permission` Anda.
+- **Skill yang Anda mulai sendiri.** OpenCode 2 tidak menawarkannya ke model. OpenCode 1
+  menawarkannya ([skill](https://opencode.ai/v1/docs/skills/)). Untuk menyembunyikannya di sana,
+  tambahkan aturan `deny` untuknya di bawah `permission.skill`.
+- **Nama yang tidak disertakan:** `goal` milik Apothem, karena OpenCode 2 punya `/goal` sendiri.
 - **Jangan menyimpan apa pun milik Anda di `~/.config/opencode/apothem/rules/`.** Setiap instalasi dan
   pembaruan menghapus setiap berkas di sana yang tidak ditulis Apothem. Berkas itu lebih dulu disimpan di
   `~/.apothem/backups/`, tetapi salinan itu hilang setelah ada 10 set cadangan yang lebih baru.

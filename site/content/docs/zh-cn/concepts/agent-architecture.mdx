@@ -2,7 +2,7 @@
 title: "子代理架构"
 description: "二十个工具适配器各自注册哪些钩子、规则放在哪里，以及是否渲染配置文件。"
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 面向适配器作者：二十个适配器各自注册哪些钩子、规则放在哪里，以及它是把文件复制到位还是渲染一个配置文件。[工具适配器抽象](/docs/architecture/harness-adapter-abstraction)说明它们共用的协议，[工具注册表](/docs/reference/harness-registry)列出所有目标和能力。
@@ -15,14 +15,14 @@ sourceHash: "4eb8c405ecfca70a"
 |---------|-------|--------------------|-------|---------------|
 | antigravity | 仅支持文件，尽管厂商提供钩子 | `GEMINI.md`，外加 Apothem 插件中的规则 | Class I | 无 |
 | claude-code | SessionStart、PreToolUse、PostToolUse、PostToolUseFailure、Stop | `rules/` 中的 `.md` 文件，以及 `CLAUDE.md` 中的一个区块 | Class II-A | 无（设置模板） |
-| cline | 无；厂商把钩子记为插件代码，而非某种文件格式 | `~/.cline/rules/apothem-rules.md` | Class I | 无 |
+| cline | 无，但厂商提供钩子 | `~/.cline/rules/apothem-rules.md` | Class I | 无 |
 | codebuddy | `.codebuddy/settings.local.json` 中的 SessionStart、PostToolUse。没有 PreToolUse：厂商未记载那里支持 `additionalContext` | `.codebuddy/rules/apothem-rules.md` | Class I | 无 |
 | codex | `hooks.json` 中的 SessionStart、PreToolUse、Stop | `AGENTS.md`，外加已安装技能引用的规则 | Class I | 无 |
 | deepseek-harness | 仅支持文件 | 工具自身的配置文件夹中的 `AGENTS.md` | Class I | 无 |
 | gemini-cli | 仅支持文件，尽管厂商提供钩子 | `GEMINI.md`，外加 `.gemini/.apothem/support/rules/` | Class I | 无 |
 | github-copilot | `.github/hooks/apothem.json` 中的 sessionStart、postToolUse、postToolUseFailure。没有 preToolUse：厂商在那里只读取权限字段 | `.github/copilot-instructions.md` | Class I | 无 |
 | glm | 无；是模型提供商，不是工具 | 无；只有 `.apothem/providers/glm.toml` | Class I | 无 |
-| grok-build | 项目的 `.cursor/hooks.json` 中的 sessionStart，桌面应用和终端应用都读取该文件 | `.cursor/rules/` 中的一个 `.mdc` 文件，带 `description`、`globs` 和 `alwaysApply` | Class I | 无 |
+| grok-build | 项目的 `.cursor/hooks.json` 中的 sessionStart，供桌面应用使用。终端应用不运行它 | `.cursor/rules/` 中的一个 `.mdc` 文件，带 `description`、`globs` 和 `alwaysApply` | Class I | 无 |
 | hermes | 仅支持文件 | `config.yaml`，外加一个外部技能文件夹，其中一个技能在每个会话中加载 | Class II-B | `config.yaml` |
 | kimi-code | 仅支持文件 | `AGENTS.md`，外加 `.kimi-code/.apothem/support/` | Class I | 无 |
 | kiro | `.kiro/hooks/apothem.json` 中的 SessionStart、PostCompact。没有工具事件钩子：厂商忽略它们的输出 | `.kiro/steering/apothem-rules.md` | Class I | 无 |

@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "Apothem OpenClaw के लिए क्या सेट अप करता है: स्किल और हर वर्कस्पेस के लिए एक नियम फ़ाइल, वह आपकी हुक सेटिंग्स को कब नहीं छेड़ता, आकार की सीमाएँ, और अनइंस्टॉल क्या आप पर छोड़ता है।"
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 OpenClaw को Apothem की स्किल, एक प्रोफ़ाइल दस्तावेज़, और उसके हर वर्कस्पेस में एक नियम फ़ाइल
@@ -56,7 +56,10 @@ apothem install --harness open-claw
 - **MCP सर्वर** आपके हैं: [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp) इस्तेमाल करें।
   Apothem कोई नहीं लिखता।
 
-**ब्राउज़र और डेस्कटॉप:** ब्राउज़र नियंत्रण पहले से शामिल है: OpenClaw एक अलग ब्राउज़र प्रोफ़ाइल चलाता है जिसे वह नियंत्रित करता है। डेस्कटॉप नियंत्रण आपके जोड़े हुए MCP सर्वर से आता है।
+**ब्राउज़र और डेस्कटॉप:** ब्राउज़र नियंत्रण पहले से शामिल है: OpenClaw एक अलग ब्राउज़र प्रोफ़ाइल
+चलाता है जिसे वह नियंत्रित करता है। डेस्कटॉप नियंत्रण भी `computer` टूल के रूप में पहले से शामिल है।
+Windows और Linux पर पहले उसका `cua-computer` प्लगइन चालू करें
+([computer use](https://docs.openclaw.ai/nodes/computer-use))।
 
 ### अगर `openclaw.json` में टिप्पणियाँ हैं
 
@@ -167,9 +170,17 @@ OpenClaw हर फ़ाइल से ज़्यादा से ज़्य
   इसलिए Apothem वाली छोड़ दी जाती है
   ([हर इंस्टॉल पर नाम](/docs/reference/harness-registry#command-names-on-each-install-path))।
 
+- **कमांड में हर `-` की जगह `_` टाइप करें:** `/plan_execute`, या `/skill plan-execute`
+  ([slash commands](https://docs.openclaw.ai/tools/slash-commands))।
+- **स्किल सूची की एक सीमा है।** OpenClaw उसके ज़्यादा से ज़्यादा 18,000 अक्षर prompt में डालता है।
+  Apothem की स्किल के साथ सूची इससे लंबी है, इसलिए OpenClaw हर विवरण छोटा करता है, अपने भी। पूरी
+  सूची दिखाने के लिए `skills.limits.maxSkillsPromptChars` को `26000` पर सेट करें। इससे हर सत्र में
+  ज़्यादा टोकन लगते हैं, इसलिए इंस्टॉल ऐसा नहीं करता।
+
 OpenClaw के [स्किल](https://docs.openclaw.ai/tools/skills),
 [स्किल कॉन्फ़िग](https://docs.openclaw.ai/tools/skills-config) और
-[कॉन्फ़िग एक्सटेंशन](https://docs.openclaw.ai/gateway/config-extensions) वाले पेजों से, 2026-12-22 को पढ़े गए।
+[कॉन्फ़िग एक्सटेंशन](https://docs.openclaw.ai/gateway/config-extensions) वाले पेजों से, 2026-12-27
+को पढ़े गए।
 
 ## जाँच, अपडेट और अनइंस्टॉल [#uninstalling]
 

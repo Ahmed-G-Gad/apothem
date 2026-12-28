@@ -2,7 +2,7 @@
 title: "Skills"
 description: "Las skills que instala Apothem, en qué se diferencian de los comandos, el frontmatter de un archivo SKILL.md y qué cambia en él la instalación de cada harness."
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 Una skill es conocimiento práctico reutilizable que el asistente carga cuando una tarea coincide con su
@@ -49,17 +49,18 @@ Algunos harnesses leen claves distintas, así que la instalación las traduce:
 
 | Harness | Qué cambia la instalación |
 | --- | --- |
-| Claude Code (instalación y plugin) | Renombra `userInvocable` a `user-invocable`, la clave que lee Claude Code. Sin ella, una skill marcada como `false` seguiría apareciendo en el menú `/`. Omite `version`, `updated`, `archetype` y `portability`, que solo lee Apothem |
+| Todos los harnesses | Renombra `userInvocable` a `user-invocable`. Con el nombre del código fuente, una skill marcada como `false` seguiría apareciendo en el menú `/` |
+| Claude Code (instalación y plugin) | Omite `version`, `updated`, `archetype` y `portability`, que solo lee Apothem |
 | Carpetas compartidas: `~/.agents/skills/` (Codex, GitHub Copilot, Grok Build, Windsurf, Zed), `~/.codebuddy/skills/`, `~/.kiro/skills/`, `~/.trae/skills/` | Una sola forma para todos, descrita abajo, así las instalaciones nunca reescriben los archivos de las otras |
-| Qwen Code | Reescribe la cadena `allowed-tools` como una lista YAML `allowedTools`, la única forma que lee Qwen Code. Cada entrada conserva su escritura, incluidos patrones como `Bash(git status *)` |
-| Otros harnesses | Nada |
+| Antigravity | Escribe `disable-slash-command: true` para una skill que oculta `userInvocable: false`. Traslada las partes posteriores de un comando largo a archivos bajo `references/`, porque solo se cargan los primeros 24 000 bytes de una skill |
+| Hermes | Empieza la descripción de una skill que se inicia a mano con "Only when the user asks for it: ", porque Hermes no tiene ninguna clave para ello |
+| Qwen Code | Omite la lista de herramientas, porque concedería esas herramientas durante toda la sesión |
 
 En las carpetas compartidas:
 
-- `userInvocable` pasa a ser `user-invocable`, y `version`, `updated`, `archetype` y `portability` se mueven
-  bajo un mapa `metadata:` de cadenas entre comillas. Las claves de primer nivel que quedan son `name`,
-  `description`, `user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint` y
-  `metadata`.
+- `version`, `updated`, `archetype` y `portability` se mueven bajo un mapa `metadata:` de cadenas
+  entre comillas. Las claves de primer nivel que quedan son `name`, `description`, `user-invocable`,
+  `disable-model-invocation`, `allowed-tools`, `argument-hint` y `metadata`.
 - Una skill con `disable-model-invocation: true` también recibe `agents/openai.yaml` con
   `policy.allow_implicit_invocation: false`. Codex ignora la primera clave y lee `~/.agents/skills/` sin
   importar qué adaptador la haya escrito.

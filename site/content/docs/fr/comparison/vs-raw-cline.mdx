@@ -2,7 +2,7 @@
 title: "Apothem et la configuration brute de Cline"
 description: "Ce que vous écrivez à la main pour les règles globales et les skills de Cline, ce qu'Apothem écrit pour vous et comment migrer."
 machineTranslated: true
-sourceHash: "e899ec3170f55830"
+sourceHash: "f11e9f39cf3ccdd4"
 ---
 
 Cline lit les règles globales dans `~/.cline/rules/`, et les skills dans
@@ -16,7 +16,7 @@ Apothem aussi.
 | Instructions | Des fichiers Markdown dans `~/.cline/rules/` | Un seul fichier, `~/.cline/rules/apothem-rules.md`, à côté des vôtres |
 | Skills et commandes | Un dossier chacun, avec `name` égal au nom du dossier | Écrits dans `~/.agents/skills/`, une copie pour tous les projets et tous les outils qui la lisent |
 | Sous-agents | Configurés dans Cline | Des fichiers de référence dans `~/.config/apothem/agents/` vers lesquels pointe le fichier de règles |
-| Hooks | Du code de plugin JavaScript ou TypeScript | Non installés |
+| Hooks | Du code de plugin, ou des fichiers de script dans un dossier de hooks | Non installés |
 
 La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
 tous les outils : voir

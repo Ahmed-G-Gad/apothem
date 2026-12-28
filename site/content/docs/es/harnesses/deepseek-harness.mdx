@@ -2,7 +2,7 @@
 title: "DeepSeek Harness"
 description: "Qué configura Apothem para DeepSeek Harness: un bloque de instrucciones y skills compartidas, dónde va cada cosa, las variables de carpeta que respeta y su límite de tamaño de las instrucciones."
 machineTranslated: true
-sourceHash: "44e17f33f07c5461"
+sourceHash: "7afcc61bbb27e035"
 ---
 
 El comando `dsh` de DeepSeek recibe un bloque de Apothem en su archivo de instrucciones, además de
@@ -32,7 +32,10 @@ apothem install --harness deepseek-harness
 | `~/.config/apothem/rules/`, `templates/` | Las reglas y plantillas completas |
 
 - **Los ayudantes y los hooks no se ejecutan.** DeepSeek Harness define los subagentes en código de
-  plugins y no tiene archivo de hooks.
+  plugins y no lee ningún archivo de hooks por defecto. Su
+  [puente de hooks](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/experimental/hooks-claude-code/README.md)
+  experimental puede ejecutar un archivo de hooks de Claude Code que nombres en `configPath`.
+  Apothem no lo configura.
 - **Claves de las skills.** Lee `name`, `description`, `disable-model-invocation`,
   `user-invocable` y `metadata`. No lee `argument-hint` ni `allowed-tools`, así que la pista de
   argumentos y la lista de herramientas de un comando no hacen nada. Una skill que el modelo no
@@ -46,11 +49,12 @@ apothem install --harness deepseek-harness
 - **Los servidores MCP siguen siendo tuyos,** en `~/.dsh/cordis.patch.yml` y en el
   `cordis.patch.yml` de cada perfil. De forma predeterminada no activa ninguno.
 - **Nombres omitidos:** `goal`, `plan` y `research`. Pertenecen a DeepSeek Harness o a otra
-  herramienta que lee `~/.agents/skills/`. Sus otros nombres integrados (`/compact`, `/export`,
-  `/feedback`, `/permission`, `/timeline`, y las skills `office` y `dsh-badge`) no chocan con
-  nada.
+  herramienta que lee `~/.agents/skills/`. Sus otros nombres integrados no chocan con nada.
 
-**Navegador y escritorio:** DeepSeek Harness no tiene una herramienta propia de navegador ni de escritorio; ambas provienen de un servidor MCP que tú agregas.
+**Navegador y escritorio:** el control del escritorio viene integrado en su aplicación web y de
+escritorio en macOS y Windows, y está activado por defecto. Ninguna herramienta de navegador está
+activada por defecto: un navegador proviene de un servidor MCP que tú agregas, o de uno de sus
+paquetes de navegador experimentales.
 
 ## Problemas y soluciones
 

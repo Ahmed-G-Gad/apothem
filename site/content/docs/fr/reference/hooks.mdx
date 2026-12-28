@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Ce que font les hooks d'Apothem au début d'une session, avant et après les appels d'outils et à la fin d'une session, sur quel harnais, comment les régler ou les faire taire, et ce qui peut mal se passer."
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 Les hooks s'exécutent quand l'assistant démarre une session, appelle un outil ou s'arrête. Ceux d'Apothem
@@ -36,7 +36,7 @@ qu'il a trouvé et le nom du fichier qui contient la procédure complète.
 | Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build (bureau et terminal) | sessionStart | `.cursor/hooks.json` |
+| Grok Build (application de bureau) | sessionStart | `.cursor/hooks.json` |
 
 Les autres harnais n'ont pas de hooks ; les règles y portent les consignes. Un événement n'est enregistré que
 là où le harnais transmet sa sortie à l'assistant. Claude Code, Codex et Qwen Code ne transmettent
@@ -180,11 +180,12 @@ Quand `orchestration.blender` est activé (par défaut), chaque appel d'outil aj
 - Au-delà de 5 Mo, le fichier devient `signals.jsonl.1`.
 - Réglez `orchestration.blender` sur `false` pour arrêter cela.
 
-**Appels en échec.** Claude Code n'envoie aucun événement pour un appel que vous annulez ou qui est refusé avant
-de commencer : ceux-là manquent donc. GitHub Copilot signale un appel en échec par son propre événement,
-qu'Apothem note. CodeBuddy et Windsurf (Devin Local) notent un échec quand le résultat
-le dit. Les appels de Devin Local ne sont notés que si Apothem est installé pour Windsurf, pas à travers les
-paramètres de Claude Code qu'il importe.
+**Appels en échec.** Claude Code n'envoie aucun événement pour un appel que vous annulez ou qui est
+refusé avant de commencer : ceux-là manquent donc. GitHub Copilot a son propre événement pour un
+outil en échec, qu'Apothem note. Il signale comme un appel normal une commande shell qui se termine
+par une erreur, et Apothem lit le code de sortie à la fin de la sortie. CodeBuddy et Windsurf (Devin
+Local) notent un échec quand le résultat le dit. Les appels de Devin Local ne sont notés que si
+Apothem est installé pour Windsurf, pas à travers les paramètres de Claude Code qu'il importe.
 
 **Leçons.** Quand `enforcement.learning_loop` est activé (désactivé par défaut), un appel en échec est aussi
 enregistré comme observation dans le dossier `learning/` de l'espace de travail, et l'échec d'un sous-agent
@@ -276,10 +277,12 @@ d'aucun shell. [`apothem doctor`](/docs/cli-reference/doctor) signale le problè
 
 ## Deux harnais sur une même machine
 
-L'application de bureau Grok Build et Devin Local chargent aussi les hooks des paramètres de Claude Code : quand
-Apothem est installé pour les deux, deux jeux peuvent donc s'exécuter. Le texte de début de session n'est transmis qu'une fois. Le conseil sur le contexte,
-lui, ne l'est pas : il compte aux deux endroits et arrive trop tôt. L'installation nomme le réglage qui désactive l'import :
-« Include Third-Party Plugins, Skills, and Other Configs » de Grok Build, ou `read_config_from.claude` de Devin.
+Grok Build et Devin Local chargent aussi les hooks des paramètres de Claude Code : quand Apothem est
+installé pour les deux, deux jeux peuvent donc s'exécuter. Le texte de début de session n'est
+transmis qu'une fois. Le conseil sur le contexte, lui, ne l'est pas : il compte aux deux endroits et
+arrive trop tôt. L'installation nomme le réglage qui désactive l'import : « Include Third-Party
+Plugins, Skills, and Other Configs » dans l'application de bureau de Grok Build, `[compat.claude]`
+dans le `config.toml` de son application de terminal, ou `read_config_from.claude` de Devin.
 
 ## Vos propres hooks
 

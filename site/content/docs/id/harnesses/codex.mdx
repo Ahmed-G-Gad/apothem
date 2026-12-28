@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Yang disiapkan Apothem untuk OpenAI Codex: instruksi, hook, agen, dan skill bersama, tempat masing-masing, cara memperlebar daftar skill, dan apa yang bisa membuat berkas tidak dimuat."
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "d5e9c655efdd3017"
 ---
 
 Codex milik OpenAI mendapat blok instruksi, hook, agen dalam format TOML-nya sendiri, dan
@@ -17,6 +17,10 @@ apothem install --harness codex
 Instalasi membutuhkan CPython 3.10 atau lebih baru dan berhenti sebelum menulis apa pun bila tidak menemukannya.
 Hook menjalankan Python itu lewat path lengkapnya. Jika Anda memindahkan atau membuangnya, jalankan
 `apothem update --harness codex`.
+
+**Lalu percayai hook-nya.** Buka `/hooks` di Codex dan percayai hook Apothem. Sebelum itu Codex
+melewatinya dan menyatakannya saat mulai. Codex bertanya lagi untuk hook yang berubah, jadi lihat
+`/hooks` setelah pembaruan ([hook](https://learn.chatgpt.com/docs/hooks)).
 
 ## Yang ditulis
 
@@ -75,7 +79,8 @@ peringatan. Anggaran ini hanya mencakup daftar tersebut: Codex membaca skill sec
 | `PreToolUse`, pada perintah shell dan suntingan berkas | [Penjaga](/docs/reference/hooks) yang memberi saran kepada model |
 | `Stop` | Protokol akhir sesi, jika Anda mengaktifkannya |
 
-Jika penjaga gagal atau kehabisan waktu, tindakan tetap berlanjut.
+Tidak satu pun berjalan sebelum Anda [memercayainya](#instalasi). Jika penjaga gagal atau kehabisan
+waktu, tindakan tetap berlanjut.
 
 ## Agen pembantu
 
@@ -99,6 +104,12 @@ Apothem.** Install, update, dan verify mencetak catatan yang menyebutnya; verify
   di luar blok.
 - Override kosong, atau tautan simbolis ke `AGENTS.md`, tidak masalah. Hard link atau salinan bermasalah:
   ia menjadi berkas terpisah saat instalasi menulis ulang `AGENTS.md`.
+
+## Masalah dan perbaikan
+
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Tidak ada konteks Apothem di awal sesi, atau peringatan saat mulai yang menyebut hook | Buka `/hooks` di Codex dan percayai hook Apothem |
 
 ## Folder Codex lain
 
@@ -135,6 +146,8 @@ Anda juga bisa menambahkan plugin Codex dari marketplace repositori
 - **Tanpa agen, hook, atau server MCP.** Codex tidak mendokumentasikan agen di dalam plugin. Codex membatasi
   hook plugin pada plugin yang dipasang secara manual di Codex desktop, dan tidak memercayainya
   secara otomatis.
+- **Hanya di komputer.** Manifesnya menyatakan bahwa plugin memerlukan komputer Anda
+  (`requires_local_executor`), karena skill-nya menjalankan perintah di sana.
 - **Kebijakan marketplace.** `policy.installation` bernilai `AVAILABLE` dan `policy.authentication`
   bernilai `ON_INSTALL`, nilai bawaan yang didokumentasikan Codex.
 

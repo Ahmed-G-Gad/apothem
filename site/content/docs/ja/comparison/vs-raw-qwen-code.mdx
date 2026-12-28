@@ -2,7 +2,7 @@
 title: "素の Qwen Code 設定と Apothem の比較"
 description: "Qwen Code の ~/.qwen フォルダーに手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "b26748280e246001"
+sourceHash: "bbef60cb89ac5184"
 ---
 
 Qwen Code は `~/.qwen/settings.json` と `~/.qwen/QWEN.md` を読み込み、コマンド、スキル、サブエージェントはその隣のフォルダーから読み込みます（[settings](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/)）。
@@ -10,7 +10,7 @@ Qwen Code は `~/.qwen/settings.json` と `~/.qwen/QWEN.md` を読み込み、�
 | 対象 | 手作業 | Apothem を使う場合 |
 | --- | --- | --- |
 | 指示 | `~/.qwen/QWEN.md` | そのファイル内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
-| ルール | `QWEN.md` 内の文章 | ブロックが参照する `~/.qwen/.apothem/support/rules/` 内のファイル |
+| ルール | `~/.qwen/rules/` 内のファイル、または `QWEN.md` 内の文章 | ブロックが参照する `~/.qwen/.apothem/support/rules/` 内のファイル |
 | スキルとコマンド | `~/.qwen/skills/` と `~/.qwen/commands/` 内のファイル | 同じフォルダーに書き込みます |
 | サブエージェント | `~/.qwen/agents/` 内のファイル | そのフォルダーに変換した 12 個のファイル |
 | フック | `settings.json` のエントリー | そのファイルに `SessionStart`、`PreToolUse`、`Stop` のエントリー |

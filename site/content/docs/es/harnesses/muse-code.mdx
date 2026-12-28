@@ -2,7 +2,7 @@
 title: "Muse Code"
 description: "Qué configura Apothem para Muse Code: un archivo de instrucciones del proyecto y skills compartidas, cuál de tus archivos lo oculta y qué puede fallar."
 machineTranslated: true
-sourceHash: "c82bfd6514823ca3"
+sourceHash: "3639a59f6882ab3b"
 ---
 
 Muse Code, de Meta (el comando `muse`), recibe un archivo de instrucciones del proyecto y
@@ -30,13 +30,17 @@ No toca lo siguiente:
   instalación de [Kimi Code](/docs/harnesses/kimi-code) escribe su propio bloque en
   `AGENTS.md`.
 - **Tu `settings.json`,** incluidos los servidores MCP.
-- **Los ayudantes** (`.agents/agents/`, `~/.config/muse/agents/`). La documentación de Muse
-  Code no enumera nombres de herramientas para la lista `tools` de un ayudante, así que los
-  ayudantes de Apothem no podrían mantener sus límites de herramientas.
-- **Los hooks** (`.muse/hooks.json`, o `hooks` en los ajustes). Muse Code documenta dónde
-  van, pero no su formato.
+- **Los ayudantes** (`.agents/agents/`, `~/.config/muse/agents/`). Un ayudante conserva sus límites
+  solo con los nombres de herramientas propios de Muse Code, que su documentación no enumera.
+- **Los hooks** (`.muse/hooks.json`, o `hooks` en los ajustes). La documentación dice dónde van, y
+  no su formato.
 
-**Navegador y escritorio:** Muse Code no tiene una herramienta propia de navegador ni de escritorio; ambas provienen de un servidor MCP que tú agregas.
+**El plugin de Apothem para Claude Code no se instala en Muse Code.** Muse Code 1.5 rechaza una
+clave que sus hooks necesitan en Windows. Usa el comando de arriba.
+
+**Navegador y escritorio:** el control del escritorio viene integrado y se inicia con
+`/computer-use on`. Su texto de configuración trata de macOS, y ninguna página nombra las demás
+plataformas. Un navegador proviene de un servidor MCP que tú agregas.
 
 ## Qué archivo de instrucciones lee Muse Code
 
@@ -67,9 +71,9 @@ Dos cosas más que conviene saber:
 
 - **Antigravity también lee `.agents/AGENTS.md`,** así que recibe el bloque en este
   proyecto. La instalación lo indica.
-- **Una instalación de Apothem para Claude Code llega a Muse Code.** Muse Code lee las
-  reglas de usuario de `~/.claude/CLAUDE.md`, o de su propia carpeta de configuración si
-  las guardas allí, así que carga también el bloque de ese archivo
+- **Una instalación de Apothem para Claude Code llega a Muse Code.** Muse Code lee las reglas de
+  usuario de `~/.config/muse/AGENTS.md`, y de `~/.claude/CLAUDE.md` cuando ese archivo no existe,
+  así que puede cargar también el bloque del segundo
   ([quién lo lee](/docs/reference/harness-registry#shared-roots)).
 
 ## Nombres que Muse Code ya usa
@@ -79,9 +83,9 @@ Muse Code tiene su propia skill `/plan` y su propio comando `/goal`. La instalac
 usan
 ([nombres en cada instalación](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-La documentación de Muse Code nombra una skill por su carpeta y no enumera claves de
-encabezado de `SKILL.md`. Apothem no ha confirmado cómo trata las claves que llevan sus
-skills.
+**Claves de las skills.** Muse Code 1.5 lee las claves que llevan las skills de Apothem. Una skill
+marcada como manual se inicia solo cuando escribes su nombre. `allowed-tools` no concede ni limita
+nada.
 
 ## Problemas y soluciones
 
@@ -89,6 +93,8 @@ skills.
 | --- | --- |
 | Muse Code no sigue las reglas de Apothem | Busca un `AGENTS.md` o un `CLAUDE.md` en el proyecto. [Muse Code lo lee primero](#qué-archivo-de-instrucciones-lee-muse-code) |
 | Muse Code no lee ninguna instrucción del proyecto | Marca el espacio de trabajo como de confianza en Muse Code |
+| El arranque muestra "`skills_catalog` was trimmed to fit its size limit" | Nada. Muse Code da 32 KB a su lista de skills y muestra una descripción más corta para algunas. Las de Apothem conservan la petición a la que responde cada skill |
+| `apothem install`, `update` o `profile set` falla con "Read-only file system" | Ejecuta el comando en tu propia terminal. Los comandos que ejecuta Muse Code no pueden escribir en `.agents` ni en tu carpeta personal |
 
 Igual en todas las herramientas: [comprobar, actualizar y desinstalar](/docs/harnesses#check-update-and-uninstall),
 [control de conformidad](/docs/harnesses#conformity-gate) y

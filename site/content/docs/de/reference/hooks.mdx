@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Was Apothems Hooks beim Sitzungsstart, vor und nach Werkzeugaufrufen und am Ende einer Sitzung tun, auf welchem Harness, wie Sie sie anpassen oder stummschalten und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 Hooks laufen, wenn der Assistent eine Sitzung startet, ein Werkzeug aufruft oder anhält. Apothems
@@ -36,7 +36,7 @@ Hinweis mit dem Befund und dem Namen der Datei hinzu, die das vollständige Verf
 | Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build (Desktop und Terminal) | sessionStart | `.cursor/hooks.json` |
+| Grok Build (Desktop-App) | sessionStart | `.cursor/hooks.json` |
 
 Andere Harnesses erhalten keine Hooks; dort tragen die Regeln die Anleitung. Ein Ereignis wird nur
 dort registriert, wo der Harness dessen Ausgabe an den Assistenten weitergibt. Claude Code,
@@ -184,12 +184,13 @@ Ist `orchestration.blender` aktiv (Standard), fügt jeder Werkzeugaufruf eine Ze
 - Ab 5 MB wird die Datei nach `signals.jsonl.1` verschoben.
 - Setzen Sie `orchestration.blender` auf `false`, um die Aufzeichnung zu beenden.
 
-**Fehlgeschlagene Aufrufe.** Claude Code sendet kein Ereignis für einen Aufruf, den Sie abbrechen oder
-der vor dem Start abgelehnt wird, daher fehlen diese. GitHub Copilot meldet einen fehlgeschlagenen
-Aufruf mit einem eigenen Ereignis, das Apothem aufzeichnet. CodeBuddy und Windsurf (Devin Local)
-zeichnen einen Fehlschlag auf, wenn das Ergebnis ihn meldet. Aufrufe in Devin Local werden nur
-aufgezeichnet, wenn Apothem für Windsurf installiert ist, nicht über die importierten
-Claude-Code-Einstellungen.
+**Fehlgeschlagene Aufrufe.** Claude Code sendet kein Ereignis für einen Aufruf, den Sie abbrechen
+oder der vor dem Start abgelehnt wird, daher fehlen diese. GitHub Copilot hat ein eigenes Ereignis
+für ein fehlgeschlagenes Werkzeug, das Apothem aufzeichnet. Einen Shell-Befehl, der mit einem Fehler
+endet, meldet es als normalen Aufruf, und Apothem liest den Exit-Code am Ende der Ausgabe. CodeBuddy
+und Windsurf (Devin Local) zeichnen einen Fehlschlag auf, wenn das Ergebnis ihn meldet. Aufrufe in
+Devin Local werden nur aufgezeichnet, wenn Apothem für Windsurf installiert ist, nicht über die
+importierten Claude-Code-Einstellungen.
 
 **Lektionen.** Ist `enforcement.learning_loop` aktiv (standardmäßig aus), wird ein fehlgeschlagener
 Aufruf zusätzlich als Beobachtung im Ordner `learning/` des Workspace gespeichert, der
@@ -288,11 +289,12 @@ Installieren Sie Git for Windows oder nutzen Sie die CLI-Installation,
 
 ## Zwei Harnesses auf einem Rechner
 
-Die Desktop-App von Grok Build und Devin Local laden auch die Hooks aus den Einstellungen von Claude
-Code. Ist Apothem für beide installiert, können daher zwei Sätze laufen. Der Text zum Sitzungsstart wird
-einmal ausgeliefert. Der Kontexthinweis nicht: Er zählt an beiden Stellen und kommt zu früh. Die
-Installation nennt den Schalter, der den Import abstellt: bei Grok Build „Include Third-Party Plugins,
-Skills, and Other Configs“, bei Devin `read_config_from.claude`.
+Grok Build und Devin Local laden auch die Hooks aus den Einstellungen von Claude Code. Ist Apothem
+für beide installiert, können daher zwei Sätze laufen. Der Text zum Sitzungsstart wird einmal
+ausgeliefert. Der Kontexthinweis nicht: Er zählt an beiden Stellen und kommt zu früh. Die
+Installation nennt den Schalter, der den Import abstellt: „Include Third-Party Plugins, Skills, and
+Other Configs“ in der Desktop-App von Grok Build, `[compat.claude]` in der `config.toml` ihrer
+Terminal-App oder `read_config_from.claude` von Devin.
 
 ## Ihre eigenen Hooks
 

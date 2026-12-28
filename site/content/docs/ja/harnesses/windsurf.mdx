@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Apothem が Windsurf（現 Devin Desktop）に設定する内容: ルールファイル、サブエージェント、2 つのフックと共有スキル、Devin が他のツールから取り込むもの、起こりうる問題。"
 machineTranslated: true
-sourceHash: "27a302ee8b21d6ba"
+sourceHash: "2b5c2743750b8fbd"
 ---
 
 かつて Codeium のものだった Windsurf は、現在は Devin Desktop です。ルールファイル 1 つ、Apothem の 12 個のサブエージェントのうち 9 個、2 つのフック、Apothem のスキルが入ります。このアダプターは一般提供（GA）で、名前は引き続き `windsurf` です。
@@ -32,17 +32,17 @@ apothem install --harness windsurf --project /path/to/project
 
 ユーザー設定は `~/.config/devin/config.json` です。Windows では `%APPDATA%\devin\config.json` です。
 
-**ブラウザーとデスクトップ:** ブラウザー操作は組み込みです。Devin Local は Devin Desktop の Browser タブを操作できます。デスクトップ操作は、あなたが追加する MCP サーバーで使います。Devin 自身の computer use はクラウドセッションでのみ動作します。
+**ブラウザーとデスクトップ:** どちらも組み込みです。Devin Local は Devin Desktop の Browser タブを操作できます。バージョン 3.18 からは、Devin Desktop と Devin の CLI がデスクトップを操作できます（[Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md)）。Devin は、より長い間の許可を与えない限り、操作のたびに承認を求めます。
 
 ## サブエージェント
 
 Devin は `.devin/agents/` から、サブエージェントごとに 1 つの Markdown ファイルを読みます（[Devin のサブエージェント](https://docs.devin.ai/cli/subagents.md)）。Apothem のファイルは通常のプロジェクトファイルです（[コミットするか無視するか](/docs/harnesses#helper-files-in-a-project)）。ユーザーフォルダーには何も置きません。
 
 - **実験的な機能です。** Devin は、形式が変わる可能性があるとしています。Devin Desktop では、Devin Settings に **Subagents (Preview)** の切り替えがあります。CLI では `subagents_enabled` で、既定はオンです。
-- **3 つのサブエージェントはインストールしません:** `citation-auditor`、`fact-checker`、`research-scout`。これらは Web 検索と Web 取得が必要ですが、Devin は `allowed-tools` がそのどちらかを受け付けるとは述べていません。同じ名前のあなたのファイルには一切手を付けません。
+- **3 つのサブエージェントはインストールしません:** `citation-auditor`、`fact-checker`、`research-scout`。これらは Web 検索と Web 取得が必要ですが、サブエージェントのファイルの `allowed-tools` でそのどちらかを許可できるかどうかを、Devin は述べていません。同じ名前のあなたのファイルには一切手を付けません。
 - **ツール。** ファイルには `name` と `description` のほかに `allowed-tools` があります。これは、サブエージェントが使えるものから拒否されているものを除いた一覧です。Devin にはツールを拒否するキーがないためです。使う名前は `read`、`edit`、`grep`、`glob`、`exec`（`Bash` に対応）、`write` です。それ以外は除外します。読み取り専用のサブエージェントに `write` や `edit` が与えられることはありません。
 - **モデル。** Devin は、セッションのモデルではなく、Devin 独自の既定のサブエージェントモデルでサブエージェントを実行します。Apothem は `model`、`max-nesting`、ターン上限を書き込みません。
-- **その他の読み込み元。** Devin は `.agents/agents/` も読みます（Apothem はここに書き込みません）。また、`.claude/` フォルダーからサブエージェントを取り込むとしていますが、パスは示していません。
+- **その他の読み込み元。** Devin は `.agents/agents/` も読みます（Apothem はここに書き込みません）。[取り込みのページ](https://docs.devin.ai/cli/reference/configuration/read-config-from.md)によると、Claude Code のサブエージェントは取り込みません。
 - **未確認:** `model` が受け付ける値と、空の `allowed-tools` リストがどう解釈されるかは、確認していません。
 
 ## フック
@@ -51,7 +51,7 @@ Devin は設定ファイル内のフックを実行します（[Devin のフッ�
 
 | イベント | 追加される内容 |
 | --- | --- |
-| `SessionStart` | セッションの詳細、スキルの索引、メモリーとプランの要約 |
+| `SessionStart` | セッションの詳細、メモリーとプランの要約、常設の確認事項 |
 | `PostToolUse` | セッションが大きくなった場合に、ツール実行後に作業状態の保存かコンパクション（会話の圧縮）を促す通知。コンパクション 1 回あたり最大 `context.advisory_limit` 回（既定は 2） |
 
 - **フックは意図的にローカルファイルに入れます。** フックは[このマシンでしか動作せず](/docs/harnesses#hooks-in-a-project)、Devin は `.git/info/exclude` を使ってローカル設定を git の対象外にします。git が `.apothem/support/` を無視していることを確認してください。
@@ -104,9 +104,10 @@ Devin は他のツールが使うファイルも読み込み、この取り込�
 
 ## Devin のスキル
 
-- **`allowed-tools` は何も制限しません。** スキルに列挙されたツールは、そのスキルの実行中は権限の確認なしで実行され、その他のツールは通常どおり確認されます。Apothem のスキルは、読み取り、検索、計画を行うツールを Claude Code の名前で列挙しています。Devin がこれらの名前に一致させるかどうかは、Apothem では確認していません。一致しないツールは、確認が表示されます。
-- **名前。** Windsurf には独自の `/plan` があります。インストールでは `goal`、`plan`、`research` を除外します。このフォルダーを共有するツールがこれらの名前を使っているためです（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
-- **未確認:** `user-invocable`、`disable-model-invocation`、`metadata` など、Devin の一覧にない `SKILL.md` のヘッダーキーを Devin がどう扱うかは、確認していません。
+- **`allowed-tools` は何も制限しません。** スキルに列挙されたツールは、そのスキルの実行中は権限の確認なしで実行され、その他のツールは通常どおり確認されます。Apothem のスキルが列挙する名前のうち、Devin の CLI が受け付けるのは `Read`、`Glob`、`Grep` です。Web 検索、サブエージェントの開始、`git` コマンドなどのほかの名前は外されるため、それらには確認が表示されます。
+- **名前。** Windsurf には独自の `/plan` があり、Devin の CLI には独自の `/goal` があります。インストールでは `goal`、`plan`、`research` を除外します。このフォルダーを共有するツールがこれらの名前を使っているためです（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
+- **あなただけが開始できるスキル。** Devin のページには `disable-model-invocation` が載っていませんが、Devin 自身の CLI はこのキーに従います。そうしたスキルを開始できるのは、あなただけです。`metadata` キーを持つスキルも読み込みます。
+- **Claude Code プラグイン。** Devin は Claude Code 形式のプラグインを[読むことができます](https://docs.devin.ai/cli/extensibility/plugins/overview.md)。Apothem のプラグインはそこで試していないため、`apothem install --harness windsurf` を使ってください。
 
 ## 問題と対処法
 

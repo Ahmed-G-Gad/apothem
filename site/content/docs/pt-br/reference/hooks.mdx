@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "O que os hooks do Apothem fazem no início da sessão, antes e depois de chamadas de ferramenta e no fim de uma sessão, em qual harness, como ajustá-los ou silenciá-los e o que pode dar errado."
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 Os hooks rodam quando o assistente inicia uma sessão, chama uma ferramenta ou para. Os hooks do Apothem
@@ -36,7 +36,7 @@ encontrou e o nome do arquivo que contém o procedimento completo.
 | Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build (desktop e terminal) | sessionStart | `.cursor/hooks.json` |
+| Grok Build (aplicativo de desktop) | sessionStart | `.cursor/hooks.json` |
 
 Os outros harnesses não recebem hooks; neles, as regras levam a orientação. Um evento só é registrado onde o
 harness entrega a saída dele ao assistente. O Claude Code, o Codex e o Qwen Code não repassam nenhum dos
@@ -177,11 +177,13 @@ Com `orchestration.blender` ativado (o padrão), cada chamada de ferramenta acre
 - Acima de 5 MB, o arquivo passa para `signals.jsonl.1`.
 - Defina `orchestration.blender` como `false` para parar o registro.
 
-**Chamadas com falha.** O Claude Code não envia evento para uma chamada que você cancela ou que é recusada
-antes de começar, então essas ficam de fora. O GitHub Copilot informa uma chamada com falha em um evento
-próprio, que o Apothem registra. O CodeBuddy e o Windsurf (Devin Local) registram uma falha quando o resultado
-indica isso. As chamadas do Devin Local só são registradas quando o Apothem está instalado para o Windsurf,
-não por meio das configurações do Claude Code que ele importa.
+**Chamadas com falha.** O Claude Code não envia evento para uma chamada que você cancela ou que é
+recusada antes de começar, então essas ficam de fora. O GitHub Copilot tem um evento próprio para
+uma ferramenta que falha, que o Apothem registra. Ele informa como uma chamada comum um comando de
+shell que termina com erro, e o Apothem lê o código de saída no fim da saída. O CodeBuddy e o
+Windsurf (Devin Local) registram uma falha quando o resultado indica isso. As chamadas do Devin
+Local só são registradas quando o Apothem está instalado para o Windsurf, não por meio das
+configurações do Claude Code que ele importa.
 
 **Lições.** Com `enforcement.learning_loop` ativado (desativado por padrão), uma chamada com falha também é
 salva como observação na pasta `learning/` do workspace, e a falha de um auxiliar sob o nome desse auxiliar.
@@ -276,11 +278,12 @@ precisam de shell. [`apothem doctor`](/docs/cli-reference/doctor) relata o probl
 
 ## Dois harnesses na mesma máquina
 
-O aplicativo de desktop do Grok Build e o Devin Local também carregam os hooks das configurações do Claude Code,
-então, com o Apothem instalado para os dois, dois conjuntos podem rodar. O texto de início de sessão é entregue
-uma vez. O aviso de contexto não: ele conta nos dois lugares e chega cedo. A instalação informa a opção que
-desativa a importação: "Include Third-Party Plugins, Skills, and Other Configs" do Grok Build, ou
-`read_config_from.claude` do Devin.
+O Grok Build e o Devin Local também carregam os hooks das configurações do Claude Code, então, com o
+Apothem instalado para os dois, dois conjuntos podem rodar. O texto de início de sessão é entregue
+uma vez. O aviso de contexto não: ele conta nos dois lugares e chega cedo. A instalação informa a
+opção que desativa a importação: "Include Third-Party Plugins, Skills, and Other Configs" no
+aplicativo de desktop do Grok Build, `[compat.claude]` no `config.toml` do aplicativo de terminal
+dele, ou `read_config_from.claude` do Devin.
 
 ## Seus próprios hooks
 

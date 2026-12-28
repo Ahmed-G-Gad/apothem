@@ -2,7 +2,7 @@
 title: "हुक"
 description: "Apothem के हुक सत्र की शुरुआत में, टूल कॉल से पहले और बाद में और सत्र के अंत में क्या करते हैं, किस हार्नेस पर, उन्हें कैसे समायोजित या चुप करें, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 सहायक जब सत्र शुरू करता है, टूल कॉल करता है या रुकता है, तब हुक चलते हैं। Apothem के हुक सहायक के लिए
@@ -36,7 +36,7 @@ sourceHash: "10d4b85b8c521e94"
 | Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build (डेस्कटॉप और टर्मिनल) | sessionStart | `.cursor/hooks.json` |
+| Grok Build (डेस्कटॉप ऐप) | sessionStart | `.cursor/hooks.json` |
 
 बाकी हार्नेस को कोई हुक नहीं मिलता; वहाँ मार्गदर्शन नियमों में रहता है। कोई इवेंट सिर्फ़ वहीं पंजीकृत होता है
 जहाँ हार्नेस उसका आउटपुट सहायक को देता है। Claude Code, Codex और Qwen Code दोनों में से कोई भी
@@ -177,11 +177,12 @@ Claude Code बातचीत को प्रॉम्प्ट कैश म�
 - 5 MB से ऊपर होने पर फ़ाइल `signals.jsonl.1` में चली जाती है।
 - इसे रोकने के लिए `orchestration.blender` को `false` करें।
 
-**विफल कॉल।** जिस कॉल को आप रद्द करते हैं या जो शुरू होने से पहले अस्वीकार हो जाती है, उसके लिए Claude Code कोई इवेंट नहीं भेजता, इसलिए
-वे दर्ज नहीं होतीं। GitHub Copilot विफल कॉल अपने अलग इवेंट पर बताता है, जिसे Apothem दर्ज करता है।
-CodeBuddy और Windsurf (Devin Local) तब विफलता दर्ज करते हैं जब नतीजा
-ऐसा कहे। Devin Local की कॉल तभी दर्ज होती हैं जब Apothem Windsurf के लिए इंस्टॉल हो, उसके आयात किए
-Claude Code सेटिंग्स के ज़रिए नहीं।
+**विफल कॉल।** जिस कॉल को आप रद्द करते हैं या जो शुरू होने से पहले अस्वीकार हो जाती है, उसके लिए
+Claude Code कोई इवेंट नहीं भेजता, इसलिए वे दर्ज नहीं होतीं। GitHub Copilot के पास विफल होने वाले टूल
+का अलग इवेंट है, जिसे Apothem दर्ज करता है। त्रुटि के साथ ख़त्म होने वाले शेल कमांड को वह सामान्य
+कॉल के रूप में बताता है, और Apothem आउटपुट के अंत में exit code पढ़ता है। CodeBuddy और Windsurf
+(Devin Local) तब विफलता दर्ज करते हैं जब नतीजा ऐसा कहे। Devin Local की कॉल तभी दर्ज होती हैं जब
+Apothem Windsurf के लिए इंस्टॉल हो, उसके आयात किए Claude Code सेटिंग्स के ज़रिए नहीं।
 
 **सबक।** `enforcement.learning_loop` चालू होने पर (डिफ़ॉल्ट रूप से बंद), विफल कॉल वर्कस्पेस के
 `learning/` फ़ोल्डर में प्रेक्षण के रूप में भी सहेजी जाती है, और सबएजेंट की विफलता उस सबएजेंट के नाम के नीचे।
@@ -270,10 +271,11 @@ Git for Windows इंस्टॉल करें, या CLI इंस्ट�
 
 ## एक मशीन पर दो हार्नेस
 
-Grok Build डेस्कटॉप ऐप और Devin Local भी Claude Code की सेटिंग्स के हुक लोड करते हैं, इसलिए दोनों के लिए
-Apothem इंस्टॉल हो तो दो सेट चल सकते हैं। सत्र-शुरुआत का टेक्स्ट एक ही बार पहुँचता है। संदर्भ की सलाह ऐसी नहीं है:
-वह दोनों जगह गिनती है और जल्दी आती है। इंस्टॉल वह स्विच बताता है जो आयात बंद करता है:
-Grok Build का "Include Third-Party Plugins, Skills, and Other Configs", या Devin का `read_config_from.claude`।
+Grok Build और Devin Local भी Claude Code की सेटिंग्स के हुक लोड करते हैं, इसलिए दोनों के लिए Apothem
+इंस्टॉल हो तो दो सेट चल सकते हैं। सत्र-शुरुआत का टेक्स्ट एक ही बार पहुँचता है। संदर्भ की सलाह ऐसी
+नहीं है: वह दोनों जगह गिनती है और जल्दी आती है। इंस्टॉल वह स्विच बताता है जो आयात बंद करता है: Grok
+Build के डेस्कटॉप ऐप में "Include Third-Party Plugins, Skills, and Other Configs", उसके टर्मिनल ऐप
+की `config.toml` में `[compat.claude]`, या Devin का `read_config_from.claude`।
 
 ## आपके अपने हुक
 

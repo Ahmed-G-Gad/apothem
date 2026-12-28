@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem 为 OpenAI Codex 设置什么：指令、钩子、代理和共享技能，各自放在哪里，如何放宽技能列表，以及什么会导致文件无法加载。"
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "d5e9c655efdd3017"
 ---
 
 OpenAI 的 Codex 会得到一个指令区块、钩子、采用其自有 TOML 格式的代理，以及
@@ -16,6 +16,8 @@ apothem install --harness codex
 
 安装需要 CPython 3.10 或更高版本，找不到时会在写入任何内容之前停止。钩子用完整路径运行该 Python。如果你移动或移除了它，运行
 `apothem update --harness codex`。
+
+**然后信任这些钩子。** 在 Codex 中打开 `/hooks`，信任 Apothem 的钩子。在此之前 Codex 会跳过它们，并在启动时说明。钩子有改动时它会再次询问，因此更新后请查看 `/hooks`（[hooks](https://learn.chatgpt.com/docs/hooks)）。
 
 ## 写入的内容
 
@@ -64,7 +66,7 @@ max_context_tokens = 8000
 | `PreToolUse`，针对 shell 命令和文件编辑 | 向模型提供建议的[防护检查](/docs/reference/hooks) |
 | `Stop` | 会话结束规程（如果你开启了它） |
 
-如果某个防护检查失败或超时，操作照常进行。
+在你[信任它们](#安装)之前，这些都不运行。如果某个防护检查失败或超时，操作照常进行。
 
 ## 子代理
 
@@ -81,6 +83,12 @@ Codex 从其主目录只加载一个指令文件：如果 `AGENTS.override.md` �
 - 要让该区块加载，清空或移除 override 文件，或把其文字移入
   `AGENTS.md` 中区块之外的位置。
 - 空的 override 文件，或指向 `AGENTS.md` 的符号链接，都没问题。硬链接或副本不行：安装重写 `AGENTS.md` 时，它会变成独立的文件。
+
+## 问题与解决办法
+
+| 现象 | 处理办法 |
+| --- | --- |
+| 会话开始时没有 Apothem 的上下文，或启动警告提到钩子 | 在 Codex 中打开 `/hooks`，信任 Apothem 的钩子 |
 
 ## 其他 Codex 文件夹
 
@@ -110,6 +118,7 @@ Windows 联接点算作链接。
   `plugin.json`。`.codex-plugin/plugin.json` 是一份副本，供只读取该位置的较旧
   Codex 版本使用。Codex 会自行找到 `skills/`。
 - **没有代理、钩子或 MCP 服务器。** Codex 没有记载插件中的代理。它把插件钩子限定于在 Codex 桌面版中手动安装的插件，且不自动信任它们。
+- **仅限在电脑上使用。** 清单声明该插件需要你的电脑（`requires_local_executor`），因为它的技能会在电脑上运行一条命令。
 - **插件市场策略。** `policy.installation` 为 `AVAILABLE`，`policy.authentication`
   为 `ON_INSTALL`，即 Codex 文档记载的默认值。
 

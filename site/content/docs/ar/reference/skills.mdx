@@ -2,7 +2,7 @@
 title: "المهارات"
 description: "المهارات التي يثبِّتها Apothem، وكيف تختلف عن الأوامر، وترويسة ملف SKILL.md، وما يغيّره فيه تثبيت كل مساعد برمجي."
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 المهارة خبرة قابلة لإعادة الاستعمال يحمّلها المساعد حين تطابق مهمةٌ وصفها. كل واحدة مجلد تحت
@@ -47,17 +47,18 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 
 | المساعد البرمجي | ما يغيّره التثبيت |
 | --- | --- |
-| <bdi>Claude Code</bdi> (التثبيت والإضافة) | يعيد تسمية `userInvocable` إلى `user-invocable`، وهو المفتاح الذي يقرؤه <bdi>Claude Code</bdi>. ودون ذلك تظل المهارة الموسومة `false` تظهر في قائمة `/`. ويحذف `version` و`updated` و`archetype` و`portability`، التي لا يقرؤها إلا Apothem |
+| جميع المساعدات البرمجية | يعيد تسمية `userInvocable` إلى `user-invocable`. فبالاسم المستعمل في المصدر تظل المهارة الموسومة `false` تظهر في قائمة `/` |
+| <bdi>Claude Code</bdi> (التثبيت والإضافة) | يحذف `version` و`updated` و`archetype` و`portability`، التي لا يقرؤها إلا Apothem |
 | المجلدات المشتركة: `~/.agents/skills/` (Codex، <bdi>GitHub Copilot</bdi>، <bdi>Grok Build</bdi>، Windsurf، Zed)، `~/.codebuddy/skills/`، `~/.kiro/skills/`، `~/.trae/skills/` | صيغة واحدة للجميع، موصوفة أدناه، فلا تعيد التثبيتات كتابة ملفات بعضها أبدًا |
-| <bdi>Qwen Code</bdi> | يعيد كتابة النص `allowed-tools` قائمةَ YAML باسم `allowedTools`، وهي الصيغة الوحيدة التي يقرؤها <bdi>Qwen Code</bdi>. تحتفظ كل مُدخَلة بكتابتها، ومنها الأنماط مثل `Bash(git status *)` |
-| المساعدات البرمجية الأخرى | لا شيء |
+| <bdi>Antigravity</bdi> | يكتب `disable-slash-command: true` لمهارة يخفيها `userInvocable: false`. وينقل الأجزاء اللاحقة من الأمر الطويل إلى ملفات تحت `references/`، لأن أول 24,000 بايت من المهارة هي وحدها ما يُحمَّل |
+| <bdi>Hermes</bdi> | يبدأ وصف المهارة التي تُبدأ يدويًا بعبارة <bdi>"Only when the user asks for it: "</bdi>، لأن <bdi>Hermes</bdi> ليس لديه مفتاح لذلك |
+| <bdi>Qwen Code</bdi> | يحذف قائمة الأدوات، لأنها كانت ستمنح تلك الأدوات طوال الجلسة |
 
 في المجلدات المشتركة:
 
-- يصير `userInvocable` هو `user-invocable`، وتنتقل `version` و`updated` و`archetype` و`portability` تحت
-  خريطة `metadata:` من نصوص بين علامتَي اقتباس. والمفاتيح الباقية في المستوى الأعلى هي `name`
-  و`description` و`user-invocable` و`disable-model-invocation` و`allowed-tools` و`argument-hint`
-  و`metadata`.
+- تنتقل `version` و`updated` و`archetype` و`portability` تحت خريطة `metadata:` من نصوص بين علامتَي
+  اقتباس. والمفاتيح الباقية في المستوى الأعلى هي `name` و`description` و`user-invocable`
+  و`disable-model-invocation` و`allowed-tools` و`argument-hint` و`metadata`.
 - المهارة التي فيها `disable-model-invocation: true` تحصل أيضًا على `agents/openai.yaml` مع
   `policy.allow_implicit_invocation: false`. يتجاهل <bdi>Codex</bdi> المفتاح الأول، ويقرأ
   `~/.agents/skills/` أيًّا كان المحوِّل الذي كتبه.

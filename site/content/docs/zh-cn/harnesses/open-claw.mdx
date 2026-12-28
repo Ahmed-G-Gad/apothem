@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "Apothem 为 OpenClaw 配置的内容：技能和每个工作区的规则文件，何时不改动你的钩子设置，大小限制，以及卸载后需要你手动处理的部分。"
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 OpenClaw 会得到 Apothem 的技能、一个配置档案文档，并在它的每个工作区中得到一个规则文件。此适配器为预览版。
@@ -51,7 +51,7 @@ apothem install --harness open-claw
 - **不要在 `~/.openclaw/apothem/rules/` 中存放自己的任何内容。** 每次安装和更新都会删除其中所有不是 Apothem 写入的文件。删除前会先保存到 `~/.apothem/backups/`，但一旦出现 10 个更新的备份集，这份副本就会消失。
 - **MCP 服务器**归你管理：使用 [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp)。Apothem 不写入任何服务器。
 
-**浏览器与桌面：** 浏览器控制是内置的：OpenClaw 运行一个由它控制的独立浏览器配置文件。桌面控制来自你添加的 MCP 服务器。
+**浏览器与桌面：** 浏览器控制是内置的：OpenClaw 运行一个由它控制的独立浏览器配置文件。桌面控制也是内置的，即 `computer` 工具。在 Windows 和 Linux 上，先开启它的 `cua-computer` 插件（[computer use](https://docs.openclaw.ai/nodes/computer-use)）。
 
 ### 如果 `openclaw.json` 带有注释
 
@@ -124,7 +124,10 @@ OpenClaw 每个文件最多读取 20,000 个字符，总计最多 60,000 个（`
   `agents.entries.<id>.skills` 替换它，把你想要的 Apothem 技能加进去。Apothem 两者都不编辑。
 - **名称。** OpenClaw 自带 `/goal`，会给同名技能加编号，因此不安装 Apothem 的同名命令（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
 
-来自 OpenClaw 关于[技能](https://docs.openclaw.ai/tools/skills)、[技能配置](https://docs.openclaw.ai/tools/skills-config)和[配置扩展](https://docs.openclaw.ai/gateway/config-extensions)的页面，读取于 2026-12-22。
+- **输入命令时，把每个 `-` 换成 `_`：** `/plan_execute`，或 `/skill plan-execute`（[slash commands](https://docs.openclaw.ai/tools/slash-commands)）。
+- **技能列表有上限。** OpenClaw 最多把其中 18,000 个字符放进提示词。加上 Apothem 的技能后列表会更长，因此 OpenClaw 会缩短所有描述，包括它自己的。要显示完整列表，把 `skills.limits.maxSkillsPromptChars` 设为 `26000`。这会让每个会话多用 token，因此安装时不设置它。
+
+来自 OpenClaw 关于[技能](https://docs.openclaw.ai/tools/skills)、[技能配置](https://docs.openclaw.ai/tools/skills-config)和[配置扩展](https://docs.openclaw.ai/gateway/config-extensions)的页面，读取于 2026-12-27。
 
 ## 检查、更新与卸载 [#uninstalling]
 

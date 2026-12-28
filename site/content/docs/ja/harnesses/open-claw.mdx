@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "Apothem が OpenClaw に設定する内容: ワークスペースごとのスキルとルールファイル、フックの設定に手を付けない条件、サイズの上限、アンインストール後に手作業が必要なもの。"
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 OpenClaw には、Apothem のスキル、プロファイル文書、各ワークスペースのルールファイルが入ります。このアダプターは Preview です。
@@ -50,7 +50,7 @@ apothem install --harness open-claw
 - **`~/.openclaw/apothem/rules/` には自分のファイルを置かないでください。** インストールと更新のたびに、Apothem が書き込んでいないファイルはすべて削除されます。削除前に `~/.apothem/backups/` に保存されますが、より新しいバックアップが 10 セットできると、そのコピーも削除されます。
 - **MCP サーバー** はあなたのものです。[`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp) を使ってください。Apothem は追加しません。
 
-**ブラウザーとデスクトップ:** ブラウザー操作は組み込みです。OpenClaw は、自身が制御する別のブラウザープロファイルを実行します。デスクトップ操作は、あなたが追加する MCP サーバーで使います。
+**ブラウザーとデスクトップ:** ブラウザー操作は組み込みです。OpenClaw は、自身が制御する別のブラウザープロファイルを実行します。デスクトップ操作も `computer` ツールとして組み込まれています。Windows と Linux では、先に `cua-computer` プラグインを有効にしてください（[computer use](https://docs.openclaw.ai/nodes/computer-use)）。
 
 ### `openclaw.json` にコメントがある場合
 
@@ -111,7 +111,10 @@ OpenClaw が読み込むのは、1 ファイルあたり最大 20,000 文字、�
 - **許可リストがあると、スキルが表示されないことがあります。** `agents.defaults.skills`、またはそのエントリーでこれを置き換える `agents.entries.<id>.skills` を設定している場合は、使いたい Apothem のスキルを追加してください。Apothem はどちらも編集しません。
 - **名前。** OpenClaw には独自の `/goal` があり、同じ名前のスキルには番号付きの名前を付けるため、Apothem のものは除外します（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
 
-OpenClaw の[スキル](https://docs.openclaw.ai/tools/skills)、[スキルの設定](https://docs.openclaw.ai/tools/skills-config)、[設定の拡張](https://docs.openclaw.ai/gateway/config-extensions)の各ページに基づきます（2026-12-22 に確認）。
+- **コマンドの `-` は、すべて `_` に置き換えて入力してください。** `/plan_execute`、または `/skill plan-execute` と入力します（[slash commands](https://docs.openclaw.ai/tools/slash-commands)）。
+- **スキル一覧には上限があります。** OpenClaw がプロンプトに入れるのは、最大 18,000 文字です。Apothem のスキルを含めると一覧はそれより長くなるため、OpenClaw は自身のものも含め、すべての説明を短くします。一覧をすべて表示するには、`skills.limits.maxSkillsPromptChars` を `26000` に設定してください。どのセッションでもトークンが増えるため、インストールはこれを設定しません。
+
+OpenClaw の[スキル](https://docs.openclaw.ai/tools/skills)、[スキルの設定](https://docs.openclaw.ai/tools/skills-config)、[設定の拡張](https://docs.openclaw.ai/gateway/config-extensions)の各ページに基づきます（2026-12-27 に確認）。
 
 ## 確認・更新・アンインストール [#uninstalling]
 

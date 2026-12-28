@@ -2,11 +2,12 @@
 title: "Kiro"
 description: "Apothem이 Kiro에 설정하는 것: steering 파일, 커스텀 에이전트 파일, 훅 두 개와 스킬, Kiro에 신뢰된 워크스페이스가 필요한 이유, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
-AWS의 Kiro에는 steering 파일 하나, 커스텀 에이전트 파일로 만든 Apothem의 도우미, 훅 두 개,
-Apothem의 스킬이 설치됩니다. 어댑터는 정식 출시(GA) 상태입니다.
+AWS의 Kiro에는 steering 파일 하나, 커스텀 에이전트 파일로 만든 Apothem의 도우미, 훅 두 개, Apothem의 스킬이 설치됩니다. 프로젝트 파일은 Kiro
+IDE, Kiro CLI, [Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/)에서 쓰이며, 모두 같은 `.kiro/`
+폴더를 읽습니다. 어댑터는 정식 출시(GA) 상태입니다.
 
 ## 설치
 
@@ -18,6 +19,21 @@ apothem install --harness kiro --project /path/to/project
 에이전트 파일, 훅을 불러오지 않습니다. Kiro CLI 2.33 이상은 폴더에서 대화형 V3 세션을 처음
 시작할 때 "Trust this workspace?"라고 묻습니다. V3는 Kiro CLI 3.0부터 기본값입니다. 그보다
 이전 버전에서는 `kiro-cli --v3`를 실행하세요.
+
+**선택 사항: Kiro가 묻지 않고 규칙 전문을 읽게 하세요.** Kiro는 워크스페이스 파일은 묻지 않고 읽고 그 밖의 것은 모두 묻습니다. 그래서
+`~/.config/apothem/`의 규칙을 열기 전에도 묻습니다. 터미널이 없는 실행에서는 이를 거부로
+처리합니다([permissions](https://kiro.dev/docs/permissions/)). 허용하려면 다음 규칙을
+`~/.kiro/settings/permissions.yaml`에 추가하세요.
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**또는 설치 도구만 추가하세요.** 이 저장소의 사본에서 `kiro-cli powers install <path to plugins/apothem>`을 실행하면, 설치 명령을
+대신 실행해 주는 스킬 하나가 추가됩니다. 그것만으로는 아래 파일이 하나도 설치되지 않습니다.
 
 ## 작성하는 파일
 
@@ -72,11 +88,11 @@ Kiro에는 도구 목록이 하나뿐이므로, 허용 도구와 거부 도구�
   `read`에는 Kiro에 관한 질문에 답하는 `introspect`도 포함됩니다.
 - **모델.** `model` 키는 작성하지 않으므로 도우미는 Kiro가 선택한 모델에서 실행됩니다.
   `permissions`, `excludedTools`, `resources`, `mcpServers`, `hooks`도 작성하지 않습니다.
-- **도우미의 스킬과 steering.** Kiro의 페이지끼리 설명이 다릅니다. 스킬 페이지는 커스텀
-  에이전트에 `skill://` 리소스가 필요하다고 하고, steering 페이지는 커스텀 에이전트가 steering
-  파일을 스스로 불러오지 않는다고 합니다. 구성 레퍼런스는 둘 다 상속한다고 합니다. Apothem은
-  `resources`를 추가하지 않으므로, 도우미는 레퍼런스가 맞을 때에만 이를 볼 수 있습니다.
-- **확인되지 않음:** `tools`가 없을 때 Kiro가 어떻게 동작하는지, `name` 외에 어떤 키가 필요한지.
+- **도우미의 스킬과 steering.** Kiro CLI 2.7부터 서브에이전트는 steering 파일, 스킬, `AGENTS.md`를 스스로 받습니다.
+  `chat.disableInheritingDefaultResources` 설정을 켜면 받지
+  않습니다([release notes](https://kiro.dev/changelog/cli/2-7/)). Kiro의 스킬 페이지와 steering 페이지에는 아직 반대로 적혀
+  있으며, IDE에서 어느 쪽이 맞는지 밝히는 페이지는 없습니다.
+- **확인되지 않음:** `tools`가 없을 때 Kiro가 어떻게 동작하는지.
 
 ## 훅
 
@@ -86,7 +102,7 @@ Apothem의 훅 두 개는 [모델에 컨텍스트](/docs/reference/hooks)를 추
 
 | 트리거 | 추가하는 내용 |
 | --- | --- |
-| `SessionStart` | 세션 정보, 스킬 색인, 메모리와 계획의 요약 |
+| `SessionStart` | 계획의 요약, 메모리가 있으면 그 요약, 상시 점검 사항 |
 | `PostCompact` | 파일에서 작업 상태를 복원하는 절차. IDE 또는 Kiro CLI 3.1 이상이 필요합니다 |
 
 - **이 파일은 커밋할 수 있지만 주의하세요.** 이 파일은
@@ -120,19 +136,22 @@ Apothem의 훅 두 개는 [모델에 컨텍스트](/docs/reference/hooks)를 추
 - **폴더.** 설치는 `~/.kiro/skills/`에 쓰며, IDE와 CLI가 모두 이 폴더를 읽습니다. 2026년 11월 하순 이후의 CLI 릴리스는 공유
   `~/.agents/skills/`도 읽습니다. 두 곳에 같은 이름의 스킬이 있으면 `~/.kiro/skills/`의 스킬이 우선합니다. 워크스페이스 스킬은 둘
   다보다 우선합니다.
+- **`KIRO_HOME`은 따르지 않습니다.** 이 변수를 설정하면 Kiro CLI는 그 폴더에서 스킬을 찾지만, 설치는 여전히 `~/.kiro/skills/`에 작성합니다.
+  한쪽을 다른 쪽에 링크하거나 변수를 설정하지 마세요.
 - **다른 편집기 하나도 이 폴더를 읽습니다.** 그 편집기의 `read_config_from.kiro` 설정이 켜져
   있는 동안 그렇고, 이 설정은 기본적으로 켜져 있습니다
   ([레지스트리](/docs/reference/harness-registry#skills-listed-twice)).
 - **이름.** Kiro CLI에는 자체 `/plan`, `/goal`, `/workflow`가 있으며, 같은 이름의 스킬이 있을 때
   어느 것이 실행되는지 Kiro는 밝히지 않습니다. 설치는 `plan`과 `goal`을 뺍니다
   ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **확인되지 않음:** Kiro가 목록에 없는 `SKILL.md` 헤더 키를 어떻게 처리하는지.
+- **확인되지 않음:** 여러분만 시작하는 스킬임을 표시하는 `disable-model-invocation`을 Kiro가 따르는지. Kiro의 페이지에는 이 키가 나와 있지
+  않습니다.
 
 ## 문제와 해결 방법
 
 | 보이는 현상 | 해야 할 일 |
 | --- | --- |
-| Kiro가 규칙을 따르지 않거나, Apothem 도우미를 하나도 표시하지 않거나, 훅을 실행하지 않음 | 워크스페이스를 신뢰하고, 새 세션을 시작하고, IDE나 `kiro-cli --v3`를 사용하세요 |
+| Kiro가 규칙을 따르지 않거나, Apothem 도우미를 하나도 표시하지 않거나, 훅을 실행하지 않음 | 워크스페이스를 신뢰하고, 새 세션을 시작하고, IDE, Kiro for VS Code, `kiro-cli --v3` 중 하나를 사용하세요 |
 | 세션이 시작될 때 훅 명령에 관한 경고가 표시됨 | 이 컴퓨터에 Python이나 `.apothem/support/kiro/hooks/` 폴더가 없습니다. 여기에서 설치를 실행하세요. Kiro Web에서는 항상 실패합니다 |
 
 모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),

@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "O que o Apothem configura para o OpenCode 1 e 2: configuração, regras, comandos, skills, auxiliares e servidores MCP, como instalar por um ~/.config que é link e a correção para cada nota sobre um arquivo de configuração."
 machineTranslated: true
-sourceHash: "a1437304d47bb044"
+sourceHash: "0a599e1a53f0bb25"
 ---
 
 O OpenCode recebe uma entrada de configuração que carrega as regras do Apothem, além dos
@@ -37,6 +37,10 @@ apothem install --harness opencode
   padrão e pergunta antes de ler um arquivo `.env`. Uma regra `allow` em um auxiliar
   desligaria essa pergunta e se sobreporia a uma regra sua mais restrita, então o Apothem
   não grava nenhuma. Os auxiliares seguem as suas configurações de `permission`.
+- **Skills que você inicia.** O OpenCode 2 não as oferece ao modelo. O OpenCode 1 oferece
+  ([skills](https://opencode.ai/v1/docs/skills/)). Para ocultar uma nele, adicione para ela uma
+  regra `deny` em `permission.skill`.
+- **Nomes deixados de fora:** o `goal` do Apothem, porque o OpenCode 2 tem um `/goal` próprio.
 - **Não guarde nada seu em `~/.config/opencode/apothem/rules/`.** Toda instalação e
   atualização apaga cada arquivo ali que o Apothem não gravou. Antes, ele é salvo em
   `~/.apothem/backups/`, mas essa cópia é removida quando existem 10 conjuntos de backup

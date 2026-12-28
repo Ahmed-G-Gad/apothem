@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Apothem が Hermes 向けに設定するもの: スキル、作業規律、MCP サーバー、各システムでのインストール先フォルダー、Hermes に届くルール、更新で削除されるもの。"
 machineTranslated: true
-sourceHash: "e6d51e67bf5bda75"
+sourceHash: "171cde7792c8ba10"
 ---
 
 Nous Research の Hermes には、Apothem のスキル、あなたのプロファイルの MCP サーバー、そして Apothem の[作業規律](#作業規律)をまとめた短いスキル 1 つが入ります。Hermes はこの短いスキルをすべてのセッションで読み込みます。**ほかの Apothem のルールやフックは、Hermes が自分で読み込むことはありません。** それらのファイルは参照用に置かれます。このアダプターはプレビュー版です。
@@ -70,6 +70,9 @@ Hermes は次の順でスキルを探します（[skills](https://hermesagent.co
 `/plan` と `/goal` は Hermes 独自のコマンドで、組み込みと同じ名前のスキルはそこでコマンドになりません。そのため、インストールはこの 2 つを省きます。
 
 **Hermes がモデルに見せるのは、各スキルの説明の冒頭だけです。** 既定では 60 文字です（[configuration](https://hermesagent.com/docs/user-guide/configuration#skill-index-description-width)、2026-12-25 閲覧）。Apothem の説明は最大 250 文字あります。Hermes が違うスキルを選ぶ場合や、どのスキルも選ばない場合は、`hermes config set skills.index_desc_limit 250` を実行してください。一覧が長くなるとセッションごとに使うトークンが増えるため、インストールではこの値を設定しません。
+
+- **あなたが開始するスキル。** Hermes には、スキルをモデルに見せない設定がありません。`/release` など、そうしたスキルの説明は、どれも "Only when the user asks for it" で始まります。スキルを隠すには、`hermes skills config` で無効にしてください。
+- **Hermes はスキルを変更することがあります。** Apothem のスキルも対象です（[skills](https://hermesagent.com/docs/user-guide/features/skills)）。次の更新で Apothem の文章に戻り、変更されたコピーは `~/.apothem/backups/` の下に残ります。変更を残すには、スキルを `~/.hermes/skills/` にコピーしてください。変更の前に確認させるには、`skills.write_approval: true` を設定してください。
 
 ### 作業規律
 

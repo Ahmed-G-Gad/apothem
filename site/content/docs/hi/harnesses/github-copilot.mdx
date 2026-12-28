@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Apothem किसी रिपॉज़िटरी में GitHub Copilot के लिए क्या सेट अप करता है: निर्देश, सबएजेंट प्रोफ़ाइल, तीन हुक और साझा स्किल, क्लाउड सेवा को क्या दिखता है, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "e1420be7456b9e95"
+sourceHash: "30fe2c70396b6395"
 ---
 
 GitHub Copilot को आपकी रिपॉज़िटरी में एक निर्देश फ़ाइल, सबएजेंट प्रोफ़ाइल और तीन हुक मिलते हैं,
@@ -38,7 +38,11 @@ apothem install --harness github-copilot --project /path/to/project
   इंस्टॉल उसका नाम बताता है। हर एक को कौन पढ़ता है, इसकी सूची
   [रजिस्ट्री](/docs/reference/harness-registry#shared-roots) में है।
 
-**ब्राउज़र और डेस्कटॉप:** VS Code में Copilot में ब्राउज़र नियंत्रण पहले से मौजूद है, उन पेजों के लिए जिन्हें आप उसके साथ साझा करें; Copilot CLI में कोई नहीं है। डेस्कटॉप नियंत्रण उस MCP सर्वर से आता है जो आप जोड़ते हैं।
+**ब्राउज़र और डेस्कटॉप:** VS Code में Copilot में ब्राउज़र नियंत्रण पहले से मौजूद है, उन पेजों के
+लिए जिन्हें आप उसके साथ साझा करें, और Copilot CLI के पास एक ब्राउज़र प्लगइन है, जो आपके चालू करने तक
+बंद रहता है। डेस्कटॉप नियंत्रण Copilot CLI और Copilot ऐप में preview के रूप में पहले से मौजूद है, और
+तब तक बंद रहता है जब तक आप
+[उसे चालू न करें](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use)।
 
 ### स्किल
 
@@ -47,10 +51,11 @@ apothem install --harness github-copilot --project /path/to/project
   हैं, और एक स्किल में कुछ सिर्फ़-पढ़ने वाले `git` कमांड। वे Claude Code के टूल नाम इस्तेमाल करती
   हैं, और Copilot के दस्तावेज़ यह नहीं बताते कि वह उन्हें कैसे मिलाता है। जिस टूल से वह मेल
   नहीं बिठा पाता, उसके लिए आम तरह पूछता है।
-- **बाकी कुंजियाँ।** Copilot CLI `user-invocable`, `disable-model-invocation` और
-  `argument-hint` भी पढ़ता है
+- **बाकी कुंजियाँ।** Copilot CLI `user-invocable`, `disable-model-invocation` और `argument-hint` भी
+  पढ़ता है
   ([CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference))।
-  Apothem ने पुष्टि नहीं की है कि Copilot `metadata` कुंजी के साथ क्या करता है।
+  Copilot CLI उन स्किल को लोड करता है जिनमें `metadata` कुंजी भी हो (2026-12-27 को आज़माया गया)।
+  Apothem ने पुष्टि नहीं की है कि VS Code उसके साथ क्या करता है।
 - **CLI के लिए स्किल बहुत ज़्यादा हैं?** 8 दिसंबर 2026 से आई रिलीज़ चेतावनी देती हैं जब स्किल की
   जानकारी छोटी की जाती या छोड़ी जाती है। सीमा बदलने के लिए `SKILL_CHAR_BUDGET` सेट करें
   ([changelog](https://github.com/github/copilot-cli/blob/main/changelog.md))।
@@ -89,11 +94,11 @@ Copilot टूलों के समूहों को सिर्फ़ अ�
 लिए `.github/agents/` कमिट करें। `web` और `todo` वहाँ कुछ नहीं करते। इसलिए `citation-auditor`,
 `fact-checker` और `research-scout` वहाँ फ़ाइलें पढ़ और खोज सकते हैं, पर वेब इस्तेमाल नहीं कर सकते।
 
-**जब दो प्रोफ़ाइल का नाम एक हो,** तो Copilot CLI पहले `~/.copilot/agents/`, फिर
-`.github/agents/`, फिर `.claude/agents/` इस्तेमाल करता है (वही CLI reference)। Apothem ने क्लाउड
-सेवा और VS Code में यह क्रम, या वे सूची में न दी गई कुंजी के साथ क्या करते हैं, पुष्ट नहीं किया है।
-Copilot के दस्तावेज़ नहीं बताते कि किसी फ़ोल्डर में `<name>.md` और `<name>.agent.md` दोनों हों तो
-क्या होता है।
+**जब दो प्रोफ़ाइल का नाम एक हो,** तो Copilot CLI पहले `~/.copilot/agents/`, फिर `.github/agents/`,
+फिर `.claude/agents/` इस्तेमाल करता है (वही CLI reference)। Apothem ने क्लाउड सेवा और VS Code में यह
+क्रम, या वे सूची में न दी गई कुंजी के साथ क्या करते हैं, पुष्ट नहीं किया है। जब किसी फ़ोल्डर में
+`<name>.md` और `<name>.agent.md` दोनों हों, तो Copilot CLI उन्हें एक प्रोफ़ाइल गिनता है और जो पहले
+मिले उसे इस्तेमाल करता है। 2026-12-27 की एक जाँच में वह `<name>.agent.md` थी।
 
 ## हुक
 
@@ -103,9 +108,14 @@ Copilot के दस्तावेज़ नहीं बताते कि �
 
 | इवेंट | क्या चलता है |
 | --- | --- |
-| `sessionStart` | मॉडल को सत्र का ब्योरा, स्किल अनुक्रमणिका, मेमोरी और प्लान का सार, और स्थायी नियम देता है |
+| `sessionStart` | मॉडल को सत्र का ब्योरा, मेमोरी और प्लान का सार, और स्थायी जाँचें देता है |
 | `postToolUse`, हर टूल | गतिविधि गिनता है और मॉडल से स्थिति सहेजने या कम्पैक्शन करने को कहता है, हर कम्पैक्शन चक्र में ज़्यादा से ज़्यादा `context.advisory_limit` बार (डिफ़ॉल्ट 2) |
 | `postToolUseFailure`, हर टूल | [विफलता दर्ज करता है](/docs/reference/hooks#execution-signals), और कोई टूल [बार-बार विफल हो](/docs/reference/hooks#repeated-failures) तो सलाह की एक पंक्ति देता है |
+
+- **पहले फ़ोल्डर पर भरोसा करें।** Copilot CLI और VS Code किसी रिपॉज़िटरी के हुक सिर्फ़ उस फ़ोल्डर
+  में चलाते हैं जिसे आप मंज़ूर करें, और उन्हें छोड़ने पर कोई त्रुटि नहीं दिखाते
+  ([VS Code में हुक](https://code.visualstudio.com/docs/agent-customization/hooks))। जिस फ़ोल्डर को
+  आपने मंज़ूर नहीं किया, उसमें `copilot -p` चलाने के लिए `--trust-folder` जोड़ें।
 
 - **कोई कुछ नहीं रोकता।** हुक विफल हो तो Copilot उसे लॉग करता है और आगे बढ़ता है।
 - **टूल कॉल से पहले कोई गार्ड नहीं चलता।** `preToolUse` के लिए Copilot सिर्फ़ अनुमतियाँ और बदला
@@ -120,7 +130,18 @@ Copilot के दस्तावेज़ नहीं बताते कि �
   जोड़ा हुक बना रहता है। पर अगर `apothem.json` वैध JSON न हो (एक टिप्पणी ही काफ़ी है), तो इंस्टॉल
   उसका बैकअप लेकर उसे बदल देता है।
 - **इस एक फ़ाइल को छोड़ने के लिए** उसमें `"disableAllHooks": true` सेट करें।
-- **VS Code के पुराने Local हुक** दूसरा फ़ॉर्मेट इस्तेमाल करते हैं। यह फ़ाइल वहाँ काम नहीं करती।
+- **Local, VS Code में Copilot चलाने का पुराना तरीका,** सत्र-शुरुआत और टूल के बाद के हुक चलाता है,
+  पर वे जो छापते हैं उसे नहीं पढ़ता, और विफल होने वाले टूल के लिए उसके पास कोई इवेंट नहीं है।
+  Microsoft फ़रवरी 2027 में Local को बंद करता है
+  ([Local हुक](https://code.visualstudio.com/docs/agents/reference/hooks-reference))।
+
+## Copilot CLI में Claude Code प्लगइन
+
+Copilot CLI Claude Code के लिए Apothem का marketplace भी पढ़ सकता है, और तब Claude Code वाला संस्करण
+इंस्टॉल करता है
+([plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference))।
+उसकी जगह `apothem install` इस्तेमाल करें। उस संस्करण के हुक Claude Code के लिए लिखे गए हैं, और दोनों
+इंस्टॉल हों तो Copilot के पास हर स्किल और सबएजेंट दो बार होता है।
 
 ## जाँच, अपडेट और अनइंस्टॉल
 
@@ -133,7 +154,7 @@ Copilot के दस्तावेज़ नहीं बताते कि �
 | आपको क्या दिखता है | क्या करें |
 | --- | --- |
 | Copilot कोई Apothem सबएजेंट सूची में नहीं दिखाता | जाँचें कि जिस ब्रांच पर आप काम कर रहे हैं उस पर `.github/agents/` में `.agent.md` फ़ाइलें हैं। उनके गायब होने पर भी `verify` पास हो जाता है, इसलिए `apothem diff --harness github-copilot --project /path/to/project` चलाएँ। अगर वह `.github/agents` सूची में दे, तो उन्हीं विकल्पों के साथ `apothem update` चलाएँ |
-| हुक नहीं चलते | जाँचें कि `.github/hooks/apothem.json` आपकी ब्रांच पर है और `.apothem/support/github-copilot/hooks/` इस मशीन पर है। फ़ाइल सिर्फ़ उसी मशीन पर काम करती है जिसने इंस्टॉल चलाया, इसलिए हर मशीन पर इंस्टॉल करें |
+| हुक नहीं चलते | पहले Copilot में फ़ोल्डर पर भरोसा करें। फिर जाँचें कि `.github/hooks/apothem.json` आपकी ब्रांच पर है और `.apothem/support/github-copilot/hooks/` इस मशीन पर है। फ़ाइल सिर्फ़ उसी मशीन पर काम करती है जिसने इंस्टॉल चलाया, इसलिए हर मशीन पर इंस्टॉल करें |
 
 ## Apothem के किसी चेकआउट में
 

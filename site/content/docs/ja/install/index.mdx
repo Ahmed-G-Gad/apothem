@@ -2,7 +2,7 @@
 title: "インストール"
 description: "インストール方法を選び、そのコマンドを実行して結果を確認します: Claude Code プラグイン、npx、インストーラースクリプト、VS Code 拡張機能、3 つのツール拡張機能、またはチェックアウト。"
 machineTranslated: true
-sourceHash: "9c99febe326011dd"
+sourceHash: "1800c0441cb56fed"
 ---
 
 どの方法でも、`PATH` 上に **Python 3.10 以降** が必要です。一部の方法では Node.js や git も必要です（[前提条件](#前提条件の一覧)を参照）。既存の設定は残ります。Apothem は、あなたと共有するファイルにはマージし、ファイルを置き換える前にはバックアップします。どの方法も、安全に繰り返し実行できます。
@@ -163,13 +163,13 @@ pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
 
 ## 4. VS Code 拡張機能
 
-1 つの拡張機能で、VS Code 系のエディターに対応します。Extensions ビューか [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode) から **Apothem for VS Code** をインストールするか、次を実行してください。
+1 つの拡張機能で、VS Code 系のエディターに対応します。VS Code では、Extensions ビューか [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode) から **Apothem for VS Code** をインストールするか、次を実行してください。
 
 ```bash
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-ファイルからインストールする場合は、最新の [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) から署名済みの `apothem.vsix` をダウンロードして `code --install-extension apothem.vsix` を実行するか、エディターの *Install from VSIX…* コマンドを使います。古い拡張機能 `ahmed-g-gad.apothem` がある場合は、2 つが同じコマンドを登録しないようにアンインストールしてください。
+Devin Desktop のように独自の拡張機能ギャラリーを持つエディターには、この拡張機能は載っていません。そうしたエディターの場合や、VS Code でファイルからインストールする場合は、最新の [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) から署名済みの `apothem.vsix` をダウンロードして `code --install-extension apothem.vsix` を実行するか、エディターの *Install from VSIX…* コマンドを使います。古い拡張機能 `ahmed-g-gad.apothem` がある場合は、2 つが同じコマンドを登録しないようにアンインストールしてください。
 
 次に、コマンドパレットを開いて **Apothem: Install in this workspace** を実行します。**Verify**、**Update**、**Uninstall**、**Doctor** もあります。Doctor 以外は、対象のハーネスを尋ねます。最初の候補は使っているエディター自体のハーネスです。拡張機能は、信頼したワークスペースでのみ動作し、同梱されたときの Apothem リリースを npx 経由で呼び出します。`apothem.runner` ユーザー設定でこのコマンドを変更できます（たとえば、チェックアウトを実行する場合）。ワークスペース側からは変更できません。
 

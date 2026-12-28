@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem이 OpenAI Codex에 설정하는 것: 지침, 훅, 에이전트, 공유 스킬, 각각이 놓이는 곳, 스킬 목록을 넓히는 방법, 파일이 로드되지 않게 하는 것."
 machineTranslated: true
-sourceHash: "ad29eb902f31c2cf"
+sourceHash: "d5e9c655efdd3017"
 ---
 
 OpenAI의 Codex에는 지침 블록, 훅, 자체 TOML 형식의 에이전트, Apothem의 스킬이
@@ -17,6 +17,9 @@ apothem install --harness codex
 설치에는 CPython 3.10 이상이 필요하며, 찾지 못하면 아무것도 쓰기 전에
 중단합니다. 훅은 그 Python을 전체 경로로 실행합니다. Python을 옮기거나
 제거했다면 `apothem update --harness codex`를 실행하세요.
+
+**그다음 훅을 신뢰하세요.** Codex에서 `/hooks`를 열고 Apothem의 훅을 신뢰하세요. 그전에는 Codex가 훅을 건너뛰고, 시작할 때 그 사실을 알려 줍니다.
+바뀐 훅에 대해서는 다시 물으므로, 업데이트한 뒤 `/hooks`를 확인하세요([hooks](https://learn.chatgpt.com/docs/hooks)).
 
 ## 작성하는 파일
 
@@ -78,7 +81,7 @@ Codex는 스킬을 실행할 때 전체를 읽습니다.
 | `PreToolUse`, 셸 명령과 파일 편집 | 모델에게 조언하는 [가드](/docs/reference/hooks) |
 | `Stop` | 세션 종료 프로토콜(켠 경우) |
 
-가드가 실패하거나 시간이 초과되면 작업은 그대로 진행됩니다.
+어느 것도 여러분이 [신뢰하기](#설치) 전에는 실행되지 않습니다. 가드가 실패하거나 시간이 초과되면 작업은 그대로 진행됩니다.
 
 ## 도우미
 
@@ -105,6 +108,12 @@ Codex는 자체 구성 폴더에서 지침 파일 하나를 로드합니다. `AG
 - 빈 override 파일이나 `AGENTS.md`를 가리키는 심볼릭 링크는 괜찮습니다. 하드
   링크나 복사본은 괜찮지 않습니다. 설치가 `AGENTS.md`를 다시 쓰면 별도의 파일이
   됩니다.
+
+## 문제와 해결 방법
+
+| 보이는 현상 | 할 일 |
+| --- | --- |
+| 세션을 시작할 때 Apothem의 컨텍스트가 없거나, 시작 경고에 훅 이름이 나옵니다 | Codex에서 `/hooks`를 열고 Apothem의 훅을 신뢰하세요 |
 
 ## 다른 Codex 폴더
 
@@ -145,6 +154,8 @@ Windows 정션은 링크로 간주합니다.
 - **에이전트, 훅, MCP 서버는 없습니다.** Codex는 플러그인의 에이전트를
   문서화하지 않습니다. 플러그인 훅은 Codex 데스크톱에서 직접 설치한
   플러그인으로 제한하며, 자동으로 신뢰하지 않습니다.
+- **컴퓨터에서만 동작합니다.** 스킬이 컴퓨터에서 명령을 실행하므로, 매니페스트는 플러그인에 여러분의 컴퓨터가 필요하다고
+  밝힙니다(`requires_local_executor`).
 - **마켓플레이스 정책.** `policy.installation`은 `AVAILABLE`이고
   `policy.authentication`은 `ON_INSTALL`이며, Codex가 문서화한 기본값입니다.
 

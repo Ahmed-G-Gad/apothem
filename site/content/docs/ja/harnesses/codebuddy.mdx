@@ -2,10 +2,10 @@
 title: "CodeBuddy"
 description: "Apothem がプロジェクトの Tencent CodeBuddy 向けに設定するもの: ルールファイル、サブエージェント、レビューが必要な 2 つのフック、共有スキル、それぞれの置き場所と起こりうる問題。"
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-Tencent の CodeBuddy には、プロジェクトにルールファイル、サブエージェント、2 つのフックが入り、ホームフォルダーに Apothem のスキルが入ります。CodeBuddy Code（コマンドラインツール）と CodeBuddy IDE は、同じルールフォルダーとサブエージェントフォルダーを読みます。このアダプターは一般提供（GA）です。
+Tencent の CodeBuddy（IDE の名前はバージョン 5.1 から WorkBuddy Code）には、プロジェクトにルールファイル、サブエージェント、2 つのフックが入り、ホームフォルダーに Apothem のスキルが入ります。CodeBuddy Code（コマンドラインツール）と CodeBuddy IDE は、同じルールフォルダーとサブエージェントフォルダーを読みます。このアダプターは一般提供（GA）です。
 
 ## インストール
 
@@ -23,7 +23,7 @@ apothem install --harness codebuddy --project /path/to/project
 | `<project>/.codebuddy/agents/` | [サブエージェント](#サブエージェント)。サブエージェントごとに 1 ファイル |
 | `<project>/.codebuddy/settings.local.json` | 2 つの[フック](#フック)。あなたのフックに追加します |
 | `<project>/.apothem/` | `support/hooks/` のフックスクリプトと、プロジェクトのデータ |
-| `~/.codebuddy/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home)。このフォルダーを読むのは CodeBuddy だけです |
+| `~/.codebuddy/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home)。このフォルダーを読むのは CodeBuddy だけです。CodeBuddy Code は 2.192 から `~/.agents/skills/` も読み、同じ名前がある場合はこのフォルダーが優先されます |
 | `~/.config/apothem/rules/`、`templates/` | スキルが引用するルールとテンプレートの全文 |
 
 - **ルールファイルはすべてのセッションで読み込まれます**（`alwaysApply: true`）。CodeBuddy Code は起動したフォルダーのプロジェクトルールだけを読むため、プロジェクトのルートで起動し、インストールや更新のあとは再起動してください（[memory](https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules)）。IDE はすべての会話でこのファイルを読み込みます（[rules](https://www.codebuddy.ai/docs/ide/User-guide/Rules#rule-file-format)）。
@@ -33,7 +33,7 @@ apothem install --harness codebuddy --project /path/to/project
 - **スキルのキー。** CodeBuddy は `disable-model-invocation`、`user-invocable`、`allowed-tools` を一覧に載せています。`metadata` と `argument-hint` は載せておらず、受け付けるかどうかを Apothem は確認していません。
 - **共同作者の行はオフになります。** CodeBuddy は既定でコミットとプルリクエストに `co-authored-by CodeBuddy` の行を追加します。インストールは、あなた自身の `~/.codebuddy/settings.json` に `"includeCoAuthoredBy": false` を追加します（[settings](https://www.codebuddy.ai/docs/cli/settings)、2026-12-22 閲覧）。あなたが設定した値はそのまま残り、最後のアンインストールで Apothem の値が取り除かれます。ファイルにコメントがある場合、インストールはファイルを変更せず、追加すべき行を表示します。
 
-**ブラウザーとデスクトップ:** CodeBuddy には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
+**ブラウザーとデスクトップ:** IDE には、バージョン 5.0 からブラウザーが組み込まれています。`codingcopilot.browserAutomation` 設定を有効にすると使えます（[preview](https://www.codebuddy.cn/docs/ide/User-guide/preview)）。CodeBuddy Code でのブラウザーと、両方でのデスクトップ操作は、あなたが追加する MCP サーバーで使います。
 
 ## サブエージェント
 
@@ -47,7 +47,8 @@ git での扱いと、同じ名前のファイルがある場合については�
 | `maxTurns` | ターン数の上限。プロファイルの `agents.max_turns` で変更できます |
 
 - **ファイルを編集できないサブエージェントは、そのまま編集できません。** `Write` と `Edit` は `tools` に含まれず、`disallowedTools` に記載されます。
-- **書き込むのは CodeBuddy が文書化しているツール名だけです。** `PowerShell` や `TodoWrite` などのほかの名前は、両方の一覧から省きます。
+- **書き込むのは CodeBuddy が文書化しているツール名だけです。** `TodoWrite` などのほかの名前は、両方の一覧から省きます。
+- **`PowerShell` は `Bash` と対になります。** Git Bash のない Windows では、`PowerShell` が CodeBuddy の唯一のシェルです（[tools](https://www.codebuddy.cn/docs/cli/tools-reference)）。そのため、サブエージェントが使えるのは両方か、どちらもなしかのいずれかです。
 - **パターンは一覧に書けません。** 許可された `Bash(git status)` は省きます。拒否された `Bash(rm *)` は `Bash` 全体を拒否します。
 - **`model`、`permissionMode`、`hooks` のキーは書き込まない**ため、モデルは CodeBuddy が選びます。
 
@@ -57,7 +58,7 @@ git での扱いと、同じ名前のファイルがある場合については�
 
 | イベント | 実行される内容 |
 | --- | --- |
-| `SessionStart` | モデルに、セッションの詳細、スキル索引、メモリーとプランの要約、常設ルールを渡します |
+| `SessionStart` | モデルに、セッションの詳細、メモリーとプランの要約、常設の確認事項を渡します |
 | `PostToolUse`（すべてのツール） | 活動量を数え、状態の保存またはコンパクションをモデルに指示します。コンパクションのサイクルごとに最大 `context.advisory_limit` 回（既定は 2）です |
 
 - **どちらも何もブロックしません。**

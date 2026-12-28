@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "O que o Apothem configura para o Qwen Code: configurações, hooks, instruções, comandos, skills e subagentes em ~/.qwen, as opções de coautoria e o que uma atualização apaga."
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "38842f5d27b1ca19"
 ---
 
 O Qwen Code, da Alibaba Cloud, recebe configurações com hooks, um arquivo de instruções,
@@ -59,13 +59,16 @@ Qwen Code: `SessionStart`, `PreToolUse` e `Stop`.
 
 ## Skills e comandos
 
-- **Listas de ferramentas.** O Qwen Code lê as ferramentas permitidas de uma skill em
-  `allowedTools`, como lista YAML, e ignora `allowed-tools`. A instalação reescreve essa
-  chave e mantém cada entrada como está, incluindo padrões como `Bash(git status *)`. O
-  Apothem não confirmou como o Qwen Code lê um padrão. Todas as outras chaves continuam
-  iguais.
-- **Duas entradas a mais no menu `/`.** `plan-suite` e `research-suite` são pastas de
-  modelos, e não skills para executar. O Qwen Code não lê a chave que as oculta.
+- **Sem lista de ferramentas.** No Qwen Code, `allowedTools` de uma skill deixa essas ferramentas
+  serem executadas sem perguntar pelo resto da sessão
+  ([skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)), e uma execução
+  única com `qwen -p` não consegue carregar uma skill que tenha essa lista
+  ([execuções únicas](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  A instalação a deixa de fora, então o Qwen Code pergunta antes de uma pesquisa na web, como de
+  costume.
+- **Regras.** O Qwen Code carrega regras de `~/.qwen/rules/`
+  ([regras](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). O Apothem não grava
+  ali. As regras dele são arquivos de referência que o bloco do `QWEN.md` cita.
 - **Mesmo nome em duas pastas.** O Qwen Code também lê `~/.agents/skills/` e, em um
   projeto, `.qwen/skills/` e `.agents/skills/`. Uma skill sob `.qwen` prevalece sobre uma
   sob `.agents`, então a do Apothem em `~/.qwen/skills/` prevalece sobre uma cópia que

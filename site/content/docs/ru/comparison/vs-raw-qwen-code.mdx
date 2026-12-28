@@ -2,7 +2,7 @@
 title: "Apothem или настройка Qwen Code вручную"
 description: "Что вы пишете вручную в папке ~/.qwen для Qwen Code, что записывает Apothem и как перейти на него."
 machineTranslated: true
-sourceHash: "b26748280e246001"
+sourceHash: "bbef60cb89ac5184"
 ---
 
 Qwen Code читает `~/.qwen/settings.json` и `~/.qwen/QWEN.md`, а команды, навыки и
@@ -12,7 +12,7 @@ Qwen Code читает `~/.qwen/settings.json` и `~/.qwen/QWEN.md`, а кома
 | Что | Вручную | С Apothem |
 | --- | --- | --- |
 | Инструкции | `~/.qwen/QWEN.md` | Один помеченный блок в этом файле. Ваш текст вне блока остаётся |
-| Правила | Текст в `QWEN.md` | Файлы в `~/.qwen/.apothem/support/rules/`, на которые указывает блок |
+| Правила | Файлы в `~/.qwen/rules/` или текст в `QWEN.md` | Файлы в `~/.qwen/.apothem/support/rules/`, на которые указывает блок |
 | Навыки и команды | Файлы в `~/.qwen/skills/` и `~/.qwen/commands/` | Записываются в те же папки |
 | Помощники | Файлы в `~/.qwen/agents/` | Двенадцать файлов в этой папке, преобразованные |
 | Хуки | Записи в `settings.json` | Записи для `SessionStart`, `PreToolUse` и `Stop` в этом файле |

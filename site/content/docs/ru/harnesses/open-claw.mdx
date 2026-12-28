@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "Что Apothem настраивает для OpenClaw: навыки и файл правил для каждой рабочей области, когда он не трогает ваши настройки хуков, ограничения на размер и что после удаления остаётся на вас."
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 OpenClaw получает навыки Apothem, документ профиля и файл правил в каждой из своих рабочих
@@ -58,7 +58,10 @@ apothem install --harness open-claw
 - **MCP-серверы** — ваши: используйте [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp).
   Apothem не записывает ни одного.
 
-**Браузер и рабочий стол:** управление браузером встроено: OpenClaw запускает отдельный профиль браузера, которым управляет. Управление рабочим столом даёт MCP-сервер, который вы добавляете.
+**Браузер и рабочий стол:** управление браузером встроено: OpenClaw запускает отдельный профиль
+браузера, которым управляет. Управление рабочим столом тоже встроено, это инструмент `computer`. В
+Windows и Linux сначала включите его плагин `cua-computer`
+([computer use](https://docs.openclaw.ai/nodes/computer-use)).
 
 ### Если в `openclaw.json` есть комментарии
 
@@ -173,10 +176,17 @@ OpenClaw берёт не более 20 000 символов на файл и 60 
   номером, поэтому навык Apothem не ставится
   ([имена при каждом способе установки](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
+- **Набирайте команду с `_` вместо каждого `-`:** `/plan_execute` или `/skill plan-execute`
+  ([слэш-команды](https://docs.openclaw.ai/tools/slash-commands)).
+- **У списка навыков есть предел.** OpenClaw помещает в промпт не больше 18 000 его символов. С
+  навыками Apothem список длиннее, поэтому OpenClaw сокращает все описания, включая свои. Чтобы
+  показать его целиком, задайте `skills.limits.maxSkillsPromptChars` равным `26000`. Это расходует
+  больше токенов в каждой сессии, поэтому установка этого не делает.
+
 По страницам OpenClaw о [навыках](https://docs.openclaw.ai/tools/skills),
 [настройке навыков](https://docs.openclaw.ai/tools/skills-config) и
 [расширениях конфигурации](https://docs.openclaw.ai/gateway/config-extensions), прочитанным
-2026-12-22.
+2026-12-27.
 
 ## Проверка, обновление и удаление [#uninstalling]
 

@@ -2,12 +2,16 @@
 title: "Cline"
 description: "Qué configura Apothem para Cline: un archivo de reglas global y skills compartidas para la CLI, la extensión del IDE y el SDK, dónde va cada cosa y qué sigue siendo tuyo."
 machineTranslated: true
-sourceHash: "cc1c9889f1113bf1"
+sourceHash: "2d369713edebf3d3"
 ---
 
 Cline, el asistente de código abierto de Cline Bot, recibe un archivo de reglas que se aplica en
 todos los espacios de trabajo, además de las skills de Apothem. La CLI, la extensión del IDE y el
 SDK los comparten. El adaptador tiene disponibilidad general (GA).
+
+Cline [se une a Replit](https://docs.cline.bot/joining-replit.md). Ya no admite cuentas nuevas, y
+los créditos de Cline y ClinePass terminan el 15 de enero de 2027. Tu propia clave de proveedor
+funciona sin cuenta.
 
 ## Instalación
 
@@ -35,14 +39,21 @@ apothem install --harness cline
 - **Qué archivos lee Cline allí.** Su documentación no lo dice. El código fuente de la CLI,
   consultado el 2026-12-21, lee los archivos `.md`, `.markdown` y `.txt` del primer nivel de la
   carpeta.
-- **Skills.** Cline inicia una cuando tu petición coincide con su descripción, o cuando escribes
-  `/` y la eliges ([skills](https://docs.cline.bot/customization/skills.md)). Apothem no ha
-  confirmado qué hace Cline con una clave del encabezado de `SKILL.md` que no enumera.
-- **Ayudantes.** Cline no documenta ningún formato de archivo para su carpeta `agents/`. El
-  archivo de reglas le indica que lea el archivo de un ayudante y le pase el texto a un
-  subagente.
-- **Los hooks no se instalan.** Cline los ejecuta como código en un plugin de JavaScript o
-  TypeScript.
+- **Skills.** Cline inicia una cuando tu petición coincide con su descripción, o cuando escribes `/`
+  y la eliges ([skills](https://docs.cline.bot/customization/skills.md)). Ignora la clave del
+  encabezado que marca una skill que solo inicias tú, así que el archivo de reglas le indica que
+  inicie una skill así solo cuando la pidas por su nombre.
+- **Una actualización vuelve a activar las skills.** Cline guarda su interruptor en el propio
+  archivo de la skill, y `apothem update` o una nueva instalación vuelve a escribir ese archivo.
+- **Ayudantes.** Cline no documenta ningún formato de archivo para su carpeta `agents/`. La CLI lee
+  allí archivos `.yml`, que la instalación todavía no escribe. El archivo de reglas indica a la CLI
+  y a Cline Desktop que den a un subagente el texto de un ayudante. Las extensiones de VS Code y
+  JetBrains no tienen subagentes, así que allí Cline sigue el texto él mismo.
+- **Una sola aprobación cubre a todo un ayudante.** Cuando apruebas uno, puede editar archivos y
+  ejecutar comandos en el modo Act sin volver a preguntar
+  ([subagentes](https://docs.cline.bot/features/subagents.md)).
+- **Los hooks no se instalan.** Cline ejecuta hooks de plugins y de archivos de script en sus
+  carpetas de hooks. Apothem no escribe ninguno de los dos.
 - **Los servidores MCP y los ajustes siguen siendo tuyos.** Apothem no escribe
   `cline_mcp_settings.json` ni `global-settings.json` en `~/.cline/data/settings/`.
 - **Nombres omitidos:** `goal`, `plan` y `research`. Cline no usa ninguno, pero otras herramientas
@@ -67,6 +78,7 @@ Define `CLINE_DIR` y tanto Cline como la instalación usan esa carpeta en lugar 
 | Lo que ves | Qué hacer |
 | --- | --- |
 | El archivo de reglas está en la carpeta equivocada | Comprueba `CLINE_DIR`. Defínela tal como la ve Cline y vuelve a instalar |
+| La CLI pregunta si la carpeta es de confianza, o un script se detiene allí con el código de salida 1 | Marca la carpeta como de confianza una vez en la terminal, o define `CLINE_TRUST_WORKSPACE=1` para el script ([notas de la versión](https://github.com/cline/cline/blob/main/apps/cli/CHANGELOG.md)) |
 
 Igual en todas las herramientas: [comprobar, actualizar y desinstalar](/docs/harnesses#check-update-and-uninstall),
 [control de conformidad](/docs/harnesses#conformity-gate) y

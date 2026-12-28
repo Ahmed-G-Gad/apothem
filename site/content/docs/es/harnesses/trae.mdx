@@ -2,7 +2,7 @@
 title: "Trae"
 description: "Qué configura Apothem para Trae: un archivo de reglas del proyecto, ayudantes como subagentes y skills en tu carpeta personal, el interruptor que necesitan los subagentes y qué puede fallar."
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 Trae, de ByteDance, recibe un archivo de reglas del proyecto, los ayudantes de Apothem como
@@ -26,16 +26,23 @@ necesario. Su página en chino, actualizada después, dice que normalmente está
 | `<project>/.trae/agents/<name>.md` | Un [subagente](#subagentes) por cada ayudante de Apothem |
 | `~/.trae/skills/` | Las skills y los comandos de Apothem, [en tu carpeta personal](/docs/harnesses#skills-in-your-user-home), con las reglas y plantillas que citan. Solo Trae lee esta carpeta |
 
-- **Las reglas siempre se aplican.** El archivo empieza con `alwaysApply: true` y una
-  `description`, que es el modo Always Apply de Trae
-  ([reglas de Trae](https://docs.trae.ai/ide/rules)).
+- **Las reglas siempre se aplican.** El archivo empieza con `alwaysApply: true` y una `description`,
+  que es el modo Always Apply de Trae ([reglas de Trae](https://docs.trae.ai/ide/rules)). En TRAE CN
+  eso vale solo en una carpeta que marcas como de confianza ([problemas](#problemas-y-soluciones)).
+- **Todas las reglas comparten un mismo límite de tamaño.** La
+  [página](https://docs.trae.cn/ide_rules) de TRAE CN permite 32 KB para todos los archivos de
+  reglas juntos, incluidos `AGENTS.md`, `CLAUDE.md` y `CLAUDE.local.md`. El archivo de Apothem ocupa
+  unos 9,5 KB.
 - **El resto es tuyo:** los otros archivos de `.trae/rules/`, las reglas globales de
   `~/.trae/user_rules`, las skills del proyecto en `.trae/skills/` y los servidores MCP de
   `.trae/mcp.json`. Trae también tiene hooks (`.trae/hooks.json`) y sus propios archivos de
   comandos (`.trae/commands/`). Apothem no escribe ninguno: sus comandos llegan como
   skills.
 
-**Navegador y escritorio:** el control del navegador viene integrado una vez que Settings > Browser permite a Trae controlar su navegador integrado. El control del escritorio proviene de un servidor MCP que tú agregas.
+**Navegador y escritorio:** el control del navegador viene integrado una vez que Settings > Browser
+permite a Trae controlar su navegador integrado. El control del escritorio proviene de un servidor
+MCP que tú agregas. La edición personal de TRAE CN también tiene
+[el suyo](https://docs.trae.cn/ide_computer-use), que se activa en los ajustes.
 
 ## Subagentes
 
@@ -76,15 +83,19 @@ normales del proyecto
 - **La edición de China (TRAE CN)** documenta `~/.trae-cn/skills/`. Su registro de cambios
   dice que las carpetas globales de skills de las dos ediciones son compatibles, solo en la
   edición personal. Apothem no ha confirmado si sus otras ediciones leen `~/.trae/skills/`.
-- **Nombres.** Trae tiene su propio `/plan`, así que el de Apothem se omite
+- **Nombres.** Trae tiene sus propios `/plan` y `/goal`, así que los de Apothem se omiten
   ([nombres en cada instalación](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Sin confirmar:** cómo trata Trae una clave de encabezado de `SKILL.md` que no enumera.
+- **Skills que solo inicias tú.** Apothem las marca con `disable-model-invocation: true`. Solo la
+  [página de skills](https://docs.trae.cn/ide_skills) de TRAE CN documenta esa clave.
+- **Sin confirmar:** cómo trata Trae las demás claves de encabezado de `SKILL.md` que no enumera,
+  como `allowed-tools` y `argument-hint`.
 
 ## Problemas y soluciones
 
 | Lo que ves | Qué hacer |
 | --- | --- |
 | Trae no muestra ninguno de los ayudantes de Apothem | Activa **Settings > Beta > Subagents > Enable Subagents Directory** y luego inicia un chat nuevo |
+| En TRAE CN faltan las reglas y los ayudantes del proyecto | Marca la carpeta como de confianza ([ejecución automática y seguridad](https://docs.trae.cn/ide_auto-run-and-security)). Las skills de tu carpeta personal se cargan en cualquier caso |
 
 Igual en todas las herramientas: [comprobar, actualizar y desinstalar](/docs/harnesses#check-update-and-uninstall),
 [control de conformidad](/docs/harnesses#conformity-gate) y

@@ -2,12 +2,13 @@
 title: "CodeBuddy"
 description: "Was Apothem für Tencent CodeBuddy in einem Projekt einrichtet: eine Regeldatei, Subagenten, zwei zu prüfende Hooks und gemeinsame Skills, wohin alles kommt und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-Tencents CodeBuddy erhält in Ihrem Projekt eine Regeldatei, Subagenten und zwei Hooks, dazu
-Apothems Skills in Ihrem Home-Verzeichnis. CodeBuddy Code (das Befehlszeilenwerkzeug) und die CodeBuddy-IDE
-lesen dieselben Ordner für Regeln und Subagenten. Der Adapter ist allgemein verfügbar (GA).
+Tencents CodeBuddy, dessen IDE ab Version 5.1 WorkBuddy Code heißt, erhält in Ihrem Projekt eine
+Regeldatei, Subagenten und zwei Hooks, dazu Apothems Skills in Ihrem Home-Verzeichnis. CodeBuddy
+Code (das Befehlszeilenwerkzeug) und die CodeBuddy-IDE lesen dieselben Ordner für Regeln und
+Subagenten. Der Adapter ist allgemein verfügbar (GA).
 
 ## Installation
 
@@ -27,7 +28,7 @@ sie dort geprüft haben.
 | `<project>/.codebuddy/agents/` | [Subagenten](#subagenten), eine Datei je Helfer |
 | `<project>/.codebuddy/settings.local.json` | Zwei [Hooks](#hooks), zu Ihren hinzugefügt |
 | `<project>/.apothem/` | Die Hook-Skripte in `support/hooks/` und die Daten des Projekts |
-| `~/.codebuddy/skills/` | [Skills, und Befehle als Skills](/docs/harnesses#skills-in-your-user-home). Nur CodeBuddy liest diesen Ordner |
+| `~/.codebuddy/skills/` | [Skills, und Befehle als Skills](/docs/harnesses#skills-in-your-user-home). Nur CodeBuddy liest diesen Ordner. Ab CodeBuddy Code 2.192 liest es auch `~/.agents/skills/`, und bei gleichem Namen hat dieser Ordner Vorrang |
 | `~/.config/apothem/rules/`, `templates/` | Die vollständigen Regeln und Vorlagen, auf die die Skills verweisen |
 
 - **Die Regeldatei wird in jeder Sitzung geladen** (`alwaysApply: true`). CodeBuddy Code liest
@@ -50,7 +51,10 @@ sie dort geprüft haben.
   Ihnen gesetzter Wert bleibt, und die letzte Deinstallation entfernt den von Apothem. Enthält die Datei
   Kommentare, lässt die Installation sie unverändert und zeigt die Zeile, die Sie ergänzen können.
 
-**Browser und Desktop:** CodeBuddy hat kein eigenes Browser- oder Desktop-Werkzeug; beides kommt von einem MCP-Server, den Sie hinzufügen.
+**Browser und Desktop:** Die IDE hat ab Version 5.0 einen eingebauten Browser, sobald ihre
+Einstellung `codingcopilot.browserAutomation` eingeschaltet ist
+([Vorschau](https://www.codebuddy.cn/docs/ide/User-guide/preview)). In CodeBuddy Code kommt ein
+Browser von einem MCP-Server, den Sie hinzufügen, und die Desktopsteuerung in beiden ebenso.
 
 ## Subagenten
 
@@ -68,8 +72,11 @@ neue Sitzung, um die Dateien zu laden ([CodeBuddy Code](https://www.codebuddy.ai
 
 - **Ein Helfer, der keine Dateien bearbeiten kann, bleibt so:** `Write` und `Edit` fehlen in
   `tools` und stehen in `disallowedTools`.
-- **Nur Werkzeugnamen, die CodeBuddy dokumentiert, werden geschrieben.** Andere, wie `PowerShell` und
-  `TodoWrite`, werden in beiden Listen weggelassen.
+- **Nur Werkzeugnamen, die CodeBuddy dokumentiert, werden geschrieben.** Andere, wie `TodoWrite`,
+  werden in beiden Listen weggelassen.
+- **`PowerShell` geht mit `Bash`.** Unter Windows ohne Git Bash ist `PowerShell` die einzige Shell
+  von CodeBuddy ([Werkzeuge](https://www.codebuddy.cn/docs/cli/tools-reference)), deshalb darf ein
+  Helfer beide verwenden oder keine.
 - **Muster passen nicht in die Liste.** Ein erlaubtes `Bash(git status)` wird weggelassen. Ein verweigertes
   `Bash(rm *)` verweigert ganz `Bash`.
 - **Kein Schlüssel `model`, `permissionMode` oder `hooks`** wird geschrieben, sodass CodeBuddy das Modell wählt.
@@ -82,7 +89,7 @@ Hooks und wie Sie die von Apothem abschalten. CodeBuddy kennzeichnet Hooks als B
 
 | Ereignis | Was läuft |
 | --- | --- |
-| `SessionStart` | Gibt dem Modell die Angaben zur Sitzung, den Skill-Index, eine Zusammenfassung von Speicher und Plänen und die ständigen Regeln |
+| `SessionStart` | Gibt dem Modell die Angaben zur Sitzung, eine Zusammenfassung von Speicher und Plänen und die ständigen Prüfungen |
 | `PostToolUse`, jedes Werkzeug | Zählt die Aktivität und weist das Modell an, seinen Zustand zu sichern oder zu kompaktieren, höchstens `context.advisory_limit`-mal (Standard 2) je Kompaktierungszyklus |
 
 - **Keiner blockiert etwas.**

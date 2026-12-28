@@ -2,12 +2,13 @@
 title: "Kiro"
 description: "Ce qu'Apothem met en place pour Kiro : un fichier de pilotage, des fichiers de sous-agents personnalisés, deux hooks et des skills, pourquoi Kiro a besoin d'un espace de travail approuvé, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
-Kiro d'AWS reçoit un fichier de pilotage (steering), les sous-agents d'Apothem sous forme de fichiers
-de sous-agents personnalisés, deux hooks et les skills d'Apothem. Son adaptateur est en disponibilité
-générale (GA).
+Kiro d'AWS reçoit un fichier de pilotage (steering), les sous-agents d'Apothem sous forme de
+fichiers de sous-agents personnalisés, deux hooks et les skills d'Apothem. Les fichiers du projet
+servent à l'IDE Kiro, à Kiro CLI et à [Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/),
+qui lisent le même dossier `.kiro/`. Son adaptateur est en disponibilité générale (GA).
 
 ## Installer
 
@@ -20,6 +21,23 @@ fichiers de sous-agents personnalisés, ni les hooks du projet. Kiro CLI 2.33 et
 demandent « Trust this workspace? » la première fois que vous démarrez une session V3 interactive dans
 un dossier. V3 est la version par défaut à partir de Kiro CLI 3.0. Sur une version plus ancienne,
 démarrez `kiro-cli --v3`.
+
+**Facultatif : laissez Kiro lire les règles complètes sans demander.** Kiro lit les fichiers de
+l'espace de travail sans demander et demande pour tout le reste, donc aussi avant d'ouvrir une règle
+dans `~/.config/apothem/`. Une exécution sans terminal compte cela comme un refus
+([autorisations](https://kiro.dev/docs/permissions/)). Pour l'autoriser, ajoutez cette règle à
+`~/.kiro/settings/permissions.yaml` :
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**Ou n'ajoutez que l'installateur.** Dans une copie de ce dépôt,
+`kiro-cli powers install <path to plugins/apothem>` ajoute un seul skill, qui exécute la commande
+d'installation pour vous. Il n'apporte à lui seul aucun des fichiers ci-dessous.
 
 ## Ce qui est écrit
 
@@ -74,13 +92,12 @@ Kiro n'a qu'une liste d'outils : les outils autorisés et refusés deviennent do
   `read` comprend aussi `introspect`, qui répond à des questions sur Kiro.
 - **Modèle.** Aucune clé `model` n'est écrite : un sous-agent utilise donc le modèle que choisit Kiro.
   `permissions`, `excludedTools`, `resources`, `mcpServers` et `hooks` ne sont pas écrits non plus.
-- **Skills et pilotage dans un sous-agent.** Les pages de Kiro se contredisent. La page sur les skills
-  dit qu'un agent personnalisé a besoin d'une ressource `skill://`, et la page sur le pilotage dit
-  qu'il ne charge pas de lui-même les fichiers de pilotage. La référence de configuration dit qu'il
-  hérite des deux. Apothem n'ajoute pas de `resources` : un sous-agent ne les voit donc que si la
-  référence a raison.
-- **Non confirmé :** ce que fait Kiro quand `tools` manque, et quelles clés il exige en plus
-  de `name`.
+- **Skills et pilotage dans un sous-agent.** À partir de Kiro CLI 2.7, un sous-agent reçoit de
+  lui-même vos fichiers de pilotage, vos skills et `AGENTS.md`, sauf si le paramètre
+  `chat.disableInheritingDefaultResources` est activé
+  ([notes de version](https://kiro.dev/changelog/cli/2-7/)). Les pages de Kiro sur les skills et le
+  pilotage disent encore le contraire, et aucune page ne dit ce qui vaut dans l'IDE.
+- **Non confirmé :** ce que fait Kiro quand `tools` manque.
 
 ## Hooks
 
@@ -90,7 +107,7 @@ appel d'outil, une compaction ou une session.
 
 | Déclencheur | Ce qu'il ajoute |
 | --- | --- |
-| `SessionStart` | Les informations de la session, l'index des skills, et des résumés de la mémoire et des plans |
+| `SessionStart` | Un résumé des plans, et de la mémoire quand il y en a une, et les vérifications permanentes |
 | `PostCompact` | Les étapes qui restaurent l'état de travail à partir de fichiers. Demande l'IDE, ou Kiro CLI 3.1 ou plus récent |
 
 - **Ce fichier peut être commité, mais avec prudence.** Il
@@ -127,19 +144,23 @@ Les commandes, avec deux chemins à remplacer par les vôtres :
   versions de la CLI à partir de fin novembre 2026 lisent aussi le dossier partagé
   `~/.agents/skills/`. Quand les deux contiennent un skill du même nom, celui de
   `~/.kiro/skills/` l'emporte. Un skill de l'espace de travail l'emporte sur les deux.
+- **`KIRO_HOME` n'est pas suivi.** Kiro CLI cherche les skills dans ce dossier quand vous définissez
+  la variable, et l'installation écrit toujours `~/.kiro/skills/`. Liez l'un à l'autre, ou ne
+  définissez pas la variable.
 - **Un autre éditeur lit aussi ce dossier,** tant que son paramètre `read_config_from.kiro` est
   activé, ce qui est le cas par défaut
   ([registre](/docs/reference/harness-registry#skills-listed-twice)).
 - **Noms.** Kiro CLI a ses propres `/plan`, `/goal` et `/workflow`, et Kiro ne dit pas lequel s'exécute
   quand un skill porte le même nom. L'installation omet `plan` et `goal`
   ([noms sur chaque installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Non confirmé :** comment Kiro traite une clé d'en-tête de `SKILL.md` qu'il ne liste pas.
+- **Non confirmé :** si Kiro respecte `disable-model-invocation`, qui marque un skill que vous seul
+  lancez. La page de Kiro ne liste pas cette clé.
 
 ## Problèmes et solutions
 
 | Ce que vous voyez | Que faire |
 | --- | --- |
-| Kiro ne suit pas les règles, ne liste aucun des sous-agents d'Apothem ou n'exécute aucun hook | Approuvez l'espace de travail, démarrez une nouvelle session, et utilisez l'IDE ou `kiro-cli --v3` |
+| Kiro ne suit pas les règles, ne liste aucun des sous-agents d'Apothem ou n'exécute aucun hook | Approuvez l'espace de travail, démarrez une nouvelle session, et utilisez l'IDE, Kiro for VS Code ou `kiro-cli --v3` |
 | Un avertissement sur la commande de hook au début d'une session | Python ou le dossier `.apothem/support/kiro/hooks/` manque sur cette machine. Exécutez l'installation ici. Sur Kiro Web, la commande échoue toujours |
 
 Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),

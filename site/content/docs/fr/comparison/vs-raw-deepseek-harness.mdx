@@ -2,7 +2,7 @@
 title: "Apothem et la configuration brute de DeepSeek Harness"
 description: "Ce que vous écrivez à la main pour le fichier AGENTS.md et les skills de DeepSeek Harness, ce qu'Apothem écrit pour vous et comment migrer."
 machineTranslated: true
-sourceHash: "9bad317695b2c101"
+sourceHash: "55f8bc1e1de7a042"
 ---
 
 DeepSeek Harness lit les instructions dans `$DSH_HOME/AGENTS.md`, par défaut
@@ -16,7 +16,7 @@ C'est une préversion pour développeurs.
 | Instructions | `$DSH_HOME/AGENTS.md` | Un bloc balisé dans ce fichier. Votre texte hors du bloc reste |
 | Skills et commandes | Un dossier chacun dans `~/.agents/skills/` | Écrits dans `~/.agents/skills/`, une copie pour tous les projets et tous les outils qui la lisent. L'installation avertit quand `DSH_AGENTS_HOME` désigne un autre dossier |
 | Sous-agents | Du code de plugin | Des fichiers de référence dans `$DSH_HOME/.apothem/support/` |
-| Hooks | Du code de plugin | Des fichiers de référence dans le même dossier ; aucun n'est enregistré |
+| Hooks | Du code de plugin, ou sa passerelle à activer pour un fichier de hooks de Claude Code | Des fichiers de référence dans le même dossier ; aucun n'est enregistré |
 
 La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
 tous les outils : voir

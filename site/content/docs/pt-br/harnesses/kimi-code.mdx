@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "O que o Apothem configura para o Kimi Code: um bloco no AGENTS.md do projeto, skills e subagentes em .kimi-code, como fazer um auxiliar ser usado e o que uma atualização apaga."
 machineTranslated: true
-sourceHash: "6dc4061ee4048f33"
+sourceHash: "760de045b749d763"
 ---
 
 O Kimi Code, da Moonshot, recebe um bloco no `AGENTS.md` do projeto, além das skills,
@@ -39,7 +39,10 @@ mais próxima que tem `.git` e procura `.kimi-code/` nela.
   [arquivos de configuração](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)
   do Kimi Code.
 
-**Navegador e área de trabalho:** o Kimi Code não tem ferramenta própria de navegador nem de área de trabalho; as duas vêm de um servidor MCP que você adiciona.
+**Navegador e área de trabalho:** os dois vêm dos plugins do próprio fornecedor, Kimi Browser
+Extension e Kimi Computer Use (macOS e Windows). Instale-os pela aba Official de `/plugins`. A
+[página de plugins](https://moonshotai.github.io/kimi-code/en/customization/plugins.md) lista os
+passos extras para a extensão de navegador e para o Windows.
 
 ## Subagentes
 
@@ -96,12 +99,12 @@ página acima ainda descreve a delegação automática, então isso pode mudar.
 
 ## Sem hooks
 
-O Kimi Code lê hooks apenas de `~/.kimi-code/config.toml` ou de
-`$KIMI_CODE_HOME/config.toml`
-([hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html), lido
-em 2026-10-24). O Apothem não grava nenhum: o arquivo fica fora do projeto, uma entrada
-com um campo além de `event`, `command`, `matcher` e `timeout` impede o carregamento do
-arquivo inteiro, e o Apothem não conseguiria depois remover só as próprias entradas.
+O Kimi Code lê hooks de `~/.kimi-code/config.toml` (ou `$KIMI_CODE_HOME/config.toml`), de plugins
+locais e da política gerenciada de um administrador
+([hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks.md), lido em 2026-12-27). Um
+projeto não tem arquivo de hooks. O Apothem não grava nenhum hook: o `config.toml` fica fora do
+projeto, uma entrada com um campo além de `event`, `command`, `matcher` e `timeout` impede o
+carregamento do arquivo inteiro, e o Apothem não conseguiria depois remover só as próprias entradas.
 
 ## Verificar, atualizar e desinstalar
 

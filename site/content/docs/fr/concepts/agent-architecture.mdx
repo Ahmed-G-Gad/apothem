@@ -2,7 +2,7 @@
 title: "Architecture des agents"
 description: "Les hooks qu'enregistre chacun des vingt adaptateurs de harnais, l'emplacement de ses règles et s'il génère un fichier de configuration."
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 Pour les auteurs d'adaptateurs : les hooks qu'enregistre chacun des vingt
@@ -25,18 +25,18 @@ Classe.
 |---------|-------|--------------------|-------|---------------|
 | antigravity | Fichiers annexes uniquement, alors que l'éditeur a des hooks | `GEMINI.md`, plus des règles dans le plugin Apothem | Class I | aucun |
 | claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | Fichiers `.md` dans `rules/`, et un bloc dans `CLAUDE.md` | Class II-A | aucun (modèle de paramètres) |
-| cline | Aucun ; l'éditeur documente les hooks comme du code de plugin, pas comme un format de fichier | `~/.cline/rules/apothem-rules.md` | Class I | aucun |
+| cline | Aucun, bien que l'éditeur ait des hooks | `~/.cline/rules/apothem-rules.md` | Class I | aucun |
 | codebuddy | SessionStart, PostToolUse dans `.codebuddy/settings.local.json`. Pas de PreToolUse : l'éditeur ne documente aucun `additionalContext` à cet endroit | `.codebuddy/rules/apothem-rules.md` | Class I | aucun |
 | codex | SessionStart, PreToolUse, Stop dans `hooks.json` | `AGENTS.md`, plus des règles auxquelles renvoient les skills installés | Class I | aucun |
 | deepseek-harness | Fichiers annexes uniquement | `AGENTS.md` dans le dossier propre à l'outil | Class I | aucun |
 | gemini-cli | Fichiers annexes uniquement, alors que l'éditeur a des hooks | `GEMINI.md`, plus `.gemini/.apothem/support/rules/` | Class I | aucun |
 | github-copilot | sessionStart, postToolUse, postToolUseFailure dans `.github/hooks/apothem.json`. Pas de preToolUse : l'éditeur n'y lit que les champs d'autorisation | `.github/copilot-instructions.md` | Class I | aucun |
 | glm | Aucun ; un fournisseur de modèles, pas un outil | Aucun ; seulement `.apothem/providers/glm.toml` | Class I | aucun |
-| grok-build | sessionStart dans le fichier `.cursor/hooks.json` du projet, que lisent l'application de bureau et l'application terminal | Un fichier `.mdc` dans `.cursor/rules/`, avec `description`, `globs` et `alwaysApply` | Class I | aucun |
+| grok-build | sessionStart dans le fichier `.cursor/hooks.json` du projet, pour l'application de bureau. L'application terminal ne l'exécute pas | Un fichier `.mdc` dans `.cursor/rules/`, avec `description`, `globs` et `alwaysApply` | Class I | aucun |
 | hermes | Fichiers annexes uniquement | `config.yaml`, plus un dossier de skills externe dont un skill est chargé à chaque session | Class II-B | `config.yaml` |
 | kimi-code | Fichiers annexes uniquement | `AGENTS.md`, plus `.kimi-code/.apothem/support/` | Class I | aucun |
 | kiro | SessionStart, PostCompact dans `.kiro/hooks/apothem.json`. Aucun hook sur les événements d'outils : l'éditeur ignore leur sortie | `.kiro/steering/apothem-rules.md` | Class I | aucun |
-| muse-code | Aucun ; l'éditeur documente l'emplacement des hooks, mais pas leur format | Un bloc dans `.agents/AGENTS.md`, lu quand le projet n'a ni `AGENTS.md` ni `CLAUDE.md` | Class I | aucun |
+| muse-code | Aucun ; l'éditeur documente l'emplacement des hooks et non leur format | Un bloc dans `.agents/AGENTS.md`, lu quand le projet n'a ni `AGENTS.md` ni `CLAUDE.md` | Class I | aucun |
 | open-claw | Fichiers annexes uniquement | `openclaw.json`, plus `apothem/AGENTS.md` dans chaque espace de travail, chargé par le hook `bootstrap-extra-files` | Class II-B | `openclaw.json` |
 | opencode | Fichiers annexes uniquement | `opencode.json`, plus des commandes, des skills et des agents natifs | Class II-B | `opencode.json` |
 | qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md`, plus des commandes, des skills et des agents natifs | Class II-B | `settings.json` / `QWEN.md` |

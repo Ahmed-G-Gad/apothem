@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem이 Claude Code에 설정하는 것: 스킬과 도우미를 담은 플러그인, 규칙, 훅, 권한, 상태 표시줄, 각각이 놓이는 곳, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "a8436a5a587b009c"
 ---
 
 Anthropic의 Claude Code에는 Apothem 전체 구성이 설치됩니다. 플러그인으로
@@ -59,9 +59,10 @@ Claude Code 안에서 게시된 플러그인을 설치할 수도 있습니다
   릴리스가 `~/.claude/skills/`, `agents/`, `output-styles/`에 복사한 스킬, 도우미,
   출력 스타일은 설치 기록상 Apothem이 작성한 것이면 백업한 뒤 제거합니다.
   여러분이 수정한 것은 경고와 함께 남습니다.
-- **다른 도구도 이 `CLAUDE.md`를 읽으므로** 블록이 그 도구에도 보입니다. 설치가
-  해당 도구의 이름을 알려 주며, 각 도구가 언제 읽는지는
-  [레지스트리](/docs/reference/harness-registry#shared-roots)에 나와 있습니다.
+- **다른 도구도 이 `CLAUDE.md`를 읽으므로** 블록이 그 도구에도 보입니다. Grok Build의 터미널 앱은
+  [끄지 않는 한](/docs/harnesses/grok-build#together-with-claude-code) `~/.claude/rules/`의 모든 파일도 전문으로
+  불러옵니다. 설치가 해당 도구의 이름을 알려 주며, 각 도구가 언제 읽는지는 [레지스트리](/docs/reference/harness-registry#shared-roots)에
+  나와 있습니다.
 - **프로필의 `workspace` 설정은 플러그인 폴더만 옮기며,** 데이터 폴더 세 개는
   옮기지 않습니다. `workspace.scope: user-home`이고 `CLAUDE_CONFIG_DIR`가
   `~/.claude`가 아니면 폴더는 `plugins/claude-code-<id>/apothem/`이므로, 설치마다

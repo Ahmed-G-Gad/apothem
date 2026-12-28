@@ -2,7 +2,7 @@
 title: "Trae"
 description: "O que o Apothem configura para o Trae: um arquivo de regras do projeto, auxiliares como subagentes e skills na sua pasta do usuário, a opção que os subagentes exigem e o que pode dar errado."
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 O Trae, da ByteDance, recebe um arquivo de regras do projeto, os auxiliares do Apothem
@@ -26,16 +26,22 @@ página em chinês, atualizada depois, diz que ela normalmente está ativada.
 | `<project>/.trae/agents/<name>.md` | Um [subagente](#subagentes) por auxiliar do Apothem |
 | `~/.trae/skills/` | As skills e os comandos do Apothem, [na sua pasta do usuário](/docs/harnesses#skills-in-your-user-home), com as regras e os modelos que eles citam. Só o Trae lê essa pasta |
 
-- **As regras sempre valem.** O arquivo começa com `alwaysApply: true` e uma
-  `description`, que é o modo Always Apply do Trae
-  ([regras do Trae](https://docs.trae.ai/ide/rules)).
+- **As regras sempre valem.** O arquivo começa com `alwaysApply: true` e uma `description`, que é o
+  modo Always Apply do Trae ([regras do Trae](https://docs.trae.ai/ide/rules)). No TRAE CN, isso só
+  vale em uma pasta que você marca como confiável ([problemas](#problemas-e-soluções)).
+- **Todas as regras dividem um único limite de tamanho.** A [página](https://docs.trae.cn/ide_rules)
+  do TRAE CN permite 32 KB para todos os arquivos de regras juntos, incluindo `AGENTS.md`,
+  `CLAUDE.md` e `CLAUDE.local.md`. O arquivo do Apothem ocupa cerca de 9,5 KB.
 - **O restante é seu:** outros arquivos em `.trae/rules/`, regras globais em
   `~/.trae/user_rules`, skills do projeto em `.trae/skills/` e servidores MCP em
   `.trae/mcp.json`. O Trae também tem hooks (`.trae/hooks.json`) e arquivos de comando
   próprios (`.trae/commands/`). O Apothem não grava nenhum dos dois: os comandos dele
   chegam como skills.
 
-**Navegador e área de trabalho:** o controle do navegador é nativo depois que Settings > Browser permite que o Trae controle o navegador embutido dele. O controle da área de trabalho vem de um servidor MCP que você adiciona.
+**Navegador e área de trabalho:** o controle do navegador é nativo depois que Settings > Browser
+permite que o Trae controle o navegador embutido dele. O controle da área de trabalho vem de um
+servidor MCP que você adiciona. A edição pessoal do TRAE CN também tem
+[o próprio](https://docs.trae.cn/ide_computer-use), que você ativa nas configurações.
 
 ## Subagentes
 
@@ -76,15 +82,18 @@ comuns do projeto
   dela diz que as pastas globais de skills das duas edições são compatíveis, apenas na
   edição pessoal. O Apothem não confirmou se as outras edições dela leem
   `~/.trae/skills/`.
-- **Nomes.** O Trae tem um `/plan` próprio, então o do Apothem fica de fora
+- **Nomes.** O Trae tem `/plan` e `/goal` próprios, então os do Apothem ficam de fora
   ([nomes em cada instalação](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Não confirmado:** como o Trae trata uma chave de cabeçalho do `SKILL.md` que ele não
-  lista.
+- **Skills que só você inicia.** O Apothem as marca com `disable-model-invocation: true`. Só a
+  [página de skills](https://docs.trae.cn/ide_skills) do TRAE CN documenta essa chave.
+- **Não confirmado:** como o Trae trata as outras chaves de cabeçalho do `SKILL.md` que ele não
+  lista, como `allowed-tools` e `argument-hint`.
 
 ## Problemas e soluções
 
 | O que você vê | O que fazer |
 | --- | --- |
 | O Trae não lista nenhum dos auxiliares do Apothem | Ative **Settings > Beta > Subagents > Enable Subagents Directory** e depois inicie um novo chat |
+| No TRAE CN, faltam as regras e os auxiliares do projeto | Marque a pasta como confiável ([execução automática e segurança](https://docs.trae.cn/ide_auto-run-and-security)). As skills da sua pasta do usuário são carregadas de qualquer forma |
 
 Igual em todas as ferramentas: [verificar, atualizar e desinstalar](/docs/harnesses#check-update-and-uninstall), [portão de conformidade](/docs/harnesses#conformity-gate) e [problemas comuns](/docs/harnesses#common-problems).

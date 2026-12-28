@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Apothem がリポジトリの GitHub Copilot 向けに設定するもの: 指示、サブエージェントプロファイル、3 つのフック、共有スキル、クラウドサービスに見えるもの、起こりうる問題。"
 machineTranslated: true
-sourceHash: "e1420be7456b9e95"
+sourceHash: "30fe2c70396b6395"
 ---
 
 GitHub Copilot には、リポジトリに指示ファイル、サブエージェントプロファイル、3 つのフックが入り、ホームフォルダーに Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
@@ -29,12 +29,12 @@ apothem install --harness github-copilot --project /path/to/project
 - **IDE の Copilot 設定は変更されません。**
 - **Copilot は、ほかのインストールが Apothem ブロックを書き込むプロジェクトファイルをさらに 2 つ読み込みます。** [Kimi Code](/docs/harnesses/kimi-code) の `AGENTS.md` と、[別のコマンドラインツール](/docs/harnesses/gemini-cli)のコンテキストファイルです。どちらかがある場合、インストールはそのファイル名を表示します。どのツールがどれを読むかは[レジストリ](/docs/reference/harness-registry#shared-roots)に一覧があります。
 
-**ブラウザーとデスクトップ:** VS Code の Copilot には、あなたが共有したページを対象とするブラウザー操作が組み込まれています。Copilot CLI にはありません。デスクトップ操作は、あなたが追加する MCP サーバーで行います。
+**ブラウザーとデスクトップ:** VS Code の Copilot には、あなたが共有したページを対象とするブラウザー操作が組み込まれています。Copilot CLI にはブラウザープラグインがあり、有効にするまでオフです。デスクトップ操作は、Copilot CLI と Copilot アプリにプレビューとして組み込まれていて、[有効にする](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use)までオフです。
 
 ### スキル
 
 - **一覧のツールは確認なしで実行されます。** スキルの実行中、Copilot は `allowed-tools` のツールをプロンプトなしで使うことがあります。Apothem の一覧にあるのは読み取り、検索、計画を行うツールで、1 つのスキルには読み取り専用の `git` コマンドがいくつか含まれます。一覧には Claude Code のツール名を使っていますが、Copilot がこれらをどう照合するかは、ドキュメントに書かれていません。一致しないツールは、通常どおり確認を求めます。
-- **その他のキー。** Copilot CLI は `user-invocable`、`disable-model-invocation`、`argument-hint` も読みます（[CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)）。Copilot が `metadata` キーをどう扱うかを、Apothem は確認していません。
+- **その他のキー。** Copilot CLI は `user-invocable`、`disable-model-invocation`、`argument-hint` も読みます（[CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)）。Copilot CLI は、`metadata` キーも持つスキルを読み込みます（2026-12-27 に試しました）。VS Code がこのキーをどう扱うかを、Apothem は確認していません。
 - **CLI でスキルが多すぎる場合。** 2026 年 12 月 8 日以降のリリースは、スキル情報が短縮または省略されると警告します。上限を変えるには `SKILL_CHAR_BUDGET` を設定してください（[changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)）。
 - **含めない名前:** `goal`、`plan`、`research`。Copilot は VS Code のチャットで `/plan` を、Copilot CLI で 3 つすべてを使います。
 
@@ -61,7 +61,7 @@ Copilot はツールをグループ単位で許可することしかできず、
 
 **クラウドのコーディングサービスでは**、Copilot はリポジトリからプロファイルを読むため、そこで使うには `.github/agents/` をコミットしてください。このサービスでは `web` と `todo` は何もしません。そのため `citation-auditor`、`fact-checker`、`research-scout` は、そこではファイルの読み取りと検索はできますが、Web は使えません。
 
-**2 つのプロファイルが同じ名前の場合**、Copilot CLI は `~/.copilot/agents/`、`.github/agents/`、`.claude/agents/` の順に優先します（同じ CLI リファレンス）。クラウドサービスと VS Code での順序や、一覧にないキーの扱いを、Apothem は確認していません。フォルダーに `<name>.md` と `<name>.agent.md` の両方がある場合にどうなるかは、Copilot のドキュメントに書かれていません。
+**2 つのプロファイルが同じ名前の場合**、Copilot CLI は `~/.copilot/agents/`、`.github/agents/`、`.claude/agents/` の順に優先します（同じ CLI リファレンス）。クラウドサービスと VS Code での順序や、一覧にないキーの扱いを、Apothem は確認していません。フォルダーに `<name>.md` と `<name>.agent.md` の両方がある場合、Copilot CLI はそれらを 1 つのプロファイルとして数え、先に見つけたほうを使います。2026-12-27 のテストでは、`<name>.agent.md` が使われました。
 
 ## フック
 
@@ -69,9 +69,11 @@ Copilot はツールをグループ単位で許可することしかできず、
 
 | イベント | 実行される内容 |
 | --- | --- |
-| `sessionStart` | モデルに、セッションの詳細、スキル索引、メモリーとプランの要約、常設ルールを渡します |
+| `sessionStart` | モデルに、セッションの詳細、メモリーとプランの要約、常設の確認事項を渡します |
 | `postToolUse`（すべてのツール） | 活動量を数え、状態の保存またはコンパクションをモデルに指示します。コンパクションのサイクルごとに最大 `context.advisory_limit` 回（既定は 2）です |
 | `postToolUseFailure`（すべてのツール） | [失敗を記録し](/docs/reference/hooks#execution-signals)、ツールが[失敗し続ける](/docs/reference/hooks#repeated-failures)と 1 行の助言を出します |
+
+- **先にフォルダーを信頼してください。** Copilot CLI と VS Code は、承認したフォルダーでのみリポジトリのフックを実行し、飛ばすときもエラーを表示しません（[VS Code のフック](https://code.visualstudio.com/docs/agent-customization/hooks)）。承認していないフォルダーで `copilot -p` を実行する場合は、`--trust-folder` を付けてください。
 
 - **どれも何もブロックしません。** フックが失敗した場合、Copilot は記録して処理を続けます。
 - **ツールの実行前に動くガードはありません。** `preToolUse` について Copilot が読むのは、権限と変更された入力だけで、モデル向けのテキストは読みません。Apothem のガードはモデルにテキストを渡すことで動作します。書き込み、編集、シェルコマンド、質問のチェックと、セッション終了の手順は、ここでは実行されません。
@@ -79,7 +81,11 @@ Copilot はツールをグループ単位で許可することしかできず、
 - **Windows では** Copilot はファイルの `powershell` コマンドを、それ以外では `bash` コマンドを実行します。どちらも同じスクリプトを起動します。
 - **`.github/hooks/` のほかのフックファイルは読み書きせず、** `apothem.json` に追加したフックは残ります。ただし、`apothem.json` が有効な JSON でない場合（コメントが 1 つあるだけでも）、インストールはバックアップして置き換えます。
 - **このファイルだけを無効にするには**、ファイル内で `"disableAllHooks": true` を設定してください。
-- **VS Code の古い Local フック**は別の形式を使います。このファイルはそこでは動作しません。
+- **Local（VS Code で Copilot を実行する古い方法）** は、セッション開始フックとツール実行後のフックを実行しますが、その出力は読みません。失敗したツールを知らせるイベントもありません。Microsoft は 2027 年 2 月に Local を終了します（[Local のフック](https://code.visualstudio.com/docs/agents/reference/hooks-reference)）。
+
+## Copilot CLI での Claude Code プラグイン
+
+Copilot CLI は、Claude Code 向けの Apothem のマーケットプレイスも読むことができ、その場合は Claude Code 版をインストールします（[plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)）。代わりに `apothem install` を使ってください。Claude Code 版のフックは Claude Code 向けに書かれています。また、両方をインストールすると、Copilot にはすべてのスキルとサブエージェントが 2 つずつ入ります。
 
 ## 確認・更新・アンインストール
 
@@ -90,7 +96,7 @@ Copilot はツールをグループ単位で許可することしかできず、
 | 症状 | 対処 |
 | --- | --- |
 | Copilot が Apothem のサブエージェントを一覧に表示しない | 使っているブランチの `.github/agents/` に `.agent.md` ファイルがあることを確認してください。`verify` はファイルがなくても合格するため、`apothem diff --harness github-copilot --project /path/to/project` を実行します。`.github/agents` が表示されたら、同じオプションで `apothem update` を実行してください |
-| フックが実行されない | `.github/hooks/apothem.json` がブランチにあり、`.apothem/support/github-copilot/hooks/` がこのマシンにあることを確認してください。このファイルは、インストールを実行したマシンでのみ動作するため、各マシンでインストールしてください |
+| フックが実行されない | まず Copilot でフォルダーを信頼してください。次に、`.github/hooks/apothem.json` がブランチにあり、`.apothem/support/github-copilot/hooks/` がこのマシンにあることを確認してください。このファイルは、インストールを実行したマシンでのみ動作するため、各マシンでインストールしてください |
 
 ## Apothem のチェックアウトでの場合
 

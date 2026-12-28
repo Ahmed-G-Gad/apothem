@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "ما يهيّئه Apothem من أجل Windsurf، الذي صار Devin Desktop: ملف قواعد، ومساعِدون مفوَّضون في صورة وكلاء فرعيين، وخطّافان ومهارات مشتركة، وما يستورده Devin من أدوات أخرى، وما قد يفشل."
 machineTranslated: true
-sourceHash: "27a302ee8b21d6ba"
+sourceHash: "2b5c2743750b8fbd"
 ---
 
 صار <bdi>Windsurf</bdi>، الذي كان يتبع <bdi>Codeium</bdi>، هو <bdi>Devin Desktop</bdi> الآن. يحصل على ملف قواعد واحد، وتسعة من مساعِدي Apothem المفوَّضين الاثني
@@ -41,7 +41,11 @@ apothem install --harness windsurf --project /path/to/project
 تهيئة المستخدم لديك هي `~/.config/devin/config.json`، أو `%APPDATA%\devin\config.json` على
 Windows.
 
-**المتصفّح وسطح المكتب:** التحكّم في المتصفّح مدمج: يستطيع <bdi>Devin Local</bdi> قيادة ألسنة المتصفّح في <bdi>Devin Desktop</bdi>. أما التحكّم في سطح المكتب فيأتي من خادم MCP تضيفه أنت؛ ولا يعمل استعمال <bdi>Devin</bdi> نفسه للحاسوب إلا في الجلسات السحابية.
+**المتصفّح وسطح المكتب:** كلاهما مدمج. يستطيع <bdi>Devin Local</bdi> قيادة ألسنة المتصفّح في
+<bdi>Devin Desktop</bdi>، ويستطيع <bdi>Devin Desktop</bdi> ابتداءً من الإصدار 3.18 وواجهة CLI من
+<bdi>Devin</bdi> التحكّم في سطح المكتب
+([Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md)). ويطلب <bdi>Devin</bdi>
+موافقتك على كل إجراء، ما لم تسمح به لمدة أطول.
 
 ## الوكلاء الفرعيون
 
@@ -53,16 +57,18 @@ Windows.
 - **هي تجريبية.** يقول <bdi>Devin</bdi> إن الصيغة قد تتغيّر. في <bdi>Devin Desktop</bdi> مفتاح
   **Subagents (Preview)** ضمن <bdi>Devin Settings</bdi>. وفي CLI هو
   `subagents_enabled`، وهو مفعَّل افتراضيًا.
-- **ثلاثة مساعِدين مفوَّضين لا يُثبَّتون:** `citation-auditor` و`fact-checker` و`research-scout`. يحتاجون إلى البحث في الويب وجلب صفحاته، ولا يقول <bdi>Devin</bdi> إن
-  `allowed-tools` يقبل أيًّا منهما. ولا يُمَسّ أبدًا ملف لك يحمل أحد هذه
-  الأسماء.
+- **ثلاثة مساعِدين مفوَّضين لا يُثبَّتون:** `citation-auditor` و`fact-checker` و`research-scout`.
+  يحتاجون إلى البحث في الويب وجلب صفحاته، ولا يقول <bdi>Devin</bdi> هل يمنح `allowed-tools` في ملف
+  المساعِد المفوَّض أيًّا منهما. ولا يُمَسّ أبدًا ملف لك يحمل أحد هذه الأسماء.
 - **الأدوات.** إلى جانب `name` و`description`، في الملف `allowed-tools`: ما يجوز للمساعِد المفوَّض
   استعماله، ناقصًا ما هو مرفوض عليه، لأن <bdi>Devin</bdi> ليس لديه مفتاح يرفض أداة. الأسماء
   هي `read` و`edit` و`grep` و`glob` و`exec` (مقابل `Bash`) و`write`. أما غيرها فيُترَك.
   والمساعِدون المفوَّضون للقراءة فقط لا يحصلون أبدًا على `write` ولا `edit`.
 - **النموذج.** يشغّل <bdi>Devin</bdi> الوكيل الفرعي بنموذج الوكلاء الفرعيين الافتراضي لديه، لا بنموذج
   جلستك. لا يكتب Apothem `model` ولا `max-nesting` ولا حدّ أدوار.
-- **مصادر أخرى.** يقرأ <bdi>Devin</bdi> أيضًا `.agents/agents/`، الذي لا يكتب فيه Apothem أبدًا، ويقول إنه يستورد الوكلاء الفرعيين من مجلد `.claude/` دون أن يسمّي المسار.
+- **مصادر أخرى.** يقرأ <bdi>Devin</bdi> أيضًا `.agents/agents/`، الذي لا يكتب فيه Apothem أبدًا. ولا
+  يستورد مساعِدي <bdi>Claude Code</bdi> المفوَّضين، بحسب
+  [صفحته عن الاستيراد](https://docs.devin.ai/cli/reference/configuration/read-config-from.md).
 - **لم يتأكّد:** ما القيم التي يقبلها `model`، وكيف تُقرأ قائمة `allowed-tools`
   فارغة.
 
@@ -75,7 +81,7 @@ Windows.
 
 | الحدث | ما يضيفه |
 | --- | --- |
-| `SessionStart` | تفاصيل الجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط |
+| `SessionStart` | تفاصيل الجلسة، وملخّص للذاكرة والخطط، والفحوص الدائمة |
 | `PostToolUse` | بعد أي أداة، تذكير بحفظ حالة العمل أو ضغط السياق، حين تكبر الجلسة. مرات لا تزيد على `context.advisory_limit` (الافتراضي 2) لكل ضغط سياق |
 
 - **توضع الخطّافات في الملف المحلي عن قصد.** فهي
@@ -144,15 +150,20 @@ Windows.
 
 ## المهارات في <bdi>Devin</bdi>
 
-- **`allowed-tools` لا يقيّد شيئًا.** الأدوات التي تذكرها المهارة تعمل دون طلب إذن
-  أثناء عملها، وأي أداة أخرى تسأل كالمعتاد. تذكر مهارات Apothem أدوات
-  للقراءة والبحث والتخطيط، بأسماء <bdi>Claude Code</bdi>. لم يتأكّد Apothem من أن <bdi>Devin</bdi>
-  يطابق تلك الأسماء. والأداة التي لا يطابقها يبقى طلب الإذن فيها.
-- **الأسماء.** لدى <bdi>Windsurf</bdi> أمره `/plan`. لا يُثبِّت التثبيت `goal` ولا `plan` ولا
-  `research`، لأن أدوات تشترك في هذا المجلد تستعملها
+- **`allowed-tools` لا يقيّد شيئًا.** الأدوات التي تذكرها المهارة تعمل دون طلب إذن أثناء عملها، وأي
+  أداة أخرى تسأل كالمعتاد. ومن الأسماء التي في مهارات Apothem، تقبل واجهة CLI من <bdi>Devin</bdi>
+  الأسماء `Read` و`Glob` و`Grep` وتُسقط الباقي، مثل البحث في الويب وبدء المساعِدين المفوَّضين وأوامر
+  `git`. فتظل هذه تسأل.
+- **الأسماء.** لدى <bdi>Windsurf</bdi> أمره `/plan`، ولدى واجهة CLI من <bdi>Devin</bdi> أمرها
+  `/goal`. لا يُثبِّت التثبيت `goal` ولا `plan` ولا `research`، لأن أدوات تشترك في هذا المجلد
+  تستعملها
   ([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **لم يتأكّد:** كيف يعامل <bdi>Devin</bdi> مفتاحًا في ترويسة `SKILL.md` لا يذكره، مثل
-  `user-invocable` أو `disable-model-invocation` أو `metadata`.
+- **مهارات لا يستطيع بدءها أحد سواك.** لا تذكر صفحات <bdi>Devin</bdi> المفتاح
+  `disable-model-invocation`، لكن واجهة CLI نفسها تلتزم به: لا يستطيع أحد سواك بدء مهارة كهذه.
+  وتحمّل أيضًا المهارات التي فيها مفتاح `metadata`.
+- **إضافة Claude Code.** [يستطيع](https://docs.devin.ai/cli/extensibility/plugins/overview.md)
+  <bdi>Devin</bdi> قراءة إضافات بصيغة <bdi>Claude Code</bdi>. ولم تُجرَّب إضافة Apothem هناك،
+  فاستعمل `apothem install --harness windsurf`.
 
 ## المشكلات وحلولها
 

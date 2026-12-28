@@ -2,12 +2,16 @@
 title: "Cline"
 description: "Yang disiapkan Apothem untuk Cline: satu berkas aturan global dan skill bersama untuk CLI, ekstensi IDE, dan SDK, tempat masing-masing, serta apa yang tetap milik Anda."
 machineTranslated: true
-sourceHash: "cc1c9889f1113bf1"
+sourceHash: "2d369713edebf3d3"
 ---
 
 Cline, asisten sumber terbuka dari Cline Bot, mendapat satu berkas aturan yang berlaku di
 setiap ruang kerja, ditambah skill Apothem. CLI, ekstensi IDE, dan SDK memakainya
 bersama. Adapter-nya sudah tersedia umum (GA).
+
+Cline [bergabung dengan Replit](https://docs.cline.bot/joining-replit.md). Cline tidak lagi menerima
+akun baru, dan kredit Cline serta ClinePass berakhir pada 15 Januari 2027. Kunci penyedia milik Anda
+sendiri berfungsi tanpa akun.
 
 ## Instalasi
 
@@ -34,13 +38,21 @@ apothem install --harness cline
   di sebuah ruang kerja, dan aturan ruang kerja mengalahkan aturan global.
 - **Berkas mana yang dibaca Cline di sana.** Dokumentasinya tidak menyebutkan. Sumber CLI, dibaca pada
   2026-12-21, membaca berkas `.md`, `.markdown`, dan `.txt` di tingkat teratas folder.
-- **Skill.** Cline memulai sebuah skill saat permintaan Anda cocok dengan deskripsinya, atau saat Anda mengetik
-  `/` dan memilihnya ([skill](https://docs.cline.bot/customization/skills.md)). Apothem belum
-  memastikan apa yang dilakukan Cline terhadap kunci header `SKILL.md` yang tidak dicantumkannya.
-- **Agen pembantu.** Cline tidak mendokumentasikan format berkas untuk folder `agents/`-nya. Berkas aturan
-  menyuruhnya membaca berkas agen pembantu dan memberikan teksnya ke subagen.
-- **Hook tidak dipasang.** Cline menjalankannya sebagai kode dalam plugin JavaScript atau
-  TypeScript.
+- **Skill.** Cline memulai sebuah skill saat permintaan Anda cocok dengan deskripsinya, atau saat
+  Anda mengetik `/` dan memilihnya ([skill](https://docs.cline.bot/customization/skills.md)). Cline
+  mengabaikan kunci header yang menandai skill yang hanya Anda mulai sendiri, jadi berkas aturan
+  menyuruhnya memulai skill seperti itu hanya saat Anda memintanya dengan menyebut namanya.
+- **Pembaruan menyalakan skill lagi.** Cline menyimpan sakelar nyala-matinya di berkas skill itu
+  sendiri, dan `apothem update` atau instalasi baru menulis ulang berkas itu.
+- **Agen pembantu.** Cline tidak mendokumentasikan format berkas untuk folder `agents/`-nya. CLI
+  membaca berkas `.yml` di sana, yang belum ditulis instalasi. Berkas aturan menyuruh CLI dan Cline
+  Desktop memberikan teks agen pembantu ke subagen. Ekstensi VS Code dan JetBrains tidak punya
+  subagen, jadi di sana Cline mengikuti teks itu sendiri.
+- **Satu persetujuan mencakup seluruh agen pembantu.** Saat Anda menyetujui satu, ia dapat
+  menyunting berkas dan menjalankan perintah dalam mode Act tanpa bertanya lagi
+  ([subagen](https://docs.cline.bot/features/subagents.md)).
+- **Hook tidak dipasang.** Cline menjalankan hook dari plugin dan dari berkas skrip di folder
+  hook-nya. Apothem tidak menulis keduanya.
 - **MCP dan pengaturan tetap milik Anda.** Apothem tidak menulis `cline_mcp_settings.json` atau
   `global-settings.json` di `~/.cline/data/settings/`.
 - **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Cline tidak memakai satu pun, tetapi alat
@@ -65,6 +77,7 @@ berkas di `~/.config/apothem/` tidak berpindah.
 | Yang Anda lihat | Yang harus dilakukan |
 | --- | --- |
 | Berkas aturan ada di folder yang salah | Periksa `CLINE_DIR`. Atur seperti yang dilihat Cline, lalu pasang lagi |
+| CLI bertanya apakah foldernya dipercaya, atau sebuah skrip berhenti di sana dengan kode keluar 1 | Percayai foldernya sekali di terminal, atau atur `CLINE_TRUST_WORKSPACE=1` untuk skrip itu ([catatan rilis](https://github.com/cline/cline/blob/main/apps/cli/CHANGELOG.md)) |
 
 Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
 [gerbang konformitas](/docs/harnesses#conformity-gate) dan

@@ -2,7 +2,7 @@
 title: "도우미"
 description: "Apothem이 제공하는 도우미 에이전트, 각자 사용할 수 있는 도구, 설치할 때 각 하니스가 강제하는 것."
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 도우미(서브에이전트)는 감사나 리팩터링처럼 한 종류의 작업을 자체 지침과 도구 목록으로
@@ -79,7 +79,7 @@ apothem profile set agents.max_turns.quality-gate 30
 | --- | --- | --- |
 | Claude Code | 작성된 그대로의 `tools`와 `disallowedTools`, 그리고 권한을 준 MCP 서버 | `maxTurns` |
 | Gemini CLI | Gemini 이름의 `tools` 허용 목록과 권한을 준 MCP 서버. `tools`가 없으면 거부 목록에서 추론한 목록과 `mcp_*` | `max_turns` |
-| Qwen Code | Qwen 이름의 `tools`와 `disallowedTools`. `tools`가 없으면 목록이 없으므로 MCP 도구를 물려받음 | 없음 |
+| Qwen Code | Qwen 이름의 `tools`와 `disallowedTools`. `tools`가 없으면 목록이 없으므로 MCP 도구를 물려받음 | `maxTurns` |
 | OpenCode | 거부한 도구마다 `deny` 하나, `allow` 없음. 따라서 OpenCode의 기본값(예: `.env` 파일을 읽기 전에 묻기)과 여러분의 규칙이 적용됨. MCP 도구는 제한하지 않음 | 없음 |
 | CodeBuddy | `tools`와 `disallowedTools`, CodeBuddy가 문서화한 이름만 | `maxTurns` |
 | Trae | `tools`와 `disallowedTools`, Trae가 문서화한 이름만 | 없음 |

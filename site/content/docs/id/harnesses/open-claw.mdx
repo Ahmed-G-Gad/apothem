@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "Yang disiapkan Apothem untuk OpenClaw: skill dan berkas aturan untuk tiap ruang kerja, kapan pengaturan hook Anda dibiarkan, batas ukuran, dan apa yang ditinggalkan pencopotan untuk Anda."
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 OpenClaw mendapat skill Apothem, satu dokumen profil, dan satu berkas aturan di tiap
@@ -56,7 +56,10 @@ setelah entri milik Anda.
 - **Server MCP** adalah milik Anda: gunakan [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp).
   Apothem tidak menulis satu pun.
 
-**Browser dan desktop:** kontrol browser sudah tersedia bawaan: OpenClaw menjalankan profil browser terpisah yang dikendalikannya. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
+**Browser dan desktop:** kontrol browser sudah tersedia bawaan: OpenClaw menjalankan profil browser
+terpisah yang dikendalikannya. Kontrol desktop juga tersedia bawaan, sebagai alat `computer`. Di
+Windows dan Linux, nyalakan plugin `cua-computer`-nya lebih dulu
+([computer use](https://docs.openclaw.ai/nodes/computer-use)).
 
 ### Jika `openclaw.json` berisi komentar
 
@@ -166,9 +169,17 @@ dibaca 2026-12-22.
   bernomor, sehingga milik Apothem tidak disertakan
   ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
+- **Ketik perintah dengan `_` sebagai pengganti setiap `-`:** `/plan_execute`, atau
+  `/skill plan-execute` ([perintah garis miring](https://docs.openclaw.ai/tools/slash-commands)).
+- **Daftar skill punya batas.** OpenClaw memasukkan paling banyak 18.000 karakter darinya ke dalam
+  prompt. Dengan skill Apothem daftar itu lebih panjang, jadi OpenClaw memendekkan setiap deskripsi,
+  termasuk miliknya sendiri. Untuk menampilkannya seutuhnya, atur
+  `skills.limits.maxSkillsPromptChars` ke `26000`. Itu menghabiskan lebih banyak token di setiap
+  sesi, jadi instalasi tidak melakukannya.
+
 Dari halaman OpenClaw tentang [skill](https://docs.openclaw.ai/tools/skills),
 [konfigurasi skill](https://docs.openclaw.ai/tools/skills-config), dan
-[ekstensi konfigurasi](https://docs.openclaw.ai/gateway/config-extensions), dibaca 2026-12-22.
+[ekstensi konfigurasi](https://docs.openclaw.ai/gateway/config-extensions), dibaca 2026-12-27.
 
 ## Periksa, perbarui, dan copot [#uninstalling]
 

@@ -2,7 +2,7 @@
 title: "DeepSeek Harness"
 description: "Was Apothem für DeepSeek Harness einrichtet: einen Anweisungsblock und gemeinsame Skills, wohin alles kommt, welchen Ordnervariablen es folgt und seine Größengrenze für Anweisungen."
 machineTranslated: true
-sourceHash: "44e17f33f07c5461"
+sourceHash: "7afcc61bbb27e035"
 ---
 
 DeepSeeks Befehl `dsh` erhält einen Apothem-Block in seiner Anweisungsdatei, dazu
@@ -31,8 +31,11 @@ apothem install --harness deepseek-harness
 | `~/.agents/skills/` | [Skills, und Befehle als Skills](/docs/harnesses#skills-in-your-user-home). Führen Sie einen mit `/<name>` aus |
 | `~/.config/apothem/rules/`, `templates/` | Die vollständigen Regeln und Vorlagen |
 
-- **Helfer und Hooks laufen nicht.** DeepSeek Harness definiert Subagenten in Plugin-Code und
-  hat keine Hook-Datei.
+- **Helfer und Hooks laufen nicht.** DeepSeek Harness definiert Subagenten in Plugin-Code und liest
+  standardmäßig keine Hook-Datei. Seine experimentelle
+  [Hook-Brücke](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/experimental/hooks-claude-code/README.md)
+  kann eine Hooks-Datei von Claude Code ausführen, die Sie in `configPath` nennen. Apothem richtet
+  sie nicht ein.
 - **Skill-Schlüssel.** Es liest `name`, `description`, `disable-model-invocation`,
   `user-invocable` und `metadata`. `argument-hint` und `allowed-tools` liest es nicht, deshalb bewirken
   der Hinweis und die Werkzeugliste eines Befehls nichts. Ein Skill, den das Modell nicht starten darf, läuft nur, wenn
@@ -44,12 +47,14 @@ apothem install --harness deepseek-harness
   Arbeitsordner. Es sieht also auch einen Apothem-Block, den eine andere Installation dort geschrieben hat.
 - **MCP-Server bleiben Ihnen,** in `~/.dsh/cordis.patch.yml` und der `cordis.patch.yml` jedes
   Profils. Standardmäßig aktiviert es keinen.
-- **Ausgelassene Namen:** `goal`, `plan` und `research`. Sie gehören DeepSeek Harness oder
-  einem anderen Werkzeug, das `~/.agents/skills/` liest. Seine anderen eingebauten Namen (`/compact`,
-  `/export`, `/feedback`, `/permission`, `/timeline` und die Skills `office` und
-  `dsh-badge`) kollidieren mit nichts.
+- **Ausgelassene Namen:** `goal`, `plan` und `research`. Sie gehören DeepSeek Harness oder einem
+  anderen Werkzeug, das `~/.agents/skills/` liest. Seine anderen eingebauten Namen kollidieren mit
+  nichts.
 
-**Browser und Desktop:** DeepSeek Harness hat kein eigenes Browser- oder Desktop-Werkzeug; beides kommt von einem MCP-Server, den Sie hinzufügen.
+**Browser und Desktop:** Die Desktopsteuerung ist in seine Web- und Desktop-App unter macOS und
+Windows eingebaut und standardmäßig eingeschaltet. Ein Browser-Werkzeug ist standardmäßig nicht
+eingeschaltet: Ein Browser kommt von einem MCP-Server, den Sie hinzufügen, oder aus einem seiner
+experimentellen Browser-Pakete.
 
 ## Probleme und Lösungen
 

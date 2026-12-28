@@ -2,7 +2,7 @@
 title: "Helfer"
 description: "Die Helfer-Agenten, die Apothem mitliefert, die Werkzeuge, die jeder nutzen darf, und was jeder Harness beim Installieren durchsetzt."
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 Ein Helfer (ein Subagent) erledigt eine Art von Aufgabe, etwa ein Audit oder ein
@@ -82,7 +82,7 @@ verbieten das.
 | --- | --- | --- |
 | Claude Code | `tools` und `disallowedTools` unverändert, plus die MCP-Server, die Sie freigeben | `maxTurns` |
 | Gemini CLI | `tools`-Erlaubnisliste in Gemini-Namen, plus die MCP-Server, die Sie freigeben. Ohne `tools`: die Liste, die sich aus den Verboten ergibt, plus `mcp_*` | `max_turns` |
-| Qwen Code | `tools` und `disallowedTools` in Qwen-Namen. Ohne `tools` keine Liste, deshalb werden MCP-Werkzeuge geerbt | Keine |
+| Qwen Code | `tools` und `disallowedTools` in Qwen-Namen. Ohne `tools` keine Liste, deshalb werden MCP-Werkzeuge geerbt | `maxTurns` |
 | OpenCode | Ein `deny` je verweigertem Werkzeug und kein `allow`, sodass die Standards von OpenCode (etwa Nachfragen vor dem Lesen von `.env`-Dateien) und Ihre Regeln gelten. MCP-Werkzeuge werden nicht begrenzt | Keine |
 | CodeBuddy | `tools` und `disallowedTools`, nur Namen, die CodeBuddy dokumentiert | `maxTurns` |
 | Trae | `tools` und `disallowedTools`, nur Namen, die Trae dokumentiert | Keine |

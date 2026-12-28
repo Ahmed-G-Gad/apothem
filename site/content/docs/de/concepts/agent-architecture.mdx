@@ -2,7 +2,7 @@
 title: "Agentenarchitektur"
 description: "Welche Hooks jeder der zwanzig Harness-Adapter registriert, wohin seine Regeln gehen und ob er eine Konfigurationsdatei erzeugt."
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 Für alle, die Adapter schreiben: welche Hooks jeder der zwanzig Adapter registriert,
@@ -22,18 +22,18 @@ bedeutet, dass die Hook-Dateien zum Nachschlagen installiert werden und nichts s
 |---------|-------|--------------------|-------|---------------|
 | antigravity | Nur Unterstützungsdateien, obwohl der Hersteller Hooks hat | `GEMINI.md` sowie Regeln im Apothem-Plugin | Class I | keine |
 | claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | `.md`-Dateien in `rules/` und ein Block in `CLAUDE.md` | Class II-A | keine (Einstellungsvorlage) |
-| cline | Keine; der Hersteller dokumentiert Hooks als Plugin-Code, nicht als Dateiformat | `~/.cline/rules/apothem-rules.md` | Class I | keine |
+| cline | Keine, obwohl der Hersteller Hooks hat | `~/.cline/rules/apothem-rules.md` | Class I | keine |
 | codebuddy | SessionStart, PostToolUse in `.codebuddy/settings.local.json`. Kein PreToolUse: Der Hersteller dokumentiert dort kein `additionalContext` | `.codebuddy/rules/apothem-rules.md` | Class I | keine |
 | codex | SessionStart, PreToolUse, Stop in `hooks.json` | `AGENTS.md` sowie Regeln, auf die die installierten Skills verweisen | Class I | keine |
 | deepseek-harness | Nur Unterstützungsdateien | `AGENTS.md` im eigenen Ordner des Werkzeugs | Class I | keine |
 | gemini-cli | Nur Unterstützungsdateien, obwohl der Hersteller Hooks hat | `GEMINI.md` sowie `.gemini/.apothem/support/rules/` | Class I | keine |
 | github-copilot | sessionStart, postToolUse, postToolUseFailure in `.github/hooks/apothem.json`. Kein preToolUse: Der Hersteller liest dort nur Berechtigungsfelder | `.github/copilot-instructions.md` | Class I | keine |
 | glm | Keine; ein Modellanbieter, kein Werkzeug | Keine; nur `.apothem/providers/glm.toml` | Class I | keine |
-| grok-build | sessionStart in der `.cursor/hooks.json` des Projekts, die Desktop- und Terminal-App beide lesen | Eine `.mdc`-Datei in `.cursor/rules/`, mit `description`, `globs` und `alwaysApply` | Class I | keine |
+| grok-build | sessionStart in der `.cursor/hooks.json` des Projekts, für die Desktop-App. Die Terminal-App führt ihn nicht aus | Eine `.mdc`-Datei in `.cursor/rules/`, mit `description`, `globs` und `alwaysApply` | Class I | keine |
 | hermes | Nur Unterstützungsdateien | `config.yaml` sowie ein externer Skills-Ordner mit einem Skill, der in jeder Sitzung geladen wird | Class II-B | `config.yaml` |
 | kimi-code | Nur Unterstützungsdateien | `AGENTS.md` sowie `.kimi-code/.apothem/support/` | Class I | keine |
 | kiro | SessionStart, PostCompact in `.kiro/hooks/apothem.json`. Kein Hook für Werkzeugereignisse: Der Hersteller ignoriert deren Ausgabe | `.kiro/steering/apothem-rules.md` | Class I | keine |
-| muse-code | Keine; der Hersteller dokumentiert, wohin Hooks gehören, aber nicht ihr Format | Ein Block in `.agents/AGENTS.md`, gelesen, wenn das Projekt weder `AGENTS.md` noch `CLAUDE.md` hat | Class I | keine |
+| muse-code | Keine; der Hersteller dokumentiert, wohin Hooks gehören, und nicht ihr Format | Ein Block in `.agents/AGENTS.md`, gelesen, wenn das Projekt weder `AGENTS.md` noch `CLAUDE.md` hat | Class I | keine |
 | open-claw | Nur Unterstützungsdateien | `openclaw.json` sowie `apothem/AGENTS.md` in jedem Workspace, geladen vom Hook `bootstrap-extra-files` | Class II-B | `openclaw.json` |
 | opencode | Nur Unterstützungsdateien | `opencode.json` sowie native Befehle, Skills und Agenten | Class II-B | `opencode.json` |
 | qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md` sowie native Befehle, Skills und Agenten | Class II-B | `settings.json` / `QWEN.md` |

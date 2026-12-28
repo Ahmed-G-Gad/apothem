@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Apothem 为 Qwen Code 配置的内容：~/.qwen 中的设置、钩子、指令、命令、技能和子代理，共同作者开关，以及更新会清除什么。"
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "38842f5d27b1ca19"
 ---
 
 阿里云的 Qwen Code 会得到带钩子的设置、一个指令文件、命令、技能和子代理，全部位于你的用户主目录。它的适配器处于 Beta 阶段。
@@ -43,9 +43,8 @@ apothem install --harness qwen-code
 
 ## 技能与命令
 
-- **工具列表。** Qwen Code 从 `allowedTools` 读取技能允许的工具（YAML 列表），忽略
-  `allowed-tools`。安装时改写这个键，每个条目保持原样，包括 `Bash(git status *)` 这样的模式。Apothem 尚未确认 Qwen Code 如何读取模式。其他键保持不变。
-- **`/` 菜单中多出两项。** `plan-suite` 和 `research-suite` 是模板文件夹，不是供运行的技能。Qwen Code 不读取用于隐藏它们的键。
+- **没有工具列表。** 在 Qwen Code 中，技能的 `allowedTools` 会让这些工具在会话余下时间内免询问运行（[skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)），而用 `qwen -p` 单次运行时无法加载带有这种列表的技能（[单次运行](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)）。安装时省略该列表，因此 Qwen Code 在网页搜索之前照常询问。
+- **规则。** Qwen Code 从 `~/.qwen/rules/` 加载规则（[rules](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)）。Apothem 不写入那里。它的规则是参考文件，由 `QWEN.md` 中的区块列出名称。
 - **两个文件夹中同名。** Qwen Code 还读取 `~/.agents/skills/`，在项目中还读取 `.qwen/skills/`
   和 `.agents/skills/`。`.qwen` 下的技能优先于 `.agents` 下的，因此 `~/.qwen/skills/` 中的
   Apothem 技能优先于另一个安装写入 `~/.agents/skills/` 的副本。

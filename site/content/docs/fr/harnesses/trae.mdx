@@ -2,7 +2,7 @@
 title: "Trae"
 description: "Ce qu'Apothem met en place pour Trae : un fichier de règles de projet, des sous-agents, des skills dans votre dossier personnel, le réglage dont ont besoin les sous-agents, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 Trae de ByteDance reçoit un fichier de règles de projet, les sous-agents d'Apothem et ses skills.
@@ -28,14 +28,22 @@ page chinoise, mise à jour plus tard, dit qu'il est en général activé.
 
 - **Les règles s'appliquent toujours.** Le fichier commence par `alwaysApply: true` et une
   `description`, ce qui est le mode Always Apply de Trae
-  ([règles de Trae](https://docs.trae.ai/ide/rules)).
+  ([règles de Trae](https://docs.trae.ai/ide/rules)). Dans TRAE CN, cela ne vaut que dans un dossier
+  que vous approuvez ([problèmes](#problèmes-et-solutions)).
+- **Toutes les règles partagent une même limite de taille.** La
+  [page](https://docs.trae.cn/ide_rules) de TRAE CN autorise 32 Ko pour tous les fichiers de règles
+  réunis, `AGENTS.md`, `CLAUDE.md` et `CLAUDE.local.md` compris. Le fichier d'Apothem prend environ
+  9,5 Ko.
 - **Le reste est à vous :** les autres fichiers de `.trae/rules/`, les règles globales de
   `~/.trae/user_rules`, les skills de projet de `.trae/skills/` et les serveurs MCP de
   `.trae/mcp.json`. Trae a aussi des hooks (`.trae/hooks.json`) et ses propres fichiers de commandes
   (`.trae/commands/`). Apothem n'écrit ni les uns ni les autres : ses commandes arrivent sous forme de
   skills.
 
-**Navigateur et bureau :** le contrôle du navigateur est intégré une fois que Settings > Browser permet à Trae de contrôler son navigateur intégré. Le contrôle du bureau passe par un serveur MCP que vous ajoutez.
+**Navigateur et bureau :** le contrôle du navigateur est intégré une fois que Settings > Browser
+permet à Trae de contrôler son navigateur intégré. Le contrôle du bureau passe par un serveur MCP
+que vous ajoutez. L'édition personnelle de TRAE CN a aussi
+[le sien](https://docs.trae.cn/ide_computer-use), à activer dans les paramètres.
 
 ## Sous-agents
 
@@ -74,15 +82,19 @@ ordinaires du projet ([commitez-les ou ignorez-les](/docs/harnesses#helper-files
 - **L'édition pour la Chine (TRAE CN)** documente `~/.trae-cn/skills/`. Son journal des modifications dit
   que les dossiers globaux de skills des deux éditions sont compatibles, pour l'édition personnelle
   seulement. Apothem n'a pas confirmé si ses autres éditions lisent `~/.trae/skills/`.
-- **Noms.** Trae a son propre `/plan` : celui d'Apothem est donc omis
+- **Noms.** Trae a ses propres `/plan` et `/goal` : ceux d'Apothem sont donc omis
   ([noms sur chaque installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Non confirmé :** comment Trae traite une clé d'en-tête de `SKILL.md` qu'il ne liste pas.
+- **Skills que vous seul lancez.** Apothem les marque avec `disable-model-invocation: true`. Seule
+  la [page sur les skills](https://docs.trae.cn/ide_skills) de TRAE CN documente cette clé.
+- **Non confirmé :** comment Trae traite les autres clés d'en-tête de `SKILL.md` qu'il ne liste pas,
+  comme `allowed-tools` et `argument-hint`.
 
 ## Problèmes et solutions
 
 | Ce que vous voyez | Que faire |
 | --- | --- |
 | Trae ne liste aucun des sous-agents d'Apothem | Activez **Settings > Beta > Subagents > Enable Subagents Directory**, puis démarrez une nouvelle conversation |
+| Dans TRAE CN, les règles et les sous-agents du projet manquent | Approuvez le dossier ([exécution automatique et sécurité](https://docs.trae.cn/ide_auto-run-and-security)). Les skills de votre dossier personnel se chargent dans tous les cas |
 
 Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
 [contrôle de conformité](/docs/harnesses#conformity-gate) et

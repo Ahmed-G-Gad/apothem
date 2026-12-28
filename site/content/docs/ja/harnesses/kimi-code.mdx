@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Apothem が Kimi Code に設定する内容: プロジェクトの AGENTS.md 内のブロック、.kimi-code 内のスキルとサブエージェント、サブエージェントを使わせる方法、更新で消えるもの。"
 machineTranslated: true
-sourceHash: "6dc4061ee4048f33"
+sourceHash: "760de045b749d763"
 ---
 
 Moonshot の Kimi Code には、プロジェクトの `AGENTS.md` 内のブロックに加えて、Apothem のスキル、コマンド、サブエージェントが入ります。すべてプロジェクト内に置かれます。このアダプターは一般提供（GA）です。
@@ -30,7 +30,7 @@ apothem install --harness kimi-code --project /path/to/project
 - `.kimi-code/mcp.json` の **MCP サーバー** はあなたのものです。Apothem は追加しません。
 - **モデルと設定:** Kimi Code の[設定ファイル](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)を参照してください。
 
-**ブラウザーとデスクトップ:** Kimi Code には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
+**ブラウザーとデスクトップ:** どちらも、ベンダー自身のプラグインである Kimi Browser Extension と Kimi Computer Use（macOS と Windows）で使えます。`/plugins` の Official タブからインストールしてください。ブラウザー拡張機能と Windows で必要な追加の手順は、[プラグインのページ](https://moonshotai.github.io/kimi-code/en/customization/plugins.md)にあります。
 
 ## サブエージェント
 
@@ -58,7 +58,7 @@ Kimi Code は `.kimi-code/agents/` から、サブエージェントごとに 1 
 
 ## フックなし
 
-Kimi Code がフックを読むのは、`~/.kimi-code/config.toml` または `$KIMI_CODE_HOME/config.toml` だけです（[フック](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)、2026-10-24 に確認）。Apothem はどちらにも書き込みません。このファイルはプロジェクトの外にあります。`event`、`command`、`matcher`、`timeout` 以外のフィールドを持つエントリーがあると、ファイル全体が読み込まれなくなります。さらに、Apothem が後で自分のエントリーだけを削除することもできません。
+Kimi Code は、`~/.kimi-code/config.toml`（または `$KIMI_CODE_HOME/config.toml`）、ローカルのプラグイン、管理者の管理ポリシーからフックを読みます（[フック](https://moonshotai.github.io/kimi-code/en/customization/hooks.md)、2026-12-27 に確認）。プロジェクトのフックファイルはありません。Apothem はフックを書き込みません。`config.toml` はプロジェクトの外にあります。`event`、`command`、`matcher`、`timeout` 以外のフィールドを持つエントリーがあると、ファイル全体が読み込まれなくなります。さらに、Apothem が後で自分のエントリーだけを削除することもできません。
 
 ## 確認・更新・アンインストール
 

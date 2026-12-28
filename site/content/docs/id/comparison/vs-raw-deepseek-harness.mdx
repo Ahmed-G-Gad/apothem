@@ -2,7 +2,7 @@
 title: "Apothem vs konfigurasi mentah DeepSeek Harness"
 description: "Yang Anda tulis manual untuk AGENTS.md dan skill DeepSeek Harness, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "9bad317695b2c101"
+sourceHash: "55f8bc1e1de7a042"
 ---
 
 DeepSeek Harness membaca instruksi dari `$DSH_HOME/AGENTS.md`, secara bawaan
@@ -16,7 +16,7 @@ Ini pratinjau untuk pengembang.
 | Instruksi | `$DSH_HOME/AGENTS.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
 | Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya. Instalasi memberi peringatan jika `DSH_AGENTS_HOME` menunjuk folder lain |
 | Agen pembantu | Kode plugin | Berkas referensi di `$DSH_HOME/.apothem/support/` |
-| Hook | Kode plugin | Berkas referensi di folder yang sama; tidak ada yang didaftarkan |
+| Hook | Kode plugin, atau jembatannya, yang harus dinyalakan, untuk berkas hook Claude Code | Berkas referensi di folder yang sama; tidak ada yang didaftarkan |
 
 Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
 [Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan

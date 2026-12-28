@@ -2,7 +2,7 @@
 title: "Навыки"
 description: "Навыки, которые устанавливает Apothem, чем они отличаются от команд, frontmatter файла SKILL.md и что в нём меняет установка для каждого харнесса."
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 Навык — это переиспользуемое умение, которое ассистент загружает, когда задача соответствует его описанию.
@@ -50,16 +50,18 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 
 | Харнесс | Что меняет установка |
 | --- | --- |
-| Claude Code (установка и плагин) | Переименовывает `userInvocable` в `user-invocable` — ключ, который читает Claude Code. Без этого навык с `false` всё равно показывался бы в меню `/`. Убирает `version`, `updated`, `archetype` и `portability`, которые читает только Apothem |
+| Все харнессы | Переименовывает `userInvocable` в `user-invocable`. Под именем из исходника навык с `false` всё равно показывался бы в меню `/` |
+| Claude Code (установка и плагин) | Убирает `version`, `updated`, `archetype` и `portability`, которые читает только Apothem |
 | Общие папки: `~/.agents/skills/` (Codex, GitHub Copilot, Grok Build, Windsurf, Zed), `~/.codebuddy/skills/`, `~/.kiro/skills/`, `~/.trae/skills/` | Одна форма для всех, описанная ниже, чтобы установки не переписывали файлы друг друга |
-| Qwen Code | Переписывает строку `allowed-tools` в YAML-список `allowedTools` — единственную форму, которую читает Qwen Code. Каждый элемент сохраняет написание, включая шаблоны вроде `Bash(git status *)` |
-| Остальные харнессы | Ничего |
+| Antigravity | Записывает `disable-slash-command: true` для навыка, который скрывает `userInvocable: false`. Переносит последующие части длинной команды в файлы в `references/`, потому что загружаются только первые 24 000 байт навыка |
+| Hermes | Начинает описание навыка, который запускают вручную, с "Only when the user asks for it: ", потому что у Hermes нет для этого ключа |
+| Qwen Code | Убирает список инструментов, потому что он разрешал бы эти инструменты на всю сессию |
 
 В общих папках:
 
-- `userInvocable` превращается в `user-invocable`, а `version`, `updated`, `archetype` и `portability`
-  переносятся в словарь `metadata:` из строк в кавычках. На верхнем уровне остаются ключи `name`,
-  `description`, `user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint` и `metadata`.
+- `version`, `updated`, `archetype` и `portability` переносятся в словарь `metadata:` из строк в
+  кавычках. На верхнем уровне остаются ключи `name`, `description`, `user-invocable`,
+  `disable-model-invocation`, `allowed-tools`, `argument-hint` и `metadata`.
 - Навык с `disable-model-invocation: true` получает также `agents/openai.yaml` с
   `policy.allow_implicit_invocation: false`. Codex игнорирует первый ключ и читает `~/.agents/skills/`,
   какой бы адаптер туда ни записал.

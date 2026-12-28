@@ -2,7 +2,7 @@
 title: "安装"
 description: "选择安装方式、运行对应命令并检查结果：Claude Code 插件、npx、安装脚本、VS Code 扩展、三个工具扩展，或源码检出目录。"
 machineTranslated: true
-sourceHash: "9c99febe326011dd"
+sourceHash: "1800c0441cb56fed"
 ---
 
 每种方式都需要 `PATH` 上有 **Python 3.10 或更高版本**；有些还需要 Node.js 或 git（见[前置条件](#前置条件一览)）。你现有的设置保持不变：Apothem 把内容合并到它与你共用的文件中，替换文件前会先备份。任何方式都可以安全地重复运行。
@@ -177,17 +177,13 @@ pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
 
 ## 4. VS Code 扩展
 
-一个扩展覆盖 VS Code 系列编辑器。从 Extensions 视图或
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)
-安装 **Apothem for VS Code**，或运行：
+一个扩展覆盖 VS Code 系列编辑器。在 VS Code 中，从 Extensions 视图或 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode) 安装 **Apothem for VS Code**，或运行：
 
 ```bash
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-要改为从文件安装，从最新的 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases)
-下载已签名的 `apothem.vsix`，然后运行 `code --install-extension apothem.vsix`，或使用编辑器的
-*Install from VSIX…* 命令。如果你装有旧扩展 `ahmed-g-gad.apothem`，卸载它，以免两者注册相同的命令。
+有自己扩展库的编辑器（例如 Devin Desktop）没有上架此扩展。在这类编辑器中，或要在 VS Code 中从文件安装时，从最新的 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) 下载已签名的 `apothem.vsix`，然后运行 `code --install-extension apothem.vsix`，或使用编辑器的 *Install from VSIX…* 命令。如果你装有旧扩展 `ahmed-g-gad.apothem`，卸载它，以免两者注册相同的命令。
 
 然后打开命令面板，运行 **Apothem: Install in this workspace**。那里还有 **Verify**、**Update**、**Uninstall** 和 **Doctor**。除 Doctor 外，它们都会询问要操作哪个工具，你的编辑器自身对应的工具排在首位。该扩展只在你信任的工作区中运行，并通过 npx 调用它随附的那个 Apothem
 发布版本。`apothem.runner` 用户设置项可改变该命令，例如运行某个检出目录；工作区无法改变它。

@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "ما يهيّئه Apothem من أجل Qwen Code: الإعدادات والخطّافات والتعليمات والأوامر والمهارات والوكلاء الفرعيون في ~/.qwen، ومفتاحا المؤلِّف المشارك، وما يمسحه التحديث."
 machineTranslated: true
-sourceHash: "6ed37607646c6cac"
+sourceHash: "38842f5d27b1ca19"
 ---
 
 يحصل <bdi>Qwen Code</bdi> من <bdi>Alibaba Cloud</bdi> على إعدادات فيها خطّافات، وملف تعليمات، وأوامر،
@@ -53,12 +53,15 @@ apothem install --harness qwen-code
 
 ## المهارات والأوامر
 
-- **قوائم الأدوات.** يقرأ <bdi>Qwen Code</bdi> الأدوات المسموح بها لمهارة من `allowedTools`، قائمةً بصيغة
-  YAML، ويتجاهل `allowed-tools`. يعيد التثبيت كتابة ذلك المفتاح ويُبقي كل مُدخَلة
-  كما هي، بما فيها الأنماط مثل `Bash(git status *)`. لم يتأكّد Apothem من كيفية
-  قراءة <bdi>Qwen Code</bdi> للنمط. تبقى المفاتيح الأخرى كلها كما هي.
-- **مُدخَلتان إضافيتان في قائمة `/`.** `plan-suite` و`research-suite` مجلدا قوالب،
-  لا مهارتان للتشغيل. ولا يقرأ <bdi>Qwen Code</bdi> المفتاح الذي يخفيهما.
+- **لا قائمة أدوات.** في <bdi>Qwen Code</bdi> يسمح `allowedTools` في المهارة لتلك الأدوات بأن تعمل
+  دون سؤال بقية الجلسة
+  ([المهارات](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/))، ولا يستطيع تشغيل
+  لمرة واحدة بالأمر `qwen -p` تحميل مهارة فيها تلك القائمة
+  ([التشغيل لمرة واحدة](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  يحذفها التثبيت، فيسأل <bdi>Qwen Code</bdi> قبل البحث في الويب كالمعتاد.
+- **القواعد.** يحمّل <bdi>Qwen Code</bdi> القواعد من `~/.qwen/rules/`
+  ([القواعد](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). ولا يكتب Apothem
+  هناك. فقواعده ملفات مرجعية تسمّيها الكتلة التي في `QWEN.md`.
 - **الاسم نفسه في مجلدين.** يقرأ <bdi>Qwen Code</bdi> أيضًا `~/.agents/skills/`، و`.qwen/skills/` و`.agents/skills/` في
   المشروع. والمهارة تحت `.qwen` تتقدّم على التي تحت
   `.agents`، لذا تتقدّم مهارة Apothem في `~/.qwen/skills/` على نسخة كتبها تثبيت آخر

@@ -2,12 +2,13 @@
 title: "Kiro"
 description: "Qué configura Apothem para Kiro: un archivo de orientación (steering), archivos de agentes personalizados, dos hooks y skills, por qué Kiro necesita un espacio de trabajo de confianza y qué puede fallar."
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
-Kiro, de AWS, recibe un archivo de orientación (steering), los ayudantes de Apothem como
-archivos de agentes personalizados, dos hooks y las skills de Apothem. Su adaptador tiene
-disponibilidad general (GA).
+Kiro, de AWS, recibe un archivo de orientación (steering), los ayudantes de Apothem como archivos de
+agentes personalizados, dos hooks y las skills de Apothem. Los archivos del proyecto sirven para el
+IDE de Kiro, Kiro CLI y [Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/), que leen la
+misma carpeta `.kiro/`. Su adaptador tiene disponibilidad general (GA).
 
 ## Instalación
 
@@ -20,6 +21,23 @@ carga el archivo de orientación, los archivos de agentes personalizados ni los 
 proyecto. Kiro CLI 2.33 y posteriores preguntan "Trust this workspace?" la primera vez que
 inicias una sesión V3 interactiva en una carpeta. V3 es la opción predeterminada desde
 Kiro CLI 3.0. En una versión anterior, inicia con `kiro-cli --v3`.
+
+**Opcional: permite que Kiro lea las reglas completas sin preguntar.** Kiro lee los archivos del
+espacio de trabajo sin preguntar y pregunta por todo lo demás, así que también pregunta antes de
+abrir una regla en `~/.config/apothem/`. Una ejecución sin terminal lo cuenta como un rechazo
+([permisos](https://kiro.dev/docs/permissions/)). Para permitirlo, agrega esta regla a
+`~/.kiro/settings/permissions.yaml`:
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**O agrega solo el instalador.** En una copia de este repositorio,
+`kiro-cli powers install <path to plugins/apothem>` agrega una sola skill, que ejecuta el comando de
+instalación por ti. Por sí solo no trae ninguno de los archivos de abajo.
 
 ## Qué escribe
 
@@ -79,13 +97,12 @@ se convierten en categorías:
 - **Modelo.** No se escribe ninguna clave `model`, así que un ayudante se ejecuta con el
   modelo que Kiro seleccione. Tampoco se escriben `permissions`, `excludedTools`,
   `resources`, `mcpServers` ni `hooks`.
-- **Skills y orientación en un ayudante.** Las páginas de Kiro no coinciden. La página de
-  skills dice que un agente personalizado necesita un recurso `skill://`, y la página de
-  orientación dice que no carga archivos de orientación por sí solo. La referencia de
-  configuración dice que hereda ambos. Apothem no agrega `resources`, así que un ayudante
-  los ve solo si la referencia tiene razón.
-- **Sin confirmar:** qué hace Kiro cuando falta `tools`, y qué claves exige además de
-  `name`.
+- **Skills y orientación en un ayudante.** A partir de Kiro CLI 2.7, un ayudante recibe por sí solo
+  tus archivos de orientación, tus skills y `AGENTS.md`, salvo que el ajuste
+  `chat.disableInheritingDefaultResources` esté activado
+  ([notas de la versión](https://kiro.dev/changelog/cli/2-7/)). Las páginas de Kiro sobre skills y
+  orientación todavía dicen lo contrario, y ninguna página dice qué vale en el IDE.
+- **Sin confirmar:** qué hace Kiro cuando falta `tools`.
 
 ## Hooks
 
@@ -95,7 +112,7 @@ bloquea una llamada a una herramienta, una compactación ni una sesión.
 
 | Disparador | Qué agrega |
 | --- | --- |
-| `SessionStart` | Los datos de la sesión, el índice de skills y resúmenes de la memoria y los planes |
+| `SessionStart` | Un resumen de los planes, y de la memoria cuando la hay, y las comprobaciones permanentes |
 | `PostCompact` | Los pasos que restauran el estado de trabajo a partir de archivos. Requiere el IDE, o Kiro CLI 3.1 o posterior |
 
 - **Se puede hacer commit de este archivo, pero hazlo con cuidado.** Solo
@@ -133,6 +150,9 @@ Los comandos, con tus propias dos rutas:
   versiones de la CLI desde finales de noviembre de 2026 leen también la compartida
   `~/.agents/skills/`. Cuando las dos tienen una skill con el mismo nombre, gana la de
   `~/.kiro/skills/`. Una skill del espacio de trabajo gana sobre ambas.
+- **`KIRO_HOME` no se tiene en cuenta.** Kiro CLI busca skills en esa carpeta cuando defines la
+  variable, y la instalación sigue escribiendo en `~/.kiro/skills/`. Enlaza una con la otra, o deja
+  la variable sin definir.
 - **Otro editor también lee esta carpeta,** mientras su ajuste `read_config_from.kiro` esté
   activado, que es lo predeterminado
   ([registro](/docs/reference/harness-registry#skills-listed-twice)).
@@ -140,13 +160,14 @@ Los comandos, con tus propias dos rutas:
   cuál se ejecuta cuando una skill tiene el mismo nombre. La instalación omite `plan` y
   `goal`
   ([nombres en cada instalación](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Sin confirmar:** cómo trata Kiro una clave de encabezado de `SKILL.md` que no enumera.
+- **Sin confirmar:** si Kiro respeta `disable-model-invocation`, que marca una skill que solo
+  inicias tú. La página de Kiro no enumera esa clave.
 
 ## Problemas y soluciones
 
 | Lo que ves | Qué hacer |
 | --- | --- |
-| Kiro no sigue las reglas, no muestra ninguno de los ayudantes de Apothem o no ejecuta ningún hook | Marca el espacio de trabajo como de confianza, inicia una sesión nueva y usa el IDE o `kiro-cli --v3` |
+| Kiro no sigue las reglas, no muestra ninguno de los ayudantes de Apothem o no ejecuta ningún hook | Marca el espacio de trabajo como de confianza, inicia una sesión nueva y usa el IDE, Kiro for VS Code o `kiro-cli --v3` |
 | Una advertencia sobre el comando del hook al iniciar una sesión | Falta Python o la carpeta `.apothem/support/kiro/hooks/` en esta máquina. Ejecuta la instalación aquí. En Kiro Web siempre falla |
 
 Igual en todas las herramientas: [comprobar, actualizar y desinstalar](/docs/harnesses#check-update-and-uninstall),

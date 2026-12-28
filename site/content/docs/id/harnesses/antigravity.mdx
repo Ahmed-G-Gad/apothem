@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Yang disiapkan Apothem untuk Google Antigravity: plugin untuk CLI, App, dan IDE-nya berisi skill, aturan, dan agen pembantu, tempat setiap bagiannya, dan apa yang dibuang saat pembaruan."
 machineTranslated: true
-sourceHash: "3fb75bedaf50414b"
+sourceHash: "f417d72f69b9311e"
 ---
 
 Antigravity milik Google mendapat satu blok di `~/.gemini/GEMINI.md` dan satu plugin
@@ -63,10 +63,19 @@ mengubah aturan terbesar menjadi penunjuk yang dibacanya saat diperlukan. Lima a
 
 ### Agen pembantu
 
-Berkas agen pembantu punya `name` dan `description` tetapi tanpa daftar alat, jadi agen pembantu mendapat alat
-milik induknya. Antigravity punya nama alat sendiri, dan dokumentasinya memperingatkan bahwa nama yang tidak
-dikenal dapat membuat subagen macet. Tidak ada pula yang menegakkan batasan hanya-baca di sana, jadi
-deskripsinya tidak menyebut "read-only".
+Berkas agen pembantu tidak punya daftar alat, jadi agen pembantu mendapat alat milik induknya, dan
+deskripsinya tidak menyebut "read-only". Antigravity dapat membatasi agen pembantu pada alat yang
+didaftarkan ([subagen](https://antigravity.google/docs/subagents)), tetapi nama yang salah dapat
+membuatnya macet, dan dokumentasinya tidak menyebut nama alat yang menemukan berkas dan mencari
+teks, yang diperlukan agen pembantu hanya-baca Apothem. `mainAgent: false` menjaga agen pembantu
+tidak muncul di menu tempat Anda memilih lawan bicara.
+
+### Skill yang panjang
+
+Antigravity memuat 24.000 byte pertama sebuah skill
+([skill](https://antigravity.google/docs/skills)). Instalasi memindahkan bagian akhir perintah yang
+lebih panjang ke berkas di bawah `references/`, dan `SKILL.md` menyatakan kapan membaca
+masing-masing.
 
 ### Nama skill
 
@@ -94,10 +103,10 @@ Antigravity:
   - `~/.gemini/antigravity-cli/plugins/apothem/`, tempat rilis sebelumnya menaruh plugin.
   - `~/.antigravity/profile.yaml`. Tidak ada rilis Apothem yang menulisnya, jadi pindahkan lebih dulu
     berkas milik Anda dari sana.
-- **Tautan menghentikan pembuangan itu.** Tautan simbolis atau junction Windows pada path plugin lama,
-  di atasnya, atau di dalamnya tetap ada, dengan peringatan yang menyebutnya, dan apa yang ditunjuknya
-  tidak disentuh. Jika tautan itu menunjuk ke plugin saat ini, hapus sendiri setelah tidak ada yang
-  memakai path lama.
+- **Tautan menghentikan pembuangan itu.** Tautan simbolis atau junction Windows pada path plugin
+  lama, di atasnya, atau di dalamnya tetap ada, dengan peringatan yang menyebutnya, dan apa yang
+  ditunjuknya tidak disentuh. CLI itu sendiri membuat tautan seperti itu, ke folder yang dipakainya
+  sekarang, jadi biarkan di tempatnya.
 - **Pencopotan gagal** jika tidak bisa membuang folder plugin lama.
 
 ### Jika data App hilang

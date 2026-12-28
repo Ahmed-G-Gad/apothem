@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Что Apothem настраивает для Kimi Code: блок в файле AGENTS.md проекта, навыки и субагенты в .kimi-code, как добиться, чтобы помощник был использован, и что очищает обновление."
 machineTranslated: true
-sourceHash: "6dc4061ee4048f33"
+sourceHash: "760de045b749d763"
 ---
 
 Kimi Code от Moonshot получает блок в файле `AGENTS.md` проекта, а также навыки, команды и
@@ -38,7 +38,10 @@ apothem install --harness kimi-code --project /path/to/project
   [файлы конфигурации](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)
   Kimi Code.
 
-**Браузер и рабочий стол:** собственного инструмента для браузера или рабочего стола в Kimi Code нет; и то и другое даёт MCP-сервер, который вы добавляете.
+**Браузер и рабочий стол:** то и другое дают плагины самого поставщика, Kimi Browser Extension и
+Kimi Computer Use (macOS и Windows). Установите их с вкладки Official в `/plugins`. Дополнительные
+шаги для расширения браузера и для Windows перечислены на
+[странице о плагинах](https://moonshotai.github.io/kimi-code/en/customization/plugins.md).
 
 ## Субагенты
 
@@ -96,12 +99,12 @@ Kimi Code читает по одному Markdown-файлу на субаген
 
 ## Хуков нет
 
-Kimi Code читает хуки только из `~/.kimi-code/config.toml` или
-`$KIMI_CODE_HOME/config.toml`
-([хуки](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html), прочитано
-2026-10-24). Apothem не записывает ни одного: файл находится вне проекта, запись с любым
-полем сверх `event`, `command`, `matcher` и `timeout` не даёт загрузиться всему файлу, и
-позже Apothem не смог бы убрать только свои записи.
+Kimi Code читает хуки из `~/.kimi-code/config.toml` (или `$KIMI_CODE_HOME/config.toml`), из
+локальных плагинов и из управляемой политики администратора
+([хуки](https://moonshotai.github.io/kimi-code/en/customization/hooks.md), прочитано 2026-12-27). У
+проекта файла хуков нет. Apothem не записывает ни одного хука: `config.toml` находится вне проекта,
+запись с любым полем сверх `event`, `command`, `matcher` и `timeout` не даёт загрузиться всему
+файлу, и позже Apothem не смог бы убрать только свои записи.
 
 ## Проверка, обновление и удаление
 

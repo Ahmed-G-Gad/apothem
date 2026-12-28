@@ -2,7 +2,7 @@
 title: "Zed"
 description: "Yang disiapkan Apothem untuk Zed: berkas .rules proyek dan skill bersama, mengapa .rules bisa menutupi berkas instruksi lain, proyek jarak jauh, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "5f257a423860a5f6"
+sourceHash: "ee1350053c15f08f"
 ---
 
 Zed, dari Zed Industries, mendapat satu berkas instruksi proyek dan skill Apothem. Adapternya
@@ -21,10 +21,18 @@ apothem install --harness zed --project /path/to/project
 | `<project>/.rules` | Satu blok Apothem. Teks Anda di sekitarnya tetap ada |
 | `~/.agents/skills/` | Skill dan perintah Apothem, [di direktori home Anda](/docs/harnesses#skills-in-your-user-home), beserta aturan dan templat yang dirujuknya |
 
-Zed tidak punya folder untuk berkas aturan terpisah, sehingga seluruh kumpulan aturan ada di `.rules`.
-Instruksi global Anda (`~/.config/zed/AGENTS.md`, atau `%APPDATA%\Zed\AGENTS.md` di
-Windows) dan server MCP dalam pengaturan Anda (`context_servers`) adalah milik Anda. Apothem
-tidak menulis keduanya.
+Zed tidak punya folder untuk berkas aturan terpisah, sehingga aturan yang berlaku semuanya ada di
+`.rules`. Berkas aturan lengkapnya ada di `~/.config/apothem/`. Alat berkas milik Zed hanya membuka
+proyek dan `~/.agents/skills/`, jadi `.rules` menyuruh agen membaca berkas itu dengan alat terminal,
+yang mungkin bertanya kepada Anda lebih dulu
+([izin alat](https://zed.dev/docs/ai/tool-permissions)).
+
+**Tanpa berkas agen pembantu.** Zed memulai agen pembantu dengan alat `spawn_agent` miliknya dan
+tidak mendokumentasikan berkas untuk mereka, jadi milik Apothem tidak dipasang.
+
+Instruksi global Anda (`~/.config/zed/AGENTS.md`, atau `%APPDATA%\Zed\AGENTS.md` di Windows) dan
+server MCP dalam pengaturan Anda (`context_servers`) adalah milik Anda. Apothem tidak menulis
+keduanya.
 
 **Browser dan desktop:** Zed Agent tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
 
@@ -57,11 +65,14 @@ tidak memuatnya.
 
 ## Skill di Zed
 
-- **Batas ukuran.** Zed membatasi nama dan deskripsi semua skill Anda hingga 50 KB
-  secara total. Ia tidak menyertakan yang tidak muat, dengan peringatan
-  ([skill Zed](https://zed.dev/docs/ai/skills)). Milik Apothem memakan sekitar 17 KB.
+- **Batas ukuran.** Zed membatasi nama dan deskripsi semua skill Anda hingga 50 KB secara total. Ia
+  tidak menyertakan yang tidak muat, dengan peringatan
+  ([skill Zed](https://zed.dev/docs/ai/skills)). Skill yang hanya Anda yang dapat memulainya tidak
+  dihitung. Skill Apothem lainnya memakan sekitar 7 KB.
 - **Skill yang hanya bisa Anda mulai sendiri.** Skill dengan `disable-model-invocation: true` tidak
   ditawarkan kepada agen. Jalankan sebagai perintah slash atau sebut dengan @-mention.
+- **Zed bertanya sebelum memakai skill.** Anda dapat mengatur bawaan untuk setiap skill di
+  [izin alat](https://zed.dev/docs/ai/tool-permissions).
 - **Kepercayaan.** Zed memuat skill milik proyek hanya di worktree tepercaya.
   Dokumentasinya tidak menetapkan syarat semacam itu untuk folder home yang dipakai Apothem.
 - **Proyek jarak jauh.** Lewat SSH, di WSL, atau di dev container, rilis Zed terbaru membaca
@@ -71,7 +82,8 @@ tidak memuatnya.
 - **Nama.** Zed tidak memakai satu pun nama Apothem, tetapi alat lain yang membaca folder ini
   memakainya, sehingga `goal`, `plan`, dan `research` tidak disertakan
   ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Belum dipastikan:** bagaimana Zed memperlakukan kunci header `SKILL.md` yang tidak ia cantumkan.
+- **Kunci header lain diabaikan.** Zed membaca `name`, `description`, dan `disable-model-invocation`
+  dari sebuah `SKILL.md`.
 
 ## Masalah dan perbaikan
 

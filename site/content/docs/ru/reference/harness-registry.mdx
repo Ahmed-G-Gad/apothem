@@ -2,7 +2,7 @@
 title: "Реестр харнессов"
 description: "Технический справочник по реестру встроенных адаптеров харнессов Apothem."
 machineTranslated: true
-sourceHash: "f4def97f95bc5e1f"
+sourceHash: "4d585013f368c06c"
 ---
 
 Двадцать харнессов, в которые устанавливает Apothem: куда каждый получает свои
@@ -121,10 +121,11 @@ DeepSeek Harness. DeepSeek Harness — это предварительная в�
 
 | Путь | Владелец | Соустановщики | Читатели |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, CodeBuddy, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Нет: на эти файлы ссылаются установленные навыки и файлы инструкций |
 | `~/.kiro/skills/` | Kiro | Нет | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | Нет | Muse Code, OpenCode, Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | Нет | Grok Build, Muse Code, OpenCode, Windsurf |
+| `~/.claude/rules/` | Claude Code | Нет | Grok Build |
 | `~/.gemini/GEMINI.md` | Antigravity | Нет | Gemini CLI |
 | `<project>/AGENTS.md` | Kimi Code | Нет | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
 | `<project>/.agents/AGENTS.md` | Muse Code | Нет | Antigravity |
@@ -181,16 +182,17 @@ Zed загружает первый из файлов `.rules`, `.cursorrules`, 
   имени навыка плагина: `apothem:<skill>`, при которой каждый навык показывается
   дважды, и `/<skill>`, при которой обе копии получают одно имя и не сказано, какая
   запускается. Текст в обеих одинаковый.
-- **Kiro вместе с установкой, которая пишет в `~/.agents/skills/`:** Kiro показывает каждый
-  навык один раз. Приоритет у его собственной копии в `~/.kiro/skills/`.
+- **Kiro или CodeBuddy вместе с установкой, которая пишет в `~/.agents/skills/`:** каждый из них
+  показывает навык один раз. Приоритет у его собственной копии, в `~/.kiro/skills/` или
+  `~/.codebuddy/skills/`.
 
 ### Папки, которые не являются общими
 
-- `~/.codebuddy/skills/`, `~/.trae/skills/` и `~/.codex/agents/`: их загружает только
-  инструмент, которому они принадлежат. CodeBuddy и Trae получают свои папки навыков, потому
-  что в их документации не сказано, что они загружают `~/.agents/skills/` по умолчанию, а
-  Kiro — потому что в его документации это сказано только о CLI. Trae загружает
-  `.agents/skills/` проекта только после того, как вы включите настройку.
+- `~/.codebuddy/skills/`, `~/.trae/skills/` и `~/.codex/agents/`: их загружает только инструмент,
+  которому они принадлежат. Trae получает свою папку навыков, потому что в его документации не
+  сказано, что он загружает `~/.agents/skills/` по умолчанию. CodeBuddy и Kiro получают свои, потому
+  что общую папку загружают только их инструменты командной строки, и лишь начиная с недавней
+  версии. Trae загружает `.agents/skills/` проекта только после того, как вы включите настройку.
 - `~/.config/apothem/agents/`: справочные файлы, которые записывает только
   установка Cline.
 - `~/.claude/skills/` и `~/.claude/agents/`: первую читает OpenCode, а Grok Build —
@@ -220,10 +222,10 @@ Zed загружает первый из файлов `.rules`, `.cursorrules`, 
 | Kimi Code | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan` |
 | Kiro | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan` |
 | Muse Code | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
-| Open-Claw | Нет | Команды в виде навыков и навыки | `/<name>` | `goal` |
-| OpenCode | Нет | Команды и навыки | `/<name>` | Нет |
+| Open-Claw | Нет | Команды в виде навыков и навыки | `/<name>`, с `_` вместо каждого `-` | `goal` |
+| OpenCode | Нет | Команды и навыки | `/<name>` | `goal` |
 | Qwen Code | Расширение с одной командой `/apothem` | Команды и навыки | `/<name>` | `goal`, `plan` |
-| Trae | Нет | Команды в виде навыков и навыки | `/<name>` | `plan` |
+| Trae | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan` |
 | Windsurf | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
 | Zed | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
 

@@ -2,7 +2,7 @@
 title: "Trae"
 description: "ما يهيّئه Apothem من أجل Trae: ملف قواعد للمشروع، ومساعِدون مفوَّضون في صورة وكلاء فرعيين ومهارات في مجلدك الرئيسي، والمفتاح الذي يحتاج إليه الوكلاء الفرعيون، وما قد يفشل."
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 يحصل <bdi>Trae</bdi> من <bdi>ByteDance</bdi> على ملف قواعد واحد للمشروع، ومساعِدي Apothem المفوَّضين في صورة وكلاء فرعيين،
@@ -26,14 +26,21 @@ Subagents Directory**. تقول وثائق <bdi>Trae</bdi> الإنجليزية 
 | `<project>/.trae/agents/<name>.md` | [وكيل فرعي](#الوكلاء-الفرعيون) واحد لكل مساعِد مفوَّض من Apothem |
 | `~/.trae/skills/` | مهارات Apothem وأوامره، [في مجلدك الرئيسي](/docs/harnesses#skills-in-your-user-home)، مع القواعد والقوالب التي تستشهد بها. لا يقرأ هذا المجلد إلا <bdi>Trae</bdi> |
 
-- **القواعد تنطبق دائمًا.** يبدأ الملف بالسطر `alwaysApply: true` و`description`، وهو وضع <bdi>Always Apply</bdi> في <bdi>Trae</bdi>
-  ([قواعد Trae](https://docs.trae.ai/ide/rules)).
+- **القواعد تنطبق دائمًا.** يبدأ الملف بالسطر `alwaysApply: true` و`description`، وهو وضع
+  <bdi>Always Apply</bdi> في <bdi>Trae</bdi> ([قواعد Trae](https://docs.trae.ai/ide/rules)). وفي
+  <bdi>TRAE CN</bdi> لا يسري ذلك إلا في مجلد تثق به ([المشكلات](#المشكلات-وحلولها)).
+- **تتشارك القواعد كلها حدًّا واحدًا للحجم.** تسمح [صفحة](https://docs.trae.cn/ide_rules) <bdi>TRAE
+  CN</bdi> بمقدار 32 KB لجميع ملفات القواعد معًا، ومنها `AGENTS.md` و`CLAUDE.md` و`CLAUDE.local.md`.
+  ويشغل ملف Apothem نحو 9.5 KB.
 - **الباقي لك:** الملفات الأخرى في `.trae/rules/`، والقواعد العامة في
   `~/.trae/user_rules`، ومهارات المشروع في `.trae/skills/`، وخوادم MCP في
   `.trae/mcp.json`. ولدى <bdi>Trae</bdi> أيضًا خطّافات (`.trae/hooks.json`) وملفات أوامر خاصة به
   (`.trae/commands/`). لا يكتب Apothem أيًّا منها: تصل أوامره في صورة مهارات.
 
-**المتصفّح وسطح المكتب:** التحكّم في المتصفّح مدمج ما إن يسمح <bdi>Settings > Browser</bdi> للأداة <bdi>Trae</bdi> بالتحكّم في متصفّحه المدمج. أما التحكّم في سطح المكتب فيأتي من خادم MCP تضيفه أنت.
+**المتصفّح وسطح المكتب:** التحكّم في المتصفّح مدمج ما إن يسمح <bdi>Settings > Browser</bdi> للأداة
+<bdi>Trae</bdi> بالتحكّم في متصفّحه المدمج. أما التحكّم في سطح المكتب فيأتي من خادم MCP تضيفه أنت.
+ولدى الإصدار الشخصي من <bdi>TRAE CN</bdi> أيضًا
+[تحكّم خاص به](https://docs.trae.cn/ide_computer-use)، تشغّله من الإعدادات.
 
 ## الوكلاء الفرعيون
 
@@ -69,15 +76,20 @@ Subagents Directory**. تقول وثائق <bdi>Trae</bdi> الإنجليزية 
 - **النسخة الصينية (TRAE CN)** توثّق `~/.trae-cn/skills/`. ويقول سجل تغييراتها إن
   مجلدَي المهارات العامين في النسختين متوافقان، للنسخة الشخصية فقط.
   لم يتأكّد Apothem من أن نسخها الأخرى تقرأ `~/.trae/skills/`.
-- **الأسماء.** لدى <bdi>Trae</bdi> أمره `/plan`، لذلك لا يُثبَّت أمر Apothem بهذا الاسم
+- **الأسماء.** لدى <bdi>Trae</bdi> أمراه `/plan` و`/goal`، لذلك لا يُثبَّت أمرا Apothem بهذين
+  الاسمين
   ([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **لم يتأكّد:** كيف يعامل <bdi>Trae</bdi> مفتاحًا في ترويسة `SKILL.md` لا يذكره.
+- **مهارات لا يبدؤها أحد سواك.** يميّزها Apothem بالمفتاح `disable-model-invocation: true`. ولا
+  توثّق ذلك المفتاح إلا [صفحة المهارات](https://docs.trae.cn/ide_skills) في <bdi>TRAE CN</bdi>.
+- **لم يتأكّد:** كيف يعامل <bdi>Trae</bdi> المفاتيح الأخرى في ترويسة `SKILL.md` التي لا يذكرها، مثل
+  `allowed-tools` و`argument-hint`.
 
 ## المشكلات وحلولها
 
 | ما تراه | ما تفعله |
 | --- | --- |
 | لا يعرض <bdi>Trae</bdi> أيًّا من مساعِدي Apothem المفوَّضين | شغِّل **Settings > Beta > Subagents > Enable Subagents Directory**، ثم ابدأ محادثة جديدة |
+| في <bdi>TRAE CN</bdi>، تغيب قواعد المشروع ومساعِدوه المفوَّضون | ثِق بالمجلد ([التشغيل التلقائي والأمان](https://docs.trae.cn/ide_auto-run-and-security)). أما المهارات في مجلدك الرئيسي فتُحمَّل في كل حال |
 
 ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
 و[بوابة المطابقة](/docs/harnesses#conformity-gate)

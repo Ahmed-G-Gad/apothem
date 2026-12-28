@@ -2,7 +2,7 @@
 title: "スキル"
 description: "Apothem がインストールするスキル、コマンドとの違い、SKILL.md ファイルのフロントマター、各ハーネスのインストールが変更する内容を説明します。"
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 スキルは再利用できるノウハウで、タスクがその説明に合うときにアシスタントが読み込みます。各スキルは `src/apothem/skills/` の下のフォルダーで、エントリーポイントは `SKILL.md` です。下の[一覧](#生成されたスキルの一覧)にすべて載っています。
@@ -38,14 +38,16 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 
 | ハーネス | インストールが変更する内容 |
 | --- | --- |
-| Claude Code（インストールとプラグイン） | `userInvocable` を、Claude Code が読むキー `user-invocable` に変える。そうしないと、`false` を指定したスキルも `/` メニューに表示される。Apothem だけが読む `version`、`updated`、`archetype`、`portability` は含めない |
+| すべてのハーネス | `userInvocable` を `user-invocable` に変える。ソースの表記のままだと、`false` を指定したスキルも `/` メニューに表示される |
+| Claude Code（インストールとプラグイン） | Apothem だけが読む `version`、`updated`、`archetype`、`portability` は含めない |
 | 共有フォルダー: `~/.agents/skills/`（Codex、GitHub Copilot、Grok Build、Windsurf、Zed）、`~/.codebuddy/skills/`、`~/.kiro/skills/`、`~/.trae/skills/` | すべてに下記の 1 つの形式を使うため、インストールどうしが互いのファイルを書き換えない |
-| Qwen Code | `allowed-tools` の文字列を、Qwen Code が読む唯一の形式である `allowedTools` の YAML リストに書き換える。`Bash(git status *)` などのパターンを含め、各エントリーの表記は保たれる |
-| その他のハーネス | なし |
+| Antigravity | `userInvocable: false` で非表示になるスキルに `disable-slash-command: true` を書き込む。読み込まれるのはスキルの最初の 24,000 バイトだけなので、長いコマンドの後半は `references/` の下のファイルに置く |
+| Hermes | 手動で開始するスキルの説明を "Only when the user asks for it: " で始める。Hermes にはそのためのキーがないため |
+| Qwen Code | ツールの一覧を外す。一覧があると、それらのツールがセッションの間ずっと許可されるため |
 
 共有フォルダーでは次のとおりです。
 
-- `userInvocable` は `user-invocable` になり、`version`、`updated`、`archetype`、`portability` は、引用符付きの文字列の `metadata:` マップの下に移動します。最上位に残るキーは `name`、`description`、`user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint`、`metadata` です。
+- `version`、`updated`、`archetype`、`portability` は、引用符付きの文字列の `metadata:` マップの下に移動します。最上位に残るキーは `name`、`description`、`user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint`、`metadata` です。
 - `disable-model-invocation: true` のスキルには、`policy.allow_implicit_invocation: false` を持つ `agents/openai.yaml` も付きます。Codex は前者のキーを無視し、どのアダプターが書いたかに関係なく `~/.agents/skills/` を読みます。
 - スキルとしてインストールされたコマンドは本文全体を保ち、冒頭にルールとテンプレートのフォルダー `~/.config/apothem/rules/` と `~/.config/apothem/templates/` を示す注記が付きます。
 

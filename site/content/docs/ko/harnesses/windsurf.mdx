@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Apothem이 Windsurf(현재 Devin Desktop)에 설정하는 것: 규칙 파일, 서브에이전트로 만든 도우미, 훅 두 개와 공유 스킬, Devin이 다른 도구에서 가져오는 것, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "27a302ee8b21d6ba"
+sourceHash: "2b5c2743750b8fbd"
 ---
 
 한때 Codeium의 제품이었던 Windsurf는 이제 Devin Desktop입니다. 규칙 파일 하나, Apothem의 도우미
@@ -41,7 +41,10 @@ apothem install --harness windsurf --project /path/to/project
 
 사용자 구성은 `~/.config/devin/config.json`이며, Windows에서는 `%APPDATA%\devin\config.json`입니다.
 
-**브라우저와 데스크톱:** 브라우저 제어는 내장되어 있습니다. Devin Local은 Devin Desktop의 Browser 탭을 조작할 수 있습니다. 데스크톱 제어는 직접 추가하는 MCP 서버에서 옵니다. Devin 자체의 computer use는 클라우드 세션에서만 실행됩니다.
+**브라우저와 데스크톱:** 둘 다 내장되어 있습니다. Devin Local은 Devin Desktop의 Browser 탭을 조작할 수 있고, 버전 3.18부터 Devin
+Desktop과 Devin의 CLI가 데스크톱을 제어할 수
+있습니다([Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md)). Devin은 여러분이 더 긴 시간
+동안 허용하지 않는 한 동작마다 승인을 요청합니다.
 
 ## 서브에이전트
 
@@ -53,17 +56,18 @@ Devin은 `.devin/agents/`에서 서브에이전트마다 Markdown 파일 하나�
 - **실험적 기능입니다.** Devin은 형식이 바뀔 수 있다고 합니다. Devin Desktop에는 Devin Settings에
   **Subagents (Preview)** 스위치가 있습니다. CLI에서는 `subagents_enabled`이며 기본적으로 켜져
   있습니다.
-- **도우미 세 개는 설치하지 않습니다:** `citation-auditor`, `fact-checker`, `research-scout`. 이
-  도우미들은 웹 검색과 웹 가져오기가 필요한데, Devin은 `allowed-tools`가 둘 중 어느 것을
-  받는다고 밝히지 않았습니다. 이 이름을 가진 여러분의 파일은 절대 건드리지 않습니다.
+- **도우미 세 개는 설치하지 않습니다:** `citation-auditor`, `fact-checker`, `research-scout`. 이 도우미들은 웹 검색과 웹
+  가져오기가 필요한데, 서브에이전트 파일의 `allowed-tools`가 둘 중 어느 것을 허용하는지 Devin은 밝히지 않았습니다. 이 이름을 가진 여러분의 파일은 절대
+  건드리지 않습니다.
 - **도구.** 파일에는 `name`과 `description` 외에 `allowed-tools`가 있습니다. 도우미가 쓸 수 있는
   도구에서 거부된 도구를 뺀 것입니다. Devin에는 도구를 거부하는 키가 없기 때문입니다. 이름은
   `read`, `edit`, `grep`, `glob`, `exec`(`Bash`용), `write`입니다. 다른 도구는 뺍니다. 읽기 전용
   도우미에는 `write`나 `edit`를 절대 주지 않습니다.
 - **모델.** Devin은 세션의 모델이 아니라 자체 기본 서브에이전트 모델로 서브에이전트를
   실행합니다. Apothem은 `model`, `max-nesting`, 턴 제한을 작성하지 않습니다.
-- **다른 출처.** Devin은 `.agents/agents/`도 읽지만 Apothem은 그곳에 작성하지 않습니다. 또한
-  Devin은 `.claude/` 폴더에서 서브에이전트를 가져온다고 하면서 경로는 밝히지 않았습니다.
+- **다른 출처.** Devin은 `.agents/agents/`도 읽지만 Apothem은 그곳에 작성하지 않습니다.
+  [가져오기 페이지](https://docs.devin.ai/cli/reference/configuration/read-config-from.md)에 따르면 Claude
+  Code의 서브에이전트는 가져오지 않습니다.
 - **확인되지 않음:** `model`이 받는 값, 그리고 빈 `allowed-tools` 목록을 어떻게 읽는지.
 
 ## 훅
@@ -75,7 +79,7 @@ Devin은 구성 파일의 훅을 실행합니다
 
 | 이벤트 | 추가하는 내용 |
 | --- | --- |
-| `SessionStart` | 세션 정보, 스킬 색인, 메모리와 계획의 요약 |
+| `SessionStart` | 세션 정보, 메모리와 계획의 요약, 상시 점검 사항 |
 | `PostToolUse` | 세션이 커졌을 때, 도구 실행 뒤에 작업 상태를 저장하거나 압축하라는 알림. 압축 한 번당 최대 `context.advisory_limit`회(기본값 2) |
 
 - **훅은 의도적으로 로컬 파일에 넣습니다.** 훅은
@@ -143,15 +147,17 @@ Devin은 다른 도구가 사용하는 파일도 불러오며, 이 가져오기�
 
 ## Devin의 스킬
 
-- **`allowed-tools`는 아무것도 제한하지 않습니다.** 스킬이 나열한 도구는 스킬이 실행되는 동안
-  권한 확인 없이 실행되고, 다른 도구는 평소처럼 묻습니다. Apothem의 스킬은 읽기, 검색, 계획
-  도구를 Claude Code의 이름으로 나열합니다. Devin이 이 이름을 일치시키는지는 Apothem이
-  확인하지 못했습니다. 일치하지 않는 도구는 권한 확인이 그대로 나타납니다.
-- **이름.** Windsurf에는 자체 `/plan`이 있습니다. 설치는 `goal`, `plan`, `research`를 뺍니다.
-  이 폴더를 공유하는 도구들이 이 이름을 사용하기 때문입니다
-  ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **확인되지 않음:** Devin이 `user-invocable`, `disable-model-invocation`, `metadata`처럼 목록에
-  없는 `SKILL.md` 헤더 키를 어떻게 처리하는지.
+- **`allowed-tools`는 아무것도 제한하지 않습니다.** 스킬이 나열한 도구는 스킬이 실행되는 동안 권한 확인 없이 실행되고, 다른 도구는 평소처럼 묻습니다.
+  Apothem의 스킬에 있는 이름 가운데 Devin의 CLI는 `Read`, `Glob`, `Grep`을 받아들이고, 웹 검색, 서브에이전트 시작, `git` 명령 같은
+  나머지는 버립니다. 그래서 나머지에는 권한 확인이 그대로 나타납니다.
+- **이름.** Windsurf에는 자체 `/plan`이 있고, Devin의 CLI에는 자체 `/goal`이 있습니다. 설치는 `goal`, `plan`, `research`를
+  뺍니다. 이 폴더를 공유하는 도구들이 이 이름을 사용하기
+  때문입니다([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **여러분만 시작할 수 있는 스킬.** Devin의 페이지에는 `disable-model-invocation`이 나와 있지 않지만, Devin의 자체 CLI는 이를 따릅니다.
+  이런 스킬은 여러분만 시작할 수 있습니다. `metadata` 키가 있는 스킬도 불러옵니다.
+- **Claude Code 플러그인.** Devin은 Claude Code 형식의 플러그인을
+  [읽을 수 있습니다](https://docs.devin.ai/cli/extensibility/plugins/overview.md). Apothem의 플러그인은 거기서 시험하지
+  않았으므로 `apothem install --harness windsurf`를 사용하세요.
 
 ## 문제와 해결 방법
 

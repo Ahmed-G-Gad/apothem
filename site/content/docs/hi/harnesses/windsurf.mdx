@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Apothem Windsurf, अब Devin Desktop, के लिए क्या सेट अप करता है: एक नियम फ़ाइल, सबएजेंट, दो हुक और साझा स्किल, Devin दूसरे टूल से क्या लाता है, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "27a302ee8b21d6ba"
+sourceHash: "2b5c2743750b8fbd"
 ---
 
 Windsurf, जो पहले Codeium का था, अब Devin Desktop है। इसे एक नियम फ़ाइल, Apothem के
@@ -42,7 +42,10 @@ apothem install --harness windsurf --project /path/to/project
 आपका उपयोगकर्ता कॉन्फ़िग `~/.config/devin/config.json` है, या Windows पर
 `%APPDATA%\devin\config.json`।
 
-**ब्राउज़र और डेस्कटॉप:** ब्राउज़र नियंत्रण पहले से शामिल है: Devin Local Devin Desktop के Browser टैब चला सकता है। डेस्कटॉप नियंत्रण आपके जोड़े हुए MCP सर्वर से आता है; Devin का अपना computer use सिर्फ़ cloud सत्रों में चलता है।
+**ब्राउज़र और डेस्कटॉप:** दोनों पहले से शामिल हैं। Devin Local Devin Desktop के Browser टैब चला सकता
+है, और संस्करण 3.18 से Devin Desktop तथा Devin का CLI डेस्कटॉप नियंत्रित कर सकते हैं
+([Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md))। Devin हर कार्रवाई पर
+आपकी मंज़ूरी माँगता है, जब तक आप उसे ज़्यादा समय के लिए अनुमति न दें।
 
 ## सबएजेंट
 
@@ -54,18 +57,18 @@ Devin हर सबएजेंट के लिए `.devin/agents/` से ए�
 - **ये प्रायोगिक हैं।** Devin कहता है कि फ़ॉर्मेट बदल सकता है। Devin Desktop में Devin Settings में
   **Subagents (Preview)** स्विच है। CLI में यह
   `subagents_enabled` है, जो डिफ़ॉल्ट रूप से चालू है।
-- **तीन सबएजेंट इंस्टॉल नहीं होते:** `citation-auditor`, `fact-checker` और
-  `research-scout`। इन्हें web search और web fetch चाहिए, और Devin यह नहीं कहता कि
-  `allowed-tools` इनमें से कोई स्वीकार करता है। इन नामों वाली आपकी कोई फ़ाइल कभी
-  नहीं छेड़ी जाती।
+- **तीन सबएजेंट इंस्टॉल नहीं होते:** `citation-auditor`, `fact-checker` और `research-scout`। इन्हें
+  web search और web fetch चाहिए, और Devin यह नहीं बताता कि सबएजेंट फ़ाइल में `allowed-tools` इनमें
+  से कोई देता है या नहीं। इन नामों वाली आपकी कोई फ़ाइल कभी नहीं छेड़ी जाती।
 - **टूल।** `name` और `description` के अलावा, फ़ाइल में `allowed-tools` होता है: सबएजेंट जो
   इस्तेमाल कर सकता है, उसमें से जो उसके लिए अस्वीकार है वह घटाकर, क्योंकि Devin में टूल अस्वीकार करने वाली कोई कुंजी नहीं है। नाम
   हैं `read`, `edit`, `grep`, `glob`, `exec` (`Bash` के लिए) और `write`। बाकी छोड़ दिए
   जाते हैं। सिर्फ़ पढ़ने वाले सबएजेंट को `write` या `edit` कभी नहीं मिलता।
 - **मॉडल।** Devin सबएजेंट को अपने डिफ़ॉल्ट सबएजेंट मॉडल पर चलाता है, आपके सत्र के मॉडल पर
   नहीं। Apothem कोई `model`, `max-nesting` या टर्न सीमा नहीं लिखता।
-- **दूसरे स्रोत।** Devin `.agents/agents/` भी पढ़ता है, जिसे Apothem कभी नहीं लिखता, और
-  कहता है कि वह `.claude/` फ़ोल्डर से सबएजेंट लाता है, पर पाथ का नाम नहीं बताता।
+- **दूसरे स्रोत।** Devin `.agents/agents/` भी पढ़ता है, जिसे Apothem कभी नहीं लिखता। उसके
+  [import पेज](https://docs.devin.ai/cli/reference/configuration/read-config-from.md) के अनुसार वह
+  Claude Code के सबएजेंट नहीं लाता।
 - **पुष्टि नहीं हुई:** `model` कौन-से मान स्वीकार करता है, और खाली `allowed-tools` सूची को
   कैसे पढ़ा जाता है।
 
@@ -78,7 +81,7 @@ Devin अपनी कॉन्फ़िग फ़ाइलों के हु�
 
 | इवेंट | यह क्या जोड़ता है |
 | --- | --- |
-| `SessionStart` | सत्र का ब्योरा, स्किल इंडेक्स, और मेमोरी और प्लान के सारांश |
+| `SessionStart` | सत्र का ब्योरा, मेमोरी और प्लान का सार, और स्थायी जाँचें |
 | `PostToolUse` | किसी भी टूल के बाद, जब सत्र बड़ा हो गया हो, काम की स्थिति सहेजने या compact करने की याद। हर कम्पैक्शन (संदर्भ को छोटा करना) पर ज़्यादा से ज़्यादा `context.advisory_limit` बार (डिफ़ॉल्ट 2) |
 
 - **हुक जानबूझकर स्थानीय फ़ाइल में जाते हैं।** वे
@@ -147,15 +150,19 @@ Devin वे फ़ाइलें भी लोड करता है जि�
 
 ## Devin में स्किल
 
-- **`allowed-tools` कुछ भी सीमित नहीं करता।** किसी स्किल में दिए टूल उसके चलते समय अनुमति के सवाल
-  के बिना चलते हैं, और कोई दूसरा टूल हमेशा की तरह पूछता है। Apothem की स्किल पढ़ने, खोजने और प्लान बनाने
-  वाले टूल Claude Code के नामों से सूची में रखती हैं। Apothem ने यह पुष्टि नहीं की है कि Devin उन
-  नामों को मिलाता है। जिस टूल को वह नहीं मिलाता, उसका सवाल बना रहता है।
-- **नाम।** Windsurf के पास अपना `/plan` है। इंस्टॉल `goal`, `plan` और
-  `research` को छोड़ देता है, क्योंकि यह फ़ोल्डर साझा करने वाले टूल इन्हें इस्तेमाल करते हैं
-  ([हर इंस्टॉल पर नाम](/docs/reference/harness-registry#command-names-on-each-install-path))।
-- **पुष्टि नहीं हुई:** `SKILL.md` हेडर की जिस कुंजी को Devin सूची में नहीं रखता, जैसे
-  `user-invocable`, `disable-model-invocation` या `metadata`, उसके साथ वह क्या करता है।
+- **`allowed-tools` कुछ भी सीमित नहीं करता।** किसी स्किल में दिए टूल उसके चलते समय अनुमति के सवाल के
+  बिना चलते हैं, और कोई दूसरा टूल हमेशा की तरह पूछता है। Apothem की स्किल के नामों में से Devin का
+  CLI `Read`, `Glob` और `Grep` लेता है और बाकी छोड़ देता है, जैसे वेब खोज, सबएजेंट शुरू करना और
+  `git` कमांड। इसलिए उनके लिए सवाल बना रहता है।
+- **नाम।** Windsurf के पास अपना `/plan` है, और Devin के CLI के पास अपना `/goal`। इंस्टॉल `goal`,
+  `plan` और `research` को छोड़ देता है, क्योंकि यह फ़ोल्डर साझा करने वाले टूल इन्हें इस्तेमाल करते
+  हैं ([हर इंस्टॉल पर नाम](/docs/reference/harness-registry#command-names-on-each-install-path))।
+- **वे स्किल जिन्हें सिर्फ़ आप शुरू कर सकते हैं।** Devin के पेज `disable-model-invocation` को सूची
+  में नहीं देते, पर Devin का वही CLI इसका पालन करता है: ऐसी स्किल सिर्फ़ आप शुरू कर सकते हैं। वह
+  `metadata` कुंजी वाली स्किल भी लोड करता है।
+- **Claude Code प्लगइन।** Devin Claude Code के फ़ॉर्मेट वाले प्लगइन
+  [पढ़ सकता है](https://docs.devin.ai/cli/extensibility/plugins/overview.md)। Apothem वाला वहाँ
+  आज़माया नहीं गया है, इसलिए `apothem install --harness windsurf` इस्तेमाल करें।
 
 ## समस्याएँ और समाधान
 

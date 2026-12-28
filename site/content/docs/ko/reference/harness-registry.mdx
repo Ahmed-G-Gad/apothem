@@ -2,7 +2,7 @@
 title: "하니스 레지스트리"
 description: "기본 제공되는 Apothem 하니스 어댑터의 기술 레지스트리 레퍼런스."
 machineTranslated: true
-sourceHash: "f4def97f95bc5e1f"
+sourceHash: "4d585013f368c06c"
 ---
 
 Apothem이 설치하는 하니스 20개입니다. 각 하니스의 파일이 어디로 가는지, 콘텐츠 종류별로
@@ -118,10 +118,11 @@ Harness는 개발자 프리뷰입니다.
 
 | 경로 | 소유자 | 공동 설치자 | 읽는 도구 |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, CodeBuddy, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | 없음: 설치된 스킬과 지침 파일이 이 파일들을 인용합니다 |
 | `~/.kiro/skills/` | Kiro | 없음 | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | 없음 | Muse Code, OpenCode, Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | 없음 | Grok Build, Muse Code, OpenCode, Windsurf |
+| `~/.claude/rules/` | Claude Code | 없음 | Grok Build |
 | `~/.gemini/GEMINI.md` | Antigravity | 없음 | Gemini CLI |
 | `<project>/AGENTS.md` | Kimi Code | 없음 | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
 | `<project>/.agents/AGENTS.md` | Muse Code | 없음 | Antigravity |
@@ -174,14 +175,14 @@ Zed는 `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
   플러그인에 있습니다. Antigravity 문서는 플러그인 스킬 이름의 형식을 두 가지로 제시합니다.
   `apothem:<skill>`은 각 스킬을 두 번 나열하고, `/<skill>`은 두 사본에 이름 하나를 주되 어느
   것이 실행되는지는 알려 주지 않습니다. 본문은 두 곳 모두 같습니다.
-- **`~/.agents/skills/`를 작성하는 설치가 있는 Kiro:** Kiro는 각 스킬을 한 번만 나열합니다. `~/.kiro/skills/`에 있는
-  자체 사본이 우선합니다.
+- **`~/.agents/skills/`를 작성하는 설치가 있는 Kiro 또는 CodeBuddy:** 둘 다 각 스킬을 한 번만 나열합니다. `~/.kiro/skills/`나
+  `~/.codebuddy/skills/`에 있는 자체 사본이 우선합니다.
 
 ### 공유되지 않는 폴더
 
-- `~/.codebuddy/skills/`, `~/.trae/skills/`, `~/.codex/agents/`: 소유한 도구만 불러옵니다. CodeBuddy와
-  Trae는 `~/.agents/skills/`를 기본으로 불러온다고 문서에 나와 있지 않아 자체 스킬 폴더를 받고, Kiro는 문서에 CLI에 대해서만 그렇게
-  나와 있어 자체 폴더를 받습니다. Trae는 설정을 켠 뒤에만 프로젝트의 `.agents/skills/`를 불러옵니다.
+- `~/.codebuddy/skills/`, `~/.trae/skills/`, `~/.codex/agents/`: 소유한 도구만 불러옵니다. Trae는
+  `~/.agents/skills/`를 기본으로 불러온다고 문서에 나와 있지 않아 자체 스킬 폴더를 받습니다. CodeBuddy와 Kiro가 자체 폴더를 받는 이유는 공유 폴더를
+  명령줄 도구만, 그것도 최근 버전부터 불러오기 때문입니다. Trae는 설정을 켠 뒤에만 프로젝트의 `.agents/skills/`를 불러옵니다.
 - `~/.config/apothem/agents/`: Cline 설치만 작성하는 참고 파일.
 - `~/.claude/skills/`와 `~/.claude/agents/`: OpenCode는 앞의 것을, Grok Build는 둘 다
   읽지만, Claude Code 설치는 어느 것도 작성하지 않습니다.
@@ -209,10 +210,10 @@ Zed는 `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
 | Kimi Code | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `goal`, `plan` |
 | Kiro | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `goal`, `plan` |
 | Muse Code | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `goal`, `plan`, `research` |
-| Open-Claw | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `goal` |
-| OpenCode | 없음 | 명령과 스킬 | `/<name>` | 없음 |
+| Open-Claw | 없음 | 스킬로 만든 명령과 스킬 | `/<name>`(`-`는 모두 `_`로 바꿈) | `goal` |
+| OpenCode | 없음 | 명령과 스킬 | `/<name>` | `goal` |
 | Qwen Code | `/apothem` 명령 하나가 있는 확장 | 명령과 스킬 | `/<name>` | `goal`, `plan` |
-| Trae | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `plan` |
+| Trae | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `goal`, `plan` |
 | Windsurf | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `goal`, `plan`, `research` |
 | Zed | 없음 | 스킬로 만든 명령과 스킬 | `/<name>` | `goal`, `plan`, `research` |
 

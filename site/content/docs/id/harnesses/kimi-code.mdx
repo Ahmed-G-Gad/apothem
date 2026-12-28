@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Yang disiapkan Apothem untuk Kimi Code: satu blok di AGENTS.md proyek, skill dan subagen di .kimi-code, cara agar agen pembantu dipakai, dan yang dihapus saat pembaruan."
 machineTranslated: true
-sourceHash: "6dc4061ee4048f33"
+sourceHash: "760de045b749d763"
 ---
 
 Kimi Code dari Moonshot mendapat satu blok di `AGENTS.md` proyek, ditambah skill,
@@ -38,7 +38,10 @@ Berikan akar repositori sebagai `--project`. Kimi Code menganggap folder terdeka
   [berkas konfigurasi](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)
   Kimi Code.
 
-**Browser dan desktop:** Kimi Code tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+**Browser dan desktop:** keduanya berasal dari plugin vendor sendiri, Kimi Browser Extension dan
+Kimi Computer Use (macOS dan Windows). Pasang dari tab Official di `/plugins`.
+[Halaman plugin](https://moonshotai.github.io/kimi-code/en/customization/plugins.md) mencantumkan
+langkah tambahan untuk ekstensi browser dan untuk Windows.
 
 ## Subagen
 
@@ -93,12 +96,12 @@ masih menjelaskan delegasi otomatis, jadi hal ini bisa berubah.
 
 ## Tanpa hook
 
-Kimi Code membaca hook hanya dari `~/.kimi-code/config.toml`, atau
-`$KIMI_CODE_HOME/config.toml`
-([hook](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html), dibaca
-2026-10-24). Apothem tidak menulis satu pun: berkas itu berada di luar proyek, entri dengan bidang
-selain `event`, `command`, `matcher`, dan `timeout` membuat seluruh berkas gagal dimuat, dan
-Apothem kelak tidak bisa membuang hanya entrinya sendiri.
+Kimi Code membaca hook dari `~/.kimi-code/config.toml` (atau `$KIMI_CODE_HOME/config.toml`), dari
+plugin lokal, dan dari kebijakan terkelola milik admin
+([hook](https://moonshotai.github.io/kimi-code/en/customization/hooks.md), dibaca 2026-12-27).
+Proyek tidak punya berkas hook. Apothem tidak menulis hook: `config.toml` berada di luar proyek,
+entri dengan bidang selain `event`, `command`, `matcher`, dan `timeout` membuat seluruh berkas gagal
+dimuat, dan Apothem kelak tidak bisa membuang hanya entrinya sendiri.
 
 ## Periksa, perbarui, dan copot
 

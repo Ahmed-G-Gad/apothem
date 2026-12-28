@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Yang disiapkan Apothem untuk Hermes: skill, prinsip kerja, dan server MCP, folder tujuan instalasi di tiap sistem, aturan mana yang sampai kepadanya, dan apa yang dibuang saat pembaruan."
 machineTranslated: true
-sourceHash: "e6d51e67bf5bda75"
+sourceHash: "171cde7792c8ba10"
 ---
 
 Hermes, dari Nous Research, mendapat skill Apothem, server MCP dari profil Anda, dan satu
@@ -95,6 +95,15 @@ jadi instalasi tidak menyertakan keduanya.
 dibaca 2026-12-25). Deskripsi Apothem panjangnya sampai 250 karakter. Jika Hermes memilih skill yang salah, atau tidak
 memilih satu pun, jalankan `hermes config set skills.index_desc_limit 250`. Daftar yang lebih panjang memakan
 lebih banyak token di setiap sesi, jadi instalasi tidak mengaturnya.
+
+- **Skill yang Anda mulai sendiri.** Hermes tidak punya pengaturan yang menjauhkan skill dari model.
+  Deskripsi setiap skill itu, misalnya `/release`, diawali dengan "Only when the user asks for it".
+  Untuk menyembunyikannya, matikan dengan `hermes skills config`.
+- **Hermes dapat menyunting skill,** termasuk milik Apothem
+  ([skill](https://hermesagent.com/docs/user-guide/features/skills)). Pembaruan berikutnya
+  mengembalikan teks Apothem dan menyimpan salinan yang disunting di bawah `~/.apothem/backups/`.
+  Untuk mempertahankan perubahan, salin skill itu ke `~/.hermes/skills/`. Agar Hermes bertanya lebih
+  dulu, atur `skills.write_approval: true`.
 
 ### Prinsip kerja
 

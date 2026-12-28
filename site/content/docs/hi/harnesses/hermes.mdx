@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Apothem Hermes के लिए क्या सेट अप करता है: स्किल, काम के अनुशासन और MCP सर्वर, हर सिस्टम पर वह फ़ोल्डर जिसमें वह इंस्टॉल करता है, कौन-से नियम उस तक पहुँचते हैं, और अपडेट क्या हटाता है।"
 machineTranslated: true
-sourceHash: "e6d51e67bf5bda75"
+sourceHash: "171cde7792c8ba10"
 ---
 
 Nous Research के Hermes को Apothem की स्किल, आपकी प्रोफ़ाइल के MCP सर्वर, और Apothem के
@@ -98,6 +98,15 @@ Hermes इस क्रम में स्किल ढूँढता है
 2026-12-25 को पढ़ा गया)। Apothem के विवरण 250 वर्णों तक के हैं। अगर Hermes गलत स्किल चुने, या कोई न
 चुने, तो `hermes config set skills.index_desc_limit 250` चलाएँ। लंबी सूची हर सत्र में ज़्यादा टोकन
 लेती है, इसलिए इंस्टॉल इसे सेट नहीं करता।
+
+- **वे स्किल जिन्हें आप शुरू करते हैं।** Hermes में ऐसी कोई सेटिंग नहीं है जो किसी स्किल को मॉडल से
+  दूर रखे। इनमें से हर एक का विवरण, जैसे `/release` का, "Only when the user asks for it" से शुरू
+  होता है। किसी को छिपाने के लिए उसे `hermes skills config` से बंद करें।
+- **Hermes किसी स्किल को बदल सकता है,** Apothem की स्किल को भी
+  ([skills](https://hermesagent.com/docs/user-guide/features/skills))। अगला अपडेट Apothem का टेक्स्ट
+  वापस लाता है और बदली हुई प्रति `~/.apothem/backups/` के नीचे रखता है। बदलाव बनाए रखने के लिए स्किल
+  को `~/.hermes/skills/` में कॉपी करें। वह पहले आपसे पूछे, इसके लिए `skills.write_approval: true`
+  सेट करें।
 
 ### काम के अनुशासन
 

@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Was Apothem für Kimi Code einrichtet: einen Block in der AGENTS.md des Projekts, Skills und Subagenten in .kimi-code, wie ein Helfer zum Einsatz kommt und was eine Aktualisierung löscht."
 machineTranslated: true
-sourceHash: "6dc4061ee4048f33"
+sourceHash: "760de045b749d763"
 ---
 
 Moonshots Kimi Code erhält einen Block in der `AGENTS.md` des Projekts sowie Apothems
@@ -38,7 +38,10 @@ nächstgelegenen Ordner mit `.git` als Projekt und sucht dort nach `.kimi-code/`
   [Konfigurationsdateien](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)
   von Kimi Code.
 
-**Browser und Desktop:** Kimi Code hat kein eigenes Browser- oder Desktop-Werkzeug; beides stammt aus einem MCP-Server, den Sie hinzufügen.
+**Browser und Desktop:** Beides kommt aus den Plugins des Herstellers, Kimi Browser Extension und
+Kimi Computer Use (macOS und Windows). Installieren Sie sie über den Tab Official von `/plugins`.
+Die [Plugin-Seite](https://moonshotai.github.io/kimi-code/en/customization/plugins.md) nennt die
+zusätzlichen Schritte für die Browser-Erweiterung und für Windows.
 
 ## Subagenten
 
@@ -96,12 +99,13 @@ kann sich also ändern.
 
 ## Keine Hooks
 
-Kimi Code liest Hooks nur aus `~/.kimi-code/config.toml` oder
-`$KIMI_CODE_HOME/config.toml`
-([Hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html), gelesen am
-2026-10-24). Apothem schreibt keine: Die Datei liegt außerhalb des Projekts, ein Eintrag mit
-einem Feld neben `event`, `command`, `matcher` und `timeout` verhindert, dass die ganze Datei
-geladen wird, und Apothem könnte später nicht nur seine eigenen Einträge entfernen.
+Kimi Code liest Hooks aus `~/.kimi-code/config.toml` (oder `$KIMI_CODE_HOME/config.toml`), aus
+lokalen Plugins und aus der verwalteten Richtlinie eines Administrators
+([Hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks.md), gelesen am 2026-12-27).
+Ein Projekt hat keine Hook-Datei. Apothem schreibt keine Hooks: `config.toml` liegt außerhalb des
+Projekts, ein Eintrag mit einem Feld neben `event`, `command`, `matcher` und `timeout` verhindert,
+dass die ganze Datei geladen wird, und Apothem könnte später nicht nur seine eigenen Einträge
+entfernen.
 
 ## Prüfen, aktualisieren und deinstallieren
 

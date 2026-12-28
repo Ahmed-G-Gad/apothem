@@ -2,7 +2,7 @@
 title: "フック"
 description: "Apothem のフックがセッション開始時、ツール呼び出しの前後、セッション終了時に何をするか、どのハーネスで動くか、調整や停止の方法、起こりうる問題を説明します。"
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 フックは、アシスタントがセッションを開始するとき、ツールを呼び出すとき、停止するときに実行されます。Apothem のフックは、アシスタントに短い手引きを追加します。フックは助言するだけです。ツール呼び出しを止められるのは、[フックの制限](#ハーネスごとのフックの制限)に挙げる 2 つの回答だけです。
@@ -33,7 +33,7 @@ sourceHash: "10d4b85b8c521e94"
 | Windsurf (Devin Local) | SessionStart、PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart、postToolUse、postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart、PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build（デスクトップとターミナル） | sessionStart | `.cursor/hooks.json` |
+| Grok Build（デスクトップアプリ） | sessionStart | `.cursor/hooks.json` |
 
 その他のハーネスにはフックがありません。そこではルールが手引きを担います。イベントは、ハーネスがその出力をアシスタントに渡す場合にのみ登録されます。Claude Code、Codex、Qwen Code はコンパクションの 2 つのイベントをどちらも渡さないため、復旧用のテキストはコンパクション直後のセッション開始時に届きます。
 
@@ -130,7 +130,7 @@ Claude Code は、会話をプロンプトキャッシュに 5 分間保持し�
 - 5 MB を超えると、ファイルは `signals.jsonl.1` に移動されます。
 - 停止するには、`orchestration.blender` を `false` にします。
 
-**失敗した呼び出し。** キャンセルした呼び出しや開始前に拒否された呼び出しについて、Claude Code はイベントを送らないため、記録されません。GitHub Copilot は失敗した呼び出しを専用のイベントで報告し、Apothem はそれを記録します。CodeBuddy と Windsurf (Devin Local) は、結果が失敗を示すときに失敗を記録します。Devin Local の呼び出しが記録されるのは、Apothem を Windsurf 向けにインストールした場合のみです。取り込まれた Claude Code の設定を通じては記録されません。
+**失敗した呼び出し。** キャンセルした呼び出しや開始前に拒否された呼び出しについて、Claude Code はイベントを送らないため、記録されません。GitHub Copilot には失敗したツール用の独立したイベントがあり、Apothem はそれを記録します。エラーで終わったシェルコマンドは通常の呼び出しとして報告されるため、Apothem は出力の末尾にある exit code を読みます。CodeBuddy と Windsurf (Devin Local) は、結果が失敗を示すときに失敗を記録します。Devin Local の呼び出しが記録されるのは、Apothem を Windsurf 向けにインストールした場合のみです。取り込まれた Claude Code の設定を通じては記録されません。
 
 **教訓。** `enforcement.learning_loop` がオン（既定ではオフ）の場合、失敗した呼び出しは、ワークスペースの `learning/` フォルダーに観察記録としても保存されます。サブエージェントの失敗は、そのサブエージェントの名前で保存されます。中断された呼び出しは保存されません。これには `apothem` パッケージが必要で、プラグインに同梱されています。パッケージを読み込めない環境では、何も保存されません。
 
@@ -184,7 +184,7 @@ Git for Windows をインストールするか、CLI インストール `apothem
 
 ## 1 台のマシンに 2 つのハーネス
 
-Grok Build のデスクトップアプリと Devin Local は、Claude Code の設定にあるフックも読み込みます。そのため、両方に Apothem をインストールすると、2 組のフックが実行される場合があります。セッション開始時のテキストは 1 回だけ届きます。コンテキストの助言はそうではありません。両方で数えられ、早く出ます。インストール時に、取り込みを無効にするスイッチが示されます。Grok Build の「Include Third-Party Plugins, Skills, and Other Configs」、または Devin の `read_config_from.claude` です。
+Grok Build と Devin Local は、Claude Code の設定にあるフックも読み込みます。そのため、両方に Apothem をインストールすると、2 組のフックが実行される場合があります。セッション開始時のテキストは 1 回だけ届きます。コンテキストの助言はそうではありません。両方で数えられ、早く出ます。インストール時に、取り込みを無効にするスイッチが示されます。Grok Build のデスクトップアプリの「Include Third-Party Plugins, Skills, and Other Configs」、ターミナルアプリの `config.toml` にある `[compat.claude]`、または Devin の `read_config_from.claude` です。
 
 ## 自分のフック
 

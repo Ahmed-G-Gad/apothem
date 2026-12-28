@@ -2,7 +2,7 @@
 title: "Registre des harnais"
 description: "Référence technique du registre des adaptateurs de harnais intégrés à Apothem."
 machineTranslated: true
-sourceHash: "f4def97f95bc5e1f"
+sourceHash: "4d585013f368c06c"
 ---
 
 Les vingt harnais dans lesquels Apothem installe : où chacun reçoit ses fichiers, ce
@@ -121,10 +121,11 @@ installer un lecteur n'ajoute rien au dossier.
 
 | Chemin | Propriétaire | Co-installateurs | Lecteurs |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, CodeBuddy, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Aucun : les skills et les fichiers d'instructions installés citent ces fichiers |
 | `~/.kiro/skills/` | Kiro | Aucun | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | Aucun | Muse Code, OpenCode, Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | Aucun | Grok Build, Muse Code, OpenCode, Windsurf |
+| `~/.claude/rules/` | Claude Code | Aucun | Grok Build |
 | `~/.gemini/GEMINI.md` | Antigravity | Aucun | Gemini CLI |
 | `<project>/AGENTS.md` | Kimi Code | Aucun | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
 | `<project>/.agents/AGENTS.md` | Muse Code | Aucun | Antigravity |
@@ -180,16 +181,16 @@ installation écrit `.rules` : dans ce projet, il n'en charge donc aucun autre.
   de plugin : `apothem:<skill>`, qui liste chaque skill deux fois, et `/<skill>`, qui donne
   aux deux copies un seul nom sans dire laquelle s'exécute. Le texte est le même dans les
   deux.
-- **Kiro avec une installation qui écrit `~/.agents/skills/` :** Kiro liste chaque skill une
-  fois. Sa propre copie dans `~/.kiro/skills/` l'emporte.
+- **Kiro ou CodeBuddy avec une installation qui écrit `~/.agents/skills/` :** chacun liste un skill
+  une seule fois. Sa propre copie, dans `~/.kiro/skills/` ou `~/.codebuddy/skills/`, l'emporte.
 
 ### Dossiers non partagés
 
-- `~/.codebuddy/skills/`, `~/.trae/skills/` et `~/.codex/agents/` : seul l'outil qui les
-  possède les charge. CodeBuddy et Trae ont leur propre dossier de skills parce que leur
-  documentation ne dit pas qu'ils chargent `~/.agents/skills/` par défaut, et Kiro parce que
-  sa documentation ne le dit que pour sa CLI. Trae ne charge le dossier `.agents/skills/`
-  d'un projet qu'après que vous avez activé un paramètre.
+- `~/.codebuddy/skills/`, `~/.trae/skills/` et `~/.codex/agents/` : seul l'outil qui les possède les
+  charge. Trae a son propre dossier de skills parce que sa documentation ne dit pas qu'il charge
+  `~/.agents/skills/` par défaut. CodeBuddy et Kiro ont le leur parce que seuls leurs outils en
+  ligne de commande chargent le dossier partagé, depuis une version récente. Trae ne charge le
+  dossier `.agents/skills/` d'un projet qu'après que vous avez activé un paramètre.
 - `~/.config/apothem/agents/` : des fichiers de référence que seule l'installation de Cline
   écrit.
 - `~/.claude/skills/` et `~/.claude/agents/` : OpenCode lit le premier et Grok Build les deux,
@@ -220,10 +221,10 @@ noms.
 | Kimi Code | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan` |
 | Kiro | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan` |
 | Muse Code | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
-| Open-Claw | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal` |
-| OpenCode | Aucune | Commandes et skills | `/<name>` | Aucun |
+| Open-Claw | Aucune | Commandes sous forme de skills, et skills | `/<name>`, avec `_` à la place de chaque `-` | `goal` |
+| OpenCode | Aucune | Commandes et skills | `/<name>` | `goal` |
 | Qwen Code | Extension avec une seule commande `/apothem` | Commandes et skills | `/<name>` | `goal`, `plan` |
-| Trae | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `plan` |
+| Trae | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan` |
 | Windsurf | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
 | Zed | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
 

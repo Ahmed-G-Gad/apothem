@@ -2,7 +2,7 @@
 title: "Apothem und reine Grok-Build-Konfiguration"
 description: "Was Sie für Grok Builds Regeln, Subagenten und Hooks von Hand schreiben, was Apothem für Sie schreibt und wie Sie umziehen."
 machineTranslated: true
-sourceHash: "a98b0eb84474296c"
+sourceHash: "34cf65a5460d4d81"
 ---
 
 Grok Build hat eine Desktop-App und eine Terminal-App, `grok`. Beide lesen Projektregeln
@@ -12,10 +12,10 @@ im MDC-Format (Markdown mit einem kurzen Kopfbereich) aus `.cursor/rules/`
 
 | Was | Von Hand | Mit Apothem |
 | --- | --- | --- |
-| Anweisungen | `.mdc`-Dateien, jede mit `description`, `globs` und `alwaysApply` | Eine Datei für beide Apps, `.cursor/rules/apothem-rules.mdc`, mit `alwaysApply: true`, damit die Terminal-App sie vollständig lädt |
+| Anweisungen | `.mdc`-Dateien, jede mit `description`, `globs` und `alwaysApply` | Eine Datei für beide Apps, `.cursor/rules/apothem-rules.mdc`, mit `alwaysApply: true`, damit die Terminal-App sie vollständig lädt, sobald Sie dem Ordner vertrauen |
 | Skills und Befehle | Je ein Ordner in `~/.agents/skills/` | In `~/.agents/skills/` geschrieben, eine Kopie für jedes Projekt und jedes Werkzeug, das dort liest |
 | Helfer | Dateien in `.cursor/agents/` (Desktop) und `.grok/agents/` (Terminal) | Zwölf Dateien in jedem Ordner, konvertiert |
-| Hooks | `.cursor/hooks.json`, die beide Apps lesen | Ein `sessionStart`-Eintrag in dieser Datei. Keine Schutzprüfung vor einem Werkzeugaufruf |
+| Hooks | `.cursor/hooks.json` für die Desktop-App, `.grok/hooks/` für die Terminal-App | Ein `sessionStart`-Eintrag in der Datei der Desktop-App. Keine Schutzprüfung vor einem Werkzeugaufruf |
 
 Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
 [Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,

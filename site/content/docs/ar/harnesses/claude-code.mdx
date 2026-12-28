@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "ما يُعدّه Apothem لأداة Claude Code: الإضافة بمهاراتها ومساعِديها المفوَّضين، والقواعد والخطّافات والأذونات وشريط الحالة، وأين يذهب كل منها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "a8436a5a587b009c"
 ---
 
 تحصل أداة Claude Code من Anthropic على مجموعة Apothem كاملة: المهارات والمساعِدون المفوَّضون وأنماط
@@ -55,8 +55,9 @@ apothem install --harness claude-code
 - **تبقى ملفاتك،** بما فيها `commands/` و`hooks/`. والمهارات والمساعِدون المفوَّضون
   وأنماط الإخراج التي نسخها إصدار سابق إلى `~/.claude/skills/` و`agents/` و`output-styles/` تُنسَخ احتياطيًا وتُزال حيث يُظهر سجل التثبيت أن Apothem
   كتبها. وما غيّرته منها يبقى، مع تحذير.
-- **تقرأ أدوات أخرى ملف `CLAUDE.md` هذا،** فترى الكتلة أيضًا. يسمّيها
-  التثبيت، ويقول
+- **تقرأ أدوات أخرى ملف `CLAUDE.md` هذا،** فترى الكتلة أيضًا. ويحمّل تطبيق الطرفية في <bdi>Grok
+  Build</bdi> كذلك كل ملف في `~/.claude/rules/` كاملًا، ما لم
+  [توقف ذلك](/docs/harnesses/grok-build#together-with-claude-code). يسمّيها التثبيت، ويقول
   [السجلّ](/docs/reference/harness-registry#shared-roots) متى تقرؤه كل منها.
 - **إعدادات `workspace` في الملف التعريفي تنقل مجلد الإضافة فقط،** لا مجلدات البيانات
   الثلاثة. ومع `workspace.scope: user-home` و`CLAUDE_CONFIG_DIR` غير

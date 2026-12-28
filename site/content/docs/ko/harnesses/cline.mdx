@@ -2,12 +2,15 @@
 title: "Cline"
 description: "Apothem이 Cline에 설정하는 것: CLI, IDE 확장, SDK용 전역 규칙 파일 하나와 공유 스킬, 각각이 놓이는 곳, 그대로 유지되는 것."
 machineTranslated: true
-sourceHash: "cc1c9889f1113bf1"
+sourceHash: "2d369713edebf3d3"
 ---
 
 Cline Bot의 오픈 소스 어시스턴트인 Cline에는 모든 워크스페이스에 적용되는 규칙
 파일 하나와 Apothem의 스킬이 설치됩니다. CLI, IDE 확장, SDK가 이를 함께
 사용합니다. 어댑터는 정식 출시(GA) 상태입니다.
+
+Cline은 [Replit에 합류합니다](https://docs.cline.bot/joining-replit.md). 새 계정은 더 받지 않으며, Cline 크레딧과
+ClinePass는 2027년 1월 15일에 끝납니다. 직접 발급받은 제공자 키는 계정 없이 쓸 수 있습니다.
 
 ## 설치
 
@@ -36,13 +39,15 @@ apothem install --harness cline
 - **Cline이 그곳에서 읽는 파일.** 문서에는 나와 있지 않습니다. 2026-12-21에 읽은
   CLI 소스는 폴더 최상위의 `.md`, `.markdown`, `.txt` 파일을 읽습니다.
 - **스킬.** Cline은 요청이 스킬의 설명과 일치하거나, `/`를 입력해 스킬을 고르면
-  시작합니다([skills](https://docs.cline.bot/customization/skills.md)). Cline이
-  목록에 없는 `SKILL.md` 헤더 키를 어떻게 처리하는지 Apothem은 확인하지
-  않았습니다.
-- **도우미.** Cline은 `agents/` 폴더의 파일 형식을 문서화하지 않습니다. 규칙
-  파일은 도우미 파일을 읽고 그 텍스트를 서브에이전트에게 주라고 지시합니다.
-- **훅은 설치하지 않습니다.** Cline은 훅을 JavaScript 또는 TypeScript 플러그인의
-  코드로 실행합니다.
+  시작합니다([skills](https://docs.cline.bot/customization/skills.md)). 여러분만 시작하는 스킬임을 표시하는 헤더 키는 무시하므로,
+  규칙 파일은 그런 스킬을 여러분이 이름을 대고 요청할 때만 시작하라고 지시합니다.
+- **업데이트하면 스킬이 다시 켜집니다.** Cline은 켜고 끄는 스위치를 스킬 자신의 파일에 저장하며, `apothem update`나 새 설치는 그 파일을 다시 씁니다.
+- **도우미.** Cline은 `agents/` 폴더의 파일 형식을 문서화하지 않습니다. CLI는 그곳의 `.yml` 파일을 읽지만, 설치는 아직 이를 작성하지 않습니다. 규칙
+  파일은 CLI와 Cline Desktop에게 파일의 텍스트를 서브에이전트에게 주라고 지시합니다. VS Code와 JetBrains 확장에는 서브에이전트가 없으므로, 거기서는
+  Cline이 직접 텍스트를 따릅니다.
+- **승인 한 번이 서브에이전트 전체에 적용됩니다.** 승인하면 그 서브에이전트는 Act 모드에서 다시 묻지 않고 파일을 바꾸고 명령을 실행할 수
+  있습니다([subagents](https://docs.cline.bot/features/subagents.md)).
+- **훅은 설치하지 않습니다.** Cline은 플러그인과 훅 폴더의 스크립트 파일에서 훅을 실행합니다. Apothem은 둘 다 작성하지 않습니다.
 - **MCP와 설정은 여러분의 것으로 남습니다.** Apothem은
   `~/.cline/data/settings/`의 `cline_mcp_settings.json`이나
   `global-settings.json`을 작성하지 않습니다.
@@ -68,6 +73,7 @@ apothem install --harness cline
 | 보이는 현상 | 할 일 |
 | --- | --- |
 | 규칙 파일이 잘못된 폴더에 있습니다 | `CLINE_DIR`를 확인하세요. Cline이 보는 값과 같게 설정한 다음 다시 설치하세요 |
+| CLI가 폴더를 신뢰할지 묻거나, 스크립트가 거기서 exit code 1로 멈춥니다 | 터미널에서 폴더를 한 번 신뢰하거나, 스크립트에는 `CLINE_TRUST_WORKSPACE=1`을 설정하세요([release notes](https://github.com/cline/cline/blob/main/apps/cli/CHANGELOG.md)) |
 
 모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
 [적합성 게이트](/docs/harnesses#conformity-gate),

@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Yang disiapkan Apothem untuk Windsurf, kini Devin Desktop: berkas aturan, agen pembantu sebagai subagen, dua hook dan skill bersama, apa yang diimpor Devin dari alat lain, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "27a302ee8b21d6ba"
+sourceHash: "2b5c2743750b8fbd"
 ---
 
 Windsurf, yang dulu milik Codeium, kini bernama Devin Desktop. Ia mendapat satu berkas aturan, sembilan dari
@@ -43,7 +43,10 @@ apothem install --harness windsurf --project /path/to/project
 Konfigurasi pengguna Anda adalah `~/.config/devin/config.json`, atau `%APPDATA%\devin\config.json` di
 Windows.
 
-**Browser dan desktop:** kontrol browser sudah tersedia bawaan: Devin Local dapat mengendalikan tab Browser milik Devin Desktop. Kontrol desktop berasal dari server MCP yang Anda tambahkan; fitur computer use milik Devin sendiri hanya berjalan di sesi cloud.
+**Browser dan desktop:** keduanya tersedia bawaan. Devin Local dapat mengendalikan tab Browser milik
+Devin Desktop, dan Devin Desktop mulai versi 3.18 serta CLI Devin dapat mengendalikan desktop
+([Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md)). Devin meminta Anda
+menyetujui setiap tindakan, kecuali Anda mengizinkannya lebih lama.
 
 ## Subagen
 
@@ -55,18 +58,19 @@ yang ditulis ke folder pengguna Anda.
 - **Fitur ini eksperimental.** Devin menyatakan formatnya mungkin berubah. Devin Desktop punya
   saklar **Subagents (Preview)** di Devin Settings. Di CLI namanya
   `subagents_enabled`, aktif secara bawaan.
-- **Tiga agen pembantu tidak dipasang:** `citation-auditor`, `fact-checker`, dan
-  `research-scout`. Ketiganya memerlukan pencarian web dan pengambilan web, dan Devin tidak menyebutkan bahwa
-  `allowed-tools` menerima salah satunya. Berkas Anda dengan salah satu nama ini tidak pernah
-  disentuh.
+- **Tiga agen pembantu tidak dipasang:** `citation-auditor`, `fact-checker`, dan `research-scout`.
+  Ketiganya memerlukan pencarian web dan pengambilan web, dan Devin tidak menyebutkan apakah
+  `allowed-tools` di berkas agen pembantu memberi salah satunya. Berkas Anda dengan salah satu nama
+  ini tidak pernah disentuh.
 - **Alat.** Selain `name` dan `description`, sebuah berkas punya `allowed-tools`: apa yang boleh
   dipakai agen pembantu, dikurangi yang ditolak baginya, karena Devin tidak punya kunci untuk menolak alat. Namanya
   adalah `read`, `edit`, `grep`, `glob`, `exec` (untuk `Bash`), dan `write`. Yang lain tidak
   disertakan. Agen pembantu yang hanya membaca tidak pernah mendapat `write` atau `edit`.
 - **Model.** Devin menjalankan subagen dengan model subagen bawaannya sendiri, bukan model
   sesi Anda. Apothem tidak menulis `model`, `max-nesting`, atau batas giliran.
-- **Sumber lain.** Devin juga membaca `.agents/agents/`, yang tidak pernah ditulis Apothem, dan
-  menyatakan bahwa ia mengimpor subagen dari folder `.claude/` tanpa menyebut path-nya.
+- **Sumber lain.** Devin juga membaca `.agents/agents/`, yang tidak pernah ditulis Apothem. Ia tidak
+  mengimpor agen pembantu Claude Code, menurut
+  [halaman impornya](https://docs.devin.ai/cli/reference/configuration/read-config-from.md).
 - **Belum dipastikan:** nilai apa yang diterima `model`, dan bagaimana daftar `allowed-tools` yang kosong
   dibaca.
 
@@ -79,7 +83,7 @@ sesi.
 
 | Peristiwa | Yang ditambahkan |
 | --- | --- |
-| `SessionStart` | Rincian sesi, indeks skill, serta ringkasan memori dan rencana |
+| `SessionStart` | Rincian sesi, ringkasan memori dan rencana, serta pemeriksaan tetap |
 | `PostToolUse` | Setelah alat apa pun, pengingat untuk menyimpan keadaan kerja atau memadatkan, bila sesi sudah membesar. Paling banyak `context.advisory_limit` kali (bawaan 2) per pemadatan |
 
 - **Hook sengaja masuk ke berkas lokal.** Hook itu
@@ -148,15 +152,19 @@ Untuk mematikan sebuah impor, atur saklarnya ke `false` di konfigurasi pengguna 
 
 ## Skill di Devin
 
-- **`allowed-tools` tidak membatasi apa pun.** Alat yang dicantumkan sebuah skill berjalan tanpa prompt
-  izin selama skill berjalan, dan alat lain meminta konfirmasi seperti biasa. Skill Apothem mencantumkan alat yang
-  membaca, mencari, dan merencanakan, dengan nama versi Claude Code. Apothem belum memastikan bahwa Devin
-  mencocokkan nama-nama itu. Alat yang tidak cocok tetap memunculkan prompt.
-- **Nama.** Windsurf punya `/plan` sendiri. Instalasi tidak menyertakan `goal`, `plan`, dan
-  `research`, karena alat yang berbagi folder ini memakainya
+- **`allowed-tools` tidak membatasi apa pun.** Alat yang dicantumkan sebuah skill berjalan tanpa
+  prompt izin selama skill berjalan, dan alat lain meminta konfirmasi seperti biasa. Dari nama-nama
+  di skill Apothem, CLI Devin menerima `Read`, `Glob`, dan `Grep` serta membuang sisanya, seperti
+  pencarian web, memulai agen pembantu, dan perintah `git`. Jadi semua itu tetap bertanya.
+- **Nama.** Windsurf punya `/plan` sendiri, dan CLI Devin punya `/goal` sendiri. Instalasi tidak
+  menyertakan `goal`, `plan`, dan `research`, karena alat yang berbagi folder ini memakainya
   ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Belum dipastikan:** bagaimana Devin memperlakukan kunci header `SKILL.md` yang tidak ia cantumkan, seperti
-  `user-invocable`, `disable-model-invocation`, atau `metadata`.
+- **Skill yang hanya Anda yang dapat memulainya.** Halaman Devin tidak mencantumkan
+  `disable-model-invocation`, tetapi CLI Devin yang sama mematuhinya: hanya Anda yang dapat memulai
+  skill seperti itu. CLI itu juga memuat skill yang punya kunci `metadata`.
+- **Plugin Claude Code.** Devin
+  [dapat membaca](https://docs.devin.ai/cli/extensibility/plugins/overview.md) plugin dalam format
+  Claude Code. Milik Apothem belum dicoba di sana, jadi pakai `apothem install --harness windsurf`.
 
 ## Masalah dan perbaikan
 

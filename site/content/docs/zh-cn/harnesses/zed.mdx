@@ -2,7 +2,7 @@
 title: "Zed"
 description: "Apothem 为 Zed 配置的内容：项目的 .rules 文件和共享技能，为什么 .rules 会遮盖另一个指令文件，远程项目，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "5f257a423860a5f6"
+sourceHash: "ee1350053c15f08f"
 ---
 
 Zed Industries 的 Zed 会得到一个项目指令文件和 Apothem 的技能。它的适配器已正式可用（GA）。
@@ -20,8 +20,11 @@ apothem install --harness zed --project /path/to/project
 | `<project>/.rules` | 一个 Apothem 区块。区块前后你自己的文字保持不变 |
 | `~/.agents/skills/` | Apothem 的技能和命令，[位于用户主目录](/docs/harnesses#skills-in-your-user-home)，附带它们引用的规则和模板 |
 
-Zed 没有存放独立规则文件的文件夹，因此全部规则都在 `.rules` 中。你的全局指令（`~/.config/zed/AGENTS.md`，在 Windows 上是 `%APPDATA%\Zed\AGENTS.md`）和设置中的 MCP
-服务器（`context_servers`）归你管理。Apothem 两者都不写。
+Zed 没有存放独立规则文件的文件夹，因此生效的规则都在 `.rules` 中。完整的规则文件在 `~/.config/apothem/`。Zed 的文件工具只能打开项目和 `~/.agents/skills/`，因此 `.rules` 让代理用 terminal 工具读取这些文件，该工具可能会先询问你（[工具权限](https://zed.dev/docs/ai/tool-permissions)）。
+
+**没有子代理文件。** Zed 用它的 `spawn_agent` 工具启动子代理，没有为子代理记载任何文件，因此不安装 Apothem 的子代理。
+
+你的全局指令（`~/.config/zed/AGENTS.md`，在 Windows 上是 `%APPDATA%\Zed\AGENTS.md`）和设置中的 MCP 服务器（`context_servers`）归你管理。Apothem 两者都不写。
 
 **浏览器与桌面：** Zed Agent 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
 
@@ -49,13 +52,14 @@ Apothem 安装给出的提示可能说，当列表中排在前面的文件都不
 
 ## Zed 中的技能
 
-- **大小限制。** Zed 把你所有技能的名称和描述总量限制在 50 KB。放不下的会被略去，并给出警告（[Zed 技能](https://zed.dev/docs/ai/skills)）。Apothem 的技能约占 17 KB。
+- **大小限制。** Zed 把你所有技能的名称和描述总量限制在 50 KB。放不下的会被略去，并给出警告（[Zed 技能](https://zed.dev/docs/ai/skills)）。只有你能启动的技能不计入。Apothem 的其余技能约占 7 KB。
 - **只能由你启动的技能。** 带 `disable-model-invocation: true` 的技能不会提供给代理。用斜杠命令运行它，或用 @ 提及指名它。
+- **Zed 在使用技能之前会询问。** 你可以在[工具权限](https://zed.dev/docs/ai/tool-permissions)中为每个技能设置默认值。
 - **信任。** Zed 只在受信任的工作树中加载项目自身的技能。其文档对 Apothem 使用的主目录文件夹没有设这样的条件。
 - **远程项目。** 通过 SSH、在 WSL 中或在开发容器中时，较新的 Zed 版本从远程机器的主目录读取技能（[远程项目](https://zed.dev/docs/ai/skills#remote-projects)）。在那里也运行一次安装。
 - **名称。** Zed 不使用 Apothem 的任何名称，但其他读取此文件夹的工具会使用，因此省略
   `goal`、`plan` 和 `research`（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
-- **未确认：** Zed 如何处理它未列出的 `SKILL.md` 头部键。
+- **其他头部键会被忽略。** Zed 从 `SKILL.md` 中读取 `name`、`description` 和 `disable-model-invocation`。
 
 ## 问题与解决办法
 

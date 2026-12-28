@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Apothem이 작성하는 파일로 호환 코딩 도구가 Z.ai의 GLM 모델을 쓰게 하는 방법: 엔드포인트 세 개, 설정할 변수, 여러분에게 남겨 둔 모델 선택."
 machineTranslated: true
-sourceHash: "3ad57e24c7e2ffea"
+sourceHash: "fc6dbe9839bdea45"
 ---
 
 GLM은 Z.ai의 모델 계열이며, Apothem이 스킬이나 규칙을 추가하는 도구가 아닙니다.
@@ -24,19 +24,28 @@ apothem install --harness glm --project /path/to/project
 바꾸고, 파일에 나열된 변수를 여러분의 도구에 설정하세요. Apothem은 실제 키를
 절대 작성하지 않습니다. 프로필은 이 파일에 아무것도 추가하지 않습니다.
 
+**맞는 키를 고르세요.** 요금은 주소와 상관없이 키의 종류로
+정해집니다([키 안내](https://docs.z.ai/devpack/notice/api-key-management)).
+
+- Coding Plan의 할당량을 쓰려면 Personal Coding Plan이나 Team Coding Plan에서 키를 받아,
+  [플랜이 지원하는 도구](https://docs.z.ai/devpack/tool/others)에서만 사용하세요.
+- 표준 키는 사용한 만큼 요금이 청구됩니다.
+- 2026년 10월 16일 전에 만든 키에는 이전 규칙이 그대로 적용됩니다.
+
 설치는 프로젝트의 데이터 폴더 `.apothem/`도 만듭니다.
 
 ## 엔드포인트
 
 | 도구가 사용하는 방식 | 기본 URL | 변수 |
 | --- | --- | --- |
-| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, 원하면 `API_TIMEOUT_MS`, 그리고 [세 가지 모델 역할](#모델-선택) |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, 원하면 `API_TIMEOUT_MS`, 그리고 [세 가지 모델 역할](#모델-선택). `CLAUDE_CODE_AUTO_COMPACT_WINDOW`는 `[1m]`로 끝나는 모델 이름과 함께 씁니다 |
 | OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 | OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 
-Z.ai는 이를 [quick-start](https://docs.z.ai/devpack/quick-start)에 나열합니다.
-모델 ID를 직접 받는 도구를 위해 파일에는 `default`, `fast`, `reasoning`이 있는
-`[models]` 테이블도 있습니다.
+Z.ai는 이 주소들을 [quick-start](https://docs.z.ai/devpack/quick-start)에 나열합니다. 안내 문서에는 `OPENAI_` 변수가 나오지
+않습니다. 흔히 쓰는 OpenAI 클라이언트 라이브러리는 이 둘을 읽으므로, 여러분의 도구가 읽는지 확인하세요. 모델 제공자를 `config.toml`에서 가져오는 도구는 이
+변수를 읽지 않습니다([Z.ai의 안내](https://docs.z.ai/devpack/tool/codex)). 모델 ID를 직접 받는 도구를 위해 파일에는 `default`,
+`fast`, `reasoning`이 있는 `[models]` 테이블도 있습니다.
 
 **브라우저와 데스크톱:** 해당하지 않습니다. GLM은 모델 백엔드이므로 이를 사용하는 도구가 결정합니다.
 
@@ -44,7 +53,7 @@ Z.ai는 이를 [quick-start](https://docs.z.ai/devpack/quick-start)에 나열합
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`,
 `ANTHROPIC_DEFAULT_HAIKU_MODEL`은 각 역할을 어떤 GLM 모델이 맡는지 정합니다.
-Z.ai 자체 설명이 서로 다르므로(2026-12-26에 읽음), Apothem은 그중 하나를 고르지
+Z.ai 자체 설명이 서로 다르므로(2026-12-27에 읽음), Apothem은 그중 하나를 고르지
 않으며 파일에는 자리 표시자가 들어 있습니다.
 
 | 출처 | Opus와 sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

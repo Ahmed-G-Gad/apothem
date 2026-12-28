@@ -2,7 +2,7 @@
 title: "Архитектура агентов"
 description: "Какие хуки регистрирует каждый из двадцати адаптеров харнессов, куда попадают правила и формирует ли он файл конфигурации."
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 Для авторов адаптеров: какие хуки регистрирует каждый из двадцати адаптеров, куда
@@ -23,18 +23,18 @@ sourceHash: "4eb8c405ecfca70a"
 |---------|-------|--------------------|-------|---------------|
 | antigravity | Только вспомогательные файлы, хотя у поставщика хуки есть | `GEMINI.md` и правила в плагине Apothem | Класс I | нет |
 | claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | Файлы `.md` в `rules/` и блок в `CLAUDE.md` | Класс II-A | нет (шаблон настроек) |
-| cline | Нет; поставщик описывает хуки как код плагина, а не формат файла | `~/.cline/rules/apothem-rules.md` | Класс I | нет |
+| cline | Нет, хотя у поставщика хуки есть | `~/.cline/rules/apothem-rules.md` | Класс I | нет |
 | codebuddy | SessionStart, PostToolUse в `.codebuddy/settings.local.json`. Без PreToolUse: поставщик не описывает там `additionalContext` | `.codebuddy/rules/apothem-rules.md` | Класс I | нет |
 | codex | SessionStart, PreToolUse, Stop в `hooks.json` | `AGENTS.md` и правила, на которые ссылаются установленные навыки | Класс I | нет |
 | deepseek-harness | Только вспомогательные файлы | `AGENTS.md` в домашней папке инструмента | Класс I | нет |
 | gemini-cli | Только вспомогательные файлы, хотя у поставщика хуки есть | `GEMINI.md` и `.gemini/.apothem/support/rules/` | Класс I | нет |
 | github-copilot | sessionStart, postToolUse, postToolUseFailure в `.github/hooks/apothem.json`. Без preToolUse: поставщик читает там только поля разрешений | `.github/copilot-instructions.md` | Класс I | нет |
 | glm | Нет; это поставщик модели, а не инструмент | Нет; только `.apothem/providers/glm.toml` | Класс I | нет |
-| grok-build | sessionStart в файле проекта `.cursor/hooks.json`, который читают и настольное, и терминальное приложения | Один файл `.mdc` в `.cursor/rules/` с `description`, `globs` и `alwaysApply` | Класс I | нет |
+| grok-build | sessionStart в файле проекта `.cursor/hooks.json`, для настольного приложения. Терминальное приложение его не выполняет | Один файл `.mdc` в `.cursor/rules/` с `description`, `globs` и `alwaysApply` | Класс I | нет |
 | hermes | Только вспомогательные файлы | `config.yaml` и внешняя папка навыков, один из которых загружается в каждой сессии | Класс II-B | `config.yaml` |
 | kimi-code | Только вспомогательные файлы | `AGENTS.md` и `.kimi-code/.apothem/support/` | Класс I | нет |
 | kiro | SessionStart, PostCompact в `.kiro/hooks/apothem.json`. Без хуков на события инструментов: поставщик игнорирует их вывод | `.kiro/steering/apothem-rules.md` | Класс I | нет |
-| muse-code | Нет; поставщик описывает, где лежат хуки, но не их формат | Блок в `.agents/AGENTS.md`, который читается, когда в проекте нет `AGENTS.md` и `CLAUDE.md` | Класс I | нет |
+| muse-code | Нет; поставщик описывает, где лежат хуки, а не их формат | Блок в `.agents/AGENTS.md`, который читается, когда в проекте нет `AGENTS.md` и `CLAUDE.md` | Класс I | нет |
 | open-claw | Только вспомогательные файлы | `openclaw.json` и `apothem/AGENTS.md` в каждой рабочей области, который загружает хук `bootstrap-extra-files` | Класс II-B | `openclaw.json` |
 | opencode | Только вспомогательные файлы | `opencode.json` и родные команды, навыки и агенты | Класс II-B | `opencode.json` |
 | qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md` и родные команды, навыки и агенты | Класс II-B | `settings.json` / `QWEN.md` |

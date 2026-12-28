@@ -2,7 +2,7 @@
 title: "DeepSeek Harness"
 description: "Yang disiapkan Apothem untuk DeepSeek Harness: blok instruksi dan skill bersama, tempat masing-masing, variabel folder yang diikutinya, dan batas ukuran instruksinya."
 machineTranslated: true
-sourceHash: "44e17f33f07c5461"
+sourceHash: "7afcc61bbb27e035"
 ---
 
 Perintah `dsh` milik DeepSeek mendapat satu blok Apothem di berkas instruksinya, ditambah
@@ -31,8 +31,11 @@ apothem install --harness deepseek-harness
 | `~/.agents/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home). Jalankan sebagai `/<name>` |
 | `~/.config/apothem/rules/`, `templates/` | Aturan dan templat lengkap |
 
-- **Agen pembantu dan hook tidak berjalan.** DeepSeek Harness mendefinisikan subagen dalam kode plugin dan
-  tidak punya berkas hook.
+- **Agen pembantu dan hook tidak berjalan.** DeepSeek Harness mendefinisikan subagen dalam kode
+  plugin dan secara bawaan tidak membaca berkas hook.
+  [Jembatan hook](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/experimental/hooks-claude-code/README.md)
+  eksperimentalnya dapat menjalankan berkas hook Claude Code yang Anda sebut di `configPath`.
+  Apothem tidak menyiapkannya.
 - **Kunci skill.** DeepSeek Harness membaca `name`, `description`, `disable-model-invocation`,
   `user-invocable`, dan `metadata`. Ia tidak membaca `argument-hint` atau `allowed-tools`, jadi
   petunjuk argumen dan daftar alat sebuah perintah tidak berefek. Skill yang tidak boleh dimulai model hanya berjalan saat
@@ -44,12 +47,13 @@ apothem install --harness deepseek-harness
   folder kerja. Jadi ia juga melihat blok Apothem yang ditulis instalasi lain di sana.
 - **Server MCP tetap milik Anda,** di `~/.dsh/cordis.patch.yml` dan `cordis.patch.yml`
   milik setiap profil. Secara bawaan tidak ada yang diaktifkannya.
-- **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Nama itu milik DeepSeek Harness atau milik
-  alat lain yang membaca `~/.agents/skills/`. Nama bawaannya yang lain (`/compact`,
-  `/export`, `/feedback`, `/permission`, `/timeline`, serta skill `office` dan
-  `dsh-badge`) tidak berbenturan dengan apa pun.
+- **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Nama itu milik DeepSeek Harness
+  atau milik alat lain yang membaca `~/.agents/skills/`. Nama bawaannya yang lain tidak berbenturan
+  dengan apa pun.
 
-**Browser dan desktop:** DeepSeek Harness tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+**Browser dan desktop:** kontrol desktop sudah bawaan di aplikasi web dan desktopnya pada macOS dan
+Windows, dan menyala secara bawaan. Tidak ada alat browser yang menyala secara bawaan: browser
+berasal dari server MCP yang Anda tambahkan, atau dari salah satu paket browser eksperimentalnya.
 
 ## Masalah dan perbaikan
 

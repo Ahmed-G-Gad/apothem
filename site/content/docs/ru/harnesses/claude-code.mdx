@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Что Apothem настраивает для Claude Code: плагин с навыками и помощниками, правила, хуки, разрешения и строку состояния, куда всё это попадает и что может пойти не так."
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "a8436a5a587b009c"
 ---
 
 Claude Code от Anthropic получает полный набор Apothem: навыки, помощников и
@@ -60,10 +60,10 @@ apothem install --harness claude-code
   `agents/` и `output-styles/`, сохраняются в резервную копию и убираются там,
   где запись об установке показывает, что их записал Apothem. Изменённые вами
   остаются, с предупреждением.
-- **Этот `CLAUDE.md` читают и другие инструменты,** поэтому блок видят и они.
-  Установка называет их, а
-  [реестр](/docs/reference/harness-registry#shared-roots) говорит, когда каждый
-  это делает.
+- **Этот `CLAUDE.md` читают и другие инструменты,** поэтому блок видят и они. Терминальное
+  приложение Grok Build к тому же загружает целиком каждый файл из `~/.claude/rules/`, если вы
+  [это не отключите](/docs/harnesses/grok-build#together-with-claude-code). Установка называет их, а
+  [реестр](/docs/reference/harness-registry#shared-roots) говорит, когда каждый это делает.
 - **Настройки `workspace` в профиле перемещают только папку плагина,** но не
   три папки данных. При `workspace.scope: user-home` и `CLAUDE_CONFIG_DIR`,
   отличном от `~/.claude`, это папка `plugins/claude-code-<id>/apothem/`, так что

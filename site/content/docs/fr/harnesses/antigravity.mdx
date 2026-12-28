@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Ce qu'Apothem met en place pour Google Antigravity : un plugin pour son CLI, son App et son IDE avec des skills, des règles et des sous-agents, où va chaque élément, et ce qu'une mise à jour supprime."
 machineTranslated: true
-sourceHash: "3fb75bedaf50414b"
+sourceHash: "f417d72f69b9311e"
 ---
 
 Pour Antigravity de Google, Apothem écrit un bloc dans `~/.gemini/GEMINI.md` et un seul
@@ -65,10 +65,19 @@ cinq d'Apothem en prennent environ 6 000.
 
 ### Sous-agents
 
-Un fichier de sous-agent a un `name` et une `description` mais aucune liste d'outils : le
-sous-agent reçoit donc les outils de son parent. Antigravity a ses propres noms d'outils,
-et sa documentation avertit qu'un nom inconnu peut bloquer un sous-agent. Rien n'y impose
-non plus une limite en lecture seule : les descriptions ne disent donc pas « read-only ».
+Un fichier de sous-agent n'a pas de liste d'outils : le sous-agent reçoit donc les outils de son
+parent, et les descriptions ne disent pas « read-only ». Antigravity peut limiter un sous-agent à
+des outils listés ([sous-agents](https://antigravity.google/docs/subagents)), mais un nom erroné
+peut le bloquer, et la documentation ne nomme pas les outils qui trouvent des fichiers et cherchent
+du texte, dont les sous-agents en lecture seule d'Apothem ont besoin. `mainAgent: false` tient les
+sous-agents hors du menu où vous choisissez votre interlocuteur.
+
+### Skills longs
+
+Antigravity charge les 24 000 premiers octets d'un skill
+([skills](https://antigravity.google/docs/skills)). L'installation déplace les parties suivantes
+d'une commande plus longue dans des fichiers sous `references/`, et `SKILL.md` dit quand lire
+chacun.
 
 ### Noms des skills
 
@@ -97,10 +106,10 @@ Antigravity :
   - `~/.gemini/antigravity-cli/plugins/apothem/`, où une version antérieure plaçait le plugin.
   - `~/.antigravity/profile.yaml`. Aucune version d'Apothem ne l'écrit : déplacez donc
     d'abord un fichier à vous qui s'y trouverait.
-- **Un lien arrête cette suppression.** Un lien symbolique ou une jonction Windows à
-  l'ancien chemin du plugin, au-dessus ou à l'intérieur reste en place, avec un
-  avertissement qui le nomme, et sa cible n'est pas touchée. S'il pointe vers le plugin
-  actuel, supprimez-le vous-même quand plus rien n'utilise l'ancien chemin.
+- **Un lien arrête cette suppression.** Un lien symbolique ou une jonction Windows à l'ancien chemin
+  du plugin, au-dessus ou à l'intérieur reste en place, avec un avertissement qui le nomme, et sa
+  cible n'est pas touchée. La CLI crée elle-même un tel lien, vers le dossier qu'elle utilise
+  maintenant : laissez-le donc en place.
 - **Une désinstallation échoue** si elle ne peut pas supprimer l'ancien dossier du plugin.
 
 ### Si des données de l'App ont disparu

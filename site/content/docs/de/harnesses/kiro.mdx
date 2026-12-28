@@ -2,11 +2,13 @@
 title: "Kiro"
 description: "Was Apothem für Kiro einrichtet: eine Steering-Datei, Custom-Agent-Dateien, zwei Hooks und Skills, warum Kiro einen vertrauenswürdigen Workspace braucht und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
 AWS' Kiro erhält eine Steering-Datei, Apothems Helfer als Custom-Agent-Dateien, zwei Hooks und
-Apothems Skills. Der Adapter ist allgemein verfügbar (GA).
+Apothems Skills. Die Projektdateien dienen der Kiro IDE, der Kiro CLI und
+[Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/), die denselben Ordner `.kiro/` lesen.
+Der Adapter ist allgemein verfügbar (GA).
 
 ## Installation
 
@@ -19,6 +21,23 @@ Steering-Datei des Projekts noch Custom-Agent-Dateien oder Hooks. Kiro CLI 2.33 
 fragt „Trust this workspace?“, wenn Sie in einem Ordner zum ersten Mal eine interaktive
 V3-Sitzung starten. V3 ist ab Kiro CLI 3.0 der Standard. Starten Sie bei einer älteren Version
 `kiro-cli --v3`.
+
+**Optional: Lassen Sie Kiro die vollständigen Regeln ohne Rückfrage lesen.** Kiro liest Dateien im
+Workspace ohne Rückfrage und fragt bei allem anderen, also auch, bevor es eine Regel in
+`~/.config/apothem/` öffnet. Ein Lauf ohne Terminal wertet das als Ablehnung
+([Berechtigungen](https://kiro.dev/docs/permissions/)). Um es zu erlauben, fügen Sie diese Regel zu
+`~/.kiro/settings/permissions.yaml` hinzu:
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**Oder fügen Sie nur den Installer hinzu.** `kiro-cli powers install <path to plugins/apothem>` fügt
+in einem Checkout dieses Repositorys einen Skill hinzu, der den Installationsbefehl für Sie
+ausführt. Er bringt allein keine der Dateien unten mit.
 
 ## Was geschrieben wird
 
@@ -77,13 +96,11 @@ Kategorien:
 - **Modell.** Es wird kein `model`-Schlüssel geschrieben, ein Helfer läuft also auf dem Modell,
   das Kiro auswählt. Auch `permissions`, `excludedTools`, `resources`, `mcpServers` oder
   `hooks` werden nicht geschrieben.
-- **Skills und Steering in einem Helfer.** Die Seiten von Kiro widersprechen sich. Die
-  Skills-Seite sagt, ein Custom Agent brauche eine `skill://`-Ressource, und die
-  Steering-Seite sagt, er lade Steering-Dateien nicht von selbst. Die Konfigurationsreferenz
-  sagt, er erbe beides. Apothem fügt keine `resources` hinzu, ein Helfer sieht sie also nur,
-  wenn die Referenz stimmt.
-- **Nicht bestätigt:** was Kiro tut, wenn `tools` fehlt, und welche Schlüssel es neben `name`
-  verlangt.
+- **Skills und Steering in einem Helfer.** Ab Kiro CLI 2.7 erhält ein Helfer Ihre Steering-Dateien,
+  Skills und `AGENTS.md` von selbst, sofern die Einstellung `chat.disableInheritingDefaultResources`
+  nicht eingeschaltet ist ([Versionshinweise](https://kiro.dev/changelog/cli/2-7/)). Kiros Seiten zu
+  Skills und Steering sagen noch etwas anderes, und keine Seite sagt, was in der IDE gilt.
+- **Nicht bestätigt:** was Kiro tut, wenn `tools` fehlt.
 
 ## Hooks
 
@@ -93,7 +110,7 @@ blockiert einen Werkzeugaufruf, eine Kompaktierung oder eine Sitzung.
 
 | Auslöser | Was er hinzufügt |
 | --- | --- |
-| `SessionStart` | Die Angaben zur Sitzung, den Skill-Index und Zusammenfassungen von Speicher und Plänen |
+| `SessionStart` | Eine Zusammenfassung der Pläne und, wenn vorhanden, des Speichers, und die ständigen Prüfungen |
 | `PostCompact` | Die Schritte, die den Arbeitsstand aus Dateien wiederherstellen. Braucht die IDE oder Kiro CLI 3.1 oder neuer |
 
 - **Diese Datei lässt sich committen, aber tun Sie das mit Bedacht.** Sie
@@ -131,6 +148,9 @@ Die Befehle, mit Ihren eigenen zwei Pfaden:
   CLI-Releases ab Ende November 2026 lesen auch das gemeinsame `~/.agents/skills/`.
   Enthalten beide einen Skill mit demselben Namen, hat der in `~/.kiro/skills/` Vorrang. Ein
   Workspace-Skill hat Vorrang vor beiden.
+- **`KIRO_HOME` wird nicht beachtet.** Die Kiro CLI sucht Skills in diesem Ordner, wenn Sie die
+  Variable setzen, und die Installation schreibt weiterhin `~/.kiro/skills/`. Verknüpfen Sie beide
+  Ordner, oder lassen Sie die Variable ungesetzt.
 - **Ein anderer Editor liest diesen Ordner ebenfalls,** solange seine Einstellung
   `read_config_from.kiro` eingeschaltet ist, was der Standard ist
   ([Registry](/docs/reference/harness-registry#skills-listed-twice)).
@@ -138,14 +158,14 @@ Die Befehle, mit Ihren eigenen zwei Pfaden:
   ausgeführt wird, wenn ein Skill denselben Namen hat. Die Installation lässt `plan` und
   `goal` weg
   ([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Nicht bestätigt:** wie Kiro einen Header-Schlüssel in `SKILL.md` behandelt, den es nicht
-  aufführt.
+- **Nicht bestätigt:** ob Kiro `disable-model-invocation` beachtet, das einen Skill kennzeichnet,
+  den nur Sie starten. Kiros Seite führt diesen Schlüssel nicht auf.
 
 ## Probleme und Lösungen
 
 | Was Sie sehen | Was zu tun ist |
 | --- | --- |
-| Kiro folgt den Regeln nicht, führt keinen der Apothem-Helfer auf oder führt keinen Hook aus | Vertrauen Sie dem Workspace, starten Sie eine neue Sitzung und verwenden Sie die IDE oder `kiro-cli --v3` |
+| Kiro folgt den Regeln nicht, führt keinen der Apothem-Helfer auf oder führt keinen Hook aus | Vertrauen Sie dem Workspace, starten Sie eine neue Sitzung und verwenden Sie die IDE, Kiro for VS Code oder `kiro-cli --v3` |
 | Eine Warnung zum Hook-Befehl beim Start einer Sitzung | Python oder der Ordner `.apothem/support/kiro/hooks/` fehlt auf diesem Rechner. Führen Sie die Installation hier aus. Auf Kiro Web schlägt er immer fehl |
 
 Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),

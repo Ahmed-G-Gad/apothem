@@ -2,7 +2,7 @@
 title: "سجلّ المساعدات البرمجية"
 description: "مرجع تقني لسجلّ محوِّلات المساعدات البرمجية المدمجة في Apothem."
 machineTranslated: true
-sourceHash: "f4def97f95bc5e1f"
+sourceHash: "4d585013f368c06c"
 ---
 
 المساعدات البرمجية العشرون التي يثبِّت فيها Apothem: من أين يحصل كلٌّ منها على ملفاته، وما يحدث
@@ -117,10 +117,11 @@ sourceHash: "f4def97f95bc5e1f"
 
 | المسار | المالك | المثبِّتون المشارِكون | القرّاء |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | <bdi>Codex</bdi> | <bdi>Cline</bdi>, <bdi>DeepSeek Harness</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Grok Build</bdi>, <bdi>Muse Code</bdi>, <bdi>Windsurf</bdi>, <bdi>Zed</bdi> | <bdi>Antigravity</bdi>, <bdi>Gemini CLI</bdi>, <bdi>Kimi Code</bdi>, <bdi>Kiro</bdi>, <bdi>Open-Claw</bdi>, <bdi>OpenCode</bdi>, <bdi>Qwen Code</bdi> |
+| `~/.agents/skills/` | <bdi>Codex</bdi> | <bdi>Cline</bdi>, <bdi>DeepSeek Harness</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Grok Build</bdi>, <bdi>Muse Code</bdi>, <bdi>Windsurf</bdi>, <bdi>Zed</bdi> | <bdi>Antigravity</bdi>, <bdi>CodeBuddy</bdi>, <bdi>Gemini CLI</bdi>, <bdi>Kimi Code</bdi>, <bdi>Kiro</bdi>, <bdi>Open-Claw</bdi>, <bdi>OpenCode</bdi>, <bdi>Qwen Code</bdi> |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | <bdi>Codex</bdi> | <bdi>Cline</bdi>, <bdi>CodeBuddy</bdi>, <bdi>DeepSeek Harness</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Grok Build</bdi>, <bdi>Kiro</bdi>, <bdi>Muse Code</bdi>, <bdi>Trae</bdi>, <bdi>Windsurf</bdi>, <bdi>Zed</bdi> | لا أحد: تستشهد المهارات وملفات التعليمات المثبَّتة بهذه الملفات |
 | `~/.kiro/skills/` | <bdi>Kiro</bdi> | لا أحد | <bdi>Windsurf</bdi> |
-| `~/.claude/CLAUDE.md` | <bdi>Claude Code</bdi> | لا أحد | <bdi>Muse Code</bdi>, <bdi>OpenCode</bdi>, <bdi>Windsurf</bdi> |
+| `~/.claude/CLAUDE.md` | <bdi>Claude Code</bdi> | لا أحد | <bdi>Grok Build</bdi>, <bdi>Muse Code</bdi>, <bdi>OpenCode</bdi>, <bdi>Windsurf</bdi> |
+| `~/.claude/rules/` | <bdi>Claude Code</bdi> | لا أحد | <bdi>Grok Build</bdi> |
 | `~/.gemini/GEMINI.md` | <bdi>Antigravity</bdi> | لا أحد | <bdi>Gemini CLI</bdi> |
 | `<project>/AGENTS.md` | <bdi>Kimi Code</bdi> | لا أحد | <bdi>Antigravity</bdi>, <bdi>Claude Code</bdi>, <bdi>Cline</bdi>, <bdi>CodeBuddy</bdi>, <bdi>Codex</bdi>, <bdi>DeepSeek Harness</bdi>, <bdi>GitHub Copilot</bdi>, <bdi>Grok Build</bdi>, <bdi>Hermes</bdi>, <bdi>Kiro</bdi>, <bdi>Muse Code</bdi>, <bdi>OpenCode</bdi>, <bdi>Qwen Code</bdi>, <bdi>Windsurf</bdi>, <bdi>Zed</bdi> |
 | `<project>/.agents/AGENTS.md` | <bdi>Muse Code</bdi> | لا أحد | <bdi>Antigravity</bdi> |
@@ -174,15 +175,15 @@ sourceHash: "f4def97f95bc5e1f"
   الخاصة في إضافته. يعطي توثيقه صيغتين لاسم مهارة في إضافة:
   `apothem:<skill>`، وهي تسرد كل مهارة مرتين، و`/<skill>`، وهي تعطي
   النسختين اسمًا واحدًا دون أن تذكر أيتهما تعمل. والنص واحد في الاثنتين.
-- **<bdi>Kiro</bdi> مع تثبيت يكتب `~/.agents/skills/`:** يسرد <bdi>Kiro</bdi> كل مهارة مرة
-  واحدة. وتتقدّم نسخته الخاصة في `~/.kiro/skills/`.
+- **<bdi>Kiro</bdi> أو <bdi>CodeBuddy</bdi> مع تثبيت يكتب `~/.agents/skills/`:** يسرد كل منهما
+  المهارة مرة واحدة. وتتقدّم نسخته الخاصة، في `~/.kiro/skills/` أو `~/.codebuddy/skills/`.
 
 ### مجلدات غير مشتركة
 
-- `~/.codebuddy/skills/` و`~/.trae/skills/` و`~/.codex/agents/`: لا تحمِّلها إلا الأداة التي
-  تملكها. تحصل <bdi>CodeBuddy</bdi> و<bdi>Trae</bdi> على مجلد مهارات خاص لأن توثيقهما لا
-  يذكر أنهما تحمِّلان `~/.agents/skills/` افتراضيًا، ويحصل <bdi>Kiro</bdi> على مجلده لأن
-  توثيقه لا يذكر ذلك إلا لواجهة CLI. وتحمِّل <bdi>Trae</bdi> `.agents/skills/` الخاص
+- `~/.codebuddy/skills/` و`~/.trae/skills/` و`~/.codex/agents/`: لا تحمِّلها إلا الأداة التي تملكها.
+  تحصل <bdi>Trae</bdi> على مجلد مهارات خاص لأن توثيقها لا يذكر أنها تحمِّل `~/.agents/skills/`
+  افتراضيًا. ويحصل كل من <bdi>CodeBuddy</bdi> و<bdi>Kiro</bdi> على مجلده لأن أداة سطر الأوامر وحدها
+  فيهما تحمِّل المجلد المشترك، منذ إصدار حديث. وتحمِّل <bdi>Trae</bdi> `.agents/skills/` الخاص
   بالمشروع فقط بعد أن تفعّل إعدادًا.
 - `~/.config/apothem/agents/`: ملفات مرجعية لا يكتبها إلا تثبيت <bdi>Cline</bdi>.
 - `~/.claude/skills/` و`~/.claude/agents/`: تقرأ <bdi>OpenCode</bdi> الأول و<bdi>Grok
@@ -210,10 +211,10 @@ sourceHash: "f4def97f95bc5e1f"
 | <bdi>Kimi Code</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan` |
 | <bdi>Kiro</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan` |
 | <bdi>Muse Code</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
-| <bdi>Open-Claw</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal` |
-| <bdi>OpenCode</bdi> | لا يوجد | الأوامر والمهارات | `/<name>` | لا يوجد |
+| <bdi>Open-Claw</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>`، مع `_` بدل كل `-` | `goal` |
+| <bdi>OpenCode</bdi> | لا يوجد | الأوامر والمهارات | `/<name>` | `goal` |
 | <bdi>Qwen Code</bdi> | امتداد فيه أمر `/apothem` واحد | الأوامر والمهارات | `/<name>` | `goal`, `plan` |
-| <bdi>Trae</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `plan` |
+| <bdi>Trae</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan` |
 | <bdi>Windsurf</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
 | <bdi>Zed</bdi> | لا يوجد | الأوامر على هيئة مهارات، والمهارات | `/<name>` | `goal`, `plan`, `research` |
 

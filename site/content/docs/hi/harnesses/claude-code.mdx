@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem Claude Code के लिए क्या सेट अप करता है: स्किल और सबएजेंट वाला प्लगइन, नियम, हुक, अनुमतियाँ और स्टेटस लाइन, हर एक कहाँ जाता है, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "a8436a5a587b009c"
 ---
 
 Anthropic के Claude Code को Apothem का पूरा सेट मिलता है: स्किल, सबएजेंट और आउटपुट
@@ -56,9 +56,10 @@ apothem install --harness claude-code
   ने `~/.claude/skills/`, `agents/` और `output-styles/` में जो स्किल, सबएजेंट और आउटपुट
   शैलियाँ कॉपी की थीं, उनका बैकअप लेकर उन्हें हटा दिया जाता है, जहाँ इंस्टॉल रिकॉर्ड
   दिखाए कि उन्हें Apothem ने लिखा था। जिसे आपने बदला है वह चेतावनी के साथ बनी रहती है।
-- **दूसरे टूल भी यह `CLAUDE.md` पढ़ते हैं,** इसलिए वे भी ब्लॉक देखते हैं। इंस्टॉल उनके
-  नाम बताता है, और [रजिस्ट्री](/docs/reference/harness-registry#shared-roots) बताती है कि
-  हर एक कब ऐसा करता है।
+- **दूसरे टूल भी यह `CLAUDE.md` पढ़ते हैं,** इसलिए वे भी ब्लॉक देखते हैं। Grok Build का टर्मिनल ऐप
+  `~/.claude/rules/` की हर फ़ाइल भी पूरी लोड करता है, जब तक आप
+  [इसे बंद न करें](/docs/harnesses/grok-build#together-with-claude-code)। इंस्टॉल उनके नाम बताता है,
+  और [रजिस्ट्री](/docs/reference/harness-registry#shared-roots) बताती है कि हर एक कब ऐसा करता है।
 - **प्रोफ़ाइल की `workspace` सेटिंग्स सिर्फ़ प्लगइन फ़ोल्डर को स्थानांतरित करती हैं,** तीन
   डेटा फ़ोल्डरों को नहीं। `workspace.scope: user-home` और `~/.claude` से अलग
   `CLAUDE_CONFIG_DIR` के साथ, फ़ोल्डर `plugins/claude-code-<id>/apothem/` होता है, ताकि

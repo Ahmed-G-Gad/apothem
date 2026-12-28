@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem が Claude Code 向けに設定するもの: スキルとサブエージェントを含むプラグイン、ルール、フック、権限、ステータスライン、それぞれの置き場所と起こりうる問題。"
 machineTranslated: true
-sourceHash: "ddd88e6027e92aec"
+sourceHash: "a8436a5a587b009c"
 ---
 
 Anthropic の Claude Code には、Apothem の全セットが入ります。スキル、サブエージェント、出力スタイルはプラグインとして、加えてルール、フック、権限、そしてあなたの `CLAUDE.md` 内のブロックです。このアダプターは一般提供（GA）です。
@@ -43,7 +43,7 @@ apothem install --harness claude-code
 - **共同作者の行は無効になります。** インストールは `attribution` を設定し、Claude Code がコミットやプルリクエストに自身についての行を追加しないようにします。そこや古い `includeCoAuthoredBy` にあなたが設定した値は残ります。公開版のプラグインだけでは、この設定はできません。同じ結果にするには、自分の `settings.json` に `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` を書いてください。
 - **フックは `-E -s` を付けて Python を起動します。** そのため、`PYTHONPATH`、ほかの `PYTHON*` 変数、ユーザー単位の site-packages はフックに読み込まれません。
 - **あなた自身のファイルは残ります。** `commands/` と `hooks/` も含みます。以前のリリースが `~/.claude/skills/`、`agents/`、`output-styles/` にコピーしたスキル、サブエージェント、出力スタイルは、インストール記録で Apothem が書き込んだとわかる場合、バックアップして削除します。あなたが変更したものは、警告を出して残します。
-- **ほかのツールもこの `CLAUDE.md` を読む**ため、ブロックはそれらのツールにも見えます。インストールはそのツール名を表示し、いつ読むかは[レジストリ](/docs/reference/harness-registry#shared-roots)に記載しています。
+- **ほかのツールもこの `CLAUDE.md` を読む**ため、ブロックはそれらのツールにも見えます。Grok Build のターミナルアプリは、[それを止めない限り](/docs/harnesses/grok-build#together-with-claude-code)、`~/.claude/rules/` のすべてのファイルも全文読み込みます。インストールはそのツール名を表示し、いつ読むかは[レジストリ](/docs/reference/harness-registry#shared-roots)に記載しています。
 - **プロファイルの `workspace` 設定が移すのはプラグインフォルダーだけ**で、3 つのデータフォルダーは移しません。`workspace.scope: user-home` で、`CLAUDE_CONFIG_DIR` が `~/.claude` 以外の場合、フォルダーは `plugins/claude-code-<id>/apothem/` になり、インストールごとに別のコピーを持ちます。
 
 ### プラグインが有効になる仕組み
