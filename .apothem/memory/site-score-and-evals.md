@@ -9,11 +9,10 @@ metadata:
 
 ## Site
 
-GitHub Pages serves `apothem.ahmedgad.com`. On 2026-12-12 the certificate was valid until 2027-02-01 and the DNS
-record went through the Cloudflare proxy. The proxy stops Pages from renewing the certificate. Before the end of
-January 2027, the maintainer checks the certificate state in the repository's Pages settings and, if the renewal
-fails, sets the record to DNS only. Runbook: `site/content/docs/runbooks/pages-enablement.mdx` §4. Never remove the
-custom domain without the maintainer's word.
+GitHub Pages serves `apothem.ahmedgad.com`. The certificate is valid until 2027-01-31, and the DNS record is set to
+DNS only (both read on 2026-12-28), so GitHub renews the certificate by itself. It cannot renew while the record goes
+through the Cloudflare proxy. Runbook: `site/content/docs/runbooks/pages-enablement.mdx` §3. Never remove the custom
+domain without the maintainer's word.
 
 ## Scorecard
 
