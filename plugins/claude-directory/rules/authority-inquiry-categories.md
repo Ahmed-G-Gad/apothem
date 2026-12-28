@@ -40,7 +40,7 @@ To prevent inquiry fatigue, the agent MAY decide the following five classes **wi
 
 - **Pure validity.** Syntax errors, schema violations, unambiguous typos.
 - **Pure rigor.** Folklore → cited; missing dates added; unverifiable claims marked.
-- **Universally-safe security.** `deny .env*`, `deny ~/.ssh/**` reads, `deny rm -rf:*`, `deny sudo:*`, `deny git push --force*` to protected branches, `deny eval` / `exec` on untrusted input.
+- **Universally-safe security.** `deny .env*`, `deny ~/.ssh/**` reads, `deny rm -rf:*`, `deny sudo:*`, `deny git push --force*` to protected branches, and a `deny` for running untrusted input as code.
 - **Pure formatting normalization.** EOL, trailing whitespace, single quote-style per file *where the host has an agreed style and the artifact diverges*.
 - **Internal reference repair where the fix is unambiguous.** Dead path → unique live path discovered by search.
 

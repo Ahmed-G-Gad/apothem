@@ -49,7 +49,6 @@ from typing import Final, Literal
 # Strict opt-in mirrors the conformity gate's (``conformity/gate.py``). Reused
 # verbatim here so the AskUserQuestion validator and the per-Write gate share
 # one strict-mode contract: the user enables blocking once, for both.
-STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
 _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
 # Canonical recommended-marker forms, kept in lockstep with the static matcher
@@ -200,7 +199,8 @@ def strict_enabled(argv: list[str] | None = None) -> bool:
     args = argv if argv is not None else sys.argv[1:]
     if "--strict" in args:
         return True
-    return os.environ.get(STRICT_ENV, "").strip().lower() in _STRICT_TRUTHY
+    raw = os.environ.get("APOTHEM_CONFORMITY_STRICT", "")
+    return raw.strip().lower() in _STRICT_TRUTHY
 
 
 def _label_is_canonical_marked(label: str) -> bool:

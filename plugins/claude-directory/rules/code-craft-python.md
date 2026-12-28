@@ -75,7 +75,7 @@ As strict as the host's type checker is configured to be. With none configured, 
 
 #### 4.1 Secrets & Configuration
 
-- **Zero hardcoded secrets.** Keys, passwords, tokens from env vars or secret managers. `os.environ["KEY"]` (hard fail), never `get("KEY", "default")` for secrets.
+- **Zero hardcoded secrets.** Keys, passwords, tokens from env vars or secret managers. Read a secret with square brackets on `os.environ` (hard fail), never with `get` and a default.
 - `.env` in `.gitignore`. Always verify before commit.
 
 #### 4.2 Input Validation & Injection Prevention

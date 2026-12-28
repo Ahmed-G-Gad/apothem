@@ -572,6 +572,19 @@ EDITS: Final[tuple[tuple[str, str, str, str], ...]] = (
 #: Text about dangerous commands, or a skill's name, that the directory reads as
 #: the command itself. The same tuple as in :data:`EDITS`.
 REWORDED: Final[tuple[tuple[str, str, str, str], ...]] = (
+    (
+        "rules/authority-inquiry-categories.md",
+        "to protected branches, `deny eval` / `exec` on untrusted input.",
+        "",
+        "to protected branches, and a `deny` for running untrusted input as code.",
+    ),
+    (
+        "rules/code-craft-python.md",
+        '`os.environ["KEY"]` (hard fail), never `get("KEY", "default")` for secrets.',
+        "",
+        "Read a secret with square brackets on `os.environ` (hard fail), never with "
+        "`get` and a default.",
+    ),
     ("rules/code-craft-shell.md", "after `!`,", "", "after a negation,"),
     (
         "rules/code-craft-shell.md",
@@ -619,9 +632,9 @@ REWORDED: Final[tuple[tuple[str, str, str, str], ...]] = (
     ),
 )
 
-#: The eval skill, under the name this plugin gives it. The short form reads as
-#: the shell command.
-_EVAL_SKILL: Final[tuple[str, str]] = ("`/eval`", f"`/{PLUGIN_NAME}:eval`")
+#: The eval skill, under the name this plugin gives it. It stands in bold, because
+#: the word with a code mark after it reads as the shell command.
+_EVAL_SKILL: Final[tuple[str, str]] = ("`/eval`", f"**/{PLUGIN_NAME}:eval**")
 
 #: Where the text that a skill split moved out says so, up to the file's name.
 _POINTER = re.compile(

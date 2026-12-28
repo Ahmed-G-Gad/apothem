@@ -26,8 +26,8 @@ marketplace.
 | Needs | State |
 |---|---|
 | A plugin folder that passes `claude plugin validate --profile directory --strict` | Ready. Every pull request runs this check on both plugin folders. |
-| A verified organization, which hooks, scripts and tools pre-approved beyond reading and searching files need ([prepare for review](https://claude.com/docs/directory/publish)) | Ready. |
-| Hook commands and scripts the directory can follow: each path written in full from `${CLAUDE_PLUGIN_ROOT}`, and no other variable or command substitution | Ready. `scripts/dev/check_directory_rules.py` checks the folder on every pull request. A reviewer reads the Python files the hooks run. The portal's **Validate** button has the last word. |
+| A verified organization, which hooks, scripts and tools pre-approved beyond reading and searching files need ([prepare for review](https://claude.com/docs/directory/publish)) | Open. The publisher asks for it in the developer portal, under **Help and appeals**, and a person at Anthropic decides. The directory refuses this edition until then. |
+| Hook commands and scripts the directory can follow: each path written in full from `${CLAUDE_PLUGIN_ROOT}`, and no other variable or command substitution | Ready. `scripts/dev/check_directory_rules.py` checks the folder on every pull request, with the text and code that the directory takes for a stored credential or a hidden program. A reviewer reads the Python files the hooks run. The portal's **Validate** button has the last word. |
 | No part that the [Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) refuses | Ready. See [below](#what-this-edition-leaves-out). |
 | 512 files or fewer, each under 256 KiB, and a `README.md` of at least 40 words that says what the plugin runs, sends or fetches ([checklist](https://claude.com/docs/plugins/pre-submission-checklist)) | Ready. The same script checks the numbers. |
 | The hosts the plugin reaches, under `network.hosts` in `plugin.json` (optional) | Not declared. The skills have no fixed list: they read the pages and sources a task needs. |

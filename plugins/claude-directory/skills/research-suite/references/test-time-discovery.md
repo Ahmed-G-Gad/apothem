@@ -1,6 +1,6 @@
 # Test-Time Discovery
 
-Reference surface for the [`research-suite`](../SKILL.md) skill, also read by the `optimize`, `test-authoring` and `eval-harness` skills, by `/plan-execute`, `/test-suite` and `/apothem:eval`, and by any stage that has a scorer for its candidates. It is the one procedure for learning while solving: searching for a better approach to the task at hand, and improving the search from the scores it gets on that task, within a fixed budget. Loads selectively, beside `SKILL.md`.
+Reference surface for the [`research-suite`](../SKILL.md) skill, also read by the `optimize`, `test-authoring` and `eval-harness` skills, by `/plan-execute`, `/test-suite` and **/apothem:eval**, and by any stage that has a scorer for its candidates. It is the one procedure for learning while solving: searching for a better approach to the task at hand, and improving the search from the scores it gets on that task, within a fixed budget. Loads selectively, beside `SKILL.md`.
 
 Use it when three things hold: a candidate (a method, heuristic, parameter set, prompt, design or proof step) can be scored automatically and the score can be trusted; the best known approach falls short of the acceptance criterion; and scoring a round of candidates is cheap next to the value of a better one. Without a trustworthy scorer the procedure does not apply; the work goes back to design.
 

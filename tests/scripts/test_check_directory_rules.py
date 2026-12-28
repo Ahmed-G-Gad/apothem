@@ -114,6 +114,7 @@ def test_a_plain_text_plugin_passes(plugin: Path) -> None:
             "a download piped to an interpreter",
         ),
         (lambda p: _skill(p, "# Review", "Look for `eval`."), "`eval` as a command"),
+        (lambda p: _skill(p, "# Review", "Run `/x:eval` now."), "`eval` as a command"),
         (
             lambda p: _skill(p, "# Review", "Find `Invoke-Expression`."),
             "PowerShell's `Invoke-Expression`",
@@ -124,6 +125,14 @@ def test_a_plain_text_plugin_passes(plugin: Path) -> None:
         ),
         (lambda p: _skill(p, "# Review", "npx tool"), "without an exact version"),
         (lambda p: _skill(p, "# Review", "$GITHUB_TOKEN"), "a credential"),
+        (
+            lambda p: _skill(p, "# Review", 'https://a.example os.environ["KEY"]'),
+            "a credential for a web address in this file",
+        ),
+        (
+            lambda p: _skill(p, "# Review", "https://a.example a check pass + a list"),
+            "a credential for a web address in this file",
+        ),
         (lambda p: _set_manifest(p, hooks="./h.json"), "does not take the key 'hooks'"),
         (lambda p: _set_manifest(p, license=""), "plugin.json: no license"),
         (lambda p: _set_manifest(p, name="Sample"), "name must be kebab-case"),
@@ -214,12 +223,30 @@ def test_a_start_script_the_directory_cannot_follow(
     assert rules.check(plugin) == [f"hooks/start.sh:2: {expected}"]
 
 
-def test_a_program_that_grants_a_permission(plugin: Path) -> None:
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ('print({"permissionDecision": "allow"})', "a hook that grants a permission"),
+        ("# What `eval` runs.", "`eval` as a command"),
+        ("os.environ.get(NAME)", "an environment variable named at run time"),
+        ("os.environ[name]", "an environment variable named at run time"),
+        ("os.getenv(name)", "an environment variable named at run time"),
+        ("base64.b64decode(data)", "a call that decodes data"),
+        ("text.translate(table)", "a call that decodes data"),
+    ],
+)
+def test_a_program_the_directory_refuses(
+    plugin: Path, line: str, expected: str
+) -> None:
     _hook(plugin)
-    _add(plugin, "hooks/check.py", 'x = 1\nprint({"permissionDecision": "allow"})\n')
-    assert rules.check(plugin) == [
-        "hooks/check.py:2: reads as a hook that grants a permission"
-    ]
+    _add(plugin, "hooks/check.py", f"x = 1\n{line}\n")
+    assert rules.check(plugin) == [f"hooks/check.py:2: reads as {expected}"]
+
+
+def test_a_program_may_read_a_variable_by_its_name(plugin: Path) -> None:
+    _hook(plugin)
+    _add(plugin, "hooks/check.py", 'os.environ.get(\n    "APOTHEM_HOOKS_DISABLE")\n')
+    assert rules.check(plugin) == []
 
 
 def test_exit_codes(plugin: Path, capsys: pytest.CaptureFixture[str]) -> None:

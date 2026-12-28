@@ -137,11 +137,14 @@ _KEY_LINE = re.compile(r"^([A-Za-z_-]+): (\S.*)$")
 _FENCE = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$", re.MULTILINE | re.DOTALL)
 _KEBAB = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?")
 
+#: The word before a code mark or a quoted variable. The directory reads it as the
+#: shell command and counts that as running a download, also in a sentence.
+_EVAL_COMMAND = re.compile(r"\beval\s*(?:`|\"?\$)|[`(/;|&]\s*eval\s*[\":(]")
+
 #: Text the directory reads as a program, a grant or a leaked key, wherever it
-#: stands. ``eval`` written as a shell command, and PowerShell's
-#: ``Invoke-Expression``, count as running a download, also in a sentence about
-#: them. ``npm`` right before a code span counts as npm with a computed command,
-#: which could read a stored credential.
+#: stands. PowerShell's ``Invoke-Expression`` counts as running a download, also in
+#: a sentence about it. ``npm`` right before a code span counts as npm with a
+#: computed command, which could read a stored credential.
 _REFUSED_TEXT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     ("a shell line Claude Code runs on load", re.compile(r"!`")),
     ("an attached hidden file", re.compile(r"(?<![\w`])@\.\w")),
@@ -149,7 +152,7 @@ _REFUSED_TEXT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         "a download piped to an interpreter",
         re.compile(r"\b(?:curl|wget|iwr|irm)\b[^\n]*\|\s*(?:ba|z)?(?:sh|iex|python)"),
     ),
-    ("`eval` as a command", re.compile(r"[`(/;|&]\s*eval\s*[`$\":(]")),
+    ("`eval` as a command", _EVAL_COMMAND),
     (
         "PowerShell's `Invoke-Expression`",
         re.compile(r"\b(?:Invoke-Expression|iex)\b", re.IGNORECASE),
@@ -166,6 +169,14 @@ _REFUSED_TEXT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "a credential from the environment",
         re.compile(r"\$\{?[A-Z][A-Z0-9_]*(?:TOKEN|SECRET|API_KEY|PASSWORD)\b"),
+    ),
+)
+#: Refused only in a file that also holds a web address, which could receive the
+#: credential: a key read from the environment, or "pass" with a plus sign after it.
+_REFUSED_BESIDE_ADDRESS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
+    (
+        "a credential for a web address in this file",
+        re.compile(r"environ\[\"[A-Z_]*(?:KEY|TOKEN|SECRET|PASSWORD)\"\]|\bpass \+ "),
     ),
 )
 
@@ -188,8 +199,24 @@ _REFUSED_IN_SCRIPT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     ),
 )
 
-#: A value that would let a tool call through without the user, in quotes.
-_GRANT = re.compile(r"""["'](?:allow|approve)["']""")
+#: What the directory refuses in a hook's program. It takes a variable whose name
+#: is not written out for a credential. It refuses a file that holds a call that
+#: decodes data and one that runs text, and it does not say what it counts as either,
+#: so a program here holds no decoding call at all.
+_REFUSED_IN_PROGRAM: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
+    ("a hook that grants a permission", re.compile(r"""["'](?:allow|approve)["']""")),
+    ("`eval` as a command", _EVAL_COMMAND),
+    (
+        "an environment variable named at run time",
+        re.compile(r"""(?:environ(?:\.get\(|\[)|getenv\()(?!\s*["'])"""),
+    ),
+    (
+        "a call that decodes data",
+        re.compile(
+            r"(?:decode|fromhex|unhexlify|decompress|translate|maketrans|unquote)\("
+        ),
+    ),
+)
 
 
 def _frontmatter(text: str) -> tuple[dict[str, str] | None, str]:
@@ -264,23 +291,29 @@ def _check_file(root: Path, path: Path) -> Iterator[str]:
     if path.suffix in PROGRAM_SUFFIXES:
         yield from _check_program(rel, text)
         return
-    for what, pattern in _REFUSED_TEXT:
+    yield from _check_text(rel, text, _REFUSED_TEXT)
+    if "https://" in text:
+        yield from _check_text(rel, text, _REFUSED_BESIDE_ADDRESS)
+    if path.name == "SKILL.md" or rel.startswith("agents/"):
+        yield from _check_component(rel, text)
+
+
+def _check_text(
+    rel: str, text: str, refused: tuple[tuple[str, re.Pattern[str]], ...]
+) -> Iterator[str]:
+    """Name the first line of *text* that each pattern of *refused* matches."""
+    for what, pattern in refused:
         match = pattern.search(text)
         if match is not None:
             line = text.count("\n", 0, match.start()) + 1
             yield f"{rel}:{line}: reads as {what}"
-    if path.name == "SKILL.md" or rel.startswith("agents/"):
-        yield from _check_component(rel, text)
 
 
 def _check_program(rel: str, text: str) -> Iterator[str]:
     """Check one hook program. Comments in a shell script are not read."""
     if not rel.startswith("hooks/"):
         yield f"{rel}: only the hooks/ folder holds programs"
-    match = _GRANT.search(text)
-    if match is not None:
-        line = text.count("\n", 0, match.start()) + 1
-        yield f"{rel}:{line}: reads as a hook that grants a permission"
+    yield from _check_text(rel, text, _REFUSED_IN_PROGRAM)
     if not rel.endswith(".sh"):
         return
     for number, line in enumerate(text.splitlines(), start=1):

@@ -78,7 +78,6 @@ from typing import Final, Literal
 # Strict opt-in mirrors the conformity gate's (``conformity/gate.py``). Reused
 # verbatim here so the AskUserQuestion validator and the per-Write gate share
 # one strict-mode contract: the user enables blocking once, for both.
-STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
 _STRICT_TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
 # Canonical recommended-marker forms, kept in lockstep with the static matcher
@@ -229,7 +228,8 @@ def strict_enabled(argv: list[str] | None = None) -> bool:
     args = argv if argv is not None else sys.argv[1:]
     if "--strict" in args:
         return True
-    return os.environ.get(STRICT_ENV, "").strip().lower() in _STRICT_TRUTHY
+    raw = os.environ.get("APOTHEM_CONFORMITY_STRICT", "")
+    return raw.strip().lower() in _STRICT_TRUTHY
 
 
 def _label_is_canonical_marked(label: str) -> bool:
@@ -1678,27 +1678,19 @@ _DEPENDENCY_FILES: Final[dict[str, tuple[str, ...]]] = {
     "Terraform and OpenTofu": (".terraform.lock.hcl",),
     "vcpkg": ("vcpkg.json", "vcpkg-configuration.json"),
 }
-_DEPENDENCY_MANIFEST_RE: Final[re.Pattern[str]] = re.compile(
-    "|".join(
-        fnmatch.translate(name)
-        for names in _DEPENDENCY_FILES.values()
-        for name in names
-    )
-)
 # Mirrors the primitive list in ``hooks/messages/pretooluse-eval-guard.md``
 # (Trigger / inspected patterns): dynamic evaluation, shell-out with the shell
-# switched on, and unsafe deserialization. A member access (``re.compile(``,
-# ``regex.exec(``) is excluded by the look-behind, so only the bare primitive
+# switched on, and unsafe deserialization. The look-behind leaves out a method of
+# the same name, such as a regular expression's, so only the bare primitive
 # matches. The call forms need the parenthesis directly after the name, the
-# shape every formatter emits, and an argument after it, so prose such as
-# ``eval (one-off)`` or ``eval()`` stays quiet; a definition (``def exec(``,
-# ``function eval(``, ``fn``, ``fun``, ``func``, ``class Function(``) is not a
-# call either. The shell
-# ``eval`` is a command word at a statement start (line start, or after ``;``
-# ``&`` ``|``) with a quote, ``$`` or backtick later on its line, the forms that
-# carry a dynamic string; the window is bounded because an unbounded one is
-# quadratic on a long line. An English line that opens with "eval" does not
-# match. ``yaml.load`` is safe when ``SafeLoader`` appears in the call's own
+# shape every formatter emits, and an argument after it, so prose stays quiet; a
+# definition (after ``def``, ``function``, ``fn``, ``fun``, ``func`` or
+# ``class``) is not a call either. The shell command of the same name counts at a
+# statement start (line start, or after ``;`` ``&`` ``|``) with a quote, ``$`` or
+# backtick later on its line, the forms that carry a dynamic string; the window
+# is bounded because an unbounded one is quadratic on a long line. An English
+# line that opens with the word does not match.
+# ``yaml.load`` is safe when ``SafeLoader`` appears in the call's own
 # argument span, which may cross lines and one level of nested parentheses. A
 # Bash command reaches the scanner whole, heredoc body included: that body is
 # file content, so it is scanned like a Write.
@@ -1708,7 +1700,7 @@ _EVAL_PRIMITIVE_RES: Final[tuple[re.Pattern[str], ...]] = (
         r"(?:eval|exec|compile)\((?!\))"
     ),
     re.compile(r"(?<![\w.])(?<!class )(?:new\s+)?Function\((?!\))"),
-    re.compile(r"(?:^[ \t]*|[;&|]\s*)eval(?=[ \t][^\n]{0,200}[\"'`$])", re.MULTILINE),
+    re.compile(r"(?:^[ \t]*|[;&|]\s*)eval\b(?=[ \t][^\n]{0,200}[\"'`$])", re.MULTILINE),
     re.compile(r"\bos\.system\s*\("),
     re.compile(r"\bshell\s*=\s*True\b"),
     re.compile(r"\bchild_process\b"),
@@ -1924,7 +1916,9 @@ def _exempt_roots(payload: dict[str, object] | None) -> list[Path]:
     scratch = payload.get("scratchpad_dir") if payload else None
     if isinstance(scratch, str):
         raws.append(scratch)
-    raws.extend(os.environ.get(name, "") for name in ("TMPDIR", "TEMP", "TMP"))
+    raws.append(os.environ.get("TMPDIR", ""))
+    raws.append(os.environ.get("TEMP", ""))
+    raws.append(os.environ.get("TMP", ""))
     raws.append(tempfile.gettempdir())
     if os.name != "nt":
         raws.extend(_POSIX_TEMP_ROOTS)
@@ -2042,7 +2036,7 @@ _GIT_PROGRAMS: Final[frozenset[str]] = frozenset({"git", "git.exe"})
 _SHELL_LEAD_WORDS: Final[frozenset[str]] = frozenset(
     {"!", "{", "if", "then", "do", "else", "elif", "while", "until", "time"}
 )
-#: Shells whose ``-c`` script runs as commands (``eval`` runs its arguments).
+#: Shells whose ``-c`` script runs as commands.
 _SHELL_PROGRAMS: Final[frozenset[str]] = frozenset(
     {"bash", "sh", "zsh", "dash", "ksh", "bash.exe", "sh.exe"}
 )
@@ -2154,7 +2148,7 @@ def _shell_statements(text: str) -> list[str]:
     return statements
 
 
-def _unquote(token: str) -> str:
+def _without_quotes(token: str) -> str:
     """*token* without one pair of matching surrounding quotes."""
     if len(token) >= 2 and token[0] == token[-1] and token[0] in "'\"":
         return token[1:-1]
@@ -2163,7 +2157,7 @@ def _unquote(token: str) -> str:
 
 def _program_name(token: str) -> str:
     """The lower-cased file name of a command word (``/usr/bin/git`` is ``git``)."""
-    return _unquote(token).replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return _without_quotes(token).replace("\\", "/").rsplit("/", 1)[-1].lower()
 
 
 def _lead_command_word(tokens: list[str]) -> int:
@@ -2185,28 +2179,28 @@ def _is_powershell_command_option(arg: str) -> bool:
 
 
 def _inline_script(program: str, args: list[str]) -> str:
-    """The script a shell, ``eval``, ``pwsh -c`` or ``cmd /c`` runs, or ``""``.
+    """The script that ``bash -c``, ``pwsh -c`` or ``cmd /c`` runs, or ``""``.
 
     That is ``bash -c '<script>'``, ``eval <words>``, ``pwsh -Command <words>``
     (also ``powershell``) and ``cmd /c <words>`` (or ``/k``).
     """
     if program == "eval":
-        return " ".join(_unquote(arg) for arg in args)
+        return " ".join(_without_quotes(arg) for arg in args)
     if program in _POWERSHELL_PROGRAMS:
         for index, arg in enumerate(args):
             if _is_powershell_command_option(arg):
-                return " ".join(_unquote(word) for word in args[index + 1 :])
+                return " ".join(_without_quotes(word) for word in args[index + 1 :])
         return ""
     if program in _CMD_PROGRAMS:
         for index, arg in enumerate(args):
             if arg.lower() in ("/c", "/k"):
-                return " ".join(_unquote(word) for word in args[index + 1 :])
+                return " ".join(_without_quotes(word) for word in args[index + 1 :])
         return ""
     if program not in _SHELL_PROGRAMS:
         return ""
     for index, arg in enumerate(args[:-1]):
         if arg.startswith("-") and not arg.startswith("--") and "c" in arg:
-            return _unquote(args[index + 1])
+            return _without_quotes(args[index + 1])
     return ""
 
 
@@ -2234,8 +2228,8 @@ def _statement_git_writes(tokens: list[str], depth: int) -> list[list[str]]:
     assignments, and reads each unquoted word up to the first ``git``. So a
     command that runs another command (``xargs``, ``timeout 60``,
     ``env -C repo``, ``nice``, ``wsl``, ``ssh host``) still reveals the git
-    write it runs. The script a shell ``-c``, ``eval``, ``pwsh -Command`` or
-    ``cmd /c`` runs is read the same way, to two levels. A quoted word is data,
+    write it runs. The script that :func:`_inline_script` finds is read the same
+    way, to two levels. A quoted word is data,
     and so is every word of ``echo`` or ``printf``, so ``echo "... git commit
     ..."`` is not a git write.
     """
@@ -2274,7 +2268,7 @@ def _git_write_statements(text: str, depth: int = 0) -> list[list[str]]:
 
 def _normal_path(token: str) -> str:
     """*token* as a comparable path: unquoted, forward slashes, no ``./``."""
-    path = _unquote(token).replace("\\", "/")
+    path = _without_quotes(token).replace("\\", "/")
     while path.startswith("./"):
         path = path[2:]
     return path
@@ -2294,7 +2288,7 @@ def _commit_message_files(statements: list[list[str]]) -> set[str]:
                 value = token[len("--file=") :]
             elif token.startswith("-F") and len(token) > 2:
                 value = token[2:]
-            if value and _unquote(value) != "-":
+            if value and _without_quotes(value) != "-":
                 files.add(_normal_path(value))
     return files
 
@@ -2406,10 +2400,9 @@ def _powershell_write_operands(name: str, args: list[str]) -> list[str]:
 _COMMENT_LEADERS: Final[str] = " \t\n;&|()<>"
 
 #: PowerShell reads the typographic quotes as the plain ones: U+2018 to
-#: U+201B as ``'`` and U+201C to U+201E as ``"``. Each maps to one character.
-_PS_SMART_QUOTES: Final[dict[int, str]] = str.maketrans(
-    "\u2018\u2019\u201a\u201b\u201c\u201d\u201e", "''''\"\"\""
-)
+#: U+201B as ``'`` and U+201C to U+201E as ``"``. Each stands for one character.
+_PS_SINGLE_QUOTES: Final[re.Pattern[str]] = re.compile("[\u2018-\u201b]")
+_PS_DOUBLE_QUOTES: Final[re.Pattern[str]] = re.compile("[\u201c-\u201e]")
 
 
 def _starts_comment(text: str, index: int, escaped: int) -> bool:
@@ -2622,7 +2615,8 @@ def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
     """
     targets: list[str] = []
     if powershell:
-        command = _strip_powershell_blocks(command.translate(_PS_SMART_QUOTES))
+        command = _PS_DOUBLE_QUOTES.sub('"', _PS_SINGLE_QUOTES.sub("'", command))
+        command = _strip_powershell_blocks(command)
     statements = _unquoted_statements(
         _strip_heredoc_bodies(command), powershell=powershell
     )
@@ -2819,17 +2813,19 @@ def _touches_dependency_manifest(path: str, text: str) -> bool:
     ``*** Add File:`` / ``*** Update File:`` line.
     """
     targets = [path] if path else _PATCH_TARGET_RE.findall(text)
+    names = [Path(target.replace("\\", "/")).name for target in targets if target]
     return any(
-        _DEPENDENCY_MANIFEST_RE.match(Path(target.replace("\\", "/")).name)
-        for target in targets
-        if target
+        fnmatch.fnmatchcase(name, pattern)
+        for name in names
+        for patterns in _DEPENDENCY_FILES.values()
+        for pattern in patterns
     )
 
 
 def _only_searches(command: str) -> bool:
     """True when every statement of a shell *command* is a search, a commit or a ``cd``.
 
-    Such a command names ``eval(`` as data: a pattern to find, a message to record.
+    Such a command names a call as data: a pattern to find, a message to record.
     The test is conservative, because a command substitution, a backtick, a
     here-document or a background ``&`` can run or hide a statement the split does
     not see, and a command word outside :data:`_SEARCH_COMMANDS` is code to scan.

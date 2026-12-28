@@ -14,7 +14,7 @@ Each nuance is zero-trust-critiqued across the full axis list. To suppress redun
 | Accessibility | `/a11y-audit` | WCAG 2.2 AA — semantic HTML, ARIA, keyboard-navigability, contrast, alt-text. |
 | Developer experience · CLI ergonomics · install flow | `/ux-review` | clig.dev + NN/g heuristics + GNU coreutils conventions. |
 | Test rigor · coverage | `/test-suite` | Behavior-shaped coverage of critical paths. |
-| Language-model output quality | `/apothem:eval` | Model-agnostic evaluation campaign, where the host carries one. |
+| Language-model output quality | **/apothem:eval** | Model-agnostic evaluation campaign, where the host carries one. |
 
 **`/elevate`-bespoke tier** — critiqued only here (no audit pass covers them):
 
