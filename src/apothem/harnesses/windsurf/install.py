@@ -1,15 +1,12 @@
 """Install logic for the windsurf harness adapter.
 
 Materializes the Apothem Windsurf rules surface into the user-supplied
-project root. The windsurf harness is Devin Desktop since OTA
-2026-06-02, and its preferred workspace-rules surface is the project-scope
-multi-file format at ``<project>/.devin/rules/*.md`` (per
+project root. The ``windsurf`` harness is Devin Desktop. The rules folder its
+docs prefer is ``<project>/.devin/rules/*.md`` (per
 https://docs.devin.ai/desktop/devin-local/customizations#rule-files and the
-Devin CLI rules page it links), which TAKES
-PRECEDENCE over the retained backward-compat fallback at
-``<project>/.windsurf/rules/*.md``. Apothem writes the canonical target into
-``.devin/rules/`` to avoid being silently shadowed. The harness slug stays
-``windsurf``. The legacy single-file ``.windsurfrules`` target is excluded.
+Devin CLI rules page it links). It also loads
+``<project>/.windsurf/rules/*.md`` and ``.windsurfrules``, and Apothem writes
+neither.
 
 The propagation contract is declared in the canonical manifest at
 ``src/apothem/lib/propagation-manifest.yaml`` under the ``windsurf`` key

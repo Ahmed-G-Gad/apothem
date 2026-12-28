@@ -5,8 +5,8 @@ machineTranslated: true
 sourceHash: "45b6dd46f8fea57c"
 ---
 
-Windsurf ahora es Devin Desktop. Lee las reglas de `.devin/rules/` y sigue
-cargando las antiguas `.windsurf/rules/` y `.windsurfrules`
+Windsurf es Devin Desktop. Lee las reglas de `.devin/rules/` y también carga
+`.windsurf/rules/` y `.windsurfrules`
 ([archivos de reglas](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | Qué | A mano | Con Apothem |
@@ -14,7 +14,7 @@ cargando las antiguas `.windsurf/rules/` y `.windsurfrules`
 | Instrucciones | Archivos en `.devin/rules/` | Un archivo, `.devin/rules/apothem-rules.md`, junto a los tuyos |
 | Skills y comandos | Una carpeta por cada uno en `~/.agents/skills/` | Se escriben en `~/.agents/skills/`, una sola copia para todos los proyectos y todas las herramientas que la leen |
 | Ayudantes | Archivos en `.devin/agents/`, con los nombres de herramientas de Devin | Nueve archivos en esa carpeta, convertidos. Los tres que necesitan herramientas web quedan fuera hasta que Devin documente los nombres de esas herramientas |
-| Hooks | La clave `hooks` en un archivo de configuración de Devin | Dos en `.devin/config.local.json`: `SessionStart` y `PostToolUse`. Ninguna guarda antes de una llamada a una herramienta, y nada para el modo Cascade anterior, que lee `hooks.json` |
+| Hooks | La clave `hooks` en un archivo de configuración de Devin | Dos en `.devin/config.local.json`: `SessionStart` y `PostToolUse`. Ninguna guarda antes de una llamada a una herramienta, y nada para el modo Cascade, que lee `hooks.json` |
 
 Actualizar, comprobar y quitar funciona igual en todas las herramientas: consulta
 [A mano o con Apothem](/docs/comparison#by-hand-or-with-apothem), que además dice

@@ -162,7 +162,7 @@ def test_install_interpreter_failure_leaves_no_literal_python_bin(
 ) -> None:
     """A hook-interpreter resolution failure never leaves literal ${PYTHON_BIN}.
 
-    H8 regression: ``resolve_python_bin`` is resolved BEFORE the manifest tree is
+    ``resolve_python_bin`` is resolved BEFORE the manifest tree is
     written, so when it raises (no real CPython >= 3.10 on the host) the install
     aborts with nothing on disk — never a half-written ``settings.json`` whose
     every hook ``command`` still carries the unresolved ``${PYTHON_BIN}`` token

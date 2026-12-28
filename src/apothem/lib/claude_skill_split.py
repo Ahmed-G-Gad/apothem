@@ -75,7 +75,7 @@ class SkillSplitError(ValueError):
 #: Removed from the emission (maintainer and conformity-gate text).
 DROP_KINDS: Final[frozenset[str]] = frozenset({"Bindings"})
 
-#: Moved to a reference file whatever the size: kind -> (file stem, trigger).
+#: Placed in a reference file whatever the size: kind -> (file stem, trigger).
 #: A ``None`` stem takes the slug of the kind (``Mode`` is named by its flag).
 ALWAYS_MOVE: Final[Mapping[str, tuple[str | None, str]]] = {
     "Pipeline Contract": ("pipeline-contract", "pipeline"),
@@ -155,7 +155,7 @@ _LEGEND_PLACE: Final[str] = (
     "`references/` directory next to this SKILL.md"
 )
 _LEGEND_USE: Final[str] = (
-    ". Each *Moved to* pointer below names "
+    ". Each *Full text in* pointer below names "
     "one of them and says when to read it. A context compaction discards file "
     "content you read earlier: after one, you MUST re-read the reference files "
     "that govern your current step."
@@ -170,10 +170,10 @@ PLAIN_LEGEND: Final[str] = _LEGEND_PLACE + _LEGEND_USE
 #: The two pointer grammars. A source line matching either is refused, so a
 #: pointer in the output is always one the splitter wrote.
 BLOCK_STUB: Final[re.Pattern[str]] = re.compile(
-    r"^> Moved to `references/[^`\n]+`\. ", re.MULTILINE
+    r"^> Full text in `references/[^`\n]+`\. ", re.MULTILINE
 )
 ITEM_STUB: Final[re.Pattern[str]] = re.compile(
-    r"^\d+\. \*\*.+?\*\* Moved to `references/[^`\n]+`\. ", re.MULTILINE
+    r"^\d+\. \*\*.+?\*\* Full text in `references/[^`\n]+`\. ", re.MULTILINE
 )
 
 # Markdown scanning
@@ -502,7 +502,7 @@ def _section_trigger(section: _Section) -> str:
 
 
 def _block_stub(path: str, trigger: str, digest: str = "") -> str:
-    return f"> Moved to `{path}`. {trigger}{digest}"
+    return f"> Full text in `{path}`. {trigger}{digest}"
 
 
 def _reference_file(content: str) -> str:
@@ -569,7 +569,7 @@ def _render(
                 step_paths.append(path)
                 if unit.numbered:
                     chunk.append(
-                        f"{unit.title} Moved to `{path}`. {_TRIGGERS['step']}{unit.gap}"
+                        f"{unit.title} Full text in `{path}`. {_TRIGGERS['step']}{unit.gap}"
                     )
                 else:
                     heading = unit.text.split("\n", 1)[0]
@@ -668,10 +668,10 @@ def split_command_skill(
 # Restore
 
 _RESTORE_BLOCK: Final[re.Pattern[str]] = re.compile(
-    r"^(#{2,3} [^\n]*)\n\n> Moved to `(references/[^`\n]+)`\. [^\n]*$", re.MULTILINE
+    r"^(#{2,3} [^\n]*)\n\n> Full text in `(references/[^`\n]+)`\. [^\n]*$", re.MULTILINE
 )
 _RESTORE_ITEM: Final[re.Pattern[str]] = re.compile(
-    r"^(\d+\. \*\*.+?\*\*) Moved to `(references/[^`\n]+)`\. [^\n]*$", re.MULTILINE
+    r"^(\d+\. \*\*.+?\*\*) Full text in `(references/[^`\n]+)`\. [^\n]*$", re.MULTILINE
 )
 
 

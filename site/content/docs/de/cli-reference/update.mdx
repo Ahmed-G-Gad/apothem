@@ -30,13 +30,12 @@ Diese Seite beschreibt die Unterschiede.
   `hooks/lib/` wird als Ganzes ersetzt, wenn irgendetwas darin abweicht. Eine Datei,
   die Sie darin hinzugefügt haben, oder eine Apothem-Datei, die Sie dort bearbeitet
   haben, liegt danach nur noch in der Sicherung unter `~/.apothem/backups/`.
-  Verschieben Sie solche Dateien vor der Aktualisierung heraus.
 - **Ihre Dateien neben denen von Apothem.** Eigene Dateien und Ordner, die direkt in
   einem Ordner liegen, in den Apothem schreibt, etwa `.apothem/support/hooks/mine.py`,
   werden nicht angerührt.
-- **Dateien, die dieses Release nicht mehr enthält.** Die Aktualisierung sichert und
+- **Dateien, die dieses Release nicht enthält.** Die Aktualisierung sichert und
   entfernt einen Befehl, einen Skill, einen Subagenten, eine Regel oder eine
-  Unterstützungsdatei aus einem früheren Release, wenn das Installationsprotokoll zeigt,
+  Unterstützungsdatei, die dieses Release nicht hat, wenn das Installationsprotokoll zeigt,
   dass Apothem die Datei geschrieben hat, und sie unverändert ist. `rollback` stellt sie
   wieder her. `--dry-run` und [`diff`](/docs/cli-reference/diff) führen sie nicht auf.
   Eine Kopie, die Sie geändert haben, bleibt mit einer Warnung erhalten: Entfernen Sie

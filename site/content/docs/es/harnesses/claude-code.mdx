@@ -174,8 +174,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 
 Si un hook no puede iniciarse, falla o agota su tiempo, la escritura, la edición o el comando de shell sigue adelante sin
 ningún mensaje. De lo contrario, una sola ruta de Python rota detendría todo tu trabajo. Para bloquear en su lugar, agrega
-`"onFailure": "block"` a las entradas `PreToolUse` de `settings.json`, y comprueba después de cada actualización que siga
-ahí. La [referencia de hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) nombra la primera
+`"onFailure": "block"` a las entradas `PreToolUse` de `settings.json`. La [referencia de hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) nombra la primera
 versión de Claude Code que lo lee.
 
 ### Sesiones en la nube
@@ -207,9 +206,7 @@ ninguno de esos tres. `~/.claude/CLAUDE.md` no cuenta.
   [Kimi Code](/docs/harnesses/kimi-code) escribe en el `AGENTS.md` del proyecto.
 - **Para cambiarlo,** ajusta **Project instructions** en `/config`. Se aplica a todos tus proyectos: `claude-md` lee solo los
   archivos `CLAUDE.md`, y `claude-md-and-agents-md` lee ambos tipos en todas partes.
-- **Algunas sesiones nunca lo leen:** cuando el plugin integrado que lo lee está desactivado, en algunas primeras sesiones
-  después de una actualización de versión y, en las primeras versiones, en algunas sesiones en Amazon Bedrock o con la
-  telemetría desactivada. La página de memoria tiene la lista.
+- **Algunas sesiones nunca lo leen,** por ejemplo cuando el plugin integrado que lo lee está desactivado. La página de memoria tiene la lista.
 
 ### MCP, navegador y escritorio
 

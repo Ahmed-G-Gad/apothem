@@ -37,8 +37,8 @@
 # casing. The identity is exact, never a regular expression: an unanchored
 # pattern also matches a forged subject that merely contains the repo path.
 #
-# Signature bundles are `<asset>.cosign.bundle`. Releases up to v1.1.0 named
-# the platform-archive and SHA256SUMS bundles `<asset>.sig`; both are accepted.
+# A signature bundle is `<asset>.cosign.bundle`, or `<asset>.sig` for the
+# platform archives and SHA256SUMS; both names are read.
 #
 # Layer 3 opens only the platform archives of this release
 # (apothem-vX.Y.Z-{darwin,linux}.tar.gz, apothem-vX.Y.Z-windows.zip); a
@@ -202,7 +202,7 @@ if command -v cosign >/dev/null 2>&1; then
         case "${asset}" in *.cosign.bundle|*.sig) continue ;; esac
         bundle="$(bundle_for "${asset}")"
         if [[ -z "${bundle}" ]]; then
-            # Releases up to v1.1.0 did not sign the SBOM; it is checked when signed.
+            # The SBOM is checked when the release signs it.
             [[ "${asset}" == sbom.cdx.json ]] && continue
             fail "layer 2: ${asset} has no signature bundle (${asset}.cosign.bundle)"
         fi

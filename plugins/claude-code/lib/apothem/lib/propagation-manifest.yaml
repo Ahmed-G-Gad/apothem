@@ -531,13 +531,11 @@ harnesses:
     per-directory-filters: {}
 
   windsurf:
-    # The windsurf harness rebranded to Devin Desktop (OTA 2026-06-02). The
-    # vendor's current docs (docs.devin.ai) make <project>/.devin/rules/*.md the
-    # PREFERRED workspace-rules surface, which TAKES PRECEDENCE over the retained
-    # backward-compat fallback at <project>/.windsurf/rules/*.md. Apothem writes
-    # the canonical target into .devin/rules/ so the merged rules file is never
-    # silently shadowed by any .devin/rules/ content the user already keeps.
-    # The legacy single-file .windsurfrules target stays excluded. Windsurf /
+    # The windsurf harness is Devin Desktop. The vendor's docs (docs.devin.ai)
+    # prefer <project>/.devin/rules/*.md for workspace rules, and Devin reads
+    # it ahead of <project>/.windsurf/rules/*.md and .windsurfrules. Apothem
+    # writes only to .devin/rules/, so nothing the user keeps there can shadow
+    # the merged rules file. Windsurf /
     # Devin workflows (<project>/.windsurf/workflows/) are user-authored;
     # memories (~/.codeium/windsurf/memories/) are machine-local; both are out
     # of Apothem's adapter scope. The harness slug stays "windsurf". The adapter
@@ -573,7 +571,7 @@ harnesses:
         ownership_class: operator-owned
       # Devin Local reads subagents from <project>/.devin/agents/<name>.md
       # (https://docs.devin.ai/cli/subagents.md, retrieved 2026-10-27); the
-      # legacy Cascade agent has no subagents. devin_agents writes each agent
+      # Cascade agent has no subagents. devin_agents writes each agent
       # with name, description and an allowed-tools list of lowercase Devin tool
       # names (Bash is exec), and never model or max-nesting. The three agents
       # that need web tools (citation-auditor, fact-checker, research-scout) are

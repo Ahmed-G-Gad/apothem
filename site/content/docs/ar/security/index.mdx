@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | سطر `VALIDSIG` حقله الأخير هو البصمة أعلاه. التوقيع من مفتاح آخر لا يُحتسَب، حتى لو كانت حلقة مفاتيحك تثق به. |
 | `git cat-file tag` | `type commit` و`tag vX.Y.Z`. أي اسم وسم آخر يعني أن `vX.Y.Z` وُجِّه إلى وسم موقَّع أقدم: توقّف. |
-| `cosign verify-blob` | `Verified OK`. كرِّره لكل ملف مع `<asset>.cosign.bundle` الخاص به (`<asset>.sig` للأرشيفات و`SHA256SUMS` في الإصدارات حتى 1.1). |
+| `cosign verify-blob` | `Verified OK`. كرِّره لكل ملف مع `<asset>.cosign.bundle` الخاص به. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **افحص الوسم، لا cosign وSLSA وحدهما.** يوقّع سير عمل الإصدار ملفات أي وسم يُدفَع، فالوسم الذي لم يوقّعه المشرف قط يحصل مع ذلك على حزم توقيع وإثبات مصدر صالحة. يسدّ هذه الثغرة توقيع المشرف على الوسم، و`--certificate-github-workflow-sha`.

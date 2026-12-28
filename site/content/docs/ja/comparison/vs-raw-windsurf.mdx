@@ -5,14 +5,14 @@ machineTranslated: true
 sourceHash: "45b6dd46f8fea57c"
 ---
 
-Windsurf は現在 Devin Desktop という名前です。ルールを `.devin/rules/` から読み込み、以前の `.windsurf/rules/` と `.windsurfrules` も引き続き読み込みます（[rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)）。
+Windsurf は Devin Desktop のことです。ルールを `.devin/rules/` から読み込み、`.windsurf/rules/` と `.windsurfrules` も読み込みます（[rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)）。
 
 | 対象 | 手作業 | Apothem を使う場合 |
 | --- | --- | --- |
 | 指示 | `.devin/rules/` 内のファイル | あなたのファイルと並ぶ 1 つのファイル `.devin/rules/apothem-rules.md` |
 | スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
 | サブエージェント | Devin のツール名を指定した `.devin/agents/` 内のファイル | そのフォルダーに変換した 9 個のファイル。ウェブ系のツールが必要な 3 つは、Devin がそのツール名を文書化するまで除外 |
-| フック | Devin の設定ファイルの `hooks` キー | `.devin/config.local.json` に 2 つ: `SessionStart` と `PostToolUse`。ツール呼び出し前のガードはなく、`hooks.json` を読む旧 Cascade モード向けのものもありません |
+| フック | Devin の設定ファイルの `hooks` キー | `.devin/config.local.json` に 2 つ: `SessionStart` と `PostToolUse`。ツール呼び出し前のガードはなく、`hooks.json` を読むCascade モード向けのものもありません |
 
 更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 

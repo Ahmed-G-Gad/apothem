@@ -5,8 +5,8 @@ machineTranslated: true
 sourceHash: "45b6dd46f8fea57c"
 ---
 
-Windsurf теперь называется Devin Desktop. Он читает правила из `.devin/rules/` и
-по-прежнему загружает старые `.windsurf/rules/` и `.windsurfrules`
+Windsurf — это Devin Desktop. Он читает правила из `.devin/rules/` и
+загружает также `.windsurf/rules/` и `.windsurfrules`
 ([файлы правил](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | Что | Вручную | С Apothem |
@@ -14,7 +14,7 @@ Windsurf теперь называется Devin Desktop. Он читает пр
 | Инструкции | Файлы в `.devin/rules/` | Один файл, `.devin/rules/apothem-rules.md`, рядом с вашими |
 | Навыки и команды | По папке на каждый в `~/.agents/skills/` | Записываются в `~/.agents/skills/`, одна копия на все проекты и все инструменты, которые читают эту папку |
 | Помощники | Файлы в `.devin/agents/`, с именами инструментов Devin | Девять файлов в этой папке, преобразованные. Три, которым нужны веб-инструменты, не включены, пока Devin не опишет в документации имена этих инструментов |
-| Хуки | Ключ `hooks` в файле конфигурации Devin | Два в `.devin/config.local.json`: `SessionStart` и `PostToolUse`. Защитной проверки перед вызовом инструмента нет, и ничего нет для старого режима Cascade, который читает `hooks.json` |
+| Хуки | Ключ `hooks` в файле конфигурации Devin | Два в `.devin/config.local.json`: `SessionStart` и `PostToolUse`. Защитной проверки перед вызовом инструмента нет, и ничего нет для режима Cascade, который читает `hooks.json` |
 
 Обновление, проверка и удаление для всех инструментов устроены одинаково: см.
 [Вручную или с Apothem](/docs/comparison#by-hand-or-with-apothem), где также

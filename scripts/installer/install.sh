@@ -291,7 +291,7 @@ Overrides:
   APOTHEM_ALLOW_UNVERIFIED=1   downgrade an unsigned or unverifiable tag, or
                                one signed by another key, on the clone path
                                to a warning (air-gapped or local use, or a
-                               release that predates tag signing). It never
+                               release whose tag is unsigned). It never
                                relaxes the release path or the check that
                                the signed tag names the release, but since
                                it lets such a tag through, that check
@@ -2307,12 +2307,12 @@ if [ -z "$SOURCE" ] && { [ "$VERIFY_MODE" = "checksum" ] || [ "$VERIFY_MODE" = "
         # certificate it verified was issued to a run on the signed tag's
         # commit.
         _ck_identity="https://github.com/${COSIGN_IDENTITY_REPO}/.github/workflows/release.yml@refs/tags/${APOTHEM_REF}"
-        # A release may name the same Sigstore bundle SHA256SUMS.sig
-        # (scripts/release/verify-provenance.sh accepts both names).
+        # A release names this Sigstore bundle SHA256SUMS.cosign.bundle or
+        # SHA256SUMS.sig (scripts/release/verify-provenance.sh reads both).
         # shellcheck disable=SC2086
         curl -fsSL $CURL_PROTO "${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}/SHA256SUMS.cosign.bundle" -o "${_ck_tmp}/SHA256SUMS.cosign.bundle" 2>/dev/null \
             || curl -fsSL $CURL_PROTO "${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}/SHA256SUMS.sig" -o "${_ck_tmp}/SHA256SUMS.cosign.bundle" \
-            || die "Could not download SHA256SUMS.cosign.bundle, or SHA256SUMS.sig as early releases name it, from ${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}. Set APOTHEM_VERIFY=signature to check the release tag alone."
+            || die "Could not download SHA256SUMS.cosign.bundle or SHA256SUMS.sig from ${APOTHEM_RELEASE_BASE}/${APOTHEM_REF}. Set APOTHEM_VERIFY=signature to check the release tag alone."
         if cosign verify-blob \
             --bundle "${_ck_tmp}/SHA256SUMS.cosign.bundle" \
             --certificate-identity "$_ck_identity" \

@@ -2982,12 +2982,12 @@ if (-not $Source -and ($VerifyMode -eq 'checksum' -or $VerifyMode -eq 'release')
             # tag's commit.
             $CkIdentity = "https://github.com/$CosignIdentityRepo/.github/workflows/release.yml@refs/tags/$ApothemRef"
             $CkBundle = Join-Path $CkTmp 'SHA256SUMS.cosign.bundle'
-            # Early releases published the same Sigstore bundle as
-            # SHA256SUMS.sig (scripts/release/verify-provenance.sh accepts both).
+            # A release names this Sigstore bundle SHA256SUMS.cosign.bundle or
+            # SHA256SUMS.sig (scripts/release/verify-provenance.sh reads both).
             try { Save-Download "$ApothemReleaseBase/$ApothemRef/SHA256SUMS.cosign.bundle" $CkBundle }
             catch {
                 try { Save-Download "$ApothemReleaseBase/$ApothemRef/SHA256SUMS.sig" $CkBundle }
-                catch { Write-Fail "Could not download SHA256SUMS.cosign.bundle, or SHA256SUMS.sig as early releases name it, from $ApothemReleaseBase/$ApothemRef ($($_.Exception.Message)). Set APOTHEM_VERIFY=signature to check the release tag alone." }
+                catch { Write-Fail "Could not download SHA256SUMS.cosign.bundle or SHA256SUMS.sig from $ApothemReleaseBase/$ApothemRef ($($_.Exception.Message)). Set APOTHEM_VERIFY=signature to check the release tag alone." }
             }
             # cosign reports on stderr, which PowerShell before 7.2 turns into
             # a terminating error under 'Stop' once redirected, so the

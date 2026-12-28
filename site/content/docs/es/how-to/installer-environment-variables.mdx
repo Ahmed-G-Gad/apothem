@@ -168,8 +168,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` hace lo mismo en todos ellos. Una versión publicada anterior
-puede tener errores que las posteriores corrigieron. Si no definiste `APOTHEM_REF` y aun así
+`APOTHEM_ALLOW_DOWNGRADE=1` hace lo mismo en todos ellos. Si no definiste `APOTHEM_REF` y aun así
 ves esta detención, la dirección desde la que instalas no enumera ninguna etiqueta tan nueva
 como la tuya.
 

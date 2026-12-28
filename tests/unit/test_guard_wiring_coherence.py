@@ -13,12 +13,11 @@ config sources with no single source of truth:
 3. ``harnesses/codex/templates/hooks.json`` -> codex.
 4. ``harnesses/qwen_code/materializer._qwen_hooks`` -> qwen_code.
 
-That hand-duplication is what let ``pretooluse-eval-guard`` and
-``pretooluse-dependency-guard`` ship under ``hooks/messages/`` (and be
-documented as active in the hooks README + the docs site) while being wired in
-*none* of the five sources — so the advertised advisories fired nowhere. These
-tests bind the four independent sources to the committed ``hooks.json`` so a
-future guard cannot drift in shipped-but-unwired the same way.
+With that hand-duplication a guard could ship under ``hooks/messages/``, and be
+documented as active in the hooks README and the docs site, while no source
+wires it, so its advice would fire nowhere. These tests bind the four
+independent sources to the committed ``hooks.json``, so no guard can ship
+unwired.
 """
 
 from __future__ import annotations
@@ -93,9 +92,8 @@ def test_every_shipped_guard_message_is_wired() -> None:
     """Every ``pretooluse-*`` guard message file is wired in the committed
     ``hooks.json`` (or explicitly allow-listed as unwired-by-design).
 
-    This is the exact regression that shipped ``pretooluse-eval-guard`` and
-    ``pretooluse-dependency-guard`` dead: a guard message existed and was
-    documented active, but no matcher dispatched it.
+    A guard message that exists and is documented as active, with no matcher
+    that dispatches it, is dead.
     """
     shipped = {p.stem for p in _MESSAGES_DIR.glob("pretooluse-*.md")}
     wired: set[str] = set()
@@ -156,9 +154,8 @@ def test_qwen_guard_set_matches_committed_hooks_json() -> None:
 
 
 def test_supply_chain_and_eval_guards_fire_on_their_scopes() -> None:
-    """Regression pin for the original defect: the supply-chain guard fires on
-    Write/Edit and the dynamic-eval guard on Write/Edit/Bash, in the committed
-    engine hooks.json."""
+    """The supply-chain guard fires on Write/Edit and the dynamic-eval guard on
+    Write/Edit/Bash, in the committed engine hooks.json."""
     hooks = _pretooluse_guard_sets(_load(_HOOKS_JSON))
     assert "pretooluse-dependency-guard" in hooks["Write"]
     assert "pretooluse-dependency-guard" in hooks["Edit"]

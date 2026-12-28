@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | Une ligne `VALIDSIG` dont le dernier champ est l'empreinte ci-dessus. Une signature faite avec une autre clé ne compte pas, même une clé à laquelle votre trousseau fait confiance. |
 | `git cat-file tag` | `type commit` et `tag vX.Y.Z`. Tout autre nom de tag signifie que `vX.Y.Z` a été redirigé vers un tag signé plus ancien : arrêtez-vous. |
-| `cosign verify-blob` | `Verified OK`. Recommencez pour chaque fichier avec son `<asset>.cosign.bundle` (`<asset>.sig` pour les archives et `SHA256SUMS` dans les versions jusqu'à 1.1). |
+| `cosign verify-blob` | `Verified OK`. Recommencez pour chaque fichier avec son `<asset>.cosign.bundle`. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **Vérifiez le tag, pas seulement cosign et SLSA.** Le workflow de publication signe les fichiers de tout tag poussé : un tag que le mainteneur n'a jamais signé reçoit donc quand même des bundles et une provenance valides. La signature du mainteneur sur le tag, et `--certificate-github-workflow-sha`, comblent cette faille.

@@ -23,8 +23,8 @@ ce qu'elle a ajouté dans `~/.apothem/state/<harness>/ledger.jsonl`.
 - **Hooks :** vos gestionnaires restent. Un gestionnaire ne compte comme celui d'Apothem que s'il exécute
   un script qu'Apothem a installé sous la racine du harnais : un gestionnaire qui appelle un autre
   `hooks/dispatch.py` est donc à vous.
-- **Réinstallation ou mise à jour :** ne remplace que ce qu'Apothem a ajouté la fois précédente. Une entrée
-  qu'Apothem ne fournit plus disparaît ; une entrée que vous avez ajoutée reste.
+- **Chaque installation et mise à jour :** ne remplace que ce qu'Apothem a ajouté la fois précédente. Une entrée
+  absente de cette version disparaît ; une entrée que vous avez ajoutée reste.
 - **Désinstallation :** ne supprime que les entrées notées. Une règle à vous identique
   à l'une de celles d'Apothem, comme `Bash(sudo:*)` dans `deny` avant la première installation, reste.
   Le fichier n'est supprimé que si Apothem l'a créé et qu'il n'y reste rien à vous.

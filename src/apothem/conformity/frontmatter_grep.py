@@ -42,26 +42,21 @@ REQUIRED_KEYS: Final[dict[str, frozenset[str]]] = {
 
 # Kebab-case key shape. Frontmatter keys are
 # matched against this regex; uppercase / underscore / camelCase keys
-# are findings. The harness honors an explicit allow-list for keys
-# that originated in pre-ratification artifacts and are preserved by
-# sibling-convergence per host-discovery.
+# are findings. The allow-list holds the camelCase keys the corpus uses
+# as a matter of course, and the keys a tool's own format fixes.
 KEBAB_KEY_RE: Final[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 KEY_ALLOW_LIST: Final[frozenset[str]] = frozenset(
     {
-        # Path-filter keys observed across rules/ predate the
-        # kebab-case ratification.
+        # Path-filter keys of the rules.
         "pathFilter",
         "alwaysApply",
-        # Argument-hint and disable-model-invocation surface inside
-        # commands frontmatter; both predate ratification.
+        # Keys of the commands, as Claude Code names them.
         "argument-hint",
         "disable-model-invocation",
         "allowed-tools",
-        # User-invocability flag on skills; camelCase predates the
-        # kebab-case ratification and is uniform across the skill corpus
-        # (preserved by sibling-convergence per host-discovery).
+        # User-invocability flag on skills, uniform across them.
         "userInvocable",
-        # Tools-list key on agents.
+        # Keys of the agents.
         "tools",
         "model",
     }

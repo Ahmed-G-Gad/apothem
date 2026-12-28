@@ -213,7 +213,7 @@ def test_materializer_quotes_an_interpreter_path_with_spaces(
 def test_materializer_hook_commands_resolve_a_real_interpreter(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # H9 regression: on a python3-only POSIX host a bare ``python`` command
+    # On a python3-only POSIX host a bare ``python`` command
     # fails to spawn, silently disabling every guard. The materializer must emit
     # the resolved absolute interpreter path — never a bare ``python`` /
     # ``python3`` — as the leading token of every hook command.

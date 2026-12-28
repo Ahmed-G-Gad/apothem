@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | 最後のフィールドが上記のフィンガープリントである `VALIDSIG` の行。別の鍵の署名は、キーリングが信頼するものでも数えない。 |
 | `git cat-file tag` | `type commit` と `tag vX.Y.Z`。ほかのタグ名の場合、`vX.Y.Z` が古い署名済みタグに向けられているため、中止する。 |
-| `cosign verify-blob` | `Verified OK`。各ファイルを、その `<asset>.cosign.bundle`（1.1 までのリリースのアーカイブと `SHA256SUMS` は `<asset>.sig`）で繰り返し確認する。 |
+| `cosign verify-blob` | `Verified OK`。各ファイルを、その `<asset>.cosign.bundle`で繰り返し確認する。 |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **cosign と SLSA だけでなく、タグも確認してください。** リリースワークフローは、プッシュされたどのタグのファイルにも署名するため、メンテナーが一度も署名していないタグにも、有効なバンドルと provenance が付きます。タグへのメンテナーの署名と `--certificate-github-workflow-sha` が、この隙間を埋めます。

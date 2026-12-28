@@ -69,11 +69,6 @@ def test_restage_verb_positive() -> None:
     assert any(h.signal.startswith("restage-verb") for h in hits)
 
 
-def test_predecessor_brand_positive() -> None:
-    hits = _scan_text("The ClaudeLoom rename happened earlier.")
-    assert any(h.signal.startswith("predecessor-brand") for h in hits)
-
-
 def test_hardening_contextual_positive() -> None:
     hits = _scan_text("The hardening suite ratified COMPLETE.")
     assert any(h.signal.startswith("hardening-context") for h in hits)

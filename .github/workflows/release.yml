@@ -399,9 +399,9 @@ jobs:
         run: |
           set -euo pipefail
           cd archives
-          # One naming scheme for every bundle: <asset>.cosign.bundle. Releases
-          # up to v1.1.0 name them "<asset>.sig", which suggests a detached
-          # signature rather than a Sigstore bundle.
+          # One naming scheme for every bundle: <asset>.cosign.bundle. A name
+          # ending in .sig would suggest a detached signature rather than a
+          # Sigstore bundle.
           for f in *.tar.gz *.zip; do
             [ -e "${f}" ] || continue
             cosign sign-blob --yes \

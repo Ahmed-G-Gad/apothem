@@ -23,8 +23,8 @@ ditambahkannya di `~/.apothem/state/<harness>/ledger.jsonl`.
 - **Hook:** handler Anda tetap ada. Sebuah handler dihitung milik Apothem hanya jika
   menjalankan skrip yang dipasang Apothem di bawah akar harness, sehingga handler yang
   memanggil `hooks/dispatch.py` lain adalah milik Anda.
-- **Pasang ulang atau pembaruan:** hanya mengganti apa yang ditambahkan Apothem terakhir
-  kali. Entri yang tidak lagi disertakan Apothem hilang; entri yang Anda tambahkan tetap.
+- **Setiap instalasi dan pembaruan:** hanya mengganti apa yang ditambahkan Apothem terakhir
+  kali. Entri yang tidak ada di rilis ini hilang; entri yang Anda tambahkan tetap.
 - **Pencopotan:** hanya membuang entri yang tercatat. Aturan milik Anda yang sama dengan
   aturan Apothem, seperti `Bash(sudo:*)` di `deny` sebelum instalasi pertama, tetap ada.
   Berkas dihapus hanya jika Apothem yang membuatnya dan tidak ada milik Anda yang tersisa.

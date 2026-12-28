@@ -158,7 +158,7 @@ infrastructure and scope-contract tests.
 underscore module name to kebab-case and resolves its corpus directory by trying,
 in order: the bare kebab form (`bare-except-grep`), the `<kebab>-grep` form, and —
 for a name already ending in `-grep` — the suffix-stripped form. Most directories
-carry the module's full kebab name; a few historical directories drop the `-grep`
+carry the module's full kebab name; a few directories drop the `-grep`
 suffix or diverge (`link-check`, `copilot-instructions-presence`),
 which is why the resolver probes more than one candidate. Prefer the exact
 `<module-kebab>` directory name for any new matcher so the mapping stays one-to-one.

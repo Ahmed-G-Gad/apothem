@@ -324,7 +324,7 @@ def _remove_created(
     With the *recorded* target of the install being reversed, only what still
     has the content that install wrote goes (see :func:`remove_written`): a
     file the user made at the path since then stays, with a warning, and
-    so does everything when the record predates file digests.
+    so does everything the record holds no digest for.
     """
     if recorded is not None:
         removal = remove_written(

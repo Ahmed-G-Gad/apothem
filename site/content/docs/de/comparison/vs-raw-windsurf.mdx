@@ -5,8 +5,8 @@ machineTranslated: true
 sourceHash: "45b6dd46f8fea57c"
 ---
 
-Windsurf heißt jetzt Devin Desktop. Es liest Regeln aus `.devin/rules/` und lädt
-weiterhin die älteren `.windsurf/rules/` und `.windsurfrules`
+Windsurf ist Devin Desktop. Es liest Regeln aus `.devin/rules/` und lädt
+auch `.windsurf/rules/` und `.windsurfrules`
 ([rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | Was | Von Hand | Mit Apothem |
@@ -14,7 +14,7 @@ weiterhin die älteren `.windsurf/rules/` und `.windsurfrules`
 | Anweisungen | Dateien in `.devin/rules/` | Eine Datei, `.devin/rules/apothem-rules.md`, neben Ihren |
 | Skills und Befehle | Je ein Ordner in `~/.agents/skills/` | In `~/.agents/skills/` geschrieben, eine Kopie für jedes Projekt und jedes Werkzeug, das dort liest |
 | Helfer | Dateien in `.devin/agents/`, mit Devins Werkzeugnamen | Neun Dateien in diesem Ordner, konvertiert. Die drei, die Web-Werkzeuge brauchen, fehlen, bis Devin diese Werkzeugnamen dokumentiert |
-| Hooks | Der Schlüssel `hooks` in einer Devin-Konfigurationsdatei | Zwei in `.devin/config.local.json`: `SessionStart` und `PostToolUse`. Keine Schutzprüfung vor einem Werkzeugaufruf und nichts für den älteren Cascade-Modus, der `hooks.json` liest |
+| Hooks | Der Schlüssel `hooks` in einer Devin-Konfigurationsdatei | Zwei in `.devin/config.local.json`: `SessionStart` und `PostToolUse`. Keine Schutzprüfung vor einem Werkzeugaufruf und nichts für den Cascade-Modus, der `hooks.json` liest |
 
 Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
 [Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,

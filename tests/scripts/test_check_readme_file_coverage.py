@@ -210,9 +210,9 @@ class TestMain:
 class TestReadmeLessSubfolders:
     """A folder with no README is held to the nearest README above it.
 
-    The regression this pins: ``scripts/release/extract_release_notes.py`` and
-    two ``tests/_shared/`` helpers went unnamed because only the folder a README
-    sits in was checked, although the parent README is the subfolder's index.
+    The parent README is the index of such a subfolder, so a check of only the
+    folder a README sits in would let files like
+    ``scripts/release/extract_release_notes.py`` go unnamed.
     """
 
     def test_nearest_ancestor_readme_skips_readme_less_levels(self) -> None:
@@ -331,9 +331,8 @@ class TestReadmeLessSubfolders:
 class TestCollidingNames:
     """A name more than one indexed file carries must be named by its path.
 
-    The regression this pins: ``site/README.md`` named ``app/page.tsx`` and so
-    vouched, through the bare name ``page.tsx``, for three other ``page.tsx``
-    routes it never listed.
+    A README that names ``app/page.tsx`` would otherwise vouch, through the bare
+    name ``page.tsx``, for every other ``page.tsx`` route it never lists.
     """
 
     def test_a_colliding_name_needs_its_relative_path(

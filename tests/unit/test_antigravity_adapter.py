@@ -89,10 +89,10 @@ def test_capabilities_declare_native_mcp_surface() -> None:
 
 
 def test_capabilities_commands_route_through_skills() -> None:
-    """Command-like prompts migrate to skills on Antigravity CLI.
+    """Skills are the command surface of Antigravity CLI.
 
-    The migration convention routes commands through skills, so the
-    capability value must reflect the skill-based command surface.
+    The adapter installs each command as a skill, so the capability value
+    must name the skill-based command surface.
     """
     caps_path = Path(antigravity_pkg.__file__).parent / "capabilities.yml"
     caps = yaml.safe_load(caps_path.read_text(encoding="utf-8"))

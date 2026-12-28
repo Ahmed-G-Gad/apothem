@@ -814,8 +814,8 @@ class TestContextTracker:
             assert "compact" not in text.replace("proactive-compaction", "")
 
 
-class TestReviewRegressions:
-    """Cases the adversarial review of this change turned up."""
+class TestUnusualPayloads:
+    """Payloads and settings a hook meets at the edges."""
 
     def test_relative_targets_resolve_against_the_payload_cwd(
         self,

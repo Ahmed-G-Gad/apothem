@@ -1,13 +1,13 @@
-"""Hook entries move to the ``-E -s`` start on upgrade, and leave on uninstall.
+"""Apothem knows its own hook entries by the script they run.
 
 Every hook command Apothem registers starts Python with ``-E -s`` (see
-``tests/hooks/test_hook_interpreter_isolation.py`` for why). A file written by
-the previous release holds the same entries without the two flags. Each adapter
-tells its own entries apart by the script path the command runs (and, in a
-project file, the ``--contract`` argument), never by the interpreter flags, so:
+``tests/hooks/test_hook_interpreter_isolation.py`` for why). A user may edit
+such an entry and drop the flags. Each adapter tells its own entries apart by
+the script path the command runs (and, in a project file, the ``--contract``
+argument), never by the interpreter flags, so:
 
-* an install or update over the previous release's file replaces those entries
-  with the new ones, and the file holds one set, every entry with the flags;
+* an update over a file with edited entries replaces them, and the file holds
+  one set, every entry with the flags;
 * an uninstall removes Apothem's entries in either form, also from a file that
   holds both at once;
 * a user's own hooks in the same event survive every step, including one
@@ -146,8 +146,8 @@ def _isolated(handler: dict[str, Any]) -> bool:
     return bool(commands) and all(_shell_isolated(command) for command in commands)
 
 
-def _previous_release(doc: dict[str, Any]) -> dict[str, Any]:
-    """Return *doc* as the previous release wrote it: the same entries, no flags."""
+def _without_flags(doc: dict[str, Any]) -> dict[str, Any]:
+    """Return *doc* with the same entries, each without the interpreter flags."""
     old = copy.deepcopy(doc)
     for handler in _handlers(old):
         args = handler.get("args")
@@ -227,27 +227,27 @@ def _assert_only_operator_hooks(target: Path, operator: list[dict[str, Any]]) ->
 
 
 @SURFACES
-def test_entries_take_the_flags_on_update_and_leave_in_either_form(
+def test_an_update_restores_the_flags_and_an_uninstall_takes_either_form(
     surface: Surface, tmp_path: Path
 ) -> None:
     setup = _setup(surface, tmp_path)
     fresh, ours = _fresh_install(setup)
-    # The previous release's file, with a user's hooks beside Apothem's.
-    previous, operator = _with_operator_hooks(surface, _previous_release(fresh))
-    assert len(_ours(previous, operator)) == len(ours)
-    assert not any(_isolated(handler) for handler in _ours(previous, operator))
-    _save(setup.target, previous)
+    # Apothem's entries without the flags, with a user's hooks beside them.
+    edited, operator = _with_operator_hooks(surface, _without_flags(fresh))
+    assert len(_ours(edited, operator)) == len(ours)
+    assert not any(_isolated(handler) for handler in _ours(edited, operator))
+    _save(setup.target, edited)
 
     setup.adapter.update({}, **setup.kwargs)
 
-    upgraded = _load(setup.target)
-    assert _signatures(_ours(upgraded, operator)) == _signatures(ours)
-    handlers = list(_handlers(upgraded))
+    updated = _load(setup.target)
+    assert _signatures(_ours(updated, operator)) == _signatures(ours)
+    handlers = list(_handlers(updated))
     for handler in operator:
         assert handler in handlers, f"the update dropped the operator's hook {handler}"
 
     # Entries of both forms side by side, as a hand-merged file may hold them.
-    both = copy.deepcopy(previous)
+    both = copy.deepcopy(edited)
     _session_start_list(surface, both).extend(
         copy.deepcopy(_session_start_list(surface, fresh))
     )

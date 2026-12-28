@@ -53,7 +53,7 @@ def _size(text: str) -> int:
 
 
 def _stub_lines(skill: str) -> list[str]:
-    return [line for line in skill.split("\n") if line.startswith("> Moved to")]
+    return [line for line in skill.split("\n") if line.startswith("> Full text in")]
 
 
 def _step(number: int, size: int, title: str = "Step") -> str:
@@ -131,15 +131,15 @@ def test_block_stub_text_is_exact() -> None:
     )
     result = split_command_skill(doc)
     assert _stub_lines(result.skill) == [
-        "> Moved to `references/pipeline-contract.md`. MUST read it before the "
+        "> Full text in `references/pipeline-contract.md`. MUST read it before the "
         "first step, after any context compaction, and before the final step "
         "or any handoff. Covers: Alpha; Beta.",
-        "> Moved to `references/decision-tree.md`. SHOULD read it when a "
+        "> Full text in `references/decision-tree.md`. SHOULD read it when a "
         "branch, gate failure, or state transition is unclear.",
-        "> Moved to `references/examples.md`. SHOULD read it before composing "
+        "> Full text in `references/examples.md`. SHOULD read it before composing "
         "the final output.",
     ]
-    assert "## Pipeline Contract\n\n> Moved to" in result.skill
+    assert "## Pipeline Contract\n\n> Full text in" in result.skill
     assert result.moved_sections == ("Pipeline Contract", "Decision Tree", "Examples")
     assert result.moved_steps == ()
 
@@ -322,7 +322,7 @@ def test_the_rule_after_a_moved_step_stays_in_skill_md() -> None:
     assert result.moved_steps
     workflow = result.skill[result.skill.index("## Workflow") :]
     assert (
-        workflow.index("> Moved to")
+        workflow.index("> Full text in")
         < workflow.index("\n---\n")
         < workflow.index("## Recommended")
     )
@@ -454,7 +454,7 @@ def test_numbered_items_are_the_fallback_units() -> None:
         "references/step-03-gamma-step.md",
     ]
     assert (
-        "1. **Alpha step.** Moved to `references/step-01-alpha-step.md`. "
+        "1. **Alpha step.** Full text in `references/step-01-alpha-step.md`. "
         "MUST read it in full before executing this step.\n"
     ) in result.skill
     assert "**Culmination.** trailing paragraph stays inline." in result.skill
@@ -501,7 +501,7 @@ def test_last_resort_sections_move_in_order_first_occurrence_only() -> None:
         "Mandates",
         "Output",
     )
-    assert full.skill.count("> Moved to") == 4
+    assert full.skill.count("> Full text in") == 4
     assert "- second" in full.skill
     order = list(LAST_RESORT)
     for budget in range(_size(doc) + 200, 0, -20):
@@ -555,8 +555,8 @@ def test_bindings_are_dropped_with_their_trailer_text() -> None:
     "text",
     [
         "no frontmatter\n",
-        _doc("\n## Role\n\n> Moved to `references/x.md`. foo\n"),
-        _doc("\n## Workflow\n\n1. **Lead.** Moved to `references/x.md`. foo\n"),
+        _doc("\n## Role\n\n> Full text in `references/x.md`. foo\n"),
+        _doc("\n## Workflow\n\n1. **Lead.** Full text in `references/x.md`. foo\n"),
         _doc("\n## Role\n\nstray\rcarriage return\n"),
     ],
     ids=["no-frontmatter", "block-stub", "item-stub", "bare-cr"],
@@ -690,10 +690,10 @@ def test_kept_sections_appear_verbatim(name: str) -> None:
 def test_every_pointer_maps_to_exactly_one_file(name: str) -> None:
     result = _split(name)
     block = re.findall(
-        r"^> Moved to `(references/[^`\n]+)`\. ", result.skill, re.MULTILINE
+        r"^> Full text in `(references/[^`\n]+)`\. ", result.skill, re.MULTILINE
     )
     item = re.findall(
-        r"^\d+\. \*\*.+?\*\* Moved to `(references/[^`\n]+)`\. ",
+        r"^\d+\. \*\*.+?\*\* Full text in `(references/[^`\n]+)`\. ",
         result.skill,
         re.MULTILINE,
     )

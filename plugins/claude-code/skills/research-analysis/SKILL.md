@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-analysis — Results & Statistics
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -34,13 +34,13 @@ Planning the study belongs to research-design; the write-up to research-paper.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -71,23 +71,23 @@ Planning the study belongs to research-design; the write-up to research-paper.
 
 ### Phase 1 — Ingest the Raw Data & the Frozen Plan
 
-> Moved to `references/step-01-ingest-the-raw-data-the-frozen-plan.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-ingest-the-raw-data-the-frozen-plan.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Run the Preregistered Tests with Effect Sizes & CIs
 
-> Moved to `references/step-02-run-the-preregistered-tests-with-effect.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-run-the-preregistered-tests-with-effect.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Multiple-Comparison Correction & Robustness Battery
 
-> Moved to `references/step-03-multiple-comparison-correction.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-multiple-comparison-correction.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Disclose Every Deviation & Adversarial Verification
 
-> Moved to `references/step-04-disclose-every-deviation-adversarial.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-disclose-every-deviation-adversarial.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
-> Moved to `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -111,20 +111,13 @@ Planning the study belongs to research-design; the write-up to research-paper.
 
 ## Output
 
-| Artifact | Path | Purpose |
-| -------- | ---- | ------- |
-| Analysis | `{suite}/_outputs/analysis.md` | The preregistered tests + effect sizes and CIs + multiplicity correction + robustness battery + disclosed-deviation ledger + null results, ready for `/research-paper` consumption. |
-| Figures & tables | `analysis/figures/`, `analysis/tables/` (host-natural, discovered) | The effect-with-CI figures and per-test results tables the paper embeds; never inside `.apothem/plans/`. |
-| Analysis plan inventory | `{suite}/_inputs/analysis-plan.md` | Optional Phase 1 working file (preregistered-test inventory) for a plan exceeding a single pass. |
-| Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Updated at Phase 5 with `downstream: /research-paper`, the per-result verification attestation, and the deviation count. |
-
-The `analysis.md` carries these sections: `## §1 Scope & Data` (the hypotheses recap, the raw-data provenance from the reproducibility manifest, the row/variable counts, the integrity-check outcome, the missing-value pattern and its handling); `## §2 Preregistered Results` (per-test table — statistic, effect size, confidence interval, p-value alongside, assumption-check outcome, unit of analysis and its n, result-level bias judgment; each stochastic method-instance cell carries the best/mean/median/standard-deviation/worst of the primary metric with its repetition count); `## §3 Pre-Specified vs. Exploratory Split` (every result classified confirmatory-vs-exploratory, the exploratory rows flagged hypothesis-generating, a loop-selected result classified from the experiment log's close-out record with its trial and admission-query counts; R5); `## §4 Multiplicity Correction` (the comparison family, the correction method, the corrected and uncorrected outcomes side by side; for a multi-method family the omnibus rank-test outcome, the post-hoc pairwise outcomes under the correction, and the stochastic-superiority effect size with its CI per comparison); `## §5 Equivalence & Robustness` (the SESOI-bounded equivalence tests and sensitivity statements on null results, the missing-data and prior-sensitivity runs, each perturbation and whether the key effect survives, with the effect-with-CI figure, the convergence curves, the per-condition distribution plots, and — for a multi-method comparison — the rank critical-difference diagram); `## §6 Disclosed-Deviation Ledger` (every departure from the preregistration with rationale and altered-result link, and each move to a preregistered fallback, logged as a planned adaptation); `## §7 Null & Fragile Results` (results that fail to reject, fail robustness, or fail the advancement gate, recorded with their intervals); `## §8 Reproducibility Record` (the test invocations, seeds, version pins, and the computational-reproducibility re-run outcome inside the pinned environment so an independent party re-runs the analysis; R8); `## §9 Validation Gate & Advancement-Gate Outcome` (the Phase 5 gate attestation plus, per main result, the advancement-gate decision and its auditable runbook entry — the passed clauses, the supporting-evidence paths, and the promote-or-redesign verdict; R5/R7); `## §Bindings`.
+> Full text in `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

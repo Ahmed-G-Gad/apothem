@@ -1,4 +1,4 @@
-"""Self-tests for the no-global-plans-grep filesystem stray-suite sweep (G5).
+"""Self-tests for the no-global-plans-grep filesystem stray-suite sweep.
 
 The git-index check in ``no_global_plans_grep`` catches a *tracked* ``.plans/``
 path. The additive filesystem sweep catches an *untracked stray* ``.plans/``

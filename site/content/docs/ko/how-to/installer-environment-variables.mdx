@@ -159,8 +159,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1`은 이 모든 스크립트에서 같은 일을 합니다. 오래된 릴리스에는 이후
-릴리스가 고친 버그가 있을 수 있습니다. `APOTHEM_REF`를 설정하지 않았는데도 이 중단이 보이면,
+`APOTHEM_ALLOW_DOWNGRADE=1`은 이 모든 스크립트에서 같은 일을 합니다. `APOTHEM_REF`를 설정하지 않았는데도 이 중단이 보이면,
 설치에 사용하는 주소에 여러분의 것만큼 새로운 태그가 없는 것입니다.
 
 `main` 같은 ref, `APOTHEM_SOURCE` 트리, 일반 `MAJOR.MINOR.PATCH` 버전이 없는 Apothem 설치

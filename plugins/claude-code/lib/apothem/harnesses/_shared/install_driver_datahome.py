@@ -197,8 +197,8 @@ def _release_steps(home: Path, package_key: str, root: str) -> str:
     The install at *root* keeps them, and *root* no longer exists. Uninstalling
     in an empty recreated folder finds nothing installed, so the steps install
     there again, then uninstall there. The stores sit outside *root*, so that
-    install used a profile whose workspace puts them in *home*: the reinstall
-    needs that profile too, or it writes stores of its own and leaves these
+    install used a profile whose workspace puts them in *home*: the install
+    that recreates it needs that profile too, or it writes stores of its own and leaves these
     with no install that uses them. A project install gets the exact commands,
     the folder quoted for the shell (see :func:`shell_quoted`), or the steps
     in words, naming the folder as it is, when the quotes cannot carry it. A

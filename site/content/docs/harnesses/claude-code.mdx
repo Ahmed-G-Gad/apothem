@@ -187,7 +187,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 If a hook cannot start, crashes or times out, the write, edit or shell command goes
 ahead with no message. Otherwise one broken Python path would stop all your work. To
 block instead, add `"onFailure": "block"` to the `PreToolUse` entries in
-`settings.json`, and check after each update that it is still there. The
+`settings.json`. The
 [hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 names the first Claude Code release that reads it.
 
@@ -223,9 +223,8 @@ below loads when Claude Code reads a file in it and it has none of those three.
 - **To change it,** set **Project instructions** in `/config`. It applies to all your
   projects: `claude-md` reads only `CLAUDE.md` files, `claude-md-and-agents-md` reads
   both kinds everywhere.
-- **Some sessions never read it:** when the built-in plugin that reads it is off, in
-  some first sessions after an upgrade, and, in early releases, in some sessions on
-  Amazon Bedrock or with telemetry off. The memory page has the list.
+- **Some sessions never read it,** for example when the built-in plugin that reads it is
+  off. The memory page has the list.
 
 ### MCP, browser and desktop
 

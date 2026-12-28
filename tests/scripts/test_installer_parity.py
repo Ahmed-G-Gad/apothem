@@ -580,7 +580,7 @@ def test_verification_bypass_env_var_name_agrees() -> None:
     """Both installers gate the verification opt-out on the same env var name.
 
     A rename in only one script would leave one platform unable to honor the
-    documented escape hatch for air-gapped use and releases that predate signing.
+    documented escape hatch for air-gapped use and releases with an unsigned tag.
     """
     var = "APOTHEM_ALLOW_UNVERIFIED"
     assert var in SH, f"install.sh does not reference {var}"
@@ -1025,7 +1025,7 @@ def test_release_mode_trust_roots_and_messages_agree() -> None:
         "cosign: SHA256SUMS is signed by the",
         "release workflow, in a run on the tag's commit",
         "holds no Apothem install; refusing to replace it.",
-        "or SHA256SUMS.sig as early releases name it",
+        "SHA256SUMS.cosign.bundle or SHA256SUMS.sig from",
         "Set APOTHEM_VERIFY=signature to check the release tag alone.",
         "Verifying the ",
         "fetch --quiet --depth=1 --no-tags",
@@ -1246,8 +1246,8 @@ def test_the_installers_next_step_banners_do_not_suggest_dash_m_apothem() -> Non
     assert "'$Shim'" not in PS1
 
 
-#: The shim releases 1.0.1 to 1.5.0 wrote; uninstall.ps1 still removes it.
-OPERATOR_SHIM = '@echo off\nrem apothem launcher\n"C:\\py\\python.exe" -m apothem %*\n'
+#: A launcher of the user's own, which uninstall.ps1 leaves alone.
+USER_SHIM = '@echo off\nrem apothem launcher\n"C:\\py\\python.exe" -m apothem %*\n'
 
 
 @pytest.mark.parametrize("newline", ["\r\n", "\n"], ids=["crlf", "lf"])
@@ -1269,7 +1269,7 @@ def test_the_uninstaller_recognises_the_shims_install_ps1_writes(newline: str) -
         return re.search(pattern, text.replace("\n", newline)) is not None
 
     assert ours(current), "uninstall.ps1 would leave the shim install.ps1 writes"
-    assert not ours(OPERATOR_SHIM), "uninstall.ps1 would remove an operator's command"
+    assert not ours(USER_SHIM), "uninstall.ps1 would remove a user's command"
 
 
 def test_both_installers_find_a_local_tree_only_by_their_own_path() -> None:

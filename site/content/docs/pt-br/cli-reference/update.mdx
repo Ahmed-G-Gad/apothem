@@ -30,13 +30,12 @@ diferente.
 - **Pastas.** Uma pasta de skill, ou uma pasta dentro dos arquivos de suporte,
   como `hooks/lib/`, é substituída por inteiro quando algo nela está diferente.
   Um arquivo que você acrescentou dentro dela, ou um arquivo do Apothem que você
-  editou ali, passa a existir apenas no backup em `~/.apothem/backups/`. Tire
-  esses arquivos de lá antes de atualizar.
+  editou ali, passa a existir apenas no backup em `~/.apothem/backups/`.
 - **Seus arquivos ao lado dos do Apothem.** Arquivos e pastas seus que estão
   diretamente em uma pasta em que o Apothem grava, como
   `.apothem/support/hooks/mine.py`, não são tocados.
-- **Arquivos que esta versão não tem mais.** A atualização faz backup e remove um
-  comando, skill, subagente, regra ou arquivo de suporte que uma versão anterior gravou,
+- **Arquivos que não estão nesta versão.** A atualização faz backup e remove um
+  comando, skill, subagente, regra ou arquivo de suporte que esta versão não tem,
   se o registro de instalação mostrar que o Apothem o gravou e ele não tiver sido
   alterado. O `rollback` o traz de volta. `--dry-run` e
   [`diff`](/docs/cli-reference/diff) não o listam. Uma cópia que você alterou permanece,

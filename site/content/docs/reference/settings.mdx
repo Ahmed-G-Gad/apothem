@@ -21,8 +21,8 @@ what it added in `~/.apothem/state/<harness>/ledger.jsonl`.
 - **Hooks:** your handlers stay. A handler counts as Apothem's only when it runs
   a script Apothem installed under the harness root, so one that calls some other
   `hooks/dispatch.py` is yours.
-- **Reinstall or update:** replaces only what Apothem added last time. An entry
-  Apothem no longer ships goes away; an entry you added stays.
+- **Every install and update:** replaces only what Apothem added last time. An entry
+  that is not in this release goes away; an entry you added stays.
 - **Uninstall:** removes only the recorded entries. A rule of yours that equals
   one of Apothem's, such as `Bash(sudo:*)` in `deny` before the first install, stays.
   The file is deleted only when Apothem created it and nothing of yours is left.

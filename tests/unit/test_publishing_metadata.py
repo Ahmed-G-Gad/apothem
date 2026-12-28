@@ -1,12 +1,12 @@
 """What the registries and listing pages show about Apothem reads correctly.
 
-The npm registry cuts a package description at 255 characters, so the 1.6.0
-page stopped mid-sentence. The Marketplace builds the listing's Source and
-Get Started links from the extension's ``repository.url`` as written, so a
-``.git`` suffix showed on the page. The npm page does not draw Mermaid
-diagrams, so the README's diagrams appeared there as code with no pointer to
-a page that draws them. The Security Insights file described its release
-channels and their signatures only in a comment.
+The npm registry cuts a package description at 255 characters, so a longer
+one stops mid-sentence. The Marketplace builds the listing's Source and Get
+Started links from the extension's ``repository.url`` as written, so a
+``.git`` suffix would show on the page. The npm page does not draw Mermaid
+diagrams, so the README points to a page that draws them. The Security
+Insights file names its release channels and their signatures in fields, not
+only in a comment.
 """
 
 from __future__ import annotations

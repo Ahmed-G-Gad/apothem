@@ -159,14 +159,10 @@ class TestDeriveNodeId:
         assert derive_node_id("mcp", "mcp/server.json") == "mcp/server.json"
 
     def test_prefixed_form_is_not_the_inventory_scheme(self) -> None:
-        # Regression guard: a stale 'src/apothem/'-prefixed path (which the
-        # inventory never emits) does not derive an agent or rule id. Before
-        # the prefix fix, the agent/rule branches keyed off this form and so
-        # silently produced zero agent and zero rule nodes.
-        """A stale content-root-prefixed path derives no id.
+        """A path that carries the content root as a prefix derives no id.
 
-        This is the regression that once produced zero agent and zero rule
-        nodes.
+        The inventory never emits that form. Agent and rule branches keyed off
+        it would silently produce zero agent and zero rule nodes.
         """
         assert derive_node_id("agent", "src/apothem/agents/explorer.md") is None
         assert derive_node_id("docs", "src/apothem/rules/naturalism.md") is None

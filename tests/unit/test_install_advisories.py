@@ -663,7 +663,7 @@ def test_windsurf_hook_registration_names_restricted_mode_and_the_local_file(
     assert "Restricted Mode" in message
     assert "gitignored" in message
     # Devin excludes local config files from git itself (global-vs-local.md,
-    # retrieved 2026-10-28), so the note no longer tells the user to do it.
+    # retrieved 2026-10-28), so the note does not tell the user to do it.
     assert ".git/info/exclude" in message
     assert "keep it out of version control" not in message
     assert "Windows" in message

@@ -635,7 +635,7 @@ _ADVISORY_RATIONALE: Final[dict[str, tuple[str, str]]] = {
     ),
     "diagram_staleness_grep": (
         "date-comparison heuristic flags shipped docs diagrams whose verified "
-        "date predates a sibling edit; staleness reconcile is doc-rewrite work",
+        "date is earlier than a sibling edit; bringing one up to date is doc work",
         "re-verify the flagged docs diagrams and refresh their verified dates",
     ),
     "magic_number_grep": (
@@ -920,19 +920,16 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     fire structural false positives on matchers designed for codebase
     content.
 
-    Per-Write narrow-routing (G1) --- DISCLOSED-DEFERRED. A narrower posture
-    would route plans writes through a small per-Write matcher subset
-    instead of a blanket synthetic PASS. It is deferred because the only
-    per-Write matcher whose rule governs plans-suite structure
+    The whole subtree gets a synthetic PASS, not a small per-Write matcher
+    subset, because the only per-Write matcher whose rule governs plans-suite structure
     (``orphan_output_grep``) fires "provenance absent" on legitimate
     ``_inputs/`` scratch files (e.g. a ``prose.txt`` or a frontmatter-less
     working note) --- exactly the volatile, session-local scratch tier the
     closed-vocabulary rule declares exempt from the codebase quality bar.
-    Routing per-Write writes through it would flood pre-existing findings on
+    Routing per-Write writes through it would flood findings on
     conformant scratch and invert the advisory posture. The structural
     invariants (suite-locality, closed vocabularies, numeric-prefix
-    discipline, phase coherence) are instead enforced at the CORRECT
-    granularity by the directory-walking ``plan-suite-structure-grep``
+    discipline, phase coherence) are enforced by the directory-walking ``plan-suite-structure-grep``
     standalone validator, which runs over the whole tree in ``--all`` repo
     sweeps (CI + pre-commit). A directory-walker is the right shape for
     suite-structure invariants; the per-Write content matcher is not. A

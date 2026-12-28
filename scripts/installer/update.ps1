@@ -191,9 +191,8 @@ function Write-Ok   { param([string]$Msg) $c = Get-ColorParameter Green;  Write-
 function Write-Warn { param([string]$Msg) $c = Get-ColorParameter Yellow; Write-Host "  ! $Msg" @c }
 function Write-Fail { param([string]$Msg) Write-Error "  x $Msg" }
 
-# Earlier releases ignored every argument, and callers pass -Yes out of
-# habit, so an argument other than -AllowDowngrade is ignored with a
-# warning, not refused (mirrors update.sh). PowerShell puts each argument
+# Callers pass -Yes out of habit, so an argument other than -AllowDowngrade
+# is ignored with a warning, not refused (mirrors update.sh). PowerShell puts each argument
 # the param block does not bind in $args. The sh spelling --allow-downgrade
 # lands there too and is taken as the switch.
 foreach ($IgnoredArg in $args) {

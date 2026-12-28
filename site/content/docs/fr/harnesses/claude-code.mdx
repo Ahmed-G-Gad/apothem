@@ -193,8 +193,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 Si un hook ne peut pas démarrer, plante ou dépasse le délai, l'écriture, la modification ou
 la commande shell a lieu sans aucun message. Sinon, un seul chemin Python cassé arrêterait
 tout votre travail. Pour bloquer à la place, ajoutez `"onFailure": "block"` aux entrées
-`PreToolUse` dans `settings.json`, et vérifiez après chaque mise à jour qu'il y est
-toujours. La
+`PreToolUse` dans `settings.json`. La
 [référence des hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 nomme la première version de Claude Code qui le lit.
 
@@ -231,10 +230,8 @@ de ces trois fichiers. `~/.claude/CLAUDE.md` ne compte pas.
 - **Pour changer cela,** réglez **Project instructions** dans `/config`. Le réglage
   s'applique à tous vos projets : `claude-md` ne lit que les fichiers `CLAUDE.md`,
   `claude-md-and-agents-md` lit les deux types partout.
-- **Certaines sessions ne le lisent jamais :** quand le plugin intégré qui le lit est
-  désactivé, dans certaines premières sessions après une mise à niveau et, dans les
-  premières versions, dans certaines sessions sur Amazon Bedrock ou avec la télémétrie
-  désactivée. La page sur la mémoire donne la liste.
+- **Certaines sessions ne le lisent jamais,** par exemple quand le plugin intégré qui le lit
+  est désactivé. La page sur la mémoire donne la liste.
 
 ### MCP, navigateur et bureau
 

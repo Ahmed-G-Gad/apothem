@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | 一行 `VALIDSIG`，其最后一个字段是上面的指纹。来自其他密钥的签名不算，即使你的密钥环信任它。 |
 | `git cat-file tag` | `type commit` 和 `tag vX.Y.Z`。任何其他标签名都表示 `vX.Y.Z` 指向了一个更旧的已签名标签：停止。 |
-| `cosign verify-blob` | `Verified OK`。对每个文件及其 `<asset>.cosign.bundle` 重复执行（1.1 及之前的发布版本中，归档文件和 `SHA256SUMS` 用 `<asset>.sig`）。 |
+| `cosign verify-blob` | `Verified OK`。对每个文件及其 `<asset>.cosign.bundle` 重复执行。 |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **检查标签，而不只是 cosign 和 SLSA**。发布工作流会为任何推送的标签的文件签名，因此维护者从未签名的标签也能得到有效的 bundle 和来源证明。标签上维护者的签名以及 `--certificate-github-workflow-sha` 弥补了这一缺口。

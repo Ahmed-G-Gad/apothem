@@ -44,10 +44,10 @@ def _anchor_at(adapter: object, target: Path, monkeypatch: pytest.MonkeyPatch) -
 def test_bare_vendor_settings_json_reports_not_installed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The reported bug: a vendor-written settings.json is not an Apothem install.
+    """A vendor-written settings.json is not an Apothem install.
 
-    This is the exact machine state from the report — ``~/.claude/settings.json``
-    present, every Apothem-owned manifest target absent.
+    ``~/.claude/settings.json`` is present and every Apothem-owned manifest
+    target is absent.
     """
     root = tmp_path / ".claude"
     root.mkdir()
@@ -56,7 +56,7 @@ def test_bare_vendor_settings_json_reports_not_installed(
     adapter = ClaudeCodeAdapter()
     _anchor_at(adapter, root / "settings.json", monkeypatch)
 
-    # The anchor exists — the old predicate would have returned True here.
+    # The anchor exists, so a check of that file alone would return True here.
     assert adapter.output_path.exists()
     assert adapter.is_installed() is False
 

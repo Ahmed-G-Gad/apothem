@@ -1,13 +1,13 @@
 ---
 title: "Windsurf"
-description: "Yang disiapkan Apothem untuk Windsurf, kini Devin Desktop: berkas aturan, agen pembantu sebagai subagen, dua hook dan skill bersama, apa yang diimpor Devin dari alat lain, dan apa yang bisa salah."
+description: "Yang disiapkan Apothem untuk Windsurf (Devin Desktop): berkas aturan, agen pembantu sebagai subagen, dua hook dan skill bersama, apa yang diimpor Devin dari alat lain, dan apa yang bisa salah."
 machineTranslated: true
 sourceHash: "2b5c2743750b8fbd"
 ---
 
-Windsurf, yang dulu milik Codeium, kini bernama Devin Desktop. Ia mendapat satu berkas aturan, sembilan dari
+Windsurf adalah Devin Desktop. Ia mendapat satu berkas aturan, sembilan dari
 dua belas agen pembantu Apothem sebagai subagen, dua hook, dan skill Apothem. Adapternya tersedia umum
-(GA) dan masih memakai nama `windsurf`.
+(GA) dan bernama `windsurf`.
 
 ## Instalasi
 
@@ -27,10 +27,10 @@ apothem install --harness windsurf --project /path/to/project
 | `<project>/.apothem/support/windsurf/hooks/` | Skrip yang dijalankan hook |
 | `~/.agents/skills/` | Skill dan perintah Apothem, [di direktori home Anda](/docs/harnesses#skills-in-your-user-home), beserta aturan dan templat yang dirujuknya |
 
-- **`.devin/rules/` mengalahkan `.windsurf/rules/` yang lebih lama.** Apothem tidak menulis folder itu
+- **`.devin/rules/` mengalahkan `.windsurf/rules/`.** Apothem tidak menulis folder itu
   maupun berkas `.windsurfrules`.
 - **Berkas-berkas ini untuk Devin Local,** yang dipakai bersama oleh Devin Desktop dan Devin CLI. Devin
-  Desktop [tidak lagi memulai atau membuka](https://docs.devin.ai/desktop/cascade.md) percakapan
+  Desktop [tidak memulai atau membuka](https://docs.devin.ai/desktop/cascade.md) percakapan
   Cascade (dibaca 2026-12-26).
 - **Workflow, memori, server MCP, dan `.devin/config.json` bersama adalah milik Anda.**
 - **Pencantuman Devin di commit dan pull request dimatikan.** Instalasi menambahkan

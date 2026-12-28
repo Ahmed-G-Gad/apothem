@@ -1,6 +1,6 @@
 """Unit tests for profile-file loading error and edge paths.
 
-The model / migration / projection suites cover the happy path and schema
+The model, version and projection suites cover the happy path and schema
 validation; these target the file-loading branches in ``load_profile_file`` that
 those suites do not reach: a missing file, an unreadable path (OSError), invalid
 YAML, an empty document (``None`` coerced to ``{}``), and a non-mapping top-level

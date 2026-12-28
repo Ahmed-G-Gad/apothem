@@ -5,8 +5,8 @@ machineTranslated: true
 sourceHash: "45b6dd46f8fea57c"
 ---
 
-Windsurf는 이제 Devin Desktop입니다. `.devin/rules/`에서 규칙을 읽고, 이전의
-`.windsurf/rules/`와 `.windsurfrules`도 계속 읽어 옵니다
+Windsurf는 Devin Desktop입니다. `.devin/rules/`에서 규칙을 읽고,
+`.windsurf/rules/`와 `.windsurfrules`도 읽어 옵니다
 ([규칙 파일](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | 항목 | 손으로 | Apothem으로 |
@@ -14,7 +14,7 @@ Windsurf는 이제 Devin Desktop입니다. `.devin/rules/`에서 규칙을 읽�
 | 지침 | `.devin/rules/`의 파일 | 여러분의 파일 옆에 파일 하나, `.devin/rules/apothem-rules.md` |
 | 스킬과 명령 | `~/.agents/skills/`에 각각 폴더 하나 | `~/.agents/skills/`에 작성. 모든 프로젝트와 이 폴더를 읽는 모든 도구가 사본 하나를 함께 사용 |
 | 도우미 | Devin의 도구 이름을 쓰는 `.devin/agents/`의 파일 | 그 폴더에 변환한 파일 9개. 웹 도구가 필요한 3개는 Devin이 해당 도구 이름을 문서화할 때까지 제외 |
-| 훅 | Devin 구성 파일의 `hooks` 키 | `.devin/config.local.json`에 두 개: `SessionStart`와 `PostToolUse`. 도구 호출 전 가드는 없으며, `hooks.json`을 읽는 이전 Cascade 모드용으로는 아무것도 없음 |
+| 훅 | Devin 구성 파일의 `hooks` 키 | `.devin/config.local.json`에 두 개: `SessionStart`와 `PostToolUse`. 도구 호출 전 가드는 없으며, `hooks.json`을 읽는 Cascade 모드용으로는 아무것도 없음 |
 
 업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
 [손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를

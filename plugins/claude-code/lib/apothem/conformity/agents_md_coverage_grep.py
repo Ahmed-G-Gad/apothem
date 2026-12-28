@@ -12,7 +12,7 @@ finding; only a present, committed-but-stale companion is.
 The meaningful-folder set. A folder is *meaningful* when it is navigable —
 a contributor or an agent reasons about it as a unit. The
 enumeration is the navigable-folder set the README convention applies to; it
-is retained here as the source-of-truth for the freshness check's
+is the source of truth for the freshness check's
 folder-ownership map and is reported as ``folders_inspected`` for information.
 The set is the union of two reproducible rules, minus a fixed exclusion list:
 

@@ -1,9 +1,9 @@
 """The CI tool lockfiles live where Dependabot can update them, and stay wired.
 
 The vsce packager and the channel-smoke harness CLIs are npm lockfiles under
-``tools/``. They moved out of ``.github/`` because Dependabot never opened a
-pull request for them there. This module keeps the move from regressing and
-keeps the consumers of the directory list in step: ``.github/dependabot.yml``,
+``tools/``, not under ``.github/``, where Dependabot opens no pull request for
+them. This module holds them there and keeps the consumers of the directory
+list in step: ``.github/dependabot.yml``,
 the ``npm-audit.yml`` matrix, its ``paths:`` filters, and the ``npm ci --prefix``
 installs in the workflows.
 

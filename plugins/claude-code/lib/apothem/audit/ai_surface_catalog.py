@@ -53,7 +53,7 @@ CANDIDATE_SURFACES: Final[tuple[SurfaceDescriptor, ...]] = (
     SurfaceDescriptor(SURFACE_CLAUDE_NESTED, "Claude (mirror layout)", False),
     SurfaceDescriptor(SURFACE_COPILOT, "GitHub Copilot", True),
     SurfaceDescriptor(SURFACE_AGENTS_DOC, "Multi-agent platforms", False),
-    SurfaceDescriptor(SURFACE_CURSOR, "Legacy rules file", False),
+    SurfaceDescriptor(SURFACE_CURSOR, "Single rules file", False),
     SurfaceDescriptor(SURFACE_WINDSURF, "Windsurf", False),
 )
 

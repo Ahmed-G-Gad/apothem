@@ -26,10 +26,10 @@ apothem update --harness NAME|all [--profile PATH] [--dry-run]
 - **文件夹。** 技能文件夹，或支持文件中的某个文件夹（例如
   `hooks/lib/`），只要其中任何内容有差异，就会整个替换。你在其中添加的文件，或在其中编辑过的
   Apothem 文件，之后只保留在
-  `~/.apothem/backups/` 下的备份里。更新前把这类文件移出去。
+  `~/.apothem/backups/` 下的备份里。
 - **与 Apothem 文件并列的你的文件。** 直接放在 Apothem 写入的文件夹中的你自己的文件和文件夹（例如
   `.apothem/support/hooks/mine.py`）不会被改动。
-- **本版本不再包含的文件。** 对于早期版本写入的命令、技能、子代理、规则或支持文件，如果安装记录显示它由
+- **本版本没有的文件。** 对于本版本没有的命令、技能、子代理、规则或支持文件，如果安装记录显示它由
   Apothem 写入且未被改动，更新会先备份再移除它。`rollback` 会把它放回。`--dry-run` 和 [`diff`](/docs/cli-reference/diff) 不会列出它。你改过的副本会保留并给出警告：如果不再需要，手动删除。在主目录的共享文件夹中，该副本会一直保留，直到最后一个列出它的安装被更新或卸载。
 
 主目录中的某个技能文件夹如果不是 Apothem 写入的，或 Apothem 无法证明是自己写入的，就会跳过它，并给出带修复办法的警告（参见[主目录中的文件夹](/docs/cli-reference/install#folders-in-your-home-directory)）。

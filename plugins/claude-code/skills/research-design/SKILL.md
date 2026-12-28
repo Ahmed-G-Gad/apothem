@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-design — Study Design & Preregistration
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -26,13 +26,13 @@ The stage runs as a single disciplined sprint: two authoritative artifacts (the 
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -75,27 +75,27 @@ The stage runs as a single disciplined sprint: two authoritative artifacts (the 
 
 ### Phase 1 — Ingest the Gap & Hypotheses
 
-> Moved to `references/step-01-ingest-the-gap-hypotheses.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-ingest-the-gap-hypotheses.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Operationalize Predictions & Design Type
 
-> Moved to `references/step-02-operationalize-predictions-design-type.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-operationalize-predictions-design-type.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Specify Variables, Controls & Instruments
 
-> Moved to `references/step-03-specify-variables-controls-instruments.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-specify-variables-controls-instruments.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Power Analysis & Sample Sizing
 
-> Moved to `references/step-04-power-analysis-sample-sizing.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-power-analysis-sample-sizing.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Threats to Validity & Freeze the Preregistration
 
-> Moved to `references/step-05-threats-to-validity-freeze-the.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-threats-to-validity-freeze-the.md`. MUST read it in full before executing this step.
 
 ### Phase 6 — Validation Gate
 
-> Moved to `references/step-06-validation-gate.md`. MUST read it in full before executing this step.
+> Full text in `references/step-06-validation-gate.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -132,13 +132,13 @@ The `study-design.md` carries these sections: `## §1 Gap & Hypotheses` (the gap
 
 ## Example — Standard design run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

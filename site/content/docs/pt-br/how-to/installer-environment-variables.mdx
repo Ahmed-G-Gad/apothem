@@ -164,8 +164,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` faz o mesmo em todos eles. Uma versão mais antiga pode conter
-erros que as posteriores corrigiram. Se você não definiu `APOTHEM_REF` e ainda vê essa
+`APOTHEM_ALLOW_DOWNGRADE=1` faz o mesmo em todos eles. Se você não definiu `APOTHEM_REF` e ainda vê essa
 parada, o endereço de onde você instala não lista nenhuma tag tão nova quanto a sua.
 
 Uma ref como `main`, uma árvore de `APOTHEM_SOURCE` e uma pasta sem uma versão simples

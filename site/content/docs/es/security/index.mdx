@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | Una línea `VALIDSIG` cuyo último campo es la huella digital de arriba. Una firma de otra clave no cuenta, ni siquiera una en la que tu llavero confíe. |
 | `git cat-file tag` | `type commit` y `tag vX.Y.Z`. Cualquier otro nombre de etiqueta significa que `vX.Y.Z` se apuntó a una etiqueta firmada más antigua: detente. |
-| `cosign verify-blob` | `Verified OK`. Repite para cada archivo con su `<asset>.cosign.bundle` (`<asset>.sig` para los archivos comprimidos y `SHA256SUMS` en las versiones publicadas hasta la 1.1). |
+| `cosign verify-blob` | `Verified OK`. Repite para cada archivo con su `<asset>.cosign.bundle`. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **Comprueba la etiqueta, no solo cosign y SLSA.** El workflow de publicación firma los archivos de cualquier etiqueta que se suba, así que una etiqueta que el responsable del mantenimiento nunca firmó igual obtiene paquetes y procedencia válidos. La firma del responsable en la etiqueta, y `--certificate-github-workflow-sha`, cierran esa brecha.

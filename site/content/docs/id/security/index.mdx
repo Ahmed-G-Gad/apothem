@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | Baris `VALIDSIG` yang bidang terakhirnya adalah sidik jari di atas. Tanda tangan dari kunci lain tidak dihitung, bahkan yang dipercaya keyring Anda. |
 | `git cat-file tag` | `type commit` dan `tag vX.Y.Z`. Nama tag lain apa pun berarti `vX.Y.Z` diarahkan ke tag bertanda tangan yang lebih lama: berhenti. |
-| `cosign verify-blob` | `Verified OK`. Ulangi untuk tiap berkas dengan `<asset>.cosign.bundle`-nya (`<asset>.sig` untuk arsip dan `SHA256SUMS` pada rilis hingga 1.1). |
+| `cosign verify-blob` | `Verified OK`. Ulangi untuk tiap berkas dengan `<asset>.cosign.bundle`-nya. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **Periksa tag, bukan hanya cosign dan SLSA.** Workflow rilis menandatangani berkas dari tag apa pun yang di-push, sehingga tag yang tidak pernah ditandatangani pemelihara tetap mendapat bundel dan provenance yang valid. Tanda tangan pemelihara pada tag, dan `--certificate-github-workflow-sha`, menutup celah itu.

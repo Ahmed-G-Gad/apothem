@@ -1,4 +1,4 @@
-"""Tests for the additive profile-schema versioning and migration shim."""
+"""The ``schema_version`` field of the profile, and the refusal of a newer one."""
 
 from __future__ import annotations
 
@@ -7,22 +7,14 @@ import pytest
 from apothem.lib.profile import (
     _CURRENT_SCHEMA_VERSION,
     ProfileValidationError,
+    check_schema_version,
     load_profile_file,
-    migrate_profile,
     validate_profile,
 )
 
 
 def test_current_schema_version_is_one() -> None:
     assert _CURRENT_SCHEMA_VERSION == 1
-
-
-def test_version_less_profile_migrates_to_identical_mapping() -> None:
-    source = {"identity": {"name": "Example User"}}
-
-    migrated = migrate_profile(source)
-
-    assert migrated == source
 
 
 def test_version_less_profile_round_trips_unchanged_canonical(tmp_path) -> None:
@@ -72,13 +64,13 @@ def test_newer_than_supported_version_raises_upgrade_diagnostic() -> None:
     assert diagnostic["code"] != "profile.unknown_field"
 
 
-def test_migrate_profile_rejects_newer_version_directly() -> None:
+def test_check_schema_version_rejects_a_newer_version() -> None:
     try:
-        migrate_profile({"schema_version": 99, "identity": {"name": "X"}})
+        check_schema_version({"schema_version": 99, "identity": {"name": "X"}})
     except ProfileValidationError as exc:
         diagnostic = exc.diagnostic.to_dict()
     else:
-        raise AssertionError("newer schema_version should raise from migrate_profile")
+        raise AssertionError("newer schema_version should raise")
 
     assert diagnostic["code"] == "profile.version_unsupported"
 
@@ -94,18 +86,14 @@ def test_non_integer_version_is_left_for_schema_validator() -> None:
     else:
         raise AssertionError("string schema_version should fail schema validation")
 
-    # The jsonschema validator owns the type rejection, not migrate_profile.
+    # The jsonschema validator owns the type rejection.
     assert diagnostic["code"] == "profile.invalid_type"
     assert diagnostic["field"] == "schema_version"
 
 
 @pytest.mark.parametrize("declared", [0, -1])
 def test_below_minimum_version_is_left_for_schema_validator(declared: int) -> None:
-    """schema_version < 1 has no migration entry point.
-
-    It must fall through to the schema's minimum-1 constraint and produce
-    the standard diagnostic — never a raw KeyError from the migration map.
-    """
+    """The schema's minimum of 1 rejects a lower version with its own diagnostic."""
     try:
         validate_profile(
             {"schema_version": declared, "identity": {"name": "Example User"}},
@@ -160,28 +148,6 @@ def test_mixed_type_error_paths_raise_profile_error_not_type_error() -> None:
     }
     with pytest.raises(ProfileValidationError):
         validate_profile(profile)
-
-
-def test_version_less_profile_is_read_as_v1_once_v2_exists(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A version-less profile is version 1, not "whatever is current".
-
-    With the engine at v2 and a registered v1->v2 migration, a profile that
-    carries no schema_version must go through that migration.
-    """
-    from apothem.lib import profile as profile_mod
-
-    def _v1_to_v2(source: dict) -> dict:
-        return {**source, "schema_version": 2, "migrated_from_v1": True}
-
-    monkeypatch.setattr(profile_mod, "_CURRENT_SCHEMA_VERSION", 2)
-    monkeypatch.setattr(profile_mod, "_MIGRATIONS", {1: _v1_to_v2})
-
-    migrated = profile_mod.migrate_profile({"identity": {"name": "Example User"}})
-
-    assert migrated["migrated_from_v1"] is True
-    assert migrated["schema_version"] == 2
 
 
 def test_profile_init_stamps_the_schema_version(tmp_path) -> None:

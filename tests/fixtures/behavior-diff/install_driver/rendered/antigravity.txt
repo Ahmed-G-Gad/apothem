@@ -18193,7 +18193,7 @@ Discovery walks read the harness's vendor-pinned schema (per the STANDARD CONVEN
 | open_claw | Materializes `openclaw.json` and keeps unsupported cohorts under `~/.openclaw/.apothem/support/` |
 | opencode | Materializes `opencode.json` while also writing native commands, skills, and agents under `~/.config/opencode/` |
 | qwen_code | Materializes `settings.json` plus `QWEN.md` and writes native command, skill, and agent cohorts under `~/.qwen/` |
-| windsurf | No materializer; project-scope adapter writes `<project>/.devin/rules/apothem-rules.md` (the preferred Devin Desktop surface; `.windsurf/rules/` is the backward-compat fallback) via one `sentinel_merge`, writes nine of the agents as Devin Local subagents in `<project>/.devin/agents/`, registers the SessionStart and PostToolUse hooks in `<project>/.devin/config.local.json` with the dispatcher under `<project>/.apothem/support/windsurf/hooks/`, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
+| windsurf | No materializer; project-scope adapter writes `<project>/.devin/rules/apothem-rules.md` (the folder Devin Desktop reads ahead of `.windsurf/rules/`) via one `sentinel_merge`, writes nine of the agents as Devin Local subagents in `<project>/.devin/agents/`, registers the SessionStart and PostToolUse hooks in `<project>/.devin/config.local.json` with the dispatcher under `<project>/.apothem/support/windsurf/hooks/`, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | codebuddy | No materializer; project-scope adapter writes `<project>/.codebuddy/rules/apothem-rules.md`, writes the agents as CodeBuddy subagents in `<project>/.codebuddy/agents/`, registers the SessionStart and PostToolUse hooks in the uncommitted `<project>/.codebuddy/settings.local.json` with the dispatcher under `<project>/.apothem/support/hooks/`, installs skills and command skills in the user-level `~/.codebuddy/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | kiro | No materializer; project-scope adapter writes `<project>/.kiro/steering/apothem-rules.md`, writes the agents as Kiro custom agents in `<project>/.kiro/agents/`, registers the SessionStart and PostCompact hooks in the Apothem-owned `<project>/.kiro/hooks/apothem.json` with the dispatcher under `<project>/.apothem/support/kiro/hooks/`, installs skills and command skills in the user-level `~/.kiro/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | muse_code | No materializer; project-scope adapter writes one `sentinel_merge` managed block in `<project>/.agents/AGENTS.md`, installs skills and command skills in the shared `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
@@ -21739,7 +21739,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -21767,13 +21767,13 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Design-Critique Handoff; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Design-Critique Handoff; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -21882,7 +21882,7 @@ A failed bar blocks promotion; fix and recheck it per `rules/pre-emission-gate-b
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -22779,7 +22779,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -22804,13 +22804,13 @@ Execute `/architecture-review`: ingest the target repository and its design arti
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -22909,7 +22909,7 @@ Apply incremental generation per `rules/large-files.md` above the `files.large_o
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -22991,7 +22991,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -23017,13 +23017,13 @@ The orchestration procedure is `rules/agent-orchestration-patterns.md` (§3 laun
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -23083,7 +23083,7 @@ The sweep draws on current authoritative sources, not training memory alone. Eac
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -23171,7 +23171,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -23195,13 +23195,13 @@ Execute `/code-audit`: ingest the target repository, run the phases the chosen l
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -23337,7 +23337,7 @@ Above the `files.large_output_lines` setting (default 500) write section by sect
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -24108,7 +24108,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -24133,13 +24133,13 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -24251,7 +24251,7 @@ A failed bar blocks promotion; fix and recheck it per `rules/pre-emission-gate-b
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -24746,7 +24746,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -24771,13 +24771,13 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -24881,7 +24881,7 @@ A failed bar blocks promotion; fix and recheck it per `rules/pre-emission-gate-b
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -26530,7 +26530,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -26569,13 +26569,13 @@ Six operating invariants govern the loop:
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Source-access contract; Confirmation contract; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Source-access contract; Confirmation contract; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -26607,65 +26607,65 @@ The elevation self-augments from current authoritative sources, not training mem
 
 ## Workflow — Nine Elevation Stanzas
 
-1. **Full ingest and nuance enumeration.** Moved to `references/step-01-full-ingest-and-nuance-enumeration.md`. MUST read it in full before executing this step.
+1. **Full ingest and nuance enumeration.** Full text in `references/step-01-full-ingest-and-nuance-enumeration.md`. MUST read it in full before executing this step.
 
-2. **Detect via the audit sweep.** Moved to `references/step-02-detect-via-the-audit-sweep.md`. MUST read it in full before executing this step.
+2. **Detect via the audit sweep.** Full text in `references/step-02-detect-via-the-audit-sweep.md`. MUST read it in full before executing this step.
 
-3. **Independent bespoke critique fan-out.** Moved to `references/step-03-independent-bespoke-critique-fan-out.md`. MUST read it in full before executing this step.
+3. **Independent bespoke critique fan-out.** Full text in `references/step-03-independent-bespoke-critique-fan-out.md`. MUST read it in full before executing this step.
 
 4. **Per-nuance zero-trust critique.** For each nuance — whether `/audit`-detected or bespoke — critique every concern across the cross-dimension axes; never accept a nuance because it exists. A nuance survives only with cited authoritative evidence per `rules/interactive-questions-canonical-shapes.md` §3.2.1; otherwise it routes to remediation.
 
-5. **Remediation with the most appropriate action.** Moved to `references/step-05-remediation-with-the-most-appropriate.md`. MUST read it in full before executing this step.
+5. **Remediation with the most appropriate action.** Full text in `references/step-05-remediation-with-the-most-appropriate.md`. MUST read it in full before executing this step.
 
-6. **Surface elevation opportunities.** Moved to `references/step-06-surface-elevation-opportunities.md`. MUST read it in full before executing this step.
+6. **Surface elevation opportunities.** Full text in `references/step-06-surface-elevation-opportunities.md`. MUST read it in full before executing this step.
 
-7. **Open-loop re-convergence.** Moved to `references/step-07-open-loop-re-convergence.md`. MUST read it in full before executing this step.
+7. **Open-loop re-convergence.** Full text in `references/step-07-open-loop-re-convergence.md`. MUST read it in full before executing this step.
 
-8. **Same-change-set propagation.** Moved to `references/step-08-same-change-set-propagation.md`. MUST read it in full before executing this step.
+8. **Same-change-set propagation.** Full text in `references/step-08-same-change-set-propagation.md`. MUST read it in full before executing this step.
 
-9. **Step trace and trace-free culmination.** Moved to `references/step-09-step-trace-and-trace-free-culmination.md`. MUST read it in full before executing this step.
+9. **Step trace and trace-free culmination.** Full text in `references/step-09-step-trace-and-trace-free-culmination.md`. MUST read it in full before executing this step.
 
 ---
 
 ## Mode — `--scope security|hardening`: Hardening Loop and Release Gate
 
-> Moved to `references/mode.md`. MUST read it when this mode is requested; otherwise skip it.
+> Full text in `references/mode.md`. MUST read it when this mode is requested; otherwise skip it.
 
 ---
 
 ## Per-Nuance Stop Inventory
 
-> Moved to `references/per-nuance-stop-inventory.md`. MUST read it before the first step; later steps cite it by name.
+> Full text in `references/per-nuance-stop-inventory.md`. MUST read it before the first step; later steps cite it by name.
 
 ---
 
 ## Cross-Dimension Critique Axes
 
-> Moved to `references/cross-dimension-critique-axes.md`. MUST read it before the first step; later steps cite it by name.
+> Full text in `references/cross-dimension-critique-axes.md`. MUST read it before the first step; later steps cite it by name.
 
 ---
 
 ## Remediation Action Vocabulary
 
-> Moved to `references/remediation-action-vocabulary.md`. MUST read it before the first step; later steps cite it by name.
+> Full text in `references/remediation-action-vocabulary.md`. MUST read it before the first step; later steps cite it by name.
 
 ---
 
 ## Mandates
 
-> Moved to `references/mandates.md`. MUST read it before the first step and after any context compaction; it binds every step.
+> Full text in `references/mandates.md`. MUST read it before the first step and after any context compaction; it binds every step.
 
 ---
 
 ## Output
 
-> Moved to `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
+> Full text in `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -26993,7 +26993,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -27017,13 +27017,13 @@ Execute `/eval`. Define the evaluation dataset and scorer via the eval-harness s
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -27071,7 +27071,7 @@ Execute `/eval`. Define the evaluation dataset and scorer via the eval-harness s
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -27160,7 +27160,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -27186,13 +27186,13 @@ Three operating invariants govern the sweep:
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Confirmation contract; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Confirmation contract; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -27244,7 +27244,7 @@ Three operating invariants govern the sweep:
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -31654,7 +31654,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /plan-amend — Amend an Existing Plan Suite
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -31666,7 +31666,7 @@ Creating a new suite belongs to plan-generate.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Consumed; Emitted.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Consumed; Emitted.
 
 ## Sequence Gate
 
@@ -31795,7 +31795,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /plan-audit — Full-Cycle Pipeline Audit & Active Remediation
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -31807,7 +31807,7 @@ Approving each fix one by one belongs to plan-review.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Consumed; Emitted.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Consumed; Emitted.
 
 ## Sequence Gate
 
@@ -31933,7 +31933,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -31955,13 +31955,13 @@ Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — conditional mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Applicability gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — conditional mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Applicability gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -32058,7 +32058,7 @@ Apply `rules/bidirectional-binding.md` five-direction notation to every componen
 
 ### Phase 4 — Design-Artifact Emission
 
-> Moved to `references/step-05-design-artifact-emission.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-design-artifact-emission.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Design Validation Gate
 
@@ -32097,7 +32097,7 @@ Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against t
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -32264,7 +32264,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /plan-doc — Create and Sync Project Documentation
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -32276,7 +32276,7 @@ To review documentation quality without changing it, use `/docs-review`. To writ
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
 
 ## Sequence Gate
 
@@ -32342,7 +32342,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -32360,13 +32360,13 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity; Per-file destructive-op floor.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity; Per-file destructive-op floor.
 
 ---
 
@@ -32405,19 +32405,19 @@ An explicit `--override` flag bypasses this gate. The run MUST then record the b
 
 ### Step 1: Load Context
 
-> Moved to `references/step-01-load-context.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-load-context.md`. MUST read it in full before executing this step.
 
 ### Step 2: Verify Prerequisites and Conformity
 
-> Moved to `references/step-02-verify-prerequisites-and-conformity.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-verify-prerequisites-and-conformity.md`. MUST read it in full before executing this step.
 
 ### Step 3: Execute Tasks
 
-> Moved to `references/step-03-execute-tasks.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-execute-tasks.md`. MUST read it in full before executing this step.
 
 ### Step 4: Quality Gates
 
-> Moved to `references/step-04-quality-gates.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-quality-gates.md`. MUST read it in full before executing this step.
 
 ### Step 5: Maintenance
 
@@ -32488,7 +32488,7 @@ Look for something that recurred and suggest an artifact for it per `rules/persi
 
 ### Step 10: Continuous Execution Transition (CM-16)
 
-> Moved to `references/step-10-continuous-execution-transition.md`. MUST read it in full before executing this step.
+> Full text in `references/step-10-continuous-execution-transition.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -32554,7 +32554,7 @@ All template and config mandates are in effect. Governance scales with seriousne
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ## Recommended Next Step
 
@@ -32785,7 +32785,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -32803,13 +32803,13 @@ Execute the `/plan-generate` skill. Ingest prose, generate a complete plan suite
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -32834,11 +32834,11 @@ If `--dry-run`: run Step 2 (ingestion / parsing only — no user-clarification b
 
 ### Step 2: Ingest Prose
 
-> Moved to `references/step-02-ingest-prose.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-ingest-prose.md`. MUST read it in full before executing this step.
 
 ### Step 3: Discovery — User Clarification Batches
 
-> Moved to `references/step-03-discovery-user-clarification-batches.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-discovery-user-clarification-batches.md`. MUST read it in full before executing this step.
 
 ### Step 4: Create Plan Folder
 
@@ -33006,7 +33006,7 @@ Plan suite in `<project-root>/.apothem/plans/<YYYY-MM-DD>-<slug>/`:
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ## Recommended Next Step
 
@@ -33163,7 +33163,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -33204,13 +33204,13 @@ Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, in
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -33307,7 +33307,7 @@ Run the passes in order. Each pass's detail lives in `plan-review-workflow.md`, 
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ## Recommended Next Step
 
@@ -33418,7 +33418,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /plan-spec — Prose-to-Spec Lifecycle Command
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -33439,13 +33439,13 @@ Framing a research question belongs to research-spec.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — Initial; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — Initial; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -33466,7 +33466,7 @@ Framing a research question belongs to research-spec.
 
 ## Mode: `--quick` (Lightweight Plan-Local Write)
 
-> Moved to `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
+> Full text in `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
 
 ---
 
@@ -33474,7 +33474,7 @@ Framing a research question belongs to research-spec.
 
 ### Concept Brief (before Phase 1)
 
-> Moved to `references/step-01-concept-brief-before-phase-1.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-concept-brief-before-phase-1.md`. MUST read it in full before executing this step.
 
 ### Phase 1 — Discovery & Extraction (Pre-G1)
 
@@ -33530,7 +33530,7 @@ Every transformation attests which of the seven axes applied: Domain · Adjacent
 
 ### Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10) — Mandatory Gates G0–G5
 
-> Moved to `references/step-07-question-resolution-sweep-ten.md`. MUST read it in full before executing this step.
+> Full text in `references/step-07-question-resolution-sweep-ten.md`. MUST read it in full before executing this step.
 
 ### Requirement Check (at G4, before the draft review)
 
@@ -33557,7 +33557,7 @@ Runs by default; `--no-draft-review` skips it. Once the G4 checks pass on `{suit
 
 ### End-of-Command Synthesis
 
-> Moved to `references/step-10-end-of-command-synthesis.md`. MUST read it in full before executing this step.
+> Full text in `references/step-10-end-of-command-synthesis.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -33625,7 +33625,7 @@ Where an installed copy holds this command as a skill directory (a `SKILL.md` pl
 
 ## Examples
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
@@ -33865,7 +33865,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -33883,13 +33883,13 @@ Execute `/plan-status`. Read the suite's tracking files and present a comprehens
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -34200,7 +34200,7 @@ These three obligations apply to **consumers** of this template: every `/plan` s
 
 Not directly invocable. The `/plan` pipeline stages resolve this template by its fixed path `skills/plan-suite/master-template.md`, the entry index, and follow its links to the parts. Resolution is path-based, not registry-based — there is no fallback registry and no auto-discovery; the paths must match exactly.
 
-**Fallback handling.** If the index or a part it links is missing, malformed (corrupted YAML/markdown that prevents parsing of the TM-N / CP-N sections), or unreachable: STOP and inform the user. Do NOT regenerate the template from training-time memory or scaffold a partial replacement — `/plan` pipeline stages depend on the canonical TM-N / CP-N IDs, and any divergence silently corrupts every cross-reference downstream. Recovery options surfaced via the structured-inquiry channel: (a) re-clone or re-install the Apothem ecosystem from version control (Recommended); (b) restore the template file from a backup; (c) point commands at a known-good template via an explicit override path.
+**Fallback handling.** If the index or a part it links is missing, malformed (corrupted YAML/markdown that prevents parsing of the TM-N / CP-N sections), or unreachable: STOP and inform the user. Do NOT regenerate the template from training-time memory or scaffold a partial replacement — `/plan` pipeline stages depend on the canonical TM-N / CP-N IDs, and any divergence silently corrupts every cross-reference downstream. Recovery options surfaced via the structured-inquiry channel: (a) install Apothem's files from its repository or package (Recommended); (b) restore the template file from a backup; (c) point commands at a known-good template via an explicit override path.
 
 **Version compatibility.** Commands declare `Requires template v0.1.0+`. Bump the template's version field when changes alter TM-N / CP-N semantics; consumers refuse to operate against an older major version than they expect.
 
@@ -36166,7 +36166,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /plan-verify — Verify Readiness and Spec Conformance
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -36180,7 +36180,7 @@ To audit a suite's internal consistency line by line, use `/plan-review`. To bri
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files.
 
 ## Inputs
 
@@ -36314,7 +36314,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -36339,13 +36339,13 @@ Execute `/projectify`. Take the direction from the first argument, else from the
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -36428,7 +36428,7 @@ Run the pre-emission gate per `rules/pre-emission-gate.md` against the outputs, 
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -37216,7 +37216,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -37244,13 +37244,13 @@ Execute `/release <mode>`. Discover the forge and its release surface per `rules
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -37353,7 +37353,7 @@ Only merging and publishing are confirmed; previews are shown without asking. Ea
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -37434,7 +37434,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-analysis — Results & Statistics
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -37460,13 +37460,13 @@ Planning the study belongs to research-design; the write-up to research-paper.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -37505,15 +37505,15 @@ Build the **analysis inventory** — for each preregistered test: its variables,
 
 ### Phase 2 — Run the Preregistered Tests with Effect Sizes & CIs
 
-> Moved to `references/step-02-run-the-preregistered-tests-with-effect.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-run-the-preregistered-tests-with-effect.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Multiple-Comparison Correction & Robustness Battery
 
-> Moved to `references/step-03-multiple-comparison-correction.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-multiple-comparison-correction.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Disclose Every Deviation & Adversarial Verification
 
-> Moved to `references/step-04-disclose-every-deviation-adversarial.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-disclose-every-deviation-adversarial.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
@@ -37565,7 +37565,7 @@ The `analysis.md` carries these sections: `## §1 Scope & Data` (the hypotheses 
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -38080,7 +38080,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-design — Study Design & Preregistration
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -38098,13 +38098,13 @@ The stage runs as a single disciplined sprint: two authoritative artifacts (the 
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -38159,15 +38159,15 @@ Translate each falsifiable hypothesis into one or more **operational predictions
 
 ### Phase 3 — Specify Variables, Controls & Instruments
 
-> Moved to `references/step-03-specify-variables-controls-instruments.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-specify-variables-controls-instruments.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Power Analysis & Sample Sizing
 
-> Moved to `references/step-04-power-analysis-sample-sizing.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-power-analysis-sample-sizing.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Threats to Validity & Freeze the Preregistration
 
-> Moved to `references/step-05-threats-to-validity-freeze-the.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-threats-to-validity-freeze-the.md`. MUST read it in full before executing this step.
 
 ### Phase 6 — Validation Gate
 
@@ -38210,13 +38210,13 @@ The `study-design.md` carries these sections: `## §1 Gap & Hypotheses` (the gap
 
 ## Example — Standard design run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -38386,7 +38386,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-disseminate — Dissemination & Impact
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -38416,13 +38416,13 @@ Read the publication record in full. Compose the preprint announcement (the prep
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -38461,7 +38461,7 @@ Build the **dissemination-requirement inventory** — every public artifact, eve
 
 ### Phase 2 — FAIR Archival Deposit & Public Artifacts (R8)
 
-> Moved to `references/step-02-fair-archival-deposit-public-artifacts.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-fair-archival-deposit-public-artifacts.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Reach, Impact Tracking & the Registered-Report Path (R10)
 
@@ -38527,7 +38527,7 @@ The `dissemination-plan.md` carries these sections: `## §1 Publication Recap & 
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -38645,7 +38645,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-experiment — Run & Record (Reproducible)
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -38663,13 +38663,13 @@ The stage runs as a single disciplined sprint: one protocol execution, one exper
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -38721,7 +38721,7 @@ Read `{suite}/_inputs/study-design.md` and `{suite}/_inputs/preregistration.md` 
 
 ### Phase 2 — Execute the Protocol (preregistered, logged)
 
-> Moved to `references/step-02-execute-the-protocol-preregistered.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-execute-the-protocol-preregistered.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Capture Raw Data with Provenance
 
@@ -38780,13 +38780,13 @@ The `experiment-log.md` carries these sections: `## §1 Run Header` (the study r
 
 ## Example — Standard run with a computational protocol
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -38921,7 +38921,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-ideate — Problem Formulation & Question Generation
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -38948,13 +38948,13 @@ Read the domain notes or seed material in full. Scan the opportunity-and-gap spa
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -39038,13 +39038,13 @@ R5 (plan frozen before evidence), R6 (ethics), R7 (evidence strength), R8 (open,
 
 ## Example — Standard ideation run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -39157,7 +39157,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-paper — Top-Tier Paper Draft
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -39183,13 +39183,13 @@ Critique belongs to research-review; theses and long reports to document-authori
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -39236,7 +39236,7 @@ Discover the host's manuscript convention (format, path, citation style) per `ru
 
 ### Phase 2 — Compose the Nine Sections
 
-> Moved to `references/step-02-compose-the-nine-sections.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-compose-the-nine-sections.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Build & Cross-Check the Reference Ledger
 
@@ -39260,7 +39260,7 @@ Dispatch the verification as an **Audit Team** per `rules/agent-orchestration.md
 
 ### Phase 5 — Validation Gate
 
-> Moved to `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -39304,7 +39304,7 @@ The manuscript carries these sections: `Abstract` (the gap, approach, main confi
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -39456,7 +39456,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-proposal — Plan-of-Record, Preregistration Plan & Use and Impact Path
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -39482,13 +39482,13 @@ Read the synthesis and the theory in full. Express the study's objectives as an 
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -39521,7 +39521,7 @@ Read the synthesis and the theory in full. Express the study's objectives as an 
 
 ## Mode: `--resubmission` (Grant Resubmission Response)
 
-> Moved to `references/mode-resubmission.md`. MUST read it when invoked with `--resubmission`; otherwise skip it.
+> Full text in `references/mode-resubmission.md`. MUST read it when invoked with `--resubmission`; otherwise skip it.
 
 ---
 
@@ -39558,7 +39558,7 @@ Build the resource / timeline / risk register: each aim's resource demand, the t
 
 ### Phase 4 — Use and Impact Path & Reporting-Guideline Pre-Selection (R10, R9)
 
-> Moved to `references/step-04-use-and-impact-path-reporting-guideline.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-use-and-impact-path-reporting-guideline.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
@@ -39601,13 +39601,13 @@ The `proposal.md` carries these sections: `## §1 Objectives & Gap Anchor` (the 
 
 ## Example — Standard proposal run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -39747,7 +39747,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-publish — Venue Package & Submission
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -39769,13 +39769,13 @@ The stage runs as one disciplined sprint: a single venue-formatted package at th
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -39809,7 +39809,7 @@ The stage runs as one disciplined sprint: a single venue-formatted package at th
 
 ### Phase 1 — Ingest the Paper, the Review, & the Venue
 
-> Moved to `references/step-01-ingest-the-paper-the-review-the-venue.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-ingest-the-paper-the-review-the-venue.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Format the Manuscript to the Venue Template
 
@@ -39827,11 +39827,11 @@ Discover and honor the host's approved document toolchain (manuscript format, bi
 
 ### Phase 3 — Assemble Supplementary, Declarations, & Cover Letter
 
-> Moved to `references/step-03-assemble-supplementary-declarations.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-assemble-supplementary-declarations.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Preprint/Archival Plan, DOI, & Adversarial Verification
 
-> Moved to `references/step-04-preprint-archival-plan-doi-adversarial.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-preprint-archival-plan-doi-adversarial.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
@@ -39885,7 +39885,7 @@ The `publication-record.md` carries these sections: `## §1 Venue & Scope` (the 
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -40054,7 +40054,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 # /research-review — Peer-Review-Grade Critique
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -40086,13 +40086,13 @@ Answering grant reviewers belongs to research-proposal (`--resubmission`); likel
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -40130,17 +40130,17 @@ Suite mode only: with `--paper` there is no predecessor and no gate (see the `--
 
 ## Mode: `--paper` (External-Paper Review)
 
-> Moved to `references/mode-paper.md`. MUST read it when invoked with `--paper`; otherwise skip it.
+> Full text in `references/mode-paper.md`. MUST read it when invoked with `--paper`; otherwise skip it.
 
 ---
 
 ## Mode: `--rebuttal` (Answer the Reviewers)
 
-> Moved to `references/mode-rebuttal.md`. MUST read it when invoked with `--rebuttal`; otherwise skip it.
+> Full text in `references/mode-rebuttal.md`. MUST read it when invoked with `--rebuttal`; otherwise skip it.
 
 ## Mode: `--recover` (After a Rejection)
 
-> Moved to `references/mode-recover.md`. MUST read it when invoked with `--recover`; otherwise skip it.
+> Full text in `references/mode-recover.md`. MUST read it when invoked with `--recover`; otherwise skip it.
 
 ---
 
@@ -40148,19 +40148,19 @@ Suite mode only: with `--paper` there is no predecessor and no gate (see the `--
 
 ### Phase 1 — Ingest the Paper & Its Evidence Base
 
-> Moved to `references/step-01-ingest-the-paper-its-evidence-base.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-ingest-the-paper-its-evidence-base.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Score the Seven Axes Against the Venue Bar
 
-> Moved to `references/step-02-score-the-seven-axes-against-the-venue.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-score-the-seven-axes-against-the-venue.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Reproducibility Re-Run & Citation-Integrity Audit
 
-> Moved to `references/step-03-reproducibility-re-run-citation.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-reproducibility-re-run-citation.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Triage Findings & Adversarial Verification
 
-> Moved to `references/step-04-triage-findings-adversarial-verification.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-triage-findings-adversarial-verification.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
@@ -40217,7 +40217,7 @@ The `review-report.md` carries these sections: `## §1 Scope & Venue` (the paper
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -40467,7 +40467,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-sources — Systematic Source Collection
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -40485,13 +40485,13 @@ With no spec yet, use research with --depth light. Does not synthesize.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -40552,11 +40552,11 @@ Collect every facet's returns in a single pass; release the raw agent output aft
 
 ### Phase 3 — Dedup, Rank, Screen
 
-> Moved to `references/step-03-dedup-rank-screen.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-dedup-rank-screen.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Per-Source Extraction with Provenance
 
-> Moved to `references/step-04-per-source-extraction-with-provenance.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-per-source-extraction-with-provenance.md`. MUST read it in full before executing this step.
 
 ### Phase 4b — Comparator / Baseline Provenance Ledger
 
@@ -40602,13 +40602,13 @@ R3 (falsifiability), R5 (plan frozen before evidence), R7 (evidence strength), R
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
 ## Examples
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
@@ -40784,7 +40784,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-spec — Frame the Research Question
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -40806,13 +40806,13 @@ Read the question or notes in full. Triple-extract the implicit **claim**, **sco
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -40850,7 +40850,7 @@ Emit the blocked line, name the absent ideation artifact, and halt. Do not inven
 
 ## Mode: `--quick` (Lightweight Research Brief)
 
-> Moved to `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
+> Full text in `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
 
 ---
 
@@ -40876,7 +40876,7 @@ Read the question or notes in full. For notes over the `files.prose_tokens.split
 
 ### Phase 2 — Aims Hierarchy, Question Framing & Hypothesis Crystallization (R3 Falsifiability, R10)
 
-> Moved to `references/step-02-aims-hierarchy-question-framing.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-aims-hierarchy-question-framing.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Scope & Criteria Drawing
 
@@ -40928,13 +40928,13 @@ Definitively resolve every ambiguity — every implicit hypothesis form, every u
 
 ## Example — Default framing run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -41216,7 +41216,7 @@ The three-element conformity discipline applies to **consumers** of this surface
 
 Not directly invocable. The `/research` pipeline stages resolve this surface by its fixed path `skills/research-suite/research-template.md`. Resolution is path-based, with no fallback registry; the path must match exactly.
 
-**Fallback handling.** If the surface file is missing, malformed (corrupted YAML/markdown that prevents parsing of the R1–R10 / lifecycle sections), or unreachable: STOP and inform the user. Do NOT attempt to regenerate the surface from training-time memory or scaffold a partial replacement — `/research` pipeline stages depend on the R-mandate IDs and lifecycle order, and any divergence silently corrupts every cross-reference downstream. Recovery options surfaced via the structured-inquiry channel: (a) re-clone or re-install the Apothem ecosystem from version control (Recommended); (b) restore the surface file from a backup; (c) point commands at a known-good surface via an explicit override path.
+**Fallback handling.** If the surface file is missing, malformed (corrupted YAML/markdown that prevents parsing of the R1–R10 / lifecycle sections), or unreachable: STOP and inform the user. Do NOT attempt to regenerate the surface from training-time memory or scaffold a partial replacement — `/research` pipeline stages depend on the R-mandate IDs and lifecycle order, and any divergence silently corrupts every cross-reference downstream. Recovery options surfaced via the structured-inquiry channel: (a) install Apothem's files from its repository or package (Recommended); (b) restore the surface file from a backup; (c) point commands at a known-good surface via an explicit override path.
 
 **Version compatibility.** Commands declare `Requires surface v0.1.0+`. Bump the surface's version field when changes alter R-mandate or lifecycle semantics; consumers refuse to operate against an older major version than they expect.
 
@@ -46281,7 +46281,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-synthesis — SOTA Map & Gap Analysis
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -46303,13 +46303,13 @@ Needs a research-sources ledger; loose documents belong to knowledge-wiki.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -46369,7 +46369,7 @@ A claim defaults to contested-or-unverified when evidence is insufficient, never
 
 ### Phase 4 — Synthesize the SOTA Map, Rate Certainty, Consolidate the Theory & State the Gap
 
-> Moved to `references/step-04-synthesize-the-sota-map-rate-certainty.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-synthesize-the-sota-map-rate-certainty.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
@@ -46414,13 +46414,13 @@ The `synthesis.md` carries these sections: `## §1 Scope & Corpus` (the research
 
 ## Example — Standard synthesis run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -46552,7 +46552,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-theory — Conceptual Framework & Theory of Change
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -46578,13 +46578,13 @@ Read the research spec in full. Build the conceptual / theoretical framework: na
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -46674,13 +46674,13 @@ The `theory.md` carries these sections: `## §1 Framework Selection` (the chosen
 
 ## Example — Standard theory-building run
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -46794,7 +46794,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -46833,13 +46833,13 @@ The orchestration patterns (refute-by-default critique, the verify panel, the di
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -46915,7 +46915,7 @@ The workflow may identify any defect a stage hand-off's verification reveals —
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -47103,7 +47103,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -47131,13 +47131,13 @@ Execute `/security-audit`: ingest the host repository, apply six audit phases ag
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -47186,7 +47186,7 @@ Read the host repository's surface in full. Deploy a Research Team for parallel 
 
 ### Phase 2 — Input-Validation + Injection-Surface Walk
 
-> Moved to `references/step-03-input-validation-injection-surface-walk.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-input-validation-injection-surface-walk.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Deserialization + Path-Traversal + RCE Audit
 
@@ -47233,7 +47233,7 @@ Apply incremental generation per `rules/large-files.md` above the `files.large_o
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -47985,7 +47985,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -48009,13 +48009,13 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -48111,7 +48111,7 @@ A failed bar blocks promotion; fix and recheck it per `rules/pre-emission-gate-b
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -48862,7 +48862,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -48886,13 +48886,13 @@ Discover the deployed repository's behavior contracts and its adopted test frame
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -48937,7 +48937,7 @@ Discover the deployed repository's behavior contracts and its adopted test frame
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -49189,7 +49189,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -49217,13 +49217,13 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -49328,7 +49328,7 @@ A failed bar blocks promotion; fix and recheck it per `rules/pre-emission-gate-b
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 
@@ -52702,7 +52702,7 @@ The skill holds its work to a banded floor. Every rule belongs to exactly one ba
 | polish | Craft details | No; a fix or an acknowledgment closes each one | No |
 | bookkeeping | Repetition against earlier builds | Not needed | No; it never touches the verdict |
 
-The house rules are five stylistic checks moved into the baseline: announcer labels (`cpy-04`), the word budget (`cpy-05`), template punctuation (`cpy-06`), buzzwords (`cpy-09`), and tracked small labels (`typ-01`). Each pattern, used out of habit, marks a page as machine-made at a glance. By default a house rule binds as firmly as a contrast threshold, and no waiver sets one aside. It is a style choice all the same, so a published or adopted standard that settles the point replaces the clause it settles (section "Flags and downgrades", Standard of record).
+The house rules are five stylistic checks that belong to the baseline: announcer labels (`cpy-04`), the word budget (`cpy-05`), template punctuation (`cpy-06`), buzzwords (`cpy-09`), and tracked small labels (`typ-01`). Each pattern, used out of habit, marks a page as machine-made at a glance. By default a house rule binds as firmly as a contrast threshold, and no waiver sets one aside. It is a style choice all the same, so a published or adopted standard that settles the point replaces the clause it settles (section "Flags and downgrades", Standard of record).
 
 ## Grades
 
@@ -53511,7 +53511,7 @@ allowed-tools: "Read, Glob, Grep, Agent"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md. Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -53537,13 +53537,13 @@ Execute `/ux-review`: ingest the deployed repository (the user-facing artifact s
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -53648,7 +53648,7 @@ Apply incremental generation (`rules/large-files.md`) past the `files.large_outp
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

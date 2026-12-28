@@ -41,7 +41,7 @@ def test_apothem_module_help_exits_zero() -> None:
 def test_apothem_module_help_emits_utf8_through_pipe() -> None:
     """``--help`` Unicode round-trips as UTF-8 when stdout is a pipe.
 
-    Regression guard for the legacy-codepage portability bug: Click emits
+    Click emits
     ``--help`` from eager-option handling *before* the group callback runs, so
     the UTF-8 stdio reconfigure must fire at the ``python -m apothem`` entry
     (``apothem/__main__.py``), not only inside the callback. The group

@@ -5,8 +5,8 @@ machineTranslated: true
 sourceHash: "45b6dd46f8fea57c"
 ---
 
-O Windsurf agora é o Devin Desktop. Ele lê regras de `.devin/rules/` e ainda
-carrega os antigos `.windsurf/rules/` e `.windsurfrules`
+O Windsurf é o Devin Desktop. Ele lê regras de `.devin/rules/` e também
+carrega `.windsurf/rules/` e `.windsurfrules`
 ([arquivos de regra](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
 | O quê | À mão | Com o Apothem |
@@ -14,7 +14,7 @@ carrega os antigos `.windsurf/rules/` e `.windsurfrules`
 | Instruções | Arquivos em `.devin/rules/` | Um arquivo, `.devin/rules/apothem-rules.md`, ao lado dos seus |
 | Skills e comandos | Uma pasta para cada em `~/.agents/skills/` | Gravados em `~/.agents/skills/`, uma cópia para todos os projetos e todas as ferramentas que a leem |
 | Auxiliares | Arquivos em `.devin/agents/`, com os nomes de ferramenta do Devin | Nove arquivos nessa pasta, convertidos. Os três que precisam de ferramentas web ficam de fora até o Devin documentar os nomes dessas ferramentas |
-| Hooks | A chave `hooks` em um arquivo de configuração do Devin | Dois em `.devin/config.local.json`: `SessionStart` e `PostToolUse`. Nenhuma guarda antes de uma chamada de ferramenta e nada para o antigo modo Cascade, que lê `hooks.json` |
+| Hooks | A chave `hooks` em um arquivo de configuração do Devin | Dois em `.devin/config.local.json`: `SessionStart` e `PostToolUse`. Nenhuma guarda antes de uma chamada de ferramenta e nada para o modo Cascade, que lê `hooks.json` |
 
 Atualizar, verificar e remover funcionam do mesmo jeito em todas as ferramentas:
 veja [À mão ou com o Apothem](/docs/comparison#by-hand-or-with-apothem), que também

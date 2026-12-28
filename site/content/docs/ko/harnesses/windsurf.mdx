@@ -1,13 +1,13 @@
 ---
 title: "Windsurf"
-description: "Apothem이 Windsurf(현재 Devin Desktop)에 설정하는 것: 규칙 파일, 서브에이전트로 만든 도우미, 훅 두 개와 공유 스킬, Devin이 다른 도구에서 가져오는 것, 잘못될 수 있는 것."
+description: "Apothem이 Windsurf(Devin Desktop)에 설정하는 것: 규칙 파일, 서브에이전트로 만든 도우미, 훅 두 개와 공유 스킬, Devin이 다른 도구에서 가져오는 것, 잘못될 수 있는 것."
 machineTranslated: true
 sourceHash: "2b5c2743750b8fbd"
 ---
 
-한때 Codeium의 제품이었던 Windsurf는 이제 Devin Desktop입니다. 규칙 파일 하나, Apothem의 도우미
+Windsurf는 Devin Desktop입니다. 규칙 파일 하나, Apothem의 도우미
 12개 중 9개를 서브에이전트로, 훅 두 개, Apothem의 스킬이 설치됩니다. 어댑터는 정식 출시(GA)
-상태이며 여전히 `windsurf`라는 이름을 사용합니다.
+상태이며 이름은 `windsurf`입니다.
 
 ## 설치
 
@@ -27,11 +27,11 @@ apothem install --harness windsurf --project /path/to/project
 | `<project>/.apothem/support/windsurf/hooks/` | 훅이 실행하는 스크립트 |
 | `~/.agents/skills/` | Apothem의 스킬과 명령. [홈 디렉터리](/docs/harnesses#skills-in-your-user-home)에 설치되며, 인용하는 규칙과 템플릿도 함께 설치됩니다 |
 
-- **`.devin/rules/`는 이전의 `.windsurf/rules/`보다 우선합니다.** Apothem은 그 폴더도
+- **`.devin/rules/`는 `.windsurf/rules/`보다 우선합니다.** Apothem은 그 폴더도
   `.windsurfrules` 파일도 작성하지 않습니다.
 - **이 파일들은 Devin Local용입니다.** Devin Local은 Devin Desktop과 Devin CLI가 함께 사용합니다.
   Devin Desktop은 Cascade 대화를
-  [더 이상 시작하거나 열지 않습니다](https://docs.devin.ai/desktop/cascade.md)(2026-12-26 확인).
+  [시작하거나 열지 않습니다](https://docs.devin.ai/desktop/cascade.md)(2026-12-26 확인).
 - **Workflows, memories, MCP 서버, 공유 `.devin/config.json`은 여러분의 것입니다.**
 - **커밋과 풀 리퀘스트의 Devin 표기는 꺼집니다.** 설치는
   [사용자 구성](https://docs.devin.ai/cli/reference/configuration/config-file)에

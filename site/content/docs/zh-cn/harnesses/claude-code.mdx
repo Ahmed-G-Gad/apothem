@@ -135,7 +135,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ### 当防护检查无法运行时
 
 如果钩子无法启动、崩溃或超时，写入、编辑或 shell 命令会照常进行，且没有任何消息。否则，一个损坏的 Python 路径就会让你的所有工作停摆。要改为阻断，在 `settings.json` 的 `PreToolUse` 条目中添加
-`"onFailure": "block"`，并在每次更新后检查它是否还在。[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取它的 Claude Code 版本。
+`"onFailure": "block"`。[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取它的 Claude Code 版本。
 
 ### 云端会话
 
@@ -157,7 +157,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 - **可能加载两个 Apothem 区块：** `~/.claude/CLAUDE.md` 中的那个，以及
   [Kimi Code](/docs/harnesses/kimi-code) 安装写入项目 `AGENTS.md` 的那个。
 - **要更改此行为，** 在 `/config` 中设置 **Project instructions**。它适用于你的所有项目：`claude-md` 只读取 `CLAUDE.md` 文件，`claude-md-and-agents-md` 在所有地方读取两种文件。
-- **有些会话从不读取它：** 当负责读取它的内置插件关闭时，升级后的某些首次会话中，以及早期版本中使用 Amazon Bedrock 或关闭遥测的某些会话中。memory 页面列有清单。
+- **有些会话从不读取它，** 例如当负责读取它的内置插件关闭时。memory 页面列有清单。
 
 ### MCP、浏览器和桌面
 

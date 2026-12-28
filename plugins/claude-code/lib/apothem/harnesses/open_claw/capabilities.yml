@@ -1,6 +1,6 @@
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. The open_claw
 # harness (a multi-channel messaging gateway) pins ~/.openclaw/openclaw.json
-# (JSON5). Per the 2026-11-03 pin (re-read 2026-12-22): skills load from the workspace, ~/.agents/skills,
+# (JSON5). Per its docs (read 2026-12-22): skills load from the workspace, ~/.agents/skills,
 # ~/.openclaw/skills and, after the agent's other skill sources, each directory
 # listed under skills.load.extraDirs; the adapter lists its support skills
 # directory there and authors nothing else for skills. The agents.defaults.skills

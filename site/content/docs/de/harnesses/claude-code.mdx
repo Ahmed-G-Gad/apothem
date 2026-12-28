@@ -189,7 +189,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 Kann ein Hook nicht starten, stürzt er ab oder überschreitet er die Zeit, läuft der Schreib-, Bearbeitungs- oder Shell-Befehl
 ohne Meldung durch. Sonst würde ein einziger defekter Python-Pfad Ihre gesamte Arbeit anhalten. Um
 stattdessen zu blockieren, fügen Sie den `PreToolUse`-Einträgen in
-`settings.json` `"onFailure": "block"` hinzu und prüfen Sie nach jeder Aktualisierung, ob es noch da ist. Die
+`settings.json` `"onFailure": "block"` hinzu. Die
 [Hooks-Referenz](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
 nennt das erste Claude-Code-Release, das dies liest.
 
@@ -225,9 +225,8 @@ wird geladen, wenn Claude Code eine Datei darin liest und er keine dieser drei e
 - **Um das zu ändern,** setzen Sie **Project instructions** in `/config`. Es gilt für alle Ihre
   Projekte: `claude-md` liest nur `CLAUDE.md`-Dateien, `claude-md-and-agents-md` liest
   überall beide Arten.
-- **Manche Sitzungen lesen sie nie:** wenn das eingebaute Plugin, das sie liest, abgeschaltet ist, in
-  manchen ersten Sitzungen nach einem Upgrade und, in frühen Releases, in manchen Sitzungen auf
-  Amazon Bedrock oder mit abgeschalteter Telemetrie. Die Memory-Seite enthält die Liste.
+- **Manche Sitzungen lesen sie nie,** zum Beispiel wenn das eingebaute Plugin, das sie liest,
+  abgeschaltet ist. Die Memory-Seite enthält die Liste.
 
 ### MCP, Browser und Desktop
 

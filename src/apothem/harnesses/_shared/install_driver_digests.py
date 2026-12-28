@@ -105,7 +105,7 @@ def _written_digests(
 # Result outcomes that represent a materialized on-disk file worth recording in
 # the install ledger (a created/updated/unchanged target). A clean install yields
 # only created/updated, so this set equals the run's ``files_written`` there while
-# also capturing the full managed set on an idempotent re-install.
+# also capturing the full managed set on a second, unchanged install.
 _LEDGER_OUTCOMES: frozenset[str] = frozenset({"created", "updated", "unchanged"})
 
 # Result operations that are NOT standalone installed ledger targets: the

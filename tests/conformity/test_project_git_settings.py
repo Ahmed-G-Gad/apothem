@@ -2115,10 +2115,10 @@ def test_a_name_git_lists_reaches_every_reader_whole(
 ) -> None:
     """A carriage return or a byte that is not UTF-8 in a name changes nothing.
 
-    Reading git's ``-z`` list as text turned ``\\r`` and ``\\r\\n`` into ``\\n``
-    and a byte that is not UTF-8 into U+FFFD. The changed name matched no file,
-    so the version check skipped the module and passed a dropped public
-    function.
+    Reading git's ``-z`` list as text would turn ``\\r`` and ``\\r\\n`` into
+    ``\\n`` and a byte that is not UTF-8 into U+FFFD. The changed name would
+    match no file, so the version check would skip the module and pass a dropped
+    public function.
     """
     repo = _odd_name_repo(tmp_path, raw)
     plain = subprocess.run(

@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /research-paper — Top-Tier Paper Draft
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -34,13 +34,13 @@ Critique belongs to research-review; theses and long reports to document-authori
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -73,23 +73,23 @@ Critique belongs to research-review; theses and long reports to document-authori
 
 ### Phase 1 — Ingest the Synthesis, Design & Analysis
 
-> Moved to `references/step-01-ingest-the-synthesis-design-analysis.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-ingest-the-synthesis-design-analysis.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Compose the Nine Sections
 
-> Moved to `references/step-02-compose-the-nine-sections.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-compose-the-nine-sections.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Build & Cross-Check the Reference Ledger
 
-> Moved to `references/step-03-build-cross-check-the-reference-ledger.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-build-cross-check-the-reference-ledger.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Adversarial Reference & Claim Verification
 
-> Moved to `references/step-04-adversarial-reference-claim-verification.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-adversarial-reference-claim-verification.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Validation Gate
 
-> Moved to `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-validation-gate.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -133,7 +133,7 @@ The manuscript carries these sections: `Abstract` (the gap, approach, main confi
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

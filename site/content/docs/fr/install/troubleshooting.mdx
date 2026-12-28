@@ -67,9 +67,8 @@ et ajoutez-la de nouveau avant `/plugin install apothem@apothem`.
 
 La commande de l'hôte de plugins qui ajoute une marketplace clone son dépôt et
 abandonne après 30 secondes. Un clone complet peut prendre plus longtemps sur un disque lent, comme
-un lecteur Windows sous WSL. Un clone complet antérieur peut aussi laisser le plugin à une
-ancienne version quand une actualisation ultérieure dépasse le délai. Ne récupérez que les deux
-dossiers dont le plugin a besoin :
+un lecteur Windows sous WSL. Retirez ce qu'un clone interrompu a laissé, puis ne
+récupérez que les deux dossiers dont le plugin a besoin :
 
 ```bash
 codex plugin marketplace remove apothem

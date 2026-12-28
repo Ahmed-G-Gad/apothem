@@ -10,9 +10,8 @@ identifiers (``CM-N``, ``TM-N``, ``M-N``), decision / waypoint
 identifiers (launch-decision and waypoint IDs), open-question stubs
 (``OQ-N``), unfilled confirmation placeholders
 (``<USER-CONFIRM:...>``), audit-finding identifiers (``F\\d+``),
-risk / constraint identifiers (``R-N``, ``C-N``), predecessor brand
-names (``claudeloom``, ``ClaudeLoom``), and the predecessor-suite
-folder names are all signals of unsealed planning-context bleed-through.
+risk / constraint identifiers (``R-N``, ``C-N``), and plan-suite folder
+names are all signals of unsealed planning-context bleed-through.
 
 What this scan covers. Eight regex families, one per category:
 
@@ -28,11 +27,10 @@ What this scan covers. Eight regex families, one per category:
 - **Re-stage verb labels** — ``re-execute``, ``re-audit``, ``re-sweep``,
   ``re-author`` as hyphenated compounds (these are planning-cycle
   labels; ``rerun`` / ``redo`` as natural verbs are not flagged).
-- **Predecessor brand tokens** — ``claudeloom``, ``ClaudeLoom``;
-  ``hardening`` only when paired with a planning context marker
-  (``hardening suite``, ``hardening phase``, ``hardening REPORT``).
-- **Plan-suite directory names** — legacy suite slugs that identify
-  predecessor planning cycles.
+- **Hardening labels** — ``hardening`` only when paired with a planning
+  context marker (``hardening suite``, ``hardening phase``,
+  ``hardening REPORT``).
+- **Plan-suite directory names** — the slug of a versioned launch suite.
 - **Mandate / decision identifiers** — ``CM-\\d+``, ``TM-\\d+``,
   ``\\bM-\\d+\\b``, launch-decision IDs, waypoint IDs, ``OQ-\\d+``,
   ``R-\\d+``, ``C-\\d+``, and audit-finding shape ``\\bF\\d+\\b``.
@@ -44,8 +42,7 @@ What this scan excludes.
 - The scanner's own source file (self-skip via a sentinel-filename
   predicate) — the patterns appear in this docstring and in the regex
   family constants below as definitional references, not as leakage.
-- ``CHANGELOG.md`` (where stage labels may legitimately reference
-  prior planning cycles for historical context).
+- ``CHANGELOG.md`` (a record, where a stage label may stand).
 - The shared narrative-surface filter already excludes ``memory`` and
   ``plan-artifact`` records, so the inventory-driven walk never visits
   plan-suite-internal artifacts.
@@ -114,8 +111,7 @@ _RESTAGE_VERBS = re.compile(
     re.IGNORECASE,
 )
 
-# Predecessor brand tokens and contextual ``hardening`` matches.
-_CLAUDELOOM_TOKEN = re.compile(r"\b[Cc]laude[Ll]oom\b")
+# Contextual ``hardening`` matches.
 _HARDENING_CONTEXTUAL = re.compile(
     r"\bhardening\s+(?:suite|phase|REPORT|plan|cycle|cutover|wave|"
     r"sprint|PREAMBLE)\b",
@@ -127,14 +123,7 @@ _HARDENING_CONTEXTUAL = re.compile(
 # adjacent literals so the scanner can detect leakage without carrying exact
 # release-planning folder names as narrative prose.
 _VERSIONED_LAUNCH_SLUG = r"-".join(("apothem", r"v\d+\.\d+\.\d+", "launch"))
-_LEGACY_SUITE_SLUGS = ("-".join(("apothem", "production", "hardening")),)
-_SUITE_SLUGS = re.compile(
-    r"\b(?:"
-    + _VERSIONED_LAUNCH_SLUG
-    + "|"
-    + "|".join(re.escape(slug) for slug in _LEGACY_SUITE_SLUGS)
-    + r")\b"
-)
+_SUITE_SLUGS = re.compile(r"\b" + _VERSIONED_LAUNCH_SLUG + r"\b")
 
 # Mandate / decision / waypoint / open-question / risk / constraint /
 # audit-finding identifiers. Each pattern is anchored to its prefix
@@ -154,7 +143,7 @@ _MANDATE_IDS = re.compile(
 # artifacts; the matcher is the hard block at the pre-emission gate.
 _USER_CONFIRM = re.compile(r"<USER-CONFIRM:[^>]*>")
 
-# File-level exemptions: legitimate historical references.
+# File-level exemptions: records.
 _FILE_EXEMPT = frozenset({"CHANGELOG.md"})
 
 # Sentinel: skip the scanner's own source so the regex-family constants
@@ -255,23 +244,9 @@ def _scan_restage_verbs(rel: str, lineno: int, line: str) -> list[Hit]:
     return hits
 
 
-def _scan_brand_tokens(rel: str, lineno: int, line: str) -> list[Hit]:
-    """Emit hits for predecessor brand tokens."""
+def _scan_suite_labels(rel: str, lineno: int, line: str) -> list[Hit]:
+    """Emit hits for hardening labels and plan-suite folder names."""
     hits: list[Hit] = []
-    for match in _CLAUDELOOM_TOKEN.finditer(line):
-        hits.append(
-            Hit(
-                file=rel,
-                line=lineno,
-                signal=f"predecessor-brand: {match.group(0)}",
-                severity=SEVERITY_HIGH,
-                remediation=(
-                    "Replace with the current brand token ``apothem``;"
-                    " predecessor brand names must not appear in"
-                    " shipped artifacts."
-                ),
-            )
-        )
     for match in _HARDENING_CONTEXTUAL.finditer(line):
         hits.append(
             Hit(
@@ -280,7 +255,7 @@ def _scan_brand_tokens(rel: str, lineno: int, line: str) -> list[Hit]:
                 signal=f"hardening-context: {match.group(0)}",
                 severity=SEVERITY_MEDIUM,
                 remediation=(
-                    "Rewrite to remove the reference to the predecessor"
+                    "Rewrite to remove the reference to the"
                     " hardening suite; shipped content must speak its"
                     " own domain language."
                 ),
@@ -359,7 +334,7 @@ def _scan_line(rel: str, lineno: int, line: str) -> list[Hit]:
     hits.extend(_scan_stage_labels(rel, lineno, line))
     hits.extend(_scan_plan_artifacts(rel, lineno, line))
     hits.extend(_scan_restage_verbs(rel, lineno, line))
-    hits.extend(_scan_brand_tokens(rel, lineno, line))
+    hits.extend(_scan_suite_labels(rel, lineno, line))
     hits.extend(_scan_mandate_ids(rel, lineno, line))
     hits.extend(_scan_user_confirm(rel, lineno, line))
     return hits

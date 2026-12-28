@@ -14,9 +14,6 @@ ledger), and the next install and uninstall act only on those:
 * uninstall removes the owned entries, plus Apothem's hook handlers (identified
   by path, see :func:`is_apothem_hook`), and drops containers Apothem created
   once they are empty.
-
-An install whose ledger record predates ownership recording falls back once to
-the old equality rule, then records ownership from then on.
 """
 
 from __future__ import annotations

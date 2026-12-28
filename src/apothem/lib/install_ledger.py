@@ -212,23 +212,19 @@ class LedgerTarget:
             when the target did not previously exist (nothing to restore;
             reversal is a delete).
         outcome: What this pass did to the target (``created``, ``updated``,
-            or ``unchanged``); ``None`` in records written before the field
-            existed.
+            or ``unchanged``); ``None`` when not recorded.
         created: Whether Apothem created the file in the current install cycle
             (this pass or an earlier install since the last uninstall), carried
-            forward from record to record; ``None`` when unknown (older
-            records).
+            forward from record to record; ``None`` when unknown.
         owned: The entries Apothem added to this structured config (see
             :class:`OwnedEntry`), carried forward from record to record;
-            ``None`` when not recorded (a non-structured target, or an older
-            record).
+            ``None`` when not recorded, as for a target without entries.
         digest: The SHA-256 of the file as this pass left it, for a target
-            that is a file; ``None`` for a folder and in older records.
+            that is a file; ``None`` for a folder.
             Uninstall removes the file only while it still has this content.
         files: For a target that is a folder, each file in it as this pass
             left it (a ``/``-separated path relative to the folder, mapped to
-            its SHA-256; links are not followed). ``None`` for a file and in
-            older records. Uninstall removes only the listed files whose
+            its SHA-256; links are not followed). ``None`` for a file. Uninstall removes only the listed files whose
             content still matches.
     """
 

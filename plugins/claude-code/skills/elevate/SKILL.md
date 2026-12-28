@@ -10,7 +10,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -32,19 +32,19 @@ Apply the thinking steps. Step 1 (set the obvious answer aside) discards the fir
 
 ## Instructions
 
-> Moved to `references/instructions.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Exhaustive, multi-pass undertaking; Reuse the audit sweep; do not re-derive it; The "etc." extension rule; Zero-trust posture; Agnostic orchestration; Behavior preservation under a captured baseline.
+> Full text in `references/instructions.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Exhaustive, multi-pass undertaking; Reuse the audit sweep; do not re-derive it; The "etc." extension rule; Zero-trust posture; Agnostic orchestration; Behavior preservation under a captured baseline.
 
 ---
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Source-access contract; Confirmation contract; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Source-access contract; Confirmation contract; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -76,65 +76,65 @@ The elevation self-augments from current authoritative sources, not training mem
 
 ## Workflow — Nine Elevation Stanzas
 
-1. **Full ingest and nuance enumeration.** Moved to `references/step-01-full-ingest-and-nuance-enumeration.md`. MUST read it in full before executing this step.
+1. **Full ingest and nuance enumeration.** Full text in `references/step-01-full-ingest-and-nuance-enumeration.md`. MUST read it in full before executing this step.
 
-2. **Detect via the audit sweep.** Moved to `references/step-02-detect-via-the-audit-sweep.md`. MUST read it in full before executing this step.
+2. **Detect via the audit sweep.** Full text in `references/step-02-detect-via-the-audit-sweep.md`. MUST read it in full before executing this step.
 
-3. **Independent bespoke critique fan-out.** Moved to `references/step-03-independent-bespoke-critique-fan-out.md`. MUST read it in full before executing this step.
+3. **Independent bespoke critique fan-out.** Full text in `references/step-03-independent-bespoke-critique-fan-out.md`. MUST read it in full before executing this step.
 
 4. **Per-nuance zero-trust critique.** For each nuance — whether `/audit`-detected or bespoke — critique every concern across the cross-dimension axes; never accept a nuance because it exists. A nuance survives only with cited authoritative evidence per `rules/interactive-questions-canonical-shapes.md` §3.2.1; otherwise it routes to remediation.
 
-5. **Remediation with the most appropriate action.** Moved to `references/step-05-remediation-with-the-most-appropriate.md`. MUST read it in full before executing this step.
+5. **Remediation with the most appropriate action.** Full text in `references/step-05-remediation-with-the-most-appropriate.md`. MUST read it in full before executing this step.
 
-6. **Surface elevation opportunities.** Moved to `references/step-06-surface-elevation-opportunities.md`. MUST read it in full before executing this step.
+6. **Surface elevation opportunities.** Full text in `references/step-06-surface-elevation-opportunities.md`. MUST read it in full before executing this step.
 
-7. **Open-loop re-convergence.** Moved to `references/step-07-open-loop-re-convergence.md`. MUST read it in full before executing this step.
+7. **Open-loop re-convergence.** Full text in `references/step-07-open-loop-re-convergence.md`. MUST read it in full before executing this step.
 
-8. **Same-change-set propagation.** Moved to `references/step-08-same-change-set-propagation.md`. MUST read it in full before executing this step.
+8. **Same-change-set propagation.** Full text in `references/step-08-same-change-set-propagation.md`. MUST read it in full before executing this step.
 
-9. **Step trace and trace-free culmination.** Moved to `references/step-09-step-trace-and-trace-free-culmination.md`. MUST read it in full before executing this step.
+9. **Step trace and trace-free culmination.** Full text in `references/step-09-step-trace-and-trace-free-culmination.md`. MUST read it in full before executing this step.
 
 ---
 
 ## Mode — `--scope security|hardening`: Hardening Loop and Release Gate
 
-> Moved to `references/mode.md`. MUST read it when this mode is requested; otherwise skip it.
+> Full text in `references/mode.md`. MUST read it when this mode is requested; otherwise skip it.
 
 ---
 
 ## Per-Nuance Stop Inventory
 
-> Moved to `references/per-nuance-stop-inventory.md`. MUST read it before the first step; later steps cite it by name.
+> Full text in `references/per-nuance-stop-inventory.md`. MUST read it before the first step; later steps cite it by name.
 
 ---
 
 ## Cross-Dimension Critique Axes
 
-> Moved to `references/cross-dimension-critique-axes.md`. MUST read it before the first step; later steps cite it by name.
+> Full text in `references/cross-dimension-critique-axes.md`. MUST read it before the first step; later steps cite it by name.
 
 ---
 
 ## Remediation Action Vocabulary
 
-> Moved to `references/remediation-action-vocabulary.md`. MUST read it before the first step; later steps cite it by name.
+> Full text in `references/remediation-action-vocabulary.md`. MUST read it before the first step; later steps cite it by name.
 
 ---
 
 ## Mandates
 
-> Moved to `references/mandates.md`. MUST read it before the first step and after any context compaction; it binds every step.
+> Full text in `references/mandates.md`. MUST read it before the first step and after any context compaction; it binds every step.
 
 ---
 
 ## Output
 
-> Moved to `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
+> Full text in `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
 
 ---
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

@@ -183,7 +183,7 @@ pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-有自己扩展库的编辑器（例如 Devin Desktop）没有上架此扩展。在这类编辑器中，或要在 VS Code 中从文件安装时，从最新的 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) 下载已签名的 `apothem.vsix`，然后运行 `code --install-extension apothem.vsix`，或使用编辑器的 *Install from VSIX…* 命令。如果你装有旧扩展 `ahmed-g-gad.apothem`，卸载它，以免两者注册相同的命令。
+有自己扩展库的编辑器（例如 Devin Desktop）没有上架此扩展。在这类编辑器中，或要在 VS Code 中从文件安装时，从最新的 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) 下载已签名的 `apothem.vsix`，然后运行 `code --install-extension apothem.vsix`，或使用编辑器的 *Install from VSIX…* 命令。
 
 然后打开命令面板，运行 **Apothem: Install in this workspace**。那里还有 **Verify**、**Update**、**Uninstall** 和 **Doctor**。除 Doctor 外，它们都会询问要操作哪个工具，你的编辑器自身对应的工具排在首位。该扩展只在你信任的工作区中运行，并通过 npx 调用它随附的那个 Apothem
 发布版本。`apothem.runner` 用户设置项可改变该命令，例如运行某个检出目录；工作区无法改变它。

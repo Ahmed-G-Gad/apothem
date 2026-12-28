@@ -3,14 +3,14 @@
 Each document is built from fragments a user writes (prose, lists with
 tabs, thematic breaks, fences of both kinds and lengths, fences left open,
 closers with an info string, indented code, marker lines quoted in code,
-together or alone), plus zero or one real block in the format v1.5.0 wrote,
-appended as that release appended it. It may start with a byte order mark and
+together or alone), plus zero or one real block whose body may leave a code
+fence open. It may start with a byte order mark and
 use CRLF or CR line endings. Merge (with and without an install record) and
 removal must each return one of:
 
 * the input, unchanged;
 * the input with only the real block's span changed (replaced by a merge
-  with the block this release writes, taken out by a removal);
+  with the block the merge writes, taken out by a removal);
 * the input plus one appended block, only when the document holds no real
   block, or when it holds one but no install record lists the file and the
   merge brings a new body (the merge cannot tell a block of Apothem's inside
@@ -101,15 +101,15 @@ _BODIES = [
 _NEW_BODY = "new rules\n- one\n- two"
 
 
-def _v150_block(body: str) -> str:
-    """Return the block v1.5.0 wrote for *body* (its sentinels defused)."""
+def _real_block(body: str) -> str:
+    """Return a block that holds *body* as it is, its sentinels defused."""
     for sentinel in (B, E):
         body = body.replace(sentinel, "&lt;" + sentinel[1:])
     return f"{B}\n{body.strip()}\n{E}\n"
 
 
-def _v150_append(existing: str, block: str) -> str:
-    """Return *existing* with *block* appended as v1.5.0 appended it."""
+def _with_block(existing: str, block: str) -> str:
+    """Return *existing* with *block* appended after one blank line."""
     if not existing.strip():
         return block
     separator = "" if existing.endswith("\n") else "\n"
@@ -139,10 +139,7 @@ class _Doc:
 
 @st.composite
 def _documents(draw: st.DrawFn) -> _Doc:
-    """Draw a file with text, markers in code and, at times, a real block.
-
-    A real block is written as release 1.5.0 wrote it.
-    """
+    """Draw a file with text, markers in code and, at times, a real block."""
     plain_only = draw(st.booleans())
     pool = _PLAIN if plain_only else _PLAIN + _CODE
     before = draw(st.lists(st.sampled_from(pool), max_size=5))
@@ -164,7 +161,7 @@ def _documents(draw: st.DrawFn) -> _Doc:
     head = _JOIN.join(before) + ("\n" if before else "")
     tail = ("\n" + _JOIN.join(after) + "\n") if after else ""
     body = draw(st.sampled_from(_BODIES))
-    written = _v150_append(head, _v150_block(body))
+    written = _with_block(head, _real_block(body))
     core = written[: len(written) - 1]  # the block without its last newline
     start = len(bom) + len(_eol(written[: written.rindex(B)], ending))
     end = len(bom) + len(_eol(core, ending))
@@ -173,15 +170,15 @@ def _documents(draw: st.DrawFn) -> _Doc:
 
 
 def _appended(text: str, body: str) -> str:
-    """Return *text* with the block this release writes for *body* appended."""
+    """Return *text* with the block the merge writes for *body* appended."""
     separator = "" if text.endswith("\n") else "\n"
     return f"{text}{separator}\n{wrap_managed_block(body)}"
 
 
 def _spliced(doc: _Doc, body: str) -> str:
-    """Return *doc* with its real block replaced by the one this release writes.
+    """Return *doc* with its real block replaced by the one the merge writes.
 
-    That block closes a fence the body leaves open, which v1.5.0's did not.
+    That block closes a fence the body leaves open.
     """
     assert doc.real is not None
     start, end = doc.real

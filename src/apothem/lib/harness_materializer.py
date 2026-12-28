@@ -60,7 +60,7 @@ def wrap_managed_block(body: str) -> str:
 
     The wrapped form is the unit Apothem writes into an operator-owned
     Markdown anchor. The body is stripped of surrounding blank lines so the
-    block is byte-stable across re-installs (idempotency depends on the
+    block is byte-stable across installs (idempotency depends on the
     wrapped form being identical for identical bodies). Sentinels inside the
     body are neutralized first, so profile text cannot split the block. A code
     fence the body leaves open (a profile rule that opens one and never closes
@@ -1309,7 +1309,7 @@ def _held_back(text: str, body: str, *, recorded: bool) -> bool:
 
     *text* holds no whole block, and either a marker pair in it already reads
     as the block for *body* (each line compared without its surrounding
-    whitespace, so a re-install adds no second block), or a pair is there that
+    whitespace, so a second install adds no second block), or a pair is there that
     may be Apothem's block: a pair's END marker is hidden in code with another
     pair after it, or an install recorded a block in this file. A BEGIN marker
     outside code that starts no pair changes nothing: it may be what is left of

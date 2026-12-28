@@ -83,11 +83,11 @@ def test_update_replaces_frontmatter_and_keeps_operator_prose() -> None:
     assert remove_managed_block(updated) == "# Operator notes\n\nMine.\n"
 
 
-def test_legacy_sentinel_first_install_migrates_to_frontmatter_first() -> None:
-    legacy = f"{APOTHEM_BLOCK_BEGIN}\n{_BODY.strip()}\n{APOTHEM_BLOCK_END}\n"
-    migrated = merge_managed_block(legacy, _BODY)
-    assert _strict_frontmatter(migrated)["alwaysApply"] is True
-    assert migrated == merge_managed_block("", _BODY)
+def test_a_block_without_frontmatter_above_it_becomes_frontmatter_first() -> None:
+    bare = f"{APOTHEM_BLOCK_BEGIN}\n{_BODY.strip()}\n{APOTHEM_BLOCK_END}\n"
+    merged = merge_managed_block(bare, _BODY)
+    assert _strict_frontmatter(merged)["alwaysApply"] is True
+    assert merged == merge_managed_block("", _BODY)
 
 
 def test_operator_prose_without_frontmatter_moves_below_block() -> None:

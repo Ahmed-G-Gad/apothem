@@ -29,13 +29,13 @@ votre dossier personnel et structure son JSON comme le fait
   annexes tel que `hooks/lib/`, est remplacé en entier dès que quoi que ce soit y
   diffère. Un fichier que vous y avez ajouté, ou un fichier d'Apothem que vous y
   avez modifié, ne se trouve alors plus que dans la sauvegarde sous
-  `~/.apothem/backups/`. Sortez ces fichiers avant de mettre à jour.
+  `~/.apothem/backups/`.
 - **Vos fichiers à côté de ceux d'Apothem.** Les fichiers et dossiers à vous placés
   directement dans un dossier où Apothem écrit, tels que
   `.apothem/support/hooks/mine.py`, ne sont pas touchés.
-- **Fichiers que cette version n'a plus.** La mise à jour sauvegarde et supprime une
-  commande, un skill, un sous-agent, une règle ou un fichier annexe qu'une version
-  antérieure a écrit, si le relevé d'installation montre qu'Apothem l'a écrit et qu'il
+- **Fichiers absents de cette version.** La mise à jour sauvegarde et supprime une
+  commande, un skill, un sous-agent, une règle ou un fichier annexe que cette version
+  n'a pas, si le relevé d'installation montre qu'Apothem l'a écrit et qu'il
   n'a pas changé. `rollback` le remet en place. Ni `--dry-run` ni
   [`diff`](/docs/cli-reference/diff) ne le listent. Une copie que vous avez modifiée
   reste en place avec un avertissement : supprimez-la à la main si vous n'en voulez

@@ -8,7 +8,7 @@ allowed-tools: "Read, Glob, Grep"
 
 # /plan-spec — Prose-to-Spec Lifecycle Command
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -29,13 +29,13 @@ Framing a research question belongs to research-spec.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — Initial; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — Initial; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -56,7 +56,7 @@ Framing a research question belongs to research-spec.
 
 ## Mode: `--quick` (Lightweight Plan-Local Write)
 
-> Moved to `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
+> Full text in `references/mode-quick.md`. MUST read it when invoked with `--quick`; otherwise skip it.
 
 ---
 
@@ -64,23 +64,23 @@ Framing a research question belongs to research-spec.
 
 ### Concept Brief (before Phase 1)
 
-> Moved to `references/step-01-concept-brief-before-phase-1.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-concept-brief-before-phase-1.md`. MUST read it in full before executing this step.
 
 ### Phase 1 — Discovery & Extraction (Pre-G1)
 
-> Moved to `references/step-02-discovery-extraction-pre-g1.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-discovery-extraction-pre-g1.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Meticulous Consideration (D1)
 
-> Moved to `references/step-03-meticulous-consideration.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-meticulous-consideration.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Potency Mapping (D2)
 
-> Moved to `references/step-04-potency-mapping.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-potency-mapping.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Preservation Verification (D3) — Three Levels
 
-> Moved to `references/step-05-preservation-verification-d3-three.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-preservation-verification-d3-three.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Expertise Application (D4) — Seven Expertise Axes
 
@@ -90,19 +90,19 @@ Every transformation attests which of the seven axes applied: Domain · Adjacent
 
 ### Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10) — Mandatory Gates G0–G5
 
-> Moved to `references/step-07-question-resolution-sweep-ten.md`. MUST read it in full before executing this step.
+> Full text in `references/step-07-question-resolution-sweep-ten.md`. MUST read it in full before executing this step.
 
 ### Requirement Check (at G4, before the draft review)
 
-> Moved to `references/step-08-requirement-check-at-g4-before-the-draft.md`. MUST read it in full before executing this step.
+> Full text in `references/step-08-requirement-check-at-g4-before-the-draft.md`. MUST read it in full before executing this step.
 
 ### Draft Review (at G4, before promotion)
 
-> Moved to `references/step-09-draft-review-at-g4-before-promotion.md`. MUST read it in full before executing this step.
+> Full text in `references/step-09-draft-review-at-g4-before-promotion.md`. MUST read it in full before executing this step.
 
 ### End-of-Command Synthesis
 
-> Moved to `references/step-10-end-of-command-synthesis.md`. MUST read it in full before executing this step.
+> Full text in `references/step-10-end-of-command-synthesis.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -123,7 +123,7 @@ The invariant is checked at G4 (Pre-emission); failure on any condition holds th
 
 ## Output
 
-> Moved to `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
+> Full text in `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
 
 ---
 
@@ -158,7 +158,7 @@ Where an installed copy holds this command as a skill directory (a `SKILL.md` pl
 
 ## Examples
 
-> Moved to `references/examples.md`. SHOULD read it before composing the final output.
+> Full text in `references/examples.md`. SHOULD read it before composing the final output.
 
 ---
 

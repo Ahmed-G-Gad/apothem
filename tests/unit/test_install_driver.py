@@ -1873,8 +1873,8 @@ def test_plan_stages_materialize_as_first_class_skills(tmp_path: Path) -> None:
     Every top-level ``commands/plan-<stage>.md`` becomes a first-class
     ``plan-<stage>/SKILL.md`` directory like any other command. The thin
     ``/plan`` orchestrator (``commands/plan.md``) likewise materializes as its
-    own ``plan/SKILL.md`` — a single command file, so no retired dispatch
-    subtree rides beneath the materialized ``plan/`` skill. Claude Code gets
+    own ``plan/SKILL.md`` — a single command file, with no stage
+    skills nested beneath the materialized ``plan/`` skill. Claude Code gets
     its skills through the Apothem plugin the install writes and registers.
     """
     from apothem.harnesses.claude_code import plugin as claude_plugin
@@ -1903,9 +1903,8 @@ def test_plan_stages_materialize_as_first_class_skills(tmp_path: Path) -> None:
     assert plan_skills, (
         "expected a first-class skill directory for the /plan orchestrator"
     )
-    # But no retired dispatch subtree rides beneath it: the materialized plan
-    # skill is a single SKILL.md with no nested stage tree.
+    # The materialized plan skill is a single SKILL.md with no nested stage tree.
     for plan_skill in plan_skills:
         plan_dir = plan_skill.parent
         nested = [p for p in plan_dir.rglob("SKILL.md") if p.parent != plan_dir]
-        assert not nested, f"retired dispatch subtree beneath plan/: {nested}"
+        assert not nested, f"stage skills nested beneath plan/: {nested}"

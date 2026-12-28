@@ -10,7 +10,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -28,13 +28,13 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity; Per-file destructive-op floor.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity; Per-file destructive-op floor.
 
 ---
 
@@ -73,35 +73,35 @@ An explicit `--override` flag bypasses this gate. The run MUST then record the b
 
 ### Step 1: Load Context
 
-> Moved to `references/step-01-load-context.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-load-context.md`. MUST read it in full before executing this step.
 
 ### Step 2: Verify Prerequisites and Conformity
 
-> Moved to `references/step-02-verify-prerequisites-and-conformity.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-verify-prerequisites-and-conformity.md`. MUST read it in full before executing this step.
 
 ### Step 3: Execute Tasks
 
-> Moved to `references/step-03-execute-tasks.md`. MUST read it in full before executing this step.
+> Full text in `references/step-03-execute-tasks.md`. MUST read it in full before executing this step.
 
 ### Step 4: Quality Gates
 
-> Moved to `references/step-04-quality-gates.md`. MUST read it in full before executing this step.
+> Full text in `references/step-04-quality-gates.md`. MUST read it in full before executing this step.
 
 ### Step 5: Maintenance
 
-> Moved to `references/step-05-maintenance.md`. MUST read it in full before executing this step.
+> Full text in `references/step-05-maintenance.md`. MUST read it in full before executing this step.
 
 ### Step 6: Verification
 
-> Moved to `references/step-06-verification.md`. MUST read it in full before executing this step.
+> Full text in `references/step-06-verification.md`. MUST read it in full before executing this step.
 
 ### Step 7: Report
 
-> Moved to `references/step-07-report.md`. MUST read it in full before executing this step.
+> Full text in `references/step-07-report.md`. MUST read it in full before executing this step.
 
 ### Step 8: Phase Exit Protocol
 
-> Moved to `references/step-08-phase-exit-protocol.md`. MUST read it in full before executing this step.
+> Full text in `references/step-08-phase-exit-protocol.md`. MUST read it in full before executing this step.
 
 ### Step 9: Suggest Artifacts
 
@@ -109,7 +109,7 @@ Look for something that recurred and suggest an artifact for it per `rules/persi
 
 ### Step 10: Continuous Execution Transition (CM-16)
 
-> Moved to `references/step-10-continuous-execution-transition.md`. MUST read it in full before executing this step.
+> Full text in `references/step-10-continuous-execution-transition.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -175,7 +175,7 @@ All template and config mandates are in effect. Governance scales with seriousne
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ## Recommended Next Step
 

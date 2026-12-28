@@ -1,13 +1,12 @@
-"""PowerShell shell-completion regressions.
+"""PowerShell shell completion.
 
-Two defects are pinned here. First, no PowerShell completion class was
-registered, so the emitted script drove ``_APOTHEM_COMPLETE=powershell_complete``
-into Click's unregistered-shell branch and every request yielded zero
-candidates. Second, Click derives the completion trigger variable from the
-detected program name, which under ``python -m apothem`` (the canonical
-invocation every shim forwards to) is not ``apothem`` — so no shell's
-completion script could engage until the module entry pinned
-``complete_var="_APOTHEM_COMPLETE"``.
+Two things make it work. A PowerShell completion class is registered with
+Click; without it ``_APOTHEM_COMPLETE=powershell_complete`` reaches Click's
+unregistered-shell branch and every request yields zero candidates. And the
+module entry pins ``complete_var="_APOTHEM_COMPLETE"``: Click derives the
+completion trigger variable from the detected program name, which under
+``python -m apothem`` (the canonical invocation every shim forwards to) is not
+``apothem``.
 """
 
 from __future__ import annotations

@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | 마지막 필드가 위의 지문인 `VALIDSIG` 줄. 키링이 신뢰하더라도 다른 키의 서명은 인정되지 않습니다. |
 | `git cat-file tag` | `type commit`과 `tag vX.Y.Z`. 다른 태그 이름이면 `vX.Y.Z`가 더 오래된 서명 태그를 가리키게 된 것이므로 중단하세요. |
-| `cosign verify-blob` | `Verified OK`. 각 파일과 해당 `<asset>.cosign.bundle`로 반복하세요(1.1까지의 릴리스에서 아카이브와 `SHA256SUMS`는 `<asset>.sig`). |
+| `cosign verify-blob` | `Verified OK`. 각 파일과 해당 `<asset>.cosign.bundle`로 반복하세요. |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **cosign과 SLSA만 보지 말고 태그를 확인하세요.** 릴리스 워크플로는 푸시된 어떤 태그의 파일에도 서명하므로, 메인테이너가 서명하지 않은 태그도 유효한 번들과 출처 증명을 받습니다. 태그의 메인테이너 서명과 `--certificate-github-workflow-sha`가 이 틈을 막습니다.

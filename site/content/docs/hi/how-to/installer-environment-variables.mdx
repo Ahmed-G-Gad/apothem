@@ -163,8 +163,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` इन सबके लिए यही करता है। पुरानी रिलीज़ में ऐसे
-बग हो सकते हैं जो बाद वाली रिलीज़ में ठीक हुए हैं। अगर आपने `APOTHEM_REF` सेट नहीं किया और फिर भी यह
+`APOTHEM_ALLOW_DOWNGRADE=1` इन सबके लिए यही करता है। अगर आपने `APOTHEM_REF` सेट नहीं किया और फिर भी यह
 रुकना दिखे, तो जिस पते से आप इंस्टॉल करते हैं उसमें आपके जितना नया कोई टैग नहीं है।
 
 `main` जैसा ref, `APOTHEM_SOURCE` का ट्री, और ऐसा Apothem का इंस्टॉल फ़ोल्डर जिसमें सादा

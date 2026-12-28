@@ -1139,9 +1139,9 @@ def test_an_update_whose_rule_opens_a_code_block_closes_it_in_the_block(
 ) -> None:
     """The block stays whole, and your quote below stays your text.
 
-    Before, the rule's code block ran past Apothem's END marker, so the block
-    read as unclear beside your example: no update refreshed it, verify
-    failed, and no uninstall took it out.
+    Left open, the rule's code block would run past Apothem's END marker, and
+    the block would read as unclear beside your example: no update would refresh
+    it, verify would fail, and no uninstall would take it out.
     """
     box = sandbox_factory("claude-code")
     code, output = box.invoke(
@@ -3014,14 +3014,13 @@ def test_the_record_under_the_other_spelling_of_the_folder_lists_the_file(
 def test_an_install_under_another_spelling_holds_a_recorded_file_back(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The install read only the record under its own spelling.
+    """The install reads the records under every spelling of the folder.
 
-    Detection and the uninstall read the records under every spelling of the
-    folder, so the pair in code counted as Apothem's block there. An install
-    under a spelling whose newest record leaves the file out read the same
-    pair as your quote, added a second block without a warning, and verify
-    then passed. The install now reads the record as the uninstall does: it
-    leaves the file as it is and ends as partial.
+    So do detection and the uninstall, and the pair in code counts as Apothem's
+    block in all three. An install that read only the record under its own
+    spelling, whose newest record leaves the file out, would take the same pair
+    for your quote and add a second block without a warning. It leaves the file
+    as it is and ends as partial.
     """
     real, linked = tmp_path / "real-home", tmp_path / "link-home"
     _link(linked, real)

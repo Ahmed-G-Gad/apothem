@@ -221,7 +221,7 @@ def _materialize_data_surfaces(
     store, and an empty learning store so the surfaces exist as concrete
     artifacts after install. The seed is idempotent and non-destructive: a
     user's accumulated records, fragments, and captured learning signals are
-    never overwritten, so a re-install — or a second harness installing into the
+    never overwritten, so a second install — or a second harness installing into the
     same base — preserves them and reports ``unchanged``. Because the home is
     shared, a write under one target is visible to every other target sharing
     the base.

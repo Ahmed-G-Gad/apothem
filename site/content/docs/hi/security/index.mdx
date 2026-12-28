@@ -85,7 +85,7 @@ slsa-verifier verify-artifact \
 |---|---|
 | `git verify-tag --raw` | एक `VALIDSIG` पंक्ति जिसका आख़िरी फ़ील्ड ऊपर वाला fingerprint है। किसी दूसरी कुंजी का हस्ताक्षर नहीं गिना जाता, भले आपका keyring उस पर भरोसा करे। |
 | `git cat-file tag` | `type commit` और `tag vX.Y.Z`। कोई और टैग नाम हो तो `vX.Y.Z` को किसी पुराने हस्ताक्षरित टैग की ओर कर दिया गया था: रुक जाएँ। |
-| `cosign verify-blob` | `Verified OK`। हर फ़ाइल के लिए उसके `<asset>.cosign.bundle` के साथ दोहराएँ (1.1 तक की रिलीज़ में आर्काइव और `SHA256SUMS` के लिए `<asset>.sig`)। |
+| `cosign verify-blob` | `Verified OK`। हर फ़ाइल के लिए उसके `<asset>.cosign.bundle` के साथ दोहराएँ। |
 | `slsa-verifier` | `PASSED: SLSA verification passed` |
 
 **सिर्फ़ cosign और SLSA नहीं, टैग भी जाँचें।** रिलीज़ workflow push हुए किसी भी टैग की फ़ाइलों पर हस्ताक्षर करता है, इसलिए जिस टैग पर मेंटेनर ने कभी हस्ताक्षर नहीं किए, उसे भी मान्य bundle और provenance मिलते हैं। टैग पर मेंटेनर का हस्ताक्षर, और `--certificate-github-workflow-sha`, यह कमी भरते हैं।

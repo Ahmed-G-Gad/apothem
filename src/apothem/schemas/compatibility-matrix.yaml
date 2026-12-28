@@ -132,13 +132,13 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Project rules via <project>/.devin/rules/apothem-rules.md (the preferred
-      surface after the Devin Desktop rebrand; .windsurf/rules/ is the
-      backward-compat fallback). Workflows and machine-local memories are
-      operator-owned; legacy .windsurfrules is intentionally excluded. Skills
+      Project rules via <project>/.devin/rules/apothem-rules.md, in the folder
+      Devin Desktop prefers; Apothem does not write to .windsurf/rules/ or
+      .windsurfrules. Workflows and machine-local memories are
+      operator-owned. Skills
       and commands (as skills) go to the shared user-level ~/.agents/skills/,
-      and the rules and templates corpus to ~/.config/apothem/. Eleven of the
-      fourteen agents are rewritten as Devin Local subagents in
+      and the rules and templates corpus to ~/.config/apothem/. Nine of the
+      twelve agents are rewritten as Devin Local subagents in
       <project>/.devin/agents/ (project scope only; the three agents that need
       web tools are held back until Devin documents their tool names). Devin
       Local's SessionStart and PostToolUse hooks are registered in the local

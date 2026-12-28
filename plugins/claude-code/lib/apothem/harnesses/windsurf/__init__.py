@@ -1,16 +1,13 @@
 """Apothem harness adapter for windsurf — project-scope install.
 
 Materializes the Apothem rules surface into the user-supplied
-project root at ``<project>/.devin/rules/apothem-rules.md`` — the
-preferred workspace-rules surface per the vendor's current docs
-(https://docs.devin.ai/desktop/devin-local/customizations#rule-files). The windsurf
-harness is Devin Desktop since OTA 2026-06-02, where ``.devin/rules/``
-TAKES PRECEDENCE over the retained backward-compat fallback at
-``.windsurf/rules/``, so Apothem writes the canonical target into
-``.devin/rules/`` to avoid being silently shadowed. The harness slug stays
-``windsurf``. The legacy single-file ``.windsurfrules`` user-scope target is
-excluded; Windsurf / Devin workflows and memories are out of Apothem's adapter
-scope.
+project root at ``<project>/.devin/rules/apothem-rules.md``, the workspace-rules folder
+the vendor's docs prefer
+(https://docs.devin.ai/desktop/devin-local/customizations#rule-files). The
+``windsurf`` harness is Devin Desktop. It reads ``.devin/rules/`` ahead of
+``.windsurf/rules/`` and ``.windsurfrules``, so a rules file in either of
+those could be shadowed, and Apothem writes neither. Windsurf / Devin
+workflows and memories are out of Apothem's adapter scope.
 
 The install also writes nine of Apothem's agents into the project as Devin Local
 subagents, one Markdown file each in ``<project>/.devin/agents/`` (the

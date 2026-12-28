@@ -5296,7 +5296,7 @@ finding; only a present, committed-but-stale companion is.
 The meaningful-folder set. A folder is *meaningful* when it is navigable —
 a contributor or an agent reasons about it as a unit. The
 enumeration is the navigable-folder set the README convention applies to; it
-is retained here as the source-of-truth for the freshness check's
+is the source of truth for the freshness check's
 folder-ownership map and is reported as ``folders_inspected`` for information.
 The set is the union of two reproducible rules, minus a fixed exclusion list:
 
@@ -12624,26 +12624,21 @@ REQUIRED_KEYS: Final[dict[str, frozenset[str]]] = {
 
 # Kebab-case key shape. Frontmatter keys are
 # matched against this regex; uppercase / underscore / camelCase keys
-# are findings. The harness honors an explicit allow-list for keys
-# that originated in pre-ratification artifacts and are preserved by
-# sibling-convergence per host-discovery.
+# are findings. The allow-list holds the camelCase keys the corpus uses
+# as a matter of course, and the keys a tool's own format fixes.
 KEBAB_KEY_RE: Final[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 KEY_ALLOW_LIST: Final[frozenset[str]] = frozenset(
     {
-        # Path-filter keys observed across rules/ predate the
-        # kebab-case ratification.
+        # Path-filter keys of the rules.
         "pathFilter",
         "alwaysApply",
-        # Argument-hint and disable-model-invocation surface inside
-        # commands frontmatter; both predate ratification.
+        # Keys of the commands, as Claude Code names them.
         "argument-hint",
         "disable-model-invocation",
         "allowed-tools",
-        # User-invocability flag on skills; camelCase predates the
-        # kebab-case ratification and is uniform across the skill corpus
-        # (preserved by sibling-convergence per host-discovery).
+        # User-invocability flag on skills, uniform across them.
         "userInvocable",
-        # Tools-list key on agents.
+        # Keys of the agents.
         "tools",
         "model",
     }
@@ -14019,7 +14014,7 @@ _ADVISORY_RATIONALE: Final[dict[str, tuple[str, str]]] = {
     ),
     "diagram_staleness_grep": (
         "date-comparison heuristic flags shipped docs diagrams whose verified "
-        "date predates a sibling edit; staleness reconcile is doc-rewrite work",
+        "date is earlier than a sibling edit; bringing one up to date is doc work",
         "re-verify the flagged docs diagrams and refresh their verified dates",
     ),
     "magic_number_grep": (
@@ -14304,19 +14299,16 @@ def _is_plan_suite_path(path: Path | None) -> bool:
     fire structural false positives on matchers designed for codebase
     content.
 
-    Per-Write narrow-routing (G1) --- DISCLOSED-DEFERRED. A narrower posture
-    would route plans writes through a small per-Write matcher subset
-    instead of a blanket synthetic PASS. It is deferred because the only
-    per-Write matcher whose rule governs plans-suite structure
+    The whole subtree gets a synthetic PASS, not a small per-Write matcher
+    subset, because the only per-Write matcher whose rule governs plans-suite structure
     (``orphan_output_grep``) fires "provenance absent" on legitimate
     ``_inputs/`` scratch files (e.g. a ``prose.txt`` or a frontmatter-less
     working note) --- exactly the volatile, session-local scratch tier the
     closed-vocabulary rule declares exempt from the codebase quality bar.
-    Routing per-Write writes through it would flood pre-existing findings on
+    Routing per-Write writes through it would flood findings on
     conformant scratch and invert the advisory posture. The structural
     invariants (suite-locality, closed vocabularies, numeric-prefix
-    discipline, phase coherence) are instead enforced at the CORRECT
-    granularity by the directory-walking ``plan-suite-structure-grep``
+    discipline, phase coherence) are enforced by the directory-walking ``plan-suite-structure-grep``
     standalone validator, which runs over the whole tree in ``--all`` repo
     sweeps (CI + pre-commit). A directory-walker is the right shape for
     suite-structure invariants; the per-Write content matcher is not. A
@@ -41243,10 +41235,10 @@ harnesses:
     supports_statuslines: false
     platform: [linux, macos, windows]
     notes: >-
-      Project rules via <project>/.devin/rules/apothem-rules.md (the preferred
-      surface after the Devin Desktop rebrand; .windsurf/rules/ is the
-      backward-compat fallback). Workflows and machine-local memories are
-      operator-owned; legacy .windsurfrules is intentionally excluded. Skills
+      Project rules via <project>/.devin/rules/apothem-rules.md, which Devin
+      Desktop reads ahead of .windsurf/rules/ and .windsurfrules; Apothem
+      writes to neither of those. Workflows and machine-local memories are
+      operator-owned. Skills
       and commands (as skills) go to the shared user-level ~/.agents/skills/,
       and the rules and templates corpus to ~/.config/apothem/. Eleven of the
       fourteen agents are rewritten as Devin Local subagents in
@@ -42362,7 +42354,7 @@ identity:
     "schema_version": {
       "type": "integer",
       "minimum": 1,
-      "description": "Optional profile-schema version. A profile without it is read as version 1 and migrated forward like any v1 profile; profile scaffolds always write it. A profile stamped with a version greater than the engine supports is rejected with an upgrade-the-engine diagnostic before validation."
+      "description": "Optional profile-schema version. A profile without it is read as version 1; profile scaffolds always write it. A profile stamped with a version greater than the engine supports is rejected with an upgrade-the-engine diagnostic before validation."
     },
     "identity": {
       "$ref": "#/$defs/identity"
@@ -50258,7 +50250,7 @@ Discovery walks read the harness's vendor-pinned schema (per the STANDARD CONVEN
 | open_claw | Materializes `openclaw.json` and keeps unsupported cohorts under `~/.openclaw/.apothem/support/` |
 | opencode | Materializes `opencode.json` while also writing native commands, skills, and agents under `~/.config/opencode/` |
 | qwen_code | Materializes `settings.json` plus `QWEN.md` and writes native command, skill, and agent cohorts under `~/.qwen/` |
-| windsurf | No materializer; project-scope adapter writes `<project>/.devin/rules/apothem-rules.md` (the preferred Devin Desktop surface; `.windsurf/rules/` is the backward-compat fallback) via one `sentinel_merge`, writes nine of the agents as Devin Local subagents in `<project>/.devin/agents/`, registers the SessionStart and PostToolUse hooks in `<project>/.devin/config.local.json` with the dispatcher under `<project>/.apothem/support/windsurf/hooks/`, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
+| windsurf | No materializer; project-scope adapter writes `<project>/.devin/rules/apothem-rules.md` (the folder Devin Desktop reads ahead of `.windsurf/rules/`) via one `sentinel_merge`, writes nine of the agents as Devin Local subagents in `<project>/.devin/agents/`, registers the SessionStart and PostToolUse hooks in `<project>/.devin/config.local.json` with the dispatcher under `<project>/.apothem/support/windsurf/hooks/`, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | codebuddy | No materializer; project-scope adapter writes `<project>/.codebuddy/rules/apothem-rules.md`, writes the agents as CodeBuddy subagents in `<project>/.codebuddy/agents/`, registers the SessionStart and PostToolUse hooks in the uncommitted `<project>/.codebuddy/settings.local.json` with the dispatcher under `<project>/.apothem/support/hooks/`, installs skills and command skills in the user-level `~/.codebuddy/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | kiro | No materializer; project-scope adapter writes `<project>/.kiro/steering/apothem-rules.md`, writes the agents as Kiro custom agents in `<project>/.kiro/agents/`, registers the SessionStart and PostCompact hooks in the Apothem-owned `<project>/.kiro/hooks/apothem.json` with the dispatcher under `<project>/.apothem/support/kiro/hooks/`, installs skills and command skills in the user-level `~/.kiro/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | muse_code | No materializer; project-scope adapter writes one `sentinel_merge` managed block in `<project>/.agents/AGENTS.md`, installs skills and command skills in the shared `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |

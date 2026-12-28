@@ -10,7 +10,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ---
 
-> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Full text in* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
 
 ## Role
 
@@ -49,13 +49,13 @@ The orchestration patterns (refute-by-default critique, the verify panel, the di
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
+> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Consumed; Emitted; Pre-flight inquiry set; Pre-emission gate.
 
 ---
 
 ## Foundational Stanzas
 
-> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -86,9 +86,9 @@ The workflow may identify any defect a stage hand-off's verification reveals —
 
 1. **Frame** — read the mission, extract intent, and resolve entry-point, scope, time-horizon, field and ethics ambiguity from the files, then by asking when it stays open; state the research outcome and record the beyond-mission grant's scope. The entry point: a raw idea or domain enters at `research-ideate`; an existing suite resumes from its manifests / PROGRESS.md / `--from`; `--depth light` runs the source-discovery procedure and terminates with the cited report.
 2. **Decompose the pipeline** — map the mission onto the stage chain `research-ideate → research-spec → research-theory → research-sources → research-synthesis → research-proposal → research-design → research-experiment → research-analysis → research-paper → research-review → research-publish → research-disseminate`; each stage is a workflow work-item whose return contract is its Handoff Manifest. **Skip what the mission does not need.** Read the method-family table in `skills/research-suite/references/discipline-profile.md` and the suite's `_inputs/discipline-profile.md`: a stage whose output the mission does not need (for example `research-proposal` when no funding is sought, `research-theory` when a formal model or the related work is the frame, `research-publish` and `research-disseminate` for an internal report) is skipped with its reason recorded in the manifest's `skipped-stages` list and confirmed by the user. `research-review` is never skipped. A downstream stage whose predecessor is recorded as skipped reads the nearest earlier stage's output.
-3. **Dispatch stages (opt-in gated)** Moved to `references/step-03-dispatch-stages-opt-in-gated.md`. MUST read it in full before executing this step.
-4. **Refute-by-default verify each hand-off** Moved to `references/step-04-refute-by-default-verify-each-hand-off.md`. MUST read it in full before executing this step.
-5. **Improvement loop and remediation** Moved to `references/step-05-improvement-loop-and-remediation.md`. MUST read it in full before executing this step.
+3. **Dispatch stages (opt-in gated)** Full text in `references/step-03-dispatch-stages-opt-in-gated.md`. MUST read it in full before executing this step.
+4. **Refute-by-default verify each hand-off** Full text in `references/step-04-refute-by-default-verify-each-hand-off.md`. MUST read it in full before executing this step.
+5. **Improvement loop and remediation** Full text in `references/step-05-improvement-loop-and-remediation.md`. MUST read it in full before executing this step.
 6. **Synthesize & self-check** — when `research-disseminate` emits the dissemination record (or the last unskipped stage completes, or the `--depth light` report is written), synthesize the run in a single pass, release raw stage output, run the workflow's fifteen-bar gate over the result surface, record the attestation, append what the run leaves open (an unmet criterion, a deferred source, a decision the user owes) to `<project-root>/.apothem/open-items.md` as `- [ ] <item> — owner: <who> — since: <YYYY-MM-DD>`, and emit the single recommended next move. A run whose review had no reviewer in a fresh context is labeled unreviewed on the result surface. **Program-advance runbook for a multi-deliverable program (R7).** For a multi-deliverable program the workflow trace becomes the program's advance runbook per `skills/research-suite/references/advancement-gate.md`: each deliverable maps 1:1 to its target, and each advance decision is logged with the thresholds it cleared. The orchestrator records the stage-owned advance verdicts it verified; it MUST NOT restate the numbers behind them.
 
 ---
@@ -121,7 +121,7 @@ The workflow may identify any defect a stage hand-off's verification reveals —
 
 ## Decision Tree
 
-> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+> Full text in `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
 
 ---
 

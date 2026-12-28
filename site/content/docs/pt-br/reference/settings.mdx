@@ -23,8 +23,8 @@ o que adicionou em `~/.apothem/state/<harness>/ledger.jsonl`.
 - **Hooks:** seus handlers ficam. Um handler só conta como do Apothem quando executa
   um script que o Apothem instalou na raiz do harness, então um que chame algum outro
   `hooks/dispatch.py` é seu.
-- **Reinstalação ou atualização:** substitui só o que o Apothem adicionou da última vez. Uma entrada
-  que o Apothem não distribui mais sai; uma entrada que você adicionou fica.
+- **Cada instalação e atualização:** substitui só o que o Apothem adicionou da última vez. Uma entrada
+  que não está nesta versão sai; uma entrada que você adicionou fica.
 - **Desinstalação:** remove só as entradas registradas. Uma regra sua igual a
   uma do Apothem, como `Bash(sudo:*)` em `deny` antes da primeira instalação, fica.
   O arquivo só é apagado quando o Apothem o criou e não sobrou nada seu.

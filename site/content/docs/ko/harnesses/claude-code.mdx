@@ -194,7 +194,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 훅을 시작할 수 없거나, 훅이 충돌하거나 시간이 초과되면, 쓰기, 편집, 셸 명령은
 아무 메시지 없이 진행됩니다. 그러지 않으면 깨진 Python 경로 하나가 모든 작업을
 멈추게 됩니다. 대신 차단하려면 `settings.json`의 `PreToolUse` 항목에
-`"onFailure": "block"`을 추가하고, 업데이트할 때마다 남아 있는지 확인하세요.
+`"onFailure": "block"`을 추가하세요.
 [훅 레퍼런스](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)에
 이 필드를 읽는 첫 Claude Code 릴리스가 나와 있습니다.
 
@@ -231,9 +231,8 @@ Claude Code는 이 규칙을 파일 도구, Bash의 `cat`, `head`, `tail`, `sed`
 - **바꾸려면** `/config`에서 **Project instructions**를 설정하세요. 모든
   프로젝트에 적용됩니다. `claude-md`는 `CLAUDE.md` 파일만 읽고,
   `claude-md-and-agents-md`는 어디서나 두 종류를 모두 읽습니다.
-- **일부 세션은 전혀 읽지 않습니다:** 이 파일을 읽는 내장 플러그인이 꺼져 있을
-  때, 업그레이드 후 일부 첫 세션에서, 그리고 초기 릴리스에서는 Amazon Bedrock을
-  쓰거나 원격 측정을 끈 일부 세션에서 그렇습니다. 목록은 memory 페이지에
+- **일부 세션은 전혀 읽지 않습니다.** 예를 들어 이 파일을 읽는 내장 플러그인이 꺼져 있을
+  때 그렇습니다. 목록은 memory 페이지에
   있습니다.
 
 ### MCP, 브라우저, 데스크톱

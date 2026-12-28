@@ -23,8 +23,8 @@ Die Installation führt ihre Einträge mit Ihrer Datei zusammen, statt sie zu er
 - **Hooks:** Ihre Handler bleiben. Ein Handler zählt nur dann als Apothems, wenn er ein Skript
   ausführt, das Apothem unter dem Stammverzeichnis des Harness installiert hat. Einer, der eine andere
   `hooks/dispatch.py` aufruft, gehört Ihnen.
-- **Neuinstallation oder Aktualisierung:** ersetzt nur, was Apothem beim letzten Mal hinzugefügt hat.
-  Ein Eintrag, den Apothem nicht mehr ausliefert, verschwindet; ein Eintrag, den Sie hinzugefügt haben,
+- **Jede Installation und Aktualisierung:** ersetzt nur, was Apothem beim letzten Mal hinzugefügt hat.
+  Ein Eintrag, den dieses Release nicht hat, verschwindet; ein Eintrag, den Sie hinzugefügt haben,
   bleibt.
 - **Deinstallation:** entfernt nur die aufgezeichneten Einträge. Eine Regel von Ihnen, die einer von
   Apothems gleicht, etwa `Bash(sudo:*)` in `deny` schon vor der ersten Installation, bleibt. Die Datei wird nur

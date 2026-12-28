@@ -541,10 +541,10 @@ def test_missing_bundle_aborts_with_guidance(
     assert _leftovers(tmp_path) == []
 
 
-def test_the_early_bundle_name_is_read_when_the_current_one_is_absent(
+def test_the_sig_name_is_read_when_the_cosign_bundle_is_absent(
     tmp_path: Path, release: tuple[Path, str]
 ) -> None:
-    """Early releases name the SHA256SUMS bundle ``SHA256SUMS.sig``."""
+    """The SHA256SUMS bundle may be named ``SHA256SUMS.sig``."""
     folder, base_url = release
     _publish(folder, bundle="SHA256SUMS.sig")
     cosign_dir = _stub_cosign(tmp_path)
