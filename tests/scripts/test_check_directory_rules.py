@@ -114,6 +114,14 @@ def test_a_plain_text_plugin_passes(plugin: Path) -> None:
             "a download piped to an interpreter",
         ),
         (lambda p: _skill(p, "# Review", "Look for `eval`."), "`eval` as a command"),
+        (
+            lambda p: _skill(p, "# Review", "Find `Invoke-Expression`."),
+            "PowerShell's `Invoke-Expression`",
+        ),
+        (
+            lambda p: _skill(p, "# Review", "Read the npm `deprecated` field."),
+            "npm with a computed command",
+        ),
         (lambda p: _skill(p, "# Review", "npx tool"), "without an exact version"),
         (lambda p: _skill(p, "# Review", "$GITHUB_TOKEN"), "a credential"),
         (lambda p: _set_manifest(p, hooks="./h.json"), "does not take the key 'hooks'"),

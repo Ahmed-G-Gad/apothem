@@ -114,7 +114,7 @@ Dispatch the `dependency-auditor` subagent (`agents/dependency-auditor.md`) thro
 | **The ecosystem's own audit tool** | one per ecosystem | known vulnerabilities per resolved version, for example `npm audit`, `pip-audit`, `cargo audit`, `govulncheck`, `bundle-audit`, `composer audit`, `dotnet list package --vulnerable --include-transitive` (`dotnet package list` from .NET 10) |
 | **A cross-ecosystem scanner** | all | the same lockfiles against a shared advisory database, for example `osv-scanner`; the cross-check, and the fallback where an ecosystem has no tool of its own |
 | **License analysis** | all | each dependency's declared `license` field resolved against the host's accepted-license list (SPDX-license-expression standard) |
-| **Deprecation analysis** | all | registry deprecation markers (for example npm `deprecated`, crates.io `yanked`) per resolved version |
+| **Deprecation analysis** | all | registry deprecation markers (for example `deprecated` on npm, `yanked` on crates.io) per resolved version |
 
 Attest each detected issue as one finding class:
 

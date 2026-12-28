@@ -117,8 +117,10 @@ _FENCE = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$", re.MULTILINE | re.DOTALL)
 _KEBAB = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?")
 
 #: Text the directory reads as a program, a grant or a leaked key, wherever it
-#: stands. ``eval`` written as a shell command counts as running a download,
-#: also in a sentence about it.
+#: stands. ``eval`` written as a shell command, and PowerShell's
+#: ``Invoke-Expression``, count as running a download, also in a sentence about
+#: them. ``npm`` right before a code span counts as npm with a computed command,
+#: which could read a stored credential.
 _REFUSED_TEXT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     ("a shell line Claude Code runs on load", re.compile(r"!`")),
     ("an attached hidden file", re.compile(r"(?<![\w`])@\.\w")),
@@ -127,6 +129,11 @@ _REFUSED_TEXT: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(r"\b(?:curl|wget|iwr|irm)\b[^\n]*\|\s*(?:ba|z)?(?:sh|iex|python)"),
     ),
     ("`eval` as a command", re.compile(r"[`(/;|&]\s*eval\s*[`$\":(]")),
+    (
+        "PowerShell's `Invoke-Expression`",
+        re.compile(r"\b(?:Invoke-Expression|iex)\b", re.IGNORECASE),
+    ),
+    ("npm with a computed command", re.compile(r"(?<![\w`/@.-])npm (?:`|\$\()")),
     (
         "a package runner without an exact version",
         re.compile(r"\b(?:npx|bunx|uvx|pipx run|uv run|pnpm dlx|yarn dlx)\s"),
