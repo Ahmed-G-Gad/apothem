@@ -2,7 +2,7 @@
 title: "分支保护"
 description: "Apothem main 分支的保护：现行设置、必需状态检查，以及尚待添加的检查。"
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` 由经典的 GitHub 分支保护规则保护；仓库没有任何 ruleset。下面的设置是现行设置，于 2026-12-22 从 GitHub API 读取。已计划但未应用的设置只出现在[待维护者处理的变更](#待维护者处理的变更)下。
@@ -37,7 +37,7 @@ GitHub 在 [About protected branches](https://docs.github.com/en/repositories/co
 
 ## 单一维护者模式
 
-该仓库只有一位维护者，而 GitHub 不允许作者[批准自己的拉取请求](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)。任何必需审批都会阻止维护者的每个拉取请求，因此规则要求 0 个审批并关闭 `enforce_admins`。
+该仓库只有一位维护者，而 GitHub 不允许作者[批准自己的拉取请求](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)。任何必需审批都会阻止维护者的每个拉取请求，因此规则要求 0 个审批并关闭 `enforce_admins`。
 
 当第二位维护者加入时，设置改为：至少一个审批、最新推送审批、CODEOWNERS 评审，并开启 `enforce_admins`。[单一维护者合并流程](/docs/runbooks/solo-maintainer-merge)仅适用于要求审批且对管理员强制执行的规则。
 

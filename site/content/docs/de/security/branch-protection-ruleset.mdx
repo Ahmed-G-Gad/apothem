@@ -2,7 +2,7 @@
 title: "Branch-Schutz"
 description: "Der Branch-Schutz von Apothem auf main: die aktiven Einstellungen, die verlangten Statusprüfungen und die noch hinzuzufügenden Prüfungen."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` ist durch eine klassische Branch-Schutzregel von GitHub geschützt; das Repository hat keine Rulesets. Die Einstellungen unten sind die aktiven, gelesen aus der GitHub-API am 22. Dezember 2026. Eine geplante, aber noch nicht angewendete Einstellung erscheint nur unter [Ausstehende Änderungen des Maintainers](#ausstehende-änderungen-des-maintainers).
@@ -37,7 +37,7 @@ GitHub erklärt jede Einstellung unter [About protected branches](https://docs.g
 
 ## Modell mit einem Maintainer
 
-Das Repository hat einen Maintainer, und GitHub lässt Autoren [den eigenen Pull Request nicht genehmigen](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Jede verlangte Genehmigung würde jeden Pull Request des Maintainers blockieren. Deshalb verlangt die Regel 0 und lässt `enforce_admins` aus.
+Das Repository hat einen Maintainer, und GitHub lässt Autoren [den eigenen Pull Request nicht genehmigen](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). Jede verlangte Genehmigung würde jeden Pull Request des Maintainers blockieren. Deshalb verlangt die Regel 0 und lässt `enforce_admins` aus.
 
 Kommt ein zweiter Maintainer hinzu, werden die Einstellungen zu mindestens einer Genehmigung, Genehmigung des letzten Pushs, CODEOWNERS-Review und eingeschaltetem `enforce_admins`. Die [Merge-Zeremonie für Einzel-Maintainer](/docs/runbooks/solo-maintainer-merge) ist nur für eine Regel gedacht, die eine Genehmigung verlangt und sie auch für Administratoren erzwingt.
 

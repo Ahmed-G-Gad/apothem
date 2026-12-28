@@ -2,7 +2,7 @@
 title: "Proteksi branch"
 description: "Proteksi branch Apothem pada main: pengaturan yang aktif, pemeriksaan status wajib, dan pemeriksaan yang masih akan ditambahkan."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` dilindungi oleh aturan proteksi branch klasik GitHub; repositori ini tidak memiliki ruleset. Pengaturan di bawah adalah yang aktif, dibaca dari GitHub API pada 2026-12-22. Pengaturan yang direncanakan tetapi belum diterapkan hanya muncul di bawah [Perubahan pemelihara yang tertunda](#perubahan-pemelihara-yang-tertunda).
@@ -37,7 +37,7 @@ GitHub menjelaskan tiap pengaturan di [About protected branches](https://docs.gi
 
 ## Model pemelihara tunggal
 
-Repositori ini memiliki satu pemelihara, dan GitHub tidak mengizinkan penulis [menyetujui pull request mereka sendiri](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Persetujuan wajib apa pun akan memblokir setiap pull request pemelihara, sehingga aturan meminta 0 dan membiarkan `enforce_admins` nonaktif.
+Repositori ini memiliki satu pemelihara, dan GitHub tidak mengizinkan penulis [menyetujui pull request mereka sendiri](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). Persetujuan wajib apa pun akan memblokir setiap pull request pemelihara, sehingga aturan meminta 0 dan membiarkan `enforce_admins` nonaktif.
 
 Saat pemelihara kedua bergabung, pengaturannya menjadi minimal satu persetujuan, persetujuan atas push terbaru, tinjauan CODEOWNERS, dan `enforce_admins` aktif. [Seremoni merge pemelihara tunggal](/docs/runbooks/solo-maintainer-merge) hanya untuk aturan yang mewajibkan persetujuan dan menerapkannya juga pada admin.
 

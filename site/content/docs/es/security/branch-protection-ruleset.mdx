@@ -2,7 +2,7 @@
 title: "Protección de ramas"
 description: "Protección de la rama main de Apothem: los ajustes en vivo, las comprobaciones de estado obligatorias y las comprobaciones que aún faltan agregar."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` está protegida por una regla clásica de protección de ramas de GitHub; el repositorio no tiene rulesets. Los ajustes de abajo son los que están en vivo, leídos desde la API de GitHub el 2026-12-22. Un ajuste planificado pero no aplicado aparece solo en [Cambios pendientes del responsable](#cambios-pendientes-del-responsable).
@@ -37,7 +37,7 @@ GitHub explica cada ajuste en [About protected branches](https://docs.github.com
 
 ## Modelo de un solo responsable
 
-El repositorio tiene un solo responsable del mantenimiento, y GitHub no permite que los autores [aprueben sus propios pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Cualquier aprobación obligatoria bloquearía todos sus pull requests, así que la regla pide 0 y deja `enforce_admins` desactivado.
+El repositorio tiene un solo responsable del mantenimiento, y GitHub no permite que los autores [aprueben sus propios pull requests](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). Cualquier aprobación obligatoria bloquearía todos sus pull requests, así que la regla pide 0 y deja `enforce_admins` desactivado.
 
 Cuando se incorpore un segundo responsable, los ajustes pasan a ser al menos una aprobación, aprobación del último push, revisión de CODEOWNERS y `enforce_admins` activado. La [ceremonia de fusión con un solo responsable](/docs/runbooks/solo-maintainer-merge) es solo para una regla que exige una aprobación y la impone a los administradores.
 

@@ -2,7 +2,7 @@
 title: "Аудит вебхуков"
 description: "У Apothem нет вебхуков; каким требованиям должен отвечать новый: секрет, проверка подписи, ротация и запись на этой странице."
 machineTranslated: true
-sourceHash: "412294834aa5d9fd"
+sourceHash: "57da79182dbb675d"
 ---
 
 **В репозитории нет вебхуков** (проверено через GitHub API 2026-12-22). Репозиторий принадлежит учётной записи пользователя, поэтому вебхуков организации тоже нет. Автоматизация работает в GitHub Actions, которую проверка **Webhooks** из OpenSSF Scorecard не охватывает.
@@ -29,4 +29,4 @@ gh api repos/ahmed-g-gad/apothem/hooks
 ## Ссылки
 
 - [OpenSSF Scorecard: проверка Webhooks](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub: безопасность вебхуков](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
+- [GitHub: безопасность вебхуков](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries)

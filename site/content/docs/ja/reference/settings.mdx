@@ -2,7 +2,7 @@
 title: "設定"
 description: "apothem install が Claude Code の settings.json に追加するもの、自分のエントリーとのマージ方法、アンインストールで削除されるものを説明します。"
 machineTranslated: true
-sourceHash: "abe6cf50a05da8a8"
+sourceHash: "259c7d1b4745de13"
 ---
 
 `apothem install --harness claude-code` は、`~/.claude/settings.json` に次を追加します。`permissions`（許可・拒否するツール）、`hooks`、`attribution`（Claude Code は自身に関する行をコミットやプルリクエストに追加しなくなります）、Apothem プラグインの `extraKnownMarketplaces` と `enabledPlugins` のエントリー、エディター向けのヒント `$schema` です。そのほかのキーは設定しないため、`env` などのキーは変わりません。ステータスラインは[自分で有効にします](/docs/harnesses/claude-code)。[設定リファレンス](/docs/reference/settings-reference)にすべてのエントリーがあります。

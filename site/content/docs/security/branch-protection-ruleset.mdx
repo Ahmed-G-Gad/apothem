@@ -35,7 +35,7 @@ GitHub explains each setting in [About protected branches](https://docs.github.c
 
 ## Solo-maintainer model
 
-The repository has one maintainer, and GitHub does not let authors [approve their own pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Any required approval would block every maintainer pull request, so the rule asks for 0 and leaves `enforce_admins` off.
+The repository has one maintainer, and GitHub does not let authors [approve their own pull requests](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). Any required approval would block every maintainer pull request, so the rule asks for 0 and leaves `enforce_admins` off.
 
 When a second maintainer joins, the settings become at least one approval, latest-push approval, CODEOWNERS review, and `enforce_admins` on. The [solo-maintainer merge ceremony](/docs/runbooks/solo-maintainer-merge) is only for a rule that requires an approval and enforces it for admins.
 

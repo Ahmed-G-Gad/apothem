@@ -2,7 +2,7 @@
 title: "حماية الفرع"
 description: "حماية الفرع main في Apothem: الإعدادات الحيّة، وفحوص الحالة المطلوبة، والفحوص التي لم تُضَف بعد."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 الفرع `main` محمي بقاعدة حماية فروع تقليدية في <bdi>GitHub</bdi>؛ وليس في المستودع أي rulesets. الإعدادات أدناه هي الحيّة، مقروءة من واجهة <bdi>GitHub</bdi> البرمجية بتاريخ 2026-12-22. والإعداد المخطَّط له الذي لم يُطبَّق لا يظهر إلا تحت [تغييرات المشرف المعلّقة](#تغييرات-المشرف-المعلّقة).
@@ -37,7 +37,7 @@ gh api repos/ahmed-g-gad/apothem/rulesets
 
 ## نموذج المشرف المنفرد
 
-للمستودع مشرف واحد، ولا يسمح <bdi>GitHub</bdi> للمؤلفين بأن [يوافقوا على طلبات السحب الخاصة بهم](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). أي موافقة مطلوبة كانت ستمنع كل طلب سحب للمشرف، لذا تطلب القاعدة 0 وتُبقي `enforce_admins` مُطفأً.
+للمستودع مشرف واحد، ولا يسمح <bdi>GitHub</bdi> للمؤلفين بأن [يوافقوا على طلبات السحب الخاصة بهم](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). أي موافقة مطلوبة كانت ستمنع كل طلب سحب للمشرف، لذا تطلب القاعدة 0 وتُبقي `enforce_admins` مُطفأً.
 
 حين ينضم مشرف ثانٍ، تصير الإعدادات: موافقة واحدة على الأقل، والموافقة على آخر دفع، ومراجعة CODEOWNERS، و`enforce_admins` مُشغَّلًا. أما [إجراء الدمج للمشرف المنفرد](/docs/runbooks/solo-maintainer-merge) فهو فقط لقاعدة تشترط موافقة وتفرضها على المديرين.
 

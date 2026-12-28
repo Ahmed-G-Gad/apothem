@@ -2,7 +2,7 @@
 title: "ब्रांच प्रोटेक्शन"
 description: "main पर Apothem का ब्रांच प्रोटेक्शन: लाइव सेटिंग्स, ज़रूरी status checks, और अभी जोड़ी जानी बाकी जाँचें।"
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` एक क्लासिक GitHub ब्रांच प्रोटेक्शन नियम से सुरक्षित है; रिपॉज़िटरी में कोई ruleset नहीं है। नीचे की सेटिंग्स लाइव हैं, 2026-12-22 को GitHub API से पढ़ी गईं। जो सेटिंग सोची गई है पर लागू नहीं हुई, वह सिर्फ़ [मेंटेनर के लंबित बदलाव](#मेंटेनर-के-लंबित-बदलाव) के नीचे दिखती है।
@@ -37,7 +37,7 @@ GitHub हर सेटिंग [About protected branches](https://docs.github.
 
 ## अकेले मेंटेनर का मॉडल
 
-रिपॉज़िटरी का एक मेंटेनर है, और GitHub लेखकों को [अपने ही पुल रिक्वेस्ट अनुमोदित](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews) नहीं करने देता। कोई भी ज़रूरी अनुमोदन मेंटेनर का हर पुल रिक्वेस्ट रोक देता, इसलिए नियम 0 माँगता है और `enforce_admins` बंद रखता है।
+रिपॉज़िटरी का एक मेंटेनर है, और GitHub लेखकों को [अपने ही पुल रिक्वेस्ट अनुमोदित](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews) नहीं करने देता। कोई भी ज़रूरी अनुमोदन मेंटेनर का हर पुल रिक्वेस्ट रोक देता, इसलिए नियम 0 माँगता है और `enforce_admins` बंद रखता है।
 
 जब दूसरा मेंटेनर जुड़ेगा, तो सेटिंग्स यह हो जाएँगी: कम से कम एक अनुमोदन, latest-push अनुमोदन, CODEOWNERS समीक्षा, और `enforce_admins` चालू। [अकेले मेंटेनर की मर्ज प्रक्रिया](/docs/runbooks/solo-maintainer-merge) सिर्फ़ ऐसे नियम के लिए है जो अनुमोदन माँगता है और उसे admins पर भी लागू करता है।
 

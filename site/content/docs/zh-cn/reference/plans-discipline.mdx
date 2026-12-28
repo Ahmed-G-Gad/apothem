@@ -2,7 +2,7 @@
 title: "计划规范：项目本地的工作记忆"
 description: "计划存放在哪里（项目内的 .apothem/plans/）、git 保留和忽略什么、计划文件夹里有什么、它的 frontmatter、生命周期，以及让它留在原处的检查。"
 machineTranslated: true
-sourceHash: "218bb8671a5c6a09"
+sourceHash: "4ad372c548540557"
 ---
 
 计划存放在它所针对的项目中，位于 `<project-root>/.apothem/plans/` 下。计划可以提交，以便另一台机器上的会话接着做；私密状态不可以。本页的每条指令除另有说明外都是必须（MUST）遵守的。[ADR 0008](/docs/adr/0008-committable-workspace-state) 记录了原因。
@@ -79,7 +79,7 @@ sourceHash: "218bb8671a5c6a09"
   memory/  contexts/  learning/   shared memory, context and learning data
   support/  providers/  backups/  ui-design/
                                   installed support files, provider configs,
-                                  migration backups, design records
+                                  backups, design records
   private/                        your notes that must never be committed
 ```
 

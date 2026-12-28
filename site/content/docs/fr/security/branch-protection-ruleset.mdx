@@ -2,7 +2,7 @@
 title: "Protection de branche"
 description: "La protection de la branche main d'Apothem : les réglages en vigueur, les vérifications de statut obligatoires et celles qui restent à ajouter."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` est protégée par une règle classique de protection de branche GitHub ; le dépôt n'a pas de rulesets. Les réglages ci-dessous sont ceux en vigueur, lus dans l'API GitHub le 22 décembre 2026. Un réglage prévu mais non appliqué n'apparaît que sous [Changements en attente du mainteneur](#changements-en-attente-du-mainteneur).
@@ -37,7 +37,7 @@ GitHub explique chaque réglage dans [À propos des branches protégées](https:
 
 ## Modèle à un seul mainteneur
 
-Le dépôt a un seul mainteneur, et GitHub ne laisse pas les auteurs [approuver leurs propres pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Toute approbation obligatoire bloquerait chaque pull request du mainteneur : la règle en demande donc 0 et laisse `enforce_admins` désactivé.
+Le dépôt a un seul mainteneur, et GitHub ne laisse pas les auteurs [approuver leurs propres pull requests](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). Toute approbation obligatoire bloquerait chaque pull request du mainteneur : la règle en demande donc 0 et laisse `enforce_admins` désactivé.
 
 Quand un second mainteneur arrivera, les réglages deviendront : au moins une approbation, l'approbation du dernier push, la revue par CODEOWNERS et `enforce_admins` activé. La [fusion par un mainteneur seul](/docs/runbooks/solo-maintainer-merge) ne sert que pour une règle qui exige une approbation et l'impose aux administrateurs.
 

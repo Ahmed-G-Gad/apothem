@@ -322,7 +322,7 @@ if ($RemoveSource) {
             Write-Ok "Removed $ApothemHome"
         }
     } else {
-        Write-Warn "Source at $Source is operator-owned (not the managed clone) - not removed."
+        Write-Warn "Kept ${Source}: it is your own folder, not the copy the installer made."
     }
 }
 

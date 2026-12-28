@@ -403,7 +403,7 @@ Every source read 2026-11-28 unless a later date is given (previous retrievals 2
 
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic in Copilot CLI, starting in the background at about 80% of the window, and on request with `/compact`; other clients differ, and the Xcode IDE has none. Evidence: <https://docs.github.com/en/copilot/concepts/prompting-and-context/context-management>, read 2026-12-25.
-- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>, <https://docs.github.com/en/copilot/concepts/auto-model-selection>, <https://docs.github.com/en/copilot/reference/custom-agents-configuration> and <https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference>, read 2026-12-26.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>, <https://docs.github.com/en/copilot/concepts/models/auto-model-selection>, <https://docs.github.com/en/copilot/reference/custom-agents-configuration> and <https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

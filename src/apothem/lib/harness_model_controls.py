@@ -78,7 +78,7 @@ MODEL_CONTROLS: Final[Mapping[str, ModelControls]] = MappingProxyType(
             choice="a model of its own for Plan and for Act, in the settings",
             subagent=None,
             read="2026-12-26",
-            page="https://docs.cline.bot/features/plan-and-act",
+            page="https://docs.cline.bot/core-workflows/plan-and-act",
         ),
         "codebuddy": ModelControls(
             effort="`/model` with the left and right arrows, `reasoningEffort`"

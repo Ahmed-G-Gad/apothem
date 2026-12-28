@@ -430,7 +430,7 @@ harnesses:
   github_copilot:
     # GitHub Copilot's repo-wide instructions surface is
     # <project>/.github/copilot-instructions.md (per
-    # https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot).
+    # https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions).
     # User-scope: none — Copilot's user-level settings live in IDE
     # state (VS Code / JetBrains UI), not a file path the harness can
     # write. Project-scope only per pin §1.6. The optional per-glob

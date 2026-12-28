@@ -2,7 +2,7 @@
 title: "Proteção de branch"
 description: "Proteção de branch do Apothem em main: as configurações em vigor, as verificações de status obrigatórias e as verificações ainda a adicionar."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` é protegido por uma regra clássica de proteção de branch do GitHub; o repositório não tem rulesets. As configurações abaixo são as em vigor, lidas da API do GitHub em 2026-12-22. Uma configuração planejada, mas não aplicada, aparece só em [Mudanças pendentes do mantenedor](#mudanças-pendentes-do-mantenedor).
@@ -37,7 +37,7 @@ O GitHub explica cada configuração em [About protected branches](https://docs.
 
 ## Modelo de mantenedor solo
 
-O repositório tem um mantenedor, e o GitHub não deixa autores [aprovarem os próprios pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Qualquer aprovação obrigatória bloquearia todo pull request do mantenedor, então a regra pede 0 e deixa `enforce_admins` desligado.
+O repositório tem um mantenedor, e o GitHub não deixa autores [aprovarem os próprios pull requests](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). Qualquer aprovação obrigatória bloquearia todo pull request do mantenedor, então a regra pede 0 e deixa `enforce_admins` desligado.
 
 Quando um segundo mantenedor entrar, as configurações passam a ser pelo menos uma aprovação, aprovação do último push, revisão de CODEOWNERS e `enforce_admins` ligado. A [cerimônia de merge do mantenedor solo](/docs/runbooks/solo-maintainer-merge) vale só para uma regra que exige uma aprovação e a impõe aos administradores.
 

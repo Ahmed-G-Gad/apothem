@@ -2,7 +2,7 @@
 title: "Защита веток"
 description: "Защита ветки main в Apothem: действующие настройки, обязательные проверки статуса и проверки, которые ещё предстоит добавить."
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` защищена классическим правилом защиты ветки GitHub; наборов правил (rulesets) в репозитории нет. Настройки ниже — действующие, прочитаны из GitHub API 2026-12-22. Настройка, которая запланирована, но не применена, указана только в разделе [Запланированные изменения сопровождающего](#запланированные-изменения-сопровождающего).
@@ -37,7 +37,7 @@ gh api repos/ahmed-g-gad/apothem/rulesets
 
 ## Модель с одним сопровождающим
 
-У репозитория один сопровождающий, а GitHub не позволяет авторам [одобрять собственные pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Любое обязательное одобрение блокировало бы каждый pull request сопровождающего, поэтому правило требует 0 и оставляет `enforce_admins` выключенным.
+У репозитория один сопровождающий, а GitHub не позволяет авторам [одобрять собственные pull request](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). Любое обязательное одобрение блокировало бы каждый pull request сопровождающего, поэтому правило требует 0 и оставляет `enforce_admins` выключенным.
 
 Когда появится второй сопровождающий, настройки станут такими: минимум одно одобрение, одобрение последнего push, ревью CODEOWNERS и включённый `enforce_admins`. [Порядок слияния для единственного сопровождающего](/docs/runbooks/solo-maintainer-merge) нужен только для правила, которое требует одобрения и применяет это и к администраторам.
 

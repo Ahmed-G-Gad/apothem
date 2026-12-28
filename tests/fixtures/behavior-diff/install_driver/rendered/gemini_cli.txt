@@ -13581,7 +13581,7 @@ Operational bodies live at the (Companion Sub-Rule Anchor) sibling rule, demand-
 | `adopted/<YYYY-MM-DD>/` | Work adopted mid-task (below), with its `REPORT.md`. |
 | `memory/`, `contexts/`, `learning/` | The shared data stores. |
 | `private/` | Notes and files that must never be committed (below). |
-| `support/`, `providers/`, `backups/`, `ui-design/` | Installed support files, provider configs, migration backups, design records. |
+| `support/`, `providers/`, `backups/`, `ui-design/` | Installed support files, provider configs, backups, design records. |
 
 Apothem's own repository also generates `.audit/` (the scan results of `src/apothem/audit/`, gitignored and rebuilt on demand). It is build output of this repository, not a workspace folder.
 
@@ -28092,7 +28092,7 @@ Read the domain notes or seed material in full. Scan the opportunity-and-gap spa
 
 ## Pipeline Contract
 
-**Pipeline position.** **Entry stage (1 of 13).** The sequence is `/research-ideate → /research-spec → /research-theory → /research-sources → /research-synthesis → /research-proposal → /research-design → /research-experiment → /research-analysis → /research-paper → /research-review → /research-publish → /research-disseminate`. This stage accepts domain notes, a seed idea, or an opportunity sketch as input and emits the framed problem space plus the ranked list of candidate questions the framing stage consumes. SOTA framing: the research-lifecycle "Plan" stage per the [Princeton Research Lifecycle Guide](https://researchdata.princeton.edu/research-lifecycle-guide/research-lifecycle-guide) and the [NNLM Research Lifecycle](https://www.nnlm.gov/resources/data-glossary/research-lifecycle).
+**Pipeline position.** **Entry stage (1 of 13).** The sequence is `/research-ideate → /research-spec → /research-theory → /research-sources → /research-synthesis → /research-proposal → /research-design → /research-experiment → /research-analysis → /research-paper → /research-review → /research-publish → /research-disseminate`. This stage accepts domain notes, a seed idea, or an opportunity sketch as input and emits the framed problem space plus the ranked list of candidate questions the framing stage consumes. SOTA framing: the research-lifecycle "Plan" stage per the [Princeton Research Lifecycle Guide](https://researchdata.princeton.edu/research-lifecycle-guide/research-lifecycle-guide) and the [NNLM Research Lifecycle](https://www.nnlm.gov/resources/data/data-glossary/research-lifecycle).
 
 **Handoff Manifest.**
 
@@ -28268,7 +28268,7 @@ Invoke `/research-spec` to frame the top-ranked candidate question from the list
 
 - **Drives →** ● `commands/research-spec.md` (the downstream consumer; `/research-spec` consumes the ranked list of candidate questions from `_inputs/ideation.md`). ● `{suite}/_inputs/ideation.md` (the principal artifact). ● `{suite}/_inputs/handoff-manifest.yml` (the Handoff Manifest). ● The fifteen-bar pre-emission gate at Phase 5.
 - **Satisfies →** ● The research-pipeline Stage 1 ideation slot (the new entry stage; emits the ranked list of candidate questions). ● `rules/interactive-questions.md` §1 channel obligation (every ambiguity the evidence does not settle routes through the structured-inquiry channel). ● `rules/context-management-scratch.md` §2 suite-locality invariant. ● `skills/research-suite/references/lifecycle.md` (the `/research-ideate` Plan-stage row).
-- **Established by ↑** ● `skills/research-suite/SKILL.md` (the R1–R10 + thirteen-stage-lifecycle surface this stage resolves by path). ● `commands/research-spec.md` (the shape exemplar this stage mirrors). ● The research-lifecycle Plan-stage framings ([Princeton Research Lifecycle Guide](https://researchdata.princeton.edu/research-lifecycle-guide/research-lifecycle-guide); [NNLM Research Lifecycle](https://www.nnlm.gov/resources/data-glossary/research-lifecycle)).
+- **Established by ↑** ● `skills/research-suite/SKILL.md` (the R1–R10 + thirteen-stage-lifecycle surface this stage resolves by path). ● `commands/research-spec.md` (the shape exemplar this stage mirrors). ● The research-lifecycle Plan-stage framings ([Princeton Research Lifecycle Guide](https://researchdata.princeton.edu/research-lifecycle-guide/research-lifecycle-guide); [NNLM Research Lifecycle](https://www.nnlm.gov/resources/data/data-glossary/research-lifecycle)).
 - **Gated by ←** ● User invocation with a domain or notes source (or `--override` with rationale). ● `rules/interactive-questions.md` (every structured-inquiry invocation conforms). ● `rules/pre-emission-gate.md` (the fifteen-bar gate runs before emission).
 - **Cross-bound with ↔** ↔ `commands/research-spec.md` (Ideate → Spec handoff; `/research-spec` consumes the ranked list of candidate questions). ↔ `commands/research.md` (the `/research` wrapper dispatches this stage as its first workflow phase). ↔ `skills/research-suite/SKILL.md` (the knowledge surface this stage resolves by path for the rigor mandates and lifecycle). ↔ `skills/research-architect/SKILL.md` (the conversational entry the user runs by name, for a blueprint before any suite exists). ↔ `rules/cognitive-identity.md` (the cognitive checks applied to the ideation stage). ↔ `rules/visual-leverage.md` (the Decision Tree diagram carries provenance + verified + cross-reference headers).
 """
@@ -45857,18 +45857,18 @@ impair validity; and does the venue add requirements?
 
 | Standard | Scope | Home |
 | -------- | ----- | ---- |
-| EQUATOR Network | Library of health-research guidelines, the first stop | <https://www.equator-network.org/reporting-guidelines/> |
+| EQUATOR Network | Library of health-research guidelines, the first stop | <https://equator-network.org/reporting-guidelines/> |
 | CONSORT 2025 and SPIRIT 2025 | Randomized trials (30 items) and trial protocols (34 items) | <https://www.consort-spirit.org/> |
 | PRISMA 2020, with its protocol, search and scoping extensions | Systematic reviews (27 items) | <https://www.prisma-statement.org/> |
-| STROBE | Observational studies | <https://www.equator-network.org/reporting-guidelines/strobe/> |
-| STARD 2015 | Diagnostic accuracy (30 items) | <https://www.equator-network.org/reporting-guidelines/stard/> |
+| STROBE | Observational studies | <https://equator-network.org/reporting-guidelines/strobe/> |
+| STARD 2015 | Diagnostic accuracy (30 items) | <https://equator-network.org/reporting-guidelines/stard/> |
 | TRIPOD+AI | Prediction models, learned or not | <https://www.tripod-statement.org/> |
 | ARRIVE 2.0 | Animal research | <https://arriveguidelines.org/> |
 | CARE | Case reports | <https://www.care-statement.org/> |
 | CHEERS 2022 | Economic evaluations | <https://www.ispor.org/heor-resources/good-practices/cheers> |
-| TIDieR | Description of an intervention | <https://www.equator-network.org/reporting-guidelines/tidier/> |
+| TIDieR | Description of an intervention | <https://equator-network.org/reporting-guidelines/tidier/> |
 | SQUIRE 2.0 | Quality improvement | <https://www.squire-statement.org/> |
-| COREQ and SRQR | Qualitative research | <https://www.equator-network.org/> |
+| COREQ and SRQR | Qualitative research | <https://equator-network.org/> |
 | MDAR | Life-sciences materials, design, analysis and reporting | <https://doi.org/10.1073/pnas.2103238118> |
 | JARS | Psychology, quantitative and qualitative tracks | <https://apastyle.apa.org/jars> |
 | GRADE | Certainty of evidence | <https://www.gradeworkinggroup.org/> |

@@ -2,7 +2,7 @@
 title: "ブランチ保護"
 description: "main の Apothem ブランチ保護を説明します。実際の設定、必須のステータスチェック、これから追加するチェックを扱います。"
 machineTranslated: true
-sourceHash: "ca05f9ce8f0c39cf"
+sourceHash: "a9bb3ff9808e5b91"
 ---
 
 `main` は、GitHub の従来型のブランチ保護ルールで保護されています。リポジトリにルールセットはありません。以下の設定は実際に有効なもので、2026-12-22 に GitHub API から読み取りました。予定しているがまだ適用していない設定は、[メンテナーが今後行う変更](#メンテナーが今後行う変更)にのみ記載しています。
@@ -37,7 +37,7 @@ gh api repos/ahmed-g-gad/apothem/rulesets
 
 ## 単独メンテナー体制
 
-このリポジトリのメンテナーは 1 人で、GitHub では作者が[自分のプルリクエストを承認できません](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)。承認を 1 件でも必須にすると、メンテナーのすべてのプルリクエストがブロックされるため、ルールは 0 件とし、`enforce_admins` はオフにしています。
+このリポジトリのメンテナーは 1 人で、GitHub では作者が[自分のプルリクエストを承認できません](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)。承認を 1 件でも必須にすると、メンテナーのすべてのプルリクエストがブロックされるため、ルールは 0 件とし、`enforce_admins` はオフにしています。
 
 2 人目のメンテナーが加わったら、設定は、少なくとも 1 件の承認、最新のプッシュへの承認、CODEOWNERS のレビュー、`enforce_admins` のオンになります。[単独メンテナーのマージ手順](/docs/runbooks/solo-maintainer-merge)は、承認を必須とし管理者にも適用するルールの場合だけに使います。
 

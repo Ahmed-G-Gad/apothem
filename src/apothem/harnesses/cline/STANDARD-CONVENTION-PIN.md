@@ -84,7 +84,7 @@ Read 2026-12-21.
 - Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed (Cline's `/smol` or `/compact`), and restoring via the Blind Bootstrap sequence.
 - Vendor compaction: automatic. Cline summarizes the conversation as it nears the model's context limit and keeps working (<https://docs.cline.bot/features/auto-compact>, read 2026-12-25).
 - Boundary: this pin does not claim a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
-- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.cline.bot/features/plan-and-act.md>, <https://docs.cline.bot/cli/samples/model-orchestration.md> and <https://docs.cline.bot/features/subagents.md>, read 2026-12-26.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.cline.bot/core-workflows/plan-and-act.md>, <https://docs.cline.bot/cli/samples/model-orchestration.md> and <https://docs.cline.bot/features/subagents.md>, read 2026-12-26.
 
 ## Large-Codebase Practice Projection
 

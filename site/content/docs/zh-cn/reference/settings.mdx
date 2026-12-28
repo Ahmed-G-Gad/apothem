@@ -2,7 +2,7 @@
 title: "设置"
 description: "apothem install 向 Claude Code 的 settings.json 添加什么、如何与你自己的条目合并，以及卸载时移除什么。"
 machineTranslated: true
-sourceHash: "abe6cf50a05da8a8"
+sourceHash: "259c7d1b4745de13"
 ---
 
 `apothem install --harness claude-code` 向 `~/.claude/settings.json` 添加以下内容：`permissions`（允许和拒绝的工具）、`hooks`、`attribution`（Claude Code 不在提交和拉取请求中添加任何关于自身的行）、Apothem 插件的 `extraKnownMarketplaces` 和 `enabledPlugins` 条目，以及编辑器提示 `$schema`。它不设置其他键，因此 `env` 之类的键仍归你管理。状态栏[由你自行开启](/docs/harnesses/claude-code)。[设置参考](/docs/reference/settings-reference)列出了每个条目。

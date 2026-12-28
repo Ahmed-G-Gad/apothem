@@ -62,7 +62,7 @@ append_system_prompt: |
   | `adopted/<YYYY-MM-DD>/` | Work adopted mid-task (below), with its `REPORT.md`. |
   | `memory/`, `contexts/`, `learning/` | The shared data stores. |
   | `private/` | Notes and files that must never be committed (below). |
-  | `support/`, `providers/`, `backups/`, `ui-design/` | Installed support files, provider configs, migration backups, design records. |
+  | `support/`, `providers/`, `backups/`, `ui-design/` | Installed support files, provider configs, backups, design records. |
 
   Apothem's own repository also generates `.audit/` (the scan results of `src/apothem/audit/`, gitignored and rebuilt on demand). It is build output of this repository, not a workspace folder.
 
