@@ -39,7 +39,8 @@ const EDITOR_HARNESSES = [
   // Grok Build's desktop app ships from cursor.com/downloads, which names it the
   // Cursor desktop app (retrieved 2026-12-21), so either name selects it.
   { id: 'grok-build', appName: /grok build|cursor/i },
-  { id: 'windsurf', appName: /windsurf/i },
+  // Windsurf's editor is Devin Desktop, whose product name is "Devin" (3.18.13).
+  { id: 'windsurf', appName: /windsurf|devin/i },
 ];
 
 // A harness id typed by hand: lowercase letters, digits and hyphens.

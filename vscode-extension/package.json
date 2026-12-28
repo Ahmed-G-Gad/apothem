@@ -62,27 +62,27 @@
     "commands": [
       {
         "command": "apothem.install",
-        "title": "Apothem: Install in this workspace",
+        "title": "Install in this workspace",
         "category": "Apothem"
       },
       {
         "command": "apothem.verify",
-        "title": "Apothem: Verify",
+        "title": "Verify",
         "category": "Apothem"
       },
       {
         "command": "apothem.update",
-        "title": "Apothem: Update",
+        "title": "Update",
         "category": "Apothem"
       },
       {
         "command": "apothem.uninstall",
-        "title": "Apothem: Uninstall",
+        "title": "Uninstall",
         "category": "Apothem"
       },
       {
         "command": "apothem.doctor",
-        "title": "Apothem: Doctor",
+        "title": "Doctor",
         "category": "Apothem"
       }
     ],
