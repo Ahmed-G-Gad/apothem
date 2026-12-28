@@ -2,7 +2,7 @@
 title: "Muse Code"
 description: "Apothem이 Muse Code에 설정하는 것: 프로젝트 지침 파일과 공유 스킬, 여러분의 어떤 파일이 이를 가리는지, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "c82bfd6514823ca3"
+sourceHash: "3639a59f6882ab3b"
 ---
 
 Meta의 Muse Code(`muse` 명령)에는 프로젝트 지침 파일 하나와 Apothem의 스킬이 설치됩니다.
@@ -29,13 +29,15 @@ apothem install --harness muse-code --project /path/to/project
 - **프로젝트의 `AGENTS.md`와 `CLAUDE.md`.** 다른 도구가 함께 사용하며,
   [Kimi Code](/docs/harnesses/kimi-code) 설치는 `AGENTS.md`에 자체 블록을 작성합니다.
 - **여러분의 `settings.json`.** MCP 서버도 포함됩니다.
-- **도우미**(`.agents/agents/`, `~/.config/muse/agents/`). Muse Code의 문서에는 도우미의
-  `tools` 목록에 쓰는 도구 이름이 없으므로, Apothem의 도우미는 도구 제한을 유지할 수
-  없습니다.
-- **훅**(`.muse/hooks.json` 또는 설정의 `hooks`). Muse Code는 훅의 위치는 문서화하지만 형식은
-  문서화하지 않았습니다.
+- **도우미**(`.agents/agents/`, `~/.config/muse/agents/`). 도우미는 Muse Code의 자체 도구 이름을 써야만 제한을 유지할 수 있는데,
+  문서에는 그 이름이 나와 있지 않습니다.
+- **훅**(`.muse/hooks.json` 또는 설정의 `hooks`). 문서는 훅의 위치는 밝히지만 형식은 밝히지 않습니다.
 
-**브라우저와 데스크톱:** Muse Code에는 자체 브라우저 도구나 데스크톱 도구가 없습니다. 둘 다 직접 추가하는 MCP 서버에서 옵니다.
+**Apothem의 Claude Code 플러그인은 Muse Code에 설치되지 않습니다.** 그 훅이 Windows에서 필요로 하는 키를 Muse Code 1.5가 거부합니다.
+위의 명령을 사용하세요.
+
+**브라우저와 데스크톱:** 데스크톱 제어는 내장되어 있으며 `/computer-use on`으로 시작합니다. 설정 안내는 macOS에 관한 것이고, 다른 플랫폼을 언급하는
+페이지는 없습니다. 브라우저는 직접 추가하는 MCP 서버에서 옵니다.
 
 ## Muse Code가 읽는 지침 파일
 
@@ -67,9 +69,9 @@ CLAUDE.md
 
 - **Antigravity도 `.agents/AGENTS.md`를 읽으므로** 이 프로젝트에서 블록을 받습니다. 설치가 이를
   알려 줍니다.
-- **Claude Code용 Apothem 설치는 Muse Code에도 적용됩니다.** Muse Code는 `~/.claude/CLAUDE.md`
-  에서, 또는 사용자 규칙을 자체 구성 폴더에 두었다면 그곳에서 규칙을 읽으므로, 그 파일의
-  블록도 불러옵니다([누가 읽는지](/docs/reference/harness-registry#shared-roots)).
+- **Claude Code용 Apothem 설치는 Muse Code에도 적용됩니다.** Muse Code는 사용자 규칙을 `~/.config/muse/AGENTS.md`에서
+  읽고, 그 파일이 없으면 `~/.claude/CLAUDE.md`에서 읽으므로, 두 번째 파일의 블록도 불러올 수
+  있습니다([누가 읽는지](/docs/reference/harness-registry#shared-roots)).
 
 ## Muse Code가 이미 쓰는 이름
 
@@ -77,8 +79,8 @@ Muse Code에는 자체 `/plan` 스킬과 `/goal` 명령이 있습니다. 설치�
 뺍니다. 스킬 폴더를 공유하는 도구들이 이 이름을 사용하기 때문입니다
 ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-Muse Code의 문서는 스킬을 폴더 이름으로 지칭하며 `SKILL.md` 헤더 키를 나열하지 않습니다.
-Apothem은 자기 스킬에 있는 키를 Muse Code가 어떻게 처리하는지 확인하지 못했습니다.
+**스킬 키.** Muse Code 1.5는 Apothem의 스킬에 있는 키를 읽습니다. 수동으로 표시된 스킬은 여러분이 이름을 입력할 때만 시작합니다.
+`allowed-tools`는 아무것도 허용하지 않고 아무것도 제한하지 않습니다.
 
 ## 문제와 해결 방법
 
@@ -86,6 +88,8 @@ Apothem은 자기 스킬에 있는 키를 Muse Code가 어떻게 처리하는지
 | --- | --- |
 | Muse Code가 Apothem 규칙을 따르지 않음 | 프로젝트에 `AGENTS.md`나 `CLAUDE.md`가 있는지 확인하세요. [Muse Code는 그 파일을 먼저 읽습니다](#muse-code가-읽는-지침-파일) |
 | Muse Code가 프로젝트 지침을 읽지 않음 | Muse Code에서 워크스페이스를 신뢰하세요 |
+| 시작할 때 "`skills_catalog` was trimmed to fit its size limit"이 표시됩니다 | 할 일은 없습니다. Muse Code는 스킬 목록에 32 KB를 주고 일부 스킬은 설명을 짧게 표시합니다. Apothem의 설명에는 각 스킬이 응답하는 요청 문구가 남습니다 |
+| `apothem install`, `update`, `profile set`이 "Read-only file system"으로 실패합니다 | 여러분의 터미널에서 명령을 실행하세요. Muse Code가 실행하는 명령은 `.agents`에도 홈 디렉터리에도 쓸 수 없습니다 |
 
 모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
 [적합성 게이트](/docs/harnesses#conformity-gate),

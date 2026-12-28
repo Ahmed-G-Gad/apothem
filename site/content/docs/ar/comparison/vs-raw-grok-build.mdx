@@ -2,7 +2,7 @@
 title: "Apothem مقارنةً بتهيئة Grok Build الخام"
 description: "ما تكتبه يدويًا لقواعد Grok Build ووكلائه الفرعيين وخطّافاته، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "a98b0eb84474296c"
+sourceHash: "34cf65a5460d4d81"
 ---
 
 لدى <bdi>Grok Build</bdi> تطبيق سطح مكتب وتطبيق طرفية، `grok`. وكلاهما يقرأ قواعد المشروع
@@ -12,10 +12,10 @@ sourceHash: "a98b0eb84474296c"
 
 | ما | يدويًا | باستعمال Apothem |
 | --- | --- | --- |
-| التعليمات | ملفات `.mdc`، لكل منها `description` و`globs` و`alwaysApply` | ملف واحد للتطبيقين، `.cursor/rules/apothem-rules.mdc`، مع `alwaysApply: true` كي يحمّل تطبيق الطرفية كل محتواه |
+| التعليمات | ملفات `.mdc`، لكل منها `description` و`globs` و`alwaysApply` | ملف واحد للتطبيقين، `.cursor/rules/apothem-rules.mdc`، مع `alwaysApply: true` كي يحمّل تطبيق الطرفية كل محتواه متى صار المجلد موثوقًا |
 | المهارات والأوامر | مجلد لكل منها في `~/.agents/skills/` | تُكتَب في `~/.agents/skills/`، نسخة واحدة لكل المشاريع ولكل أداة تقرؤها |
 | المساعِدون المفوَّضون | ملفات في `.cursor/agents/` (سطح المكتب) و`.grok/agents/` (الطرفية) | اثنا عشر ملفًا في كل مجلد، محوَّلة |
-| الخطّافات | `.cursor/hooks.json`، ويقرؤه التطبيقان | مُدخَلة `sessionStart` واحدة في ذلك الملف. ولا حارس قبل استدعاء الأداة |
+| الخطّافات | `.cursor/hooks.json` لتطبيق سطح المكتب، و`.grok/hooks/` لتطبيق الطرفية | مُدخَلة `sessionStart` واحدة في ملف تطبيق سطح المكتب. ولا حارس قبل استدعاء الأداة |
 
 التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
 [يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا

@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Apothem 在仓库中为 GitHub Copilot 设置什么：指令、子代理配置、三个钩子和共享技能，云端服务能看到什么，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "e1420be7456b9e95"
+sourceHash: "30fe2c70396b6395"
 ---
 
 GitHub Copilot 会在你的仓库中得到一个指令文件、子代理配置和三个钩子，并在用户主目录中得到 Apothem 的技能。此适配器已正式可用（GA）。
@@ -29,14 +29,13 @@ apothem install --harness github-copilot --project /path/to/project
 - **你 IDE 的 Copilot 设置仍归你管理。**
 - **Copilot 还会加载另外两个项目文件，** 其他安装会在其中写入 Apothem 区块：[Kimi Code](/docs/harnesses/kimi-code) 的 `AGENTS.md`，以及[另一个命令行工具](/docs/harnesses/gemini-cli)的上下文文件。如果存在，安装会指出它。[工具注册表](/docs/reference/harness-registry#shared-roots)列出了各文件由谁读取。
 
-**浏览器与桌面：** VS Code 中的 Copilot 内置浏览器控制，用于你与它共享的页面；Copilot CLI 没有。桌面控制来自你添加的 MCP 服务器。
+**浏览器与桌面：** VS Code 中的 Copilot 内置浏览器控制，用于你与它共享的页面。Copilot CLI 有一个浏览器插件，在你开启之前处于关闭状态。桌面控制以预览形式内置于 Copilot CLI 和 Copilot 应用，在你[开启它](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use)之前处于关闭状态。
 
 ### 技能
 
 - **列出的工具无需询问即可运行。** 技能运行期间，Copilot 可以不经提示使用其
   `allowed-tools` 中的工具。Apothem 的列表包含读取、搜索和规划类工具，其中一个技能还包含少数只读 `git` 命令。它们使用 Claude Code 的工具名称，Copilot 的文档没有说明它如何匹配这些名称。它匹配不上的工具照常询问。
-- **其他键。** Copilot CLI 还读取 `user-invocable`、`disable-model-invocation` 和
-  `argument-hint`（[CLI 命令参考](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)）。Apothem 尚未确认 Copilot 如何处理 `metadata` 键。
+- **其他键。** Copilot CLI 还读取 `user-invocable`、`disable-model-invocation` 和 `argument-hint`（[CLI 命令参考](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)）。Copilot CLI 会加载同时带有 `metadata` 键的技能（2026-12-27 试过）。Apothem 尚未确认 VS Code 如何处理该键。
 - **技能对 CLI 来说太多？** 2026 年 12 月 8 日起的版本会在技能信息被缩短或舍弃时发出警告。设置 `SKILL_CHAR_BUDGET` 更改上限（[changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)）。
 - **省略的名称：** `goal`、`plan` 和 `research`。Copilot 在 VS Code 聊天中使用 `/plan`，在 Copilot CLI 中这三个都使用。
 
@@ -64,9 +63,7 @@ Copilot 只能允许工具组，不能拒绝。因此只有当子代理被允许
 
 **在云端编码服务中，** Copilot 从仓库读取这些配置，因此要在那里使用它们，提交 `.github/agents/`。`web` 和 `todo` 在其中不起作用。因此 `citation-auditor`、`fact-checker` 和 `research-scout` 在那里可以读取和搜索文件，但不能使用网络。
 
-**当两个配置同名时，** Copilot CLI 先用 `~/.copilot/agents/`，再用
-`.github/agents/`，最后用 `.claude/agents/`（见同一 CLI 参考）。Apothem 尚未确认云端服务和 VS Code 中的顺序，也未确认它们如何对待自己未列出的键。当一个文件夹中同时有
-`<name>.md` 和 `<name>.agent.md` 时会怎样，Copilot 的文档没有说明。
+**当两个配置同名时，** Copilot CLI 先用 `~/.copilot/agents/`，再用 `.github/agents/`，最后用 `.claude/agents/`（见同一 CLI 参考）。Apothem 尚未确认云端服务和 VS Code 中的顺序，也未确认它们如何对待自己未列出的键。当一个文件夹中同时有 `<name>.md` 和 `<name>.agent.md` 时，Copilot CLI 把它们算作一个配置，并使用先找到的那个。在 2026-12-27 的测试中，用的是 `<name>.agent.md`。
 
 ## 钩子
 
@@ -74,9 +71,11 @@ Copilot 只能允许工具组，不能拒绝。因此只有当子代理被允许
 
 | 事件 | 运行什么 |
 | --- | --- |
-| `sessionStart` | 向模型提供会话详情、技能索引、记忆和计划的摘要，以及常设规则 |
+| `sessionStart` | 向模型提供会话详情、记忆和计划的摘要，以及常设检查项 |
 | `postToolUse`，每个工具 | 统计活动量，并让模型保存状态或压缩，每个压缩周期最多 `context.advisory_limit` 次（默认 2） |
 | `postToolUseFailure`，每个工具 | [记录失败](/docs/reference/hooks#execution-signals)，并在某个工具[持续失败](/docs/reference/hooks#repeated-failures)时给出一行建议 |
+
+- **先信任该文件夹。** Copilot CLI 和 VS Code 只在你批准的文件夹中运行仓库的钩子，跳过它们时不显示错误（[VS Code 中的钩子](https://code.visualstudio.com/docs/agent-customization/hooks)）。要在未批准的文件夹中运行 `copilot -p`，加上 `--trust-folder`。
 
 - **都不阻断任何操作。** 如果某个钩子失败，Copilot 记录日志后继续。
 - **工具运行前没有防护检查。** 对于 `preToolUse`，Copilot 只读取权限和修改后的输入，不读取给模型的文字，而 Apothem 的防护检查正是靠此工作。对写入、编辑、shell 命令和提问的检查，以及会话结束规程，在这里都不运行。
@@ -87,7 +86,11 @@ Copilot 只能允许工具组，不能拒绝。因此只有当子代理被允许
 - **`.github/hooks/` 中的其他钩子文件绝不读取或修改，** 你添加到
   `apothem.json` 的钩子会保留。但如果 `apothem.json` 不是合法 JSON（有一条注释就足以如此），安装会备份并替换它。
 - **要跳过这一个文件，** 在其中设置 `"disableAllHooks": true`。
-- **VS Code 较旧的 Local 钩子**使用另一种格式。此文件在那里不起作用。
+- **Local，即在 VS Code 中运行 Copilot 的旧方式，** 会运行会话开始钩子和工具运行后的钩子，但不读取它们的输出，也没有针对失败工具的事件。Microsoft 将于 2027 年 2 月停用 Local（[Local 钩子](https://code.visualstudio.com/docs/agents/reference/hooks-reference)）。
+
+## Copilot CLI 中的 Claude Code 插件
+
+Copilot CLI 也能读取 Apothem 面向 Claude Code 的插件市场，这时它安装的是 Claude Code 版本（[插件参考](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)）。请改用 `apothem install`。该版本的钩子是为 Claude Code 编写的；两者都安装时，Copilot 中的每个技能和子代理都会出现两份。
 
 ## 检查、更新与卸载
 
@@ -98,7 +101,7 @@ Copilot 只能允许工具组，不能拒绝。因此只有当子代理被允许
 | 现象 | 处理办法 |
 | --- | --- |
 | Copilot 没有列出任何 Apothem 子代理 | 检查你所用分支上的 `.github/agents/` 是否有 `.agent.md` 文件。即使缺少这些文件 `verify` 也会通过，因此运行 `apothem diff --harness github-copilot --project /path/to/project`。如果它列出了 `.github/agents`，用相同的选项运行 `apothem update` |
-| 钩子不运行 | 检查 `.github/hooks/apothem.json` 是否在你的分支上，以及 `.apothem/support/github-copilot/hooks/` 是否在本机上。该文件只在运行过安装的机器上有效，因此在每台机器上安装 |
+| 钩子不运行 | 先在 Copilot 中信任该文件夹。然后检查 `.github/hooks/apothem.json` 是否在你的分支上，以及 `.apothem/support/github-copilot/hooks/` 是否在本机上。该文件只在运行过安装的机器上有效，因此在每台机器上安装 |
 
 ## 在 Apothem 的源码检出目录中
 

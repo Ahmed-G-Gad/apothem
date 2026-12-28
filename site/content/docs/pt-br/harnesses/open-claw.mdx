@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "O que o Apothem configura para o OpenClaw: skills e um arquivo de regras para cada workspace, quando ele deixa suas configurações de hook intactas, limites de tamanho e o que uma desinstalação deixa para você."
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 O OpenClaw recebe as skills do Apothem, um documento de perfil e um arquivo de regras em
@@ -58,7 +58,10 @@ Cada uma é colocada depois das suas entradas.
 - **Os servidores MCP** são seus: use [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp).
   O Apothem não grava nenhum.
 
-**Navegador e área de trabalho:** o controle do navegador é nativo: o OpenClaw executa um perfil de navegador separado que ele controla. O controle da área de trabalho vem de um servidor MCP que você adiciona.
+**Navegador e área de trabalho:** o controle do navegador é nativo: o OpenClaw executa um perfil de
+navegador separado que ele controla. O controle da área de trabalho também é nativo, como a
+ferramenta `computer`. No Windows e no Linux, ative antes o plugin `cua-computer` dele
+([computer use](https://docs.openclaw.ai/nodes/computer-use)).
 
 ### Se o `openclaw.json` tiver comentários
 
@@ -175,10 +178,17 @@ lidas em 2026-12-22.
   esse nome, então a do Apothem fica de fora
   ([nomes em cada instalação](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
+- **Digite um comando com `_` no lugar de cada `-`:** `/plan_execute`, ou `/skill plan-execute`
+  ([comandos de barra](https://docs.openclaw.ai/tools/slash-commands)).
+- **A lista de skills tem um limite.** O OpenClaw coloca no máximo 18.000 caracteres dela no prompt.
+  Com as skills do Apothem ela é mais longa, então o OpenClaw encurta todas as descrições, inclusive
+  as dele. Para mostrá-la por inteiro, defina `skills.limits.maxSkillsPromptChars` como `26000`.
+  Isso custa mais tokens em cada sessão, por isso a instalação não faz isso.
+
 Das páginas do OpenClaw sobre [skills](https://docs.openclaw.ai/tools/skills),
 [configuração de skills](https://docs.openclaw.ai/tools/skills-config) e
 [extensões de configuração](https://docs.openclaw.ai/gateway/config-extensions), lidas em
-2026-12-22.
+2026-12-27.
 
 ## Verificar, atualizar e desinstalar [#uninstalling]
 

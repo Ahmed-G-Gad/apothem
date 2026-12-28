@@ -1,12 +1,12 @@
 {
   "changed": true,
   "counts": {
-    "created": 179,
+    "created": 180,
     "error": 0,
     "skipped": 0,
     "unchanged": 0,
     "updated": 0,
-    "warning": 7
+    "warning": 6
   },
   "dry_run": false,
   "files_written": [
@@ -180,6 +180,7 @@
     "<HOME>/.config/apothem/templates/concept-brief.md",
     "<HOME>/.config/apothem/templates/consideration-log.md",
     "<HOME>/.config/apothem/templates/expertise-gap-log.md",
+    "<HOME>/.config/apothem/templates/handoff-manifest.yaml",
     "<HOME>/.config/apothem/templates/master-index-template.md",
     "<HOME>/.config/apothem/templates/potency-map.md",
     "<HOME>/.config/apothem/templates/preservation-audit.md",
@@ -191,5 +192,5 @@
     "<ROOT>/.rules"
   ],
   "harness": "zed",
-  "warnings": 7
+  "warnings": 6
 }

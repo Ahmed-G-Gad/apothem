@@ -2,7 +2,7 @@
 title: "エージェントアーキテクチャ"
 description: "20 個のハーネスアダプターがそれぞれ登録するフック、ルールの配置先、設定ファイルをレンダリングするかどうか。"
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 アダプターの作者向けです。20 個のアダプターがそれぞれ登録するフック、ルールの配置先、ファイルをコピーして配置するのか設定ファイルをレンダリングするのかを示します。共通のプロトコルは[ハーネスアダプターの抽象化](/docs/architecture/harness-adapter-abstraction)で説明しています。すべての対象と機能は[ハーネスレジストリ](/docs/reference/harness-registry)に一覧があります。
@@ -15,14 +15,14 @@ sourceHash: "4eb8c405ecfca70a"
 |---------|-------|--------------------|-------|---------------|
 | antigravity | サポートファイルのみ（ベンダーにはフックがある） | `GEMINI.md` と、Apothem プラグイン内のルール | Class I | なし |
 | claude-code | SessionStart、PreToolUse、PostToolUse、PostToolUseFailure、Stop | `rules/` 内の `.md` ファイルと、`CLAUDE.md` 内のブロック | Class II-A | なし（設定テンプレート） |
-| cline | なし。ベンダーが文書化しているフックはプラグインコードで、ファイル形式ではない | `~/.cline/rules/apothem-rules.md` | Class I | なし |
+| cline | なし。ベンダーにはフックがある | `~/.cline/rules/apothem-rules.md` | Class I | なし |
 | codebuddy | `.codebuddy/settings.local.json` に SessionStart、PostToolUse。PreToolUse はなし: ベンダーはそこでの `additionalContext` を文書化していない | `.codebuddy/rules/apothem-rules.md` | Class I | なし |
 | codex | `hooks.json` に SessionStart、PreToolUse、Stop | `AGENTS.md` と、インストールしたスキルが参照するルール | Class I | なし |
 | deepseek-harness | サポートファイルのみ | ツール固有のフォルダーの `AGENTS.md` | Class I | なし |
 | gemini-cli | サポートファイルのみ（ベンダーにはフックがある） | `GEMINI.md` と `.gemini/.apothem/support/rules/` | Class I | なし |
 | github-copilot | `.github/hooks/apothem.json` に sessionStart、postToolUse、postToolUseFailure。preToolUse はなし: ベンダーはそこで権限のフィールドしか読まない | `.github/copilot-instructions.md` | Class I | なし |
 | glm | なし。ツールではなくモデルプロバイダー | なし。`.apothem/providers/glm.toml` のみ | Class I | なし |
-| grok-build | プロジェクトの `.cursor/hooks.json` に sessionStart。デスクトップアプリとターミナルアプリの両方が読む | `.cursor/rules/` 内の `.mdc` ファイル 1 つ。`description`、`globs`、`alwaysApply` 付き | Class I | なし |
+| grok-build | デスクトップアプリ用に、プロジェクトの `.cursor/hooks.json` に sessionStart。ターミナルアプリは実行しない | `.cursor/rules/` 内の `.mdc` ファイル 1 つ。`description`、`globs`、`alwaysApply` 付き | Class I | なし |
 | hermes | サポートファイルのみ | `config.yaml` と、外部のスキルフォルダー。その中のスキル 1 つはすべてのセッションで読み込まれます | Class II-B | `config.yaml` |
 | kimi-code | サポートファイルのみ | `AGENTS.md` と `.kimi-code/.apothem/support/` | Class I | なし |
 | kiro | `.kiro/hooks/apothem.json` に SessionStart、PostCompact。ツールイベントのフックはなし: ベンダーはその出力を無視する | `.kiro/steering/apothem-rules.md` | Class I | なし |

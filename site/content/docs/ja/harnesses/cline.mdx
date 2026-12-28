@@ -2,10 +2,12 @@
 title: "Cline"
 description: "Apothem が Cline 向けに設定するもの: CLI、IDE 拡張機能、SDK 向けのグローバルルールファイル 1 つと共有スキル、それぞれの置き場所、そのまま残るもの。"
 machineTranslated: true
-sourceHash: "cc1c9889f1113bf1"
+sourceHash: "2d369713edebf3d3"
 ---
 
 Cline Bot のオープンソースのアシスタント Cline には、すべてのワークスペースに適用されるルールファイル 1 つと、Apothem のスキルが入ります。CLI、IDE 拡張機能、SDK はこれらを共有します。このアダプターは一般提供（GA）です。
+
+Cline は [Replit に加わります](https://docs.cline.bot/joining-replit.md)。新しいアカウントは受け付けておらず、Cline のクレジットと ClinePass は 2027 年 1 月 15 日に終了します。自分のプロバイダーのキーは、アカウントなしで使えます。
 
 ## インストール
 
@@ -27,9 +29,11 @@ apothem install --harness cline
 
 - **ルール。** このファイルにはヘッダーがないため、Cline はどこでも適用します（[rules](https://docs.cline.bot/customization/cline-rules.md)）。そのフォルダーのほかのファイルは変更せずに残します。Cline はワークスペースの `.clinerules/`、`.cline/rules/`、`AGENTS.md` も読み、ワークスペースのルールはグローバルルールより優先されます。
 - **そこで Cline が読むファイル。** ドキュメントには書かれていません。2026-12-21 に読んだ CLI のソースは、フォルダー直下の `.md`、`.markdown`、`.txt` ファイルを読みます。
-- **スキル。** Cline は、リクエストがスキルの説明に一致するとき、または `/` を入力して選んだときにスキルを開始します（[skills](https://docs.cline.bot/customization/skills.md)）。Cline が一覧に載せていない `SKILL.md` のヘッダーキーをどう扱うかを、Apothem は確認していません。
-- **サブエージェント。** Cline は `agents/` フォルダーのファイル形式を文書化していません。ルールファイルは、サブエージェントのファイルを読み、その本文をサブエージェントに渡すよう Cline に指示します。
-- **フックはインストールされません。** Cline はフックを JavaScript または TypeScript のプラグイン内のコードとして実行します。
+- **スキル。** Cline は、リクエストがスキルの説明に一致するとき、または `/` を入力して選んだときにスキルを開始します（[skills](https://docs.cline.bot/customization/skills.md)）。あなただけが開始するスキルを示すヘッダーキーは無視します。そのためルールファイルは、そうしたスキルを、あなたが名前を挙げて頼んだ場合にだけ開始するよう Cline に指示します。
+- **更新すると、スキルは再び有効になります。** Cline はオン・オフの切り替えをスキル自身のファイルに保存し、`apothem update` や新しいインストールはそのファイルを書き直します。
+- **サブエージェント。** Cline は `agents/` フォルダーのファイル形式を文書化していません。CLI はそこにある `.yml` ファイルを読みますが、インストールはまだそれを書き込みません。ルールファイルは、ファイルの本文をサブエージェントに渡すよう CLI と Cline Desktop に指示します。VS Code と JetBrains の拡張機能にはサブエージェントがないため、そこでは Cline 自身が本文に従います。
+- **1 回の承認が、サブエージェントの作業全体に及びます。** 承認すると、そのサブエージェントは Act モードで、再び確認することなくファイルを変更し、コマンドを実行できます（[subagents](https://docs.cline.bot/features/subagents.md)）。
+- **フックはインストールされません。** Cline は、プラグインと、フックフォルダー内のスクリプトファイルからフックを実行します。Apothem はどちらも書き込みません。
 - **MCP と設定は変更されません。** Apothem は `~/.cline/data/settings/` の `cline_mcp_settings.json` と `global-settings.json` を書き込みません。
 - **含めない名前:** `goal`、`plan`、`research`。Cline はどれも使いませんが、`~/.agents/skills/` を読むほかのツールが使います。
 
@@ -48,5 +52,6 @@ apothem install --harness cline
 | 症状 | 対処 |
 | --- | --- |
 | ルールファイルが違うフォルダーにある | `CLINE_DIR` を確認してください。Cline から見える値と同じに設定して、もう一度インストールします |
+| CLI がフォルダーを信頼するか尋ねる、またはスクリプトがそこで exit code 1 で止まる | ターミナルで一度フォルダーを信頼するか、スクリプトでは `CLINE_TRUST_WORKSPACE=1` を設定してください（[release notes](https://github.com/cline/cline/blob/main/apps/cli/CHANGELOG.md)） |
 
 どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

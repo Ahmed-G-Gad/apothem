@@ -20,7 +20,6 @@ from apothem.lib.propagation import HarnessRules, InstallEntry
 from .install_driver_agent_emitters import AGENT_EMITTERS
 from .install_driver_apply import RULE_RENDERERS, _cohort_members
 from .install_driver_converters import (
-    _command_skill_files,
     _gemini_command_text,
     _native_markdown_command_text,
 )
@@ -29,6 +28,9 @@ from .install_driver_merge import render_content_tokens
 from .install_driver_pathsafety import _root_for
 from .install_driver_planvalidation import _generated_targets_for_entry, make_ignore
 from .install_driver_shared import emission_name
+from .install_driver_skill_emission import (
+    _command_skill_files,
+)
 from .install_driver_treeops import _iter_relative_files, _native_skill_dir_files
 from .install_driver_types import (
     IgnoreFn,

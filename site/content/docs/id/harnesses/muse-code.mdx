@@ -2,7 +2,7 @@
 title: "Muse Code"
 description: "Yang disiapkan Apothem untuk Muse Code: berkas instruksi proyek dan skill bersama, berkas Anda mana yang menutupinya, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "c82bfd6514823ca3"
+sourceHash: "3639a59f6882ab3b"
 ---
 
 Muse Code dari Meta (perintah `muse`) mendapat satu berkas instruksi proyek dan skill
@@ -29,13 +29,17 @@ Berikut yang dibiarkan apa adanya:
 - **`AGENTS.md` dan `CLAUDE.md` milik proyek.** Alat lain berbagi berkas itu, dan instalasi
   [Kimi Code](/docs/harnesses/kimi-code) menulis bloknya sendiri ke `AGENTS.md`.
 - **`settings.json` Anda,** termasuk server MCP.
-- **Agen pembantu** (`.agents/agents/`, `~/.config/muse/agents/`). Dokumentasi Muse Code
-  tidak mencantumkan nama alat untuk daftar `tools` agen pembantu, sehingga agen pembantu Apothem tidak bisa
-  mempertahankan batasan alatnya.
-- **Hook** (`.muse/hooks.json`, atau `hooks` dalam pengaturan). Muse Code mendokumentasikan tempatnya
-  tetapi tidak formatnya.
+- **Agen pembantu** (`.agents/agents/`, `~/.config/muse/agents/`). Agen pembantu mempertahankan
+  batasannya hanya dengan nama alat milik Muse Code sendiri, yang tidak dicantumkan dokumentasinya.
+- **Hook** (`.muse/hooks.json`, atau `hooks` dalam pengaturan). Dokumentasinya menyatakan tempatnya,
+  dan bukan formatnya.
 
-**Browser dan desktop:** Muse Code tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+**Plugin Claude Code milik Apothem tidak terpasang di Muse Code.** Muse Code 1.5 menolak kunci yang
+diperlukan hook-nya di Windows. Pakai perintah di atas.
+
+**Browser dan desktop:** kontrol desktop sudah tersedia bawaan, dan dimulai dengan
+`/computer-use on`. Teks penyiapannya membahas macOS, dan tidak ada halaman yang menyebut platform
+lainnya. Browser berasal dari server MCP yang Anda tambahkan.
 
 ## Berkas instruksi yang dibaca Muse Code
 
@@ -67,8 +71,8 @@ Dua hal lagi yang perlu diketahui:
 - **Antigravity juga membaca `.agents/AGENTS.md`,** sehingga ia mendapat blok itu di proyek ini.
   Instalasi memberi tahu hal itu.
 - **Instalasi Apothem untuk Claude Code menjangkau Muse Code.** Muse Code membaca aturan pengguna
-  dari `~/.claude/CLAUDE.md`, atau dari folder konfigurasinya sendiri jika Anda menyimpannya
-  di sana, sehingga ia juga memuat blok di berkas itu
+  dari `~/.config/muse/AGENTS.md`, dan dari `~/.claude/CLAUDE.md` bila berkas itu tidak ada,
+  sehingga ia juga dapat memuat blok di berkas yang kedua
   ([siapa yang membacanya](/docs/reference/harness-registry#shared-roots)).
 
 ## Nama yang sudah dipakai Muse Code
@@ -77,8 +81,8 @@ Muse Code punya skill `/plan` dan perintah `/goal` sendiri. Instalasi tidak meny
 `plan`, dan `research`, karena alat yang berbagi folder skill memakainya
 ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-Dokumentasi Muse Code menamai skill berdasarkan foldernya dan tidak mencantumkan kunci header
-`SKILL.md`. Apothem belum memastikan bagaimana Muse Code memperlakukan kunci yang dibawa skill-nya.
+**Kunci skill.** Muse Code 1.5 membaca kunci yang dibawa skill Apothem. Skill yang ditandai manual
+hanya dimulai saat Anda mengetik namanya. `allowed-tools` tidak memberi dan tidak membatasi apa pun.
 
 ## Masalah dan perbaikan
 
@@ -86,6 +90,8 @@ Dokumentasi Muse Code menamai skill berdasarkan foldernya dan tidak mencantumkan
 | --- | --- |
 | Muse Code tidak mengikuti aturan Apothem | Cari `AGENTS.md` atau `CLAUDE.md` di proyek. [Muse Code membaca itu lebih dulu](#berkas-instruksi-yang-dibaca-muse-code) |
 | Muse Code tidak membaca instruksi proyek | Percayai ruang kerja di Muse Code |
+| Saat mulai muncul "`skills_catalog` was trimmed to fit its size limit" | Tidak ada. Muse Code memberi 32 KB untuk daftar skill-nya dan menampilkan deskripsi yang lebih pendek untuk sebagian. Milik Apothem mempertahankan permintaan yang dijawab setiap skill |
+| `apothem install`, `update`, atau `profile set` gagal dengan "Read-only file system" | Jalankan perintah itu di terminal Anda sendiri. Perintah yang dijalankan Muse Code tidak dapat menulis ke `.agents` atau ke home Anda |
 
 Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
 [gerbang konformitas](/docs/harnesses#conformity-gate) dan

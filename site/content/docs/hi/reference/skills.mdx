@@ -2,7 +2,7 @@
 title: "स्किल"
 description: "Apothem कौन-सी स्किल इंस्टॉल करता है, वे कमांड से कैसे अलग हैं, SKILL.md फ़ाइल का frontmatter, और हर हार्नेस का इंस्टॉल उसमें क्या बदलता है।"
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 स्किल दोबारा इस्तेमाल होने वाली जानकारी है, जिसे सहायक तब लोड करता है जब कोई काम उसके विवरण से मेल खाए। हर स्किल
@@ -47,15 +47,17 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 
 | हार्नेस | इंस्टॉल क्या बदलता है |
 | --- | --- |
-| Claude Code (इंस्टॉल और प्लगइन) | `userInvocable` का नाम `user-invocable` करता है, जो कुंजी Claude Code पढ़ता है। इसके बिना `false` चिह्नित स्किल भी `/` मेनू में दिखती। `version`, `updated`, `archetype` और `portability` छोड़ देता है, जिन्हें सिर्फ़ Apothem पढ़ता है |
+| सभी हार्नेस | `userInvocable` का नाम `user-invocable` करता है। स्रोत वाले नाम के साथ `false` चिह्नित स्किल भी `/` मेनू में दिखती |
+| Claude Code (इंस्टॉल और प्लगइन) | `version`, `updated`, `archetype` और `portability` छोड़ देता है, जिन्हें सिर्फ़ Apothem पढ़ता है |
 | साझा फ़ोल्डर: `~/.agents/skills/` (Codex, GitHub Copilot, Grok Build, Windsurf, Zed), `~/.codebuddy/skills/`, `~/.kiro/skills/`, `~/.trae/skills/` | सबके लिए एक ही रूप, नीचे बताया गया, ताकि इंस्टॉल कभी एक-दूसरे की फ़ाइलें दोबारा न लिखें |
-| Qwen Code | `allowed-tools` स्ट्रिंग को `allowedTools` YAML सूची के रूप में दोबारा लिखता है, जो Qwen Code का पढ़ा जाने वाला एकमात्र रूप है। हर प्रविष्टि की वर्तनी वही रहती है, `Bash(git status *)` जैसे पैटर्न समेत |
-| बाकी हार्नेस | कुछ नहीं |
+| Antigravity | जिस स्किल को `userInvocable: false` छिपाता है, उसके लिए `disable-slash-command: true` लिखता है। लंबे कमांड के बाद के हिस्से `references/` के नीचे की फ़ाइलों में रखता है, क्योंकि स्किल के सिर्फ़ पहले 24,000 बाइट लोड होते हैं |
+| Hermes | हाथ से शुरू की जाने वाली स्किल का विवरण "Only when the user asks for it: " से शुरू करता है, क्योंकि Hermes के पास इसके लिए कोई कुंजी नहीं है |
+| Qwen Code | टूल सूची छोड़ देता है, क्योंकि वह उन टूल को पूरे सत्र के लिए अनुमति दे देती |
 
 साझा फ़ोल्डरों में:
 
-- `userInvocable` `user-invocable` बन जाता है, और `version`, `updated`, `archetype` और `portability`
-  उद्धरण वाली स्ट्रिंग के `metadata:` मैप के नीचे चले जाते हैं। शीर्ष स्तर पर बची कुंजियाँ `name`, `description`, `user-invocable`,
+- `version`, `updated`, `archetype` और `portability` उद्धरण वाली स्ट्रिंग के `metadata:` मैप के नीचे
+  चले जाते हैं। शीर्ष स्तर पर बची कुंजियाँ `name`, `description`, `user-invocable`,
   `disable-model-invocation`, `allowed-tools`, `argument-hint` और `metadata` हैं।
 - `disable-model-invocation: true` वाली स्किल को `policy.allow_implicit_invocation: false` वाली `agents/openai.yaml` भी
   मिलती है। Codex पहली कुंजी अनदेखी करता है, और `~/.agents/skills/` पढ़ता है,
@@ -87,7 +89,7 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 | `issue-lifecycle` | Takes a reported defect from issue to fix, one stage per run: create, size, reproduce, fix, ask the reporter, open a draft PR. Manual only; posts nothing unasked. Debug loops or splitting a requirement: dev-toolkit; advisories: vuln-triage. | [`src/apothem/skills/issue-lifecycle/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/issue-lifecycle/SKILL.md) |
 | `knowledge-wiki` | Files notes and wiki pages, answers from them, synthesizes given documents. Use for 'add to the wiki', 'synthesize these' or 'search my notes'. | [`src/apothem/skills/knowledge-wiki/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/knowledge-wiki/SKILL.md) |
 | `manuscript-architect` | Drafts, polishes, red-teams, and rebuts a journal manuscript as compile-ready LaTeX, one unit at a time, with a session ledger. Manual only. A paper from a research suite: research-paper; a dissertation: thesis-architect. | [`src/apothem/skills/manuscript-architect/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/manuscript-architect/SKILL.md) |
-| `media-authoring` | Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this', 'edit this podcast' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring. | [`src/apothem/skills/media-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/media-authoring/SKILL.md) |
+| `media-authoring` | Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring. | [`src/apothem/skills/media-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/media-authoring/SKILL.md) |
 | `metaheuristic-architect` | Audits, referees, repairs, implements, and benchmarks metaheuristics as stochastic processes, stripping the metaphor. Manual only. Solving your own schedule, route, or budget: optimize. | [`src/apothem/skills/metaheuristic-architect/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/metaheuristic-architect/SKILL.md) |
 | `monograph-architect` | Turns research and drafts into a press-ready scholarly book: narrative outline, chapters, blurb, and modular LaTeX. Manual only. A thesis: thesis-architect; reports and manuals: document-authoring. | [`src/apothem/skills/monograph-architect/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/monograph-architect/SKILL.md) |
 | `optimize` | Models and solves optimization: schedules, routes, budgets, mixes. Use for 'find the best schedule'. Few options: decision-matrix. | [`src/apothem/skills/optimize/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/optimize/SKILL.md) |

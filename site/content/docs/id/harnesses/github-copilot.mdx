@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Yang disiapkan Apothem untuk GitHub Copilot di sebuah repositori: instruksi, profil agen pembantu, tiga hook, dan skill bersama, apa yang dilihat layanan cloud, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "e1420be7456b9e95"
+sourceHash: "30fe2c70396b6395"
 ---
 
 GitHub Copilot mendapat berkas instruksi, profil agen pembantu, dan tiga hook di
@@ -37,7 +37,11 @@ apothem install --harness github-copilot --project /path/to/project
   [alat baris perintah lain](/docs/harnesses/gemini-cli). Jika salah satunya ada, instalasi menyebut
   namanya. [Registri](/docs/reference/harness-registry#shared-roots) mencantumkan siapa membaca masing-masing.
 
-**Browser dan desktop:** kontrol browser sudah bawaan di Copilot pada VS Code, untuk halaman yang Anda bagikan kepadanya; Copilot CLI tidak punya. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
+**Browser dan desktop:** kontrol browser sudah bawaan di Copilot pada VS Code, untuk halaman yang
+Anda bagikan kepadanya, dan Copilot CLI punya plugin browser, yang mati sampai Anda menyalakannya.
+Kontrol desktop sudah bawaan di Copilot CLI dan aplikasi Copilot sebagai pratinjau, dan mati sampai
+Anda
+[menyalakannya](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use).
 
 ### Skill
 
@@ -48,7 +52,8 @@ apothem install --harness github-copilot --project /path/to/project
 - **Kunci lain.** Copilot CLI juga membaca `user-invocable`, `disable-model-invocation`, dan
   `argument-hint`
   ([referensi perintah CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)).
-  Apothem belum memastikan apa yang dilakukan Copilot terhadap kunci `metadata`.
+  Copilot CLI memuat skill yang juga punya kunci `metadata` (dicoba 2026-12-27). Apothem belum
+  memastikan apa yang dilakukan VS Code terhadapnya.
 - **Terlalu banyak skill untuk CLI?** Rilis mulai 8 Desember 2026 memperingatkan saat informasi skill
   dipendekkan atau tidak disertakan. Atur `SKILL_CHAR_BUDGET` untuk mengubah batasnya
   ([catatan perubahan](https://github.com/github/copilot-cli/blob/main/changelog.md)).
@@ -88,8 +93,10 @@ diizinkan memakai salah satu alatnya dan tidak ditolak satu pun:
 
 **Saat dua profil punya nama yang sama,** Copilot CLI memakai `~/.copilot/agents/` lebih dulu, lalu
 `.github/agents/`, lalu `.claude/agents/` (referensi CLI yang sama). Apothem belum memastikan
-urutannya di layanan cloud dan VS Code, atau bagaimana keduanya memperlakukan kunci yang tidak mereka daftar. Dokumentasi Copilot
-tidak menyatakan apa yang terjadi saat sebuah folder punya `<name>.md` sekaligus `<name>.agent.md`.
+urutannya di layanan cloud dan VS Code, atau bagaimana keduanya memperlakukan kunci yang tidak
+mereka daftar. Saat sebuah folder punya `<name>.md` sekaligus `<name>.agent.md`, Copilot CLI
+menghitungnya sebagai satu profil dan memakai yang ditemukannya lebih dulu. Dalam percobaan pada
+2026-12-27, itu adalah `<name>.agent.md`.
 
 ## Hook
 
@@ -99,9 +106,14 @@ hook milik Anda sendiri. Format Copilot ada di
 
 | Peristiwa | Yang dijalankan |
 | --- | --- |
-| `sessionStart` | Memberi model detail sesi, indeks skill, ringkasan memori dan rencana, serta aturan tetap |
+| `sessionStart` | Memberi model detail sesi, ringkasan memori dan rencana, serta pemeriksaan tetap |
 | `postToolUse`, setiap alat | Menghitung aktivitas dan menyuruh model menyimpan keadaannya atau memadatkan, paling banyak `context.advisory_limit` kali (bawaan 2) per siklus pemadatan |
 | `postToolUseFailure`, setiap alat | [Mencatat kegagalan](/docs/reference/hooks#execution-signals), dan memberi satu baris saran saat sebuah alat [terus gagal](/docs/reference/hooks#repeated-failures) |
+
+- **Percayai foldernya lebih dulu.** Copilot CLI dan VS Code hanya menjalankan hook sebuah
+  repositori di folder yang Anda setujui, dan tidak memberi galat saat melewatinya
+  ([hook di VS Code](https://code.visualstudio.com/docs/agent-customization/hooks)). Untuk
+  menjalankan `copilot -p` di folder yang belum Anda setujui, tambahkan `--trust-folder`.
 
 - **Tidak satu pun memblokir apa pun.** Jika hook gagal, Copilot mencatatnya dan lanjut.
 - **Tidak ada penjaga yang berjalan sebelum alat.** Untuk `preToolUse` Copilot hanya membaca izin dan masukan yang diubah,
@@ -116,7 +128,18 @@ hook milik Anda sendiri. Format Copilot ada di
   `apothem.json` tetap. Tetapi jika `apothem.json` bukan JSON yang valid (satu komentar sudah cukup), instalasi
   mencadangkannya lalu menggantinya.
 - **Untuk melewati satu berkas ini,** atur `"disableAllHooks": true` di dalamnya.
-- **Hook Local lama di VS Code** memakai format lain. Berkas ini tidak berfungsi di sana.
+- **Local, cara lama menjalankan Copilot di VS Code,** menjalankan hook awal sesi dan setelah alat,
+  tetapi tidak membaca apa yang dicetaknya, dan tidak punya peristiwa untuk alat yang gagal.
+  Microsoft menghentikan Local pada Februari 2027
+  ([hook Local](https://code.visualstudio.com/docs/agents/reference/hooks-reference)).
+
+## Plugin Claude Code di Copilot CLI
+
+Copilot CLI juga dapat membaca marketplace Apothem untuk Claude Code, lalu memasang edisi untuk
+Claude Code
+([referensi plugin](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)).
+Pakailah `apothem install` sebagai gantinya. Hook edisi itu ditulis untuk Claude Code, dan jika
+keduanya terpasang, Copilot punya setiap skill dan agen pembantu dua kali.
 
 ## Periksa, perbarui, dan copot
 
@@ -129,7 +152,7 @@ catatan instalasi.
 | Yang Anda lihat | Yang harus dilakukan |
 | --- | --- |
 | Copilot tidak mencantumkan agen pembantu Apothem | Periksa bahwa `.github/agents/` memuat berkas `.agent.md` pada branch yang Anda pakai. `verify` tetap lulus meski berkas itu tidak ada, jadi jalankan `apothem diff --harness github-copilot --project /path/to/project`. Jika `.github/agents` tercantum, jalankan `apothem update` dengan opsi yang sama |
-| Hook tidak berjalan | Periksa bahwa `.github/hooks/apothem.json` ada di branch Anda dan `.apothem/support/github-copilot/hooks/` ada di mesin ini. Berkas itu hanya berfungsi di mesin yang menjalankan instalasi, jadi pasang di masing-masing |
+| Hook tidak berjalan | Percayai foldernya di Copilot lebih dulu. Lalu periksa bahwa `.github/hooks/apothem.json` ada di branch Anda dan `.apothem/support/github-copilot/hooks/` ada di mesin ini. Berkas itu hanya berfungsi di mesin yang menjalankan instalasi, jadi pasang di masing-masing |
 
 ## Di checkout Apothem
 

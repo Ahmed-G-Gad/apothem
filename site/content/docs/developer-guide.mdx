@@ -217,7 +217,12 @@ under `src/apothem/hooks/` are `find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}` and
 
 When a hook starts to read, write or send something new, say so in
 `_PLUGIN_README` in `src/apothem/lib/plugin_tree.py`. The assembler writes that
-text to the plugin's `README.md`, which the plugin directory shows on the listing.
+text to the plugin's `README.md`.
+
+The edition for Claude's plugin directory, `plugins/claude-directory/`, has no
+hooks. `scripts/dev/directory_edition.py` names its skills, agents and rules and
+holds its `README.md`. When a listed skill grows past the size limit,
+`scripts/dev/check_directory_rules.py` fails: take a name out of those lists.
 
 ## Add or change a harness adapter
 

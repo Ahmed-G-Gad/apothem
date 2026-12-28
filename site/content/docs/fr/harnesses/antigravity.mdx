@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Ce qu'Apothem met en place pour Google Antigravity : un plugin pour son CLI, son App et son IDE avec des skills, des règles et des sous-agents, où va chaque élément, et ce qu'une mise à jour supprime."
 machineTranslated: true
-sourceHash: "4743df59853d96b2"
+sourceHash: "957af922fccffc3a"
 ---
 
 Pour Antigravity de Google, Apothem écrit un bloc dans `~/.gemini/GEMINI.md` et un seul
@@ -65,10 +65,19 @@ cinq d'Apothem en prennent environ 6 000.
 
 ### Sous-agents
 
-Un fichier de sous-agent a un `name` et une `description` mais aucune liste d'outils : le
-sous-agent reçoit donc les outils de son parent. Antigravity a ses propres noms d'outils,
-et sa documentation avertit qu'un nom inconnu peut bloquer un sous-agent. Rien n'y impose
-non plus une limite en lecture seule : les descriptions ne disent donc pas « read-only ».
+Un fichier de sous-agent n'a pas de liste d'outils : le sous-agent reçoit donc les outils de son
+parent, et les descriptions ne disent pas « read-only ». Antigravity peut limiter un sous-agent à
+des outils listés ([sous-agents](https://antigravity.google/docs/subagents)), mais un nom erroné
+peut le bloquer, et la documentation ne nomme pas les outils qui trouvent des fichiers et cherchent
+du texte, dont les sous-agents en lecture seule d'Apothem ont besoin. `mainAgent: false` tient les
+sous-agents hors du menu où vous choisissez votre interlocuteur.
+
+### Skills longs
+
+Antigravity charge les 24 000 premiers octets d'un skill
+([skills](https://antigravity.google/docs/skills)). L'installation déplace les parties suivantes
+d'une commande plus longue dans des fichiers sous `references/`, et `SKILL.md` dit quand lire
+chacun.
 
 ### Noms des skills
 

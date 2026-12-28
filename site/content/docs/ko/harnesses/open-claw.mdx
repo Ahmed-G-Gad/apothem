@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "Apothem이 OpenClaw에 설정하는 것: 스킬과 워크스페이스별 규칙 파일, 훅 설정을 그대로 두는 경우, 크기 제한, 제거 후 직접 처리해야 하는 것."
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 OpenClaw에는 Apothem의 스킬, 프로필 문서, 그리고 각 워크스페이스의 규칙 파일이 설치됩니다.
@@ -56,7 +56,9 @@ OpenClaw 프로필이 다른 곳에 둔 구성에는 적용되지 않습니다.
 - **MCP 서버**는 여러분의 것입니다. [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp)를
   사용하세요. Apothem은 아무것도 작성하지 않습니다.
 
-**브라우저와 데스크톱:** 브라우저 제어는 내장되어 있습니다. OpenClaw는 자신이 제어하는 별도의 브라우저 프로필을 실행합니다. 데스크톱 제어는 직접 추가하는 MCP 서버에서 옵니다.
+**브라우저와 데스크톱:** 브라우저 제어는 내장되어 있습니다. OpenClaw는 자신이 제어하는 별도의 브라우저 프로필을 실행합니다. 데스크톱 제어도 `computer` 도구로
+내장되어 있습니다. Windows와 Linux에서는 먼저 `cua-computer` 플러그인을
+켜세요([computer use](https://docs.openclaw.ai/nodes/computer-use)).
 
 ### `openclaw.json`에 주석이 있는 경우
 
@@ -164,10 +166,15 @@ OpenClaw는 파일당 최대 20,000자, 합계 60,000자를 받습니다
   Apothem의 것은 뺍니다
   ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
+- **명령에서는 `-`를 모두 `_`로 바꿔 입력하세요.** `/plan_execute` 또는 `/skill plan-execute`로
+  입력합니다([slash commands](https://docs.openclaw.ai/tools/slash-commands)).
+- **스킬 목록에는 한도가 있습니다.** OpenClaw는 프롬프트에 최대 18,000자까지 넣습니다. Apothem의 스킬이 있으면 목록이 그보다 길어지므로, OpenClaw는
+  자체 스킬까지 포함해 모든 설명을 줄입니다. 목록을 전부 표시하려면 `skills.limits.maxSkillsPromptChars`를 `26000`으로 설정하세요. 모든
+  세션에서 토큰이 늘어나므로 설치는 이를 설정하지 않습니다.
+
 OpenClaw의 [스킬](https://docs.openclaw.ai/tools/skills),
 [스킬 구성](https://docs.openclaw.ai/tools/skills-config),
-[구성 확장](https://docs.openclaw.ai/gateway/config-extensions) 페이지에 근거합니다.
-2026-12-22에 확인했습니다.
+[구성 확장](https://docs.openclaw.ai/gateway/config-extensions) 페이지에 근거합니다. 2026-12-27에 확인했습니다.
 
 ## 확인, 업데이트, 제거 [#uninstalling]
 

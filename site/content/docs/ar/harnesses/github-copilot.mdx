@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "ما يُعدّه Apothem لأداة GitHub Copilot في مستودع: التعليمات، وملفات تعريف المساعِدين المفوَّضين، وثلاثة خطّافات، ومهارات مشتركة، وما تراه الخدمة السحابية، وما قد يفشل."
 machineTranslated: true
-sourceHash: "e1420be7456b9e95"
+sourceHash: "30fe2c70396b6395"
 ---
 
 تحصل <bdi>GitHub Copilot</bdi> على ملف تعليمات وملفات تعريف للمساعِدين المفوَّضين وثلاثة خطّافات في
@@ -37,7 +37,10 @@ apothem install --harness github-copilot --project /path/to/project
   [أداة سطر أوامر أخرى](/docs/harnesses/gemini-cli). وإذا وُجد أحدهما، يسمّيه
   التثبيت. ويسرد [السجلّ](/docs/reference/harness-registry#shared-roots) من يقرأ كلًّا منهما.
 
-**المتصفّح وسطح المكتب:** التحكّم بالمتصفّح مدمج في <bdi>Copilot</bdi> داخل <bdi>VS Code</bdi>، للصفحات التي تشاركها معه؛ وليس في <bdi>Copilot CLI</bdi> ذلك. أما التحكّم بسطح المكتب فيأتي من خادم MCP تضيفه أنت.
+**المتصفّح وسطح المكتب:** التحكّم بالمتصفّح مدمج في <bdi>Copilot</bdi> داخل <bdi>VS Code</bdi>،
+للصفحات التي تشاركها معه، ولدى <bdi>Copilot CLI</bdi> إضافة للمتصفّح متوقفة إلى أن تشغّلها. والتحكّم
+بسطح المكتب مدمج في <bdi>Copilot CLI</bdi> وتطبيق <bdi>Copilot</bdi> بوصفه نسخة أولية، ومتوقف إلى أن
+[تشغّله](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use).
 
 ### المهارات
 
@@ -45,9 +48,11 @@ apothem install --harness github-copilot --project /path/to/project
   `allowed-tools` دون مُوجِّه. وتضم قوائم Apothem أدوات تقرأ وتبحث وتخطّط، وفي
   مهارة واحدة بضعة أوامر `git` للقراءة فقط. وهي تستعمل أسماء أدوات <bdi>Claude Code</bdi>، ولا يذكر
   توثيق <bdi>Copilot</bdi> كيف يطابقها. والأداة التي لا يطابقها تسأل كالمعتاد.
-- **مفاتيح أخرى.** تقرأ <bdi>Copilot CLI</bdi> أيضًا `user-invocable` و`disable-model-invocation` و`argument-hint`
+- **مفاتيح أخرى.** تقرأ <bdi>Copilot CLI</bdi> أيضًا `user-invocable` و`disable-model-invocation`
+  و`argument-hint`
   ([مرجع أوامر CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)).
-  ولم يتأكد Apothem مما تفعله <bdi>Copilot</bdi> بمفتاح `metadata`.
+  وتحمّل <bdi>Copilot CLI</bdi> المهارات التي فيها أيضًا مفتاح `metadata` (جُرِّب في 2026-12-27).
+  ولم يتأكد Apothem مما يفعله <bdi>VS Code</bdi> به.
 - **مهارات أكثر من اللازم لأداة CLI؟** تحذّر الإصدارات منذ 8 ديسمبر 2026 عندما تُقصَّر معلومات المهارات أو
   تُترك. اضبط `SKILL_CHAR_BUDGET` لتغيير الحدّ
   ([سجل التغييرات](https://github.com/github/copilot-cli/blob/main/changelog.md)).
@@ -82,10 +87,11 @@ apothem install --harness github-copilot --project /path/to/project
 **في خدمة البرمجة السحابية** تقرأ <bdi>Copilot</bdi> ملفات التعريف من المستودع، فأودِع
 `.github/agents/` لتستعملها هناك. ولا تفعل `web` و`todo` شيئًا فيها. لذلك يستطيع `citation-auditor` و`fact-checker` و`research-scout` قراءة الملفات والبحث فيها هناك لكن لا يستطيعون استعمال الويب.
 
-**عندما يتشارك ملفا تعريف اسمًا،** تستعمل <bdi>Copilot CLI</bdi> ما في `~/.copilot/agents/` أولًا، ثم
-`.github/agents/`، ثم `.claude/agents/` (مرجع CLI نفسه). ولم يتأكد Apothem من
-الترتيب في الخدمة السحابية و<bdi>VS Code</bdi>، ولا من كيفية تعاملهما مع مفتاح لا يسردانه. ولا يقول توثيق <bdi>Copilot</bdi>
-ما يحدث عندما يضم مجلد كلًّا من `<name>.md` و`<name>.agent.md`.
+**عندما يتشارك ملفا تعريف اسمًا،** تستعمل <bdi>Copilot CLI</bdi> ما في `~/.copilot/agents/` أولًا،
+ثم `.github/agents/`، ثم `.claude/agents/` (مرجع CLI نفسه). ولم يتأكد Apothem من الترتيب في الخدمة
+السحابية و<bdi>VS Code</bdi>، ولا من كيفية تعاملهما مع مفتاح لا يسردانه. وعندما يضم مجلد كلًّا من
+`<name>.md` و`<name>.agent.md`، تعدّهما <bdi>Copilot CLI</bdi> ملف تعريف واحدًا وتستعمل أول ما تجده
+منهما. وفي تجربة بتاريخ 2026-12-27 كان ذلك `<name>.agent.md`.
 
 ## الخطّافات
 
@@ -94,9 +100,14 @@ apothem install --harness github-copilot --project /path/to/project
 
 | الحدث | ما يُشغَّل |
 | --- | --- |
-| `sessionStart` | يعطي النموذج تفاصيل الجلسة، وفهرس المهارات، وملخّصًا للذاكرة والخطط، والقواعد الدائمة |
+| `sessionStart` | يعطي النموذج تفاصيل الجلسة، وملخّصًا للذاكرة والخطط، والفحوص الدائمة |
 | `postToolUse`، لكل أداة | يعدّ النشاط ويطلب من النموذج حفظ حالته أو ضغط السياق، بحدّ أقصى `context.advisory_limit` من المرات (الافتراضي 2) في كل دورة ضغط |
 | `postToolUseFailure`، لكل أداة | [يسجّل الإخفاق](/docs/reference/hooks#execution-signals)، ويعطي سطر نصيحة واحدًا عندما [تستمر أداة في الإخفاق](/docs/reference/hooks#repeated-failures) |
+
+- **ثِق بالمجلد أولًا.** لا تشغّل <bdi>Copilot CLI</bdi> و<bdi>VS Code</bdi> خطّافات المستودع إلا في
+  مجلد توافق عليه، ولا تُظهران أي خطأ عند تخطّيها
+  ([الخطّافات في VS Code](https://code.visualstudio.com/docs/agent-customization/hooks)). ولتشغيل
+  `copilot -p` في مجلد لم توافق عليه، أضف `--trust-folder`.
 
 - **لا يمنع أيٌّ منها شيئًا.** إذا أخفق خطّاف، تسجّله <bdi>Copilot</bdi> وتمضي.
 - **لا يعمل أي حارس قبل أداة.** في `preToolUse` لا تقرأ <bdi>Copilot</bdi> إلا الأذونات والمُدخلات المعدَّلة،
@@ -111,7 +122,18 @@ apothem install --harness github-copilot --project /path/to/project
   `apothem.json`. لكن إذا لم يكن `apothem.json` ملف JSON صالحًا (تعليق واحد يكفي)، ينسخه
   التثبيت احتياطيًا ويستبدله.
 - **لتخطّي هذا الملف وحده،** اضبط `"disableAllHooks": true` فيه.
-- **خطّافات Local الأقدم في VS Code** تستعمل صيغة أخرى. ولا يعمل هذا الملف هناك.
+- **تشغّل Local، وهي الطريقة الأقدم لتشغيل Copilot في VS Code،** خطّافات بدء الجلسة وما بعد الأداة،
+  لكنها لا تقرأ ما تطبعه، وليس لديها حدث لأداة أخفقت. وتوقف Microsoft طريقة <bdi>Local</bdi> في
+  فبراير 2027
+  ([خطّافات Local](https://code.visualstudio.com/docs/agents/reference/hooks-reference)).
+
+## إضافة <bdi>Claude Code</bdi> في <bdi>Copilot CLI</bdi>
+
+تستطيع <bdi>Copilot CLI</bdi> أيضًا قراءة سوق Apothem المخصّصة لأداة <bdi>Claude Code</bdi>، فتثبّت
+عندئذ الإصدار المخصّص لها
+([مرجع الإضافات](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)).
+استعمل `apothem install` بدلًا من ذلك. فخطّافات ذلك الإصدار مكتوبة لأداة <bdi>Claude Code</bdi>، ومع
+تثبيت الاثنين تكون كل مهارة وكل مساعِد مفوَّض في <bdi>Copilot</bdi> مرتين.
 
 ## الفحص والتحديث وإلغاء التثبيت
 
@@ -124,7 +146,7 @@ apothem install --harness github-copilot --project /path/to/project
 | ما تراه | ما تفعله |
 | --- | --- |
 | لا تسرد <bdi>Copilot</bdi> أي مساعِدين مفوَّضين من Apothem | تحقّق من أن `.github/agents/` فيه ملفات `.agent.md` على الفرع الذي تستعمله. ينجح `verify` حتى عندما تكون مفقودة، فشغِّل `apothem diff --harness github-copilot --project /path/to/project`. وإذا سرد `.github/agents`، فشغِّل `apothem update` بالخيارات نفسها |
-| لا تعمل الخطّافات | تحقّق من أن `.github/hooks/apothem.json` في فرعك وأن `.apothem/support/github-copilot/hooks/` على هذا الجهاز. لا يعمل الملف إلا على الجهاز الذي شغّل التثبيت، فثبِّت على كل جهاز |
+| لا تعمل الخطّافات | ثِق بالمجلد في <bdi>Copilot</bdi> أولًا. ثم تحقّق من أن `.github/hooks/apothem.json` في فرعك وأن `.apothem/support/github-copilot/hooks/` على هذا الجهاز. لا يعمل الملف إلا على الجهاز الذي شغّل التثبيت، فثبِّت على كل جهاز |
 
 ## في نسخة محلية من Apothem
 

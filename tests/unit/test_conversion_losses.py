@@ -31,6 +31,7 @@ except ModuleNotFoundError:  # pragma: no cover - Python 3.10
     import tomli as tomllib
 
 from apothem.harnesses._shared import install_driver_converters as conv
+from apothem.harnesses._shared import install_driver_skill_emission as emission
 from apothem.harnesses._shared.install_driver_agent_emitters import AGENT_EMITTERS
 from apothem.harnesses._shared.install_driver_shared import emission_name
 from apothem.lib.harness_registry import iter_harness_entries
@@ -132,7 +133,7 @@ def _render(harness: str, mode: str, path: Path) -> tuple[set[str], str, set[str
         entry = next(
             e for e in load_manifest()[harness].install if e.mode == "command_skills"
         )
-        files = conv._command_skill_files(
+        files = emission._command_skill_files(
             path,
             harness_name=emission_name(entry, harness),
             install_root=Path("/root"),
@@ -141,7 +142,7 @@ def _render(harness: str, mode: str, path: Path) -> tuple[set[str], str, set[str
         sidecars = set(files)
     elif mode == "plugin_command_skills":
         # The plugin tree's files: the install's, without the per-install note.
-        plugin_files = conv.claude_code_command_skill_files(
+        plugin_files = emission.claude_code_command_skill_files(
             path.read_text(encoding="utf-8")
         )
         text = plugin_files.pop("SKILL.md")

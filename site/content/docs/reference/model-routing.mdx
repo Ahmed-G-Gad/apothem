@@ -85,7 +85,7 @@ is Apothem's suggestion.
 | --- | --- | --- | --- | --- | --- |
 | Claude Code | `haiku` | `sonnet` | `opus` | `fable` | In the call, or the agent file |
 | Gemini CLI | `flash-lite` | `flash` | `pro` | — | In the agent file or `agents.overrides` |
-| Antigravity | `flash` | `flash` | `pro` | — | In the agent file |
+| Antigravity | `flash_lite` | `flash` | `pro` | — | In the agent file |
 | CodeBuddy | `lite` | — | `reasoning` | — | In the call, `/agents` or the agent file |
 | Windsurf (Devin Local) | `swe` | `sonnet` | `opus` | — | In the agent file |
 
@@ -186,16 +186,16 @@ file, so the assistant knows its switches.
 | [CodeBuddy](https://www.codebuddy.cn/docs/cli/sub-agents) | `/model` with the left and right arrows, `reasoningEffort` in the settings; `effort` in an agent file | Plan mode, switched with Shift+Tab; `--permission-mode plan` | The names `lite` and `reasoning`, each mapped to a model with `/model:lite` and `/model:reasoning` | `CODEBUDDY_CODE_SUBAGENT_MODEL`, else the call's `model`, else `subagents.agents.<name>.model` (`/agents`), else the agent's own, which is `lite` for Explore, else the model in use; effort: the agent file's, else the one in use | 2026-12-26 |
 | [OpenClaw](https://docs.openclaw.ai/tools/thinking) | `/think` | — | — | The call's `model` and `thinking`, else the agent's `subagents` block, else `agents.defaults.subagents`, else the model in use | 2026-12-26 |
 | [Grok Build](https://docs.grok.com/build/settings/reference) | `/effort`, `default_reasoning_effort`; `[effort=…]` after the model id in an agent file (desktop) | Plan mode, `/plan` | Auto, with the modes Cost, Balance and Intelligence (desktop) | The agent file's `model` (default `inherit`); the desktop's Explore agent uses a faster model | 2026-12-26 |
-| [Windsurf (Devin Local)](https://docs.devin.ai/cli/subagents.md) | A thinking level in the model picker, or Alt+T | Plan mode | Fusion, `/fusion`: a lead model plans, a cheaper one carries it out | The model in use for `subagent_general`; for the others the agent file's `model`, else `agent.subagent_model`, else a routed model; the call takes a profile, not a model | 2026-12-26 |
+| [Windsurf (Devin Local)](https://docs.devin.ai/cli/subagents.md) | A thinking level in the model picker, or Alt+T | Plan mode | Adaptive, `/model adaptive`: a router picks the model (off by default for enterprises); Fusion, `/fusion`: a lead model plans, a cheaper one carries it out | The model in use for `subagent_general`; for the others the agent file's `model`, else `agent.subagent_model`, else a routed model; the call takes a profile, not a model | 2026-12-27 |
 | [Kimi Code](https://moonshotai.github.io/kimi-code/en/configuration/config-files.md) | `effort` under `[thinking]` in `config.toml` | `/plan`, which only the user can start; a built-in `plan` agent | — | A model from `[secondary_model.models]`, each with its own hint and `effort`, else the model in use | 2026-12-26 |
 | [Hermes](https://hermesagent.com/docs/user-guide/configuration) | `/reasoning`, `agent.reasoning_effort` | `/plan` | — | `delegation.model`, one for every subagent, else the model in use; the call takes none | 2026-12-26 |
-| DeepSeek Harness | — | `/plan` | — | — | 2026-12-26 |
+| [DeepSeek Harness](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/guide/providers.md) | Effort in the model menu, `llm-deepseek.reasoningEffort` | `/plan` | — | The call's `provider` and `model`, with `reasoning_effort`, where the tool's `modelSelection` is on, else its `agentOptions`, else the model in use | 2026-12-28 |
 | [Kiro](https://kiro.dev/docs/models/effort/) | `/effort`, `--effort`; Effort and Thinking in `/model` | Plan mode, and specs | Auto in the model menu | The agent file's `model`, else the default model | 2026-12-26 |
-| [Trae](https://docs.trae.ai/ide/auto-mode) | — | — | Auto Mode in the model menu | The agent file's `model`, one of Trae's built-in models, else the model in use | 2026-12-26 |
+| [Trae](https://docs.trae.ai/ide/slash-commands) | The reasoning effort of a custom model in the model menu, and in TRAE CN also that of a built-in one | Plan mode, `/plan`, and Spec mode, `/spec` | Auto Mode in the model menu | The agent file's `model`, one of Trae's built-in models, else the model in use | 2026-12-27 |
 | [Cline](https://docs.cline.bot/features/plan-and-act) | `--thinking` | Plan mode, switched with Tab; `/deep-planning` | A model of its own for Plan and for Act, in the settings | — | 2026-12-26 |
 | [OpenCode](https://opencode.ai/docs/agents/) | A variant after the model id, such as `#high` | A built-in Plan agent | — | The agent's `model`, else the model in use | 2026-12-26 |
 | [Zed](https://zed.dev/docs/ai/agent-settings.md) | The thinking effort menu; `effort` in `agent.subagent_model` | — | — | The requested model, else `agent.subagent_model`, else the model in use | 2026-12-26 |
-| [Antigravity](https://antigravity.google/docs/models/) | `/effort`, `--effort`; a thinking level in the model menu | `/plan` | Orchestrator in `/model`: one model plans, a faster one carries it out | The agent file's `model`: `inherit` (default), `flash` or `pro` | 2026-12-26 |
+| [Antigravity](https://antigravity.google/docs/build-plugins) | `/effort`, `--effort`; a thinking level in the model menu | `/plan` | Orchestrator in `/model`: one model plans, a faster one carries it out | The agent file's `model`: `inherit` (default), `flash_lite`, `flash` or `pro` | 2026-12-27 |
 | [GLM (Z.ai)](https://docs.z.ai/devpack/latest-model) | That of the coding agent; in Claude Code, `/effort`, where Z.ai's default is `max` | That of the coding agent | — | That of the coding agent, whose role names map to models in `ANTHROPIC_DEFAULT_*_MODEL` | 2026-12-26 |
 
 In Claude Code the effort levels are `low`, `medium`, `high`, `xhigh` and `max`;
@@ -219,7 +219,7 @@ Apothem never turns it on. See
 | Antigravity | [Automatic](https://antigravity.google/docs/commands/compact) near the model's limit, and `/compact` | — | — | — |
 | Cline | [Automatic](https://docs.cline.bot/features/auto-compact) near the model's limit, and `/compact` | — | — | — |
 | CodeBuddy | Automatic while `autoCompactEnabled` is on; `autoCompactWindow` | — | — | — |
-| DeepSeek Harness | Automatic; `thresholdRatio` (default 0.8), and `/compact` | — | — | — |
+| DeepSeek Harness | Automatic, at 90% of the window or with 32,768 tokens left; `thresholdRatio`, `headroomTokens`, and `/compact` | — | — | — |
 | GitHub Copilot | [Copilot CLI](https://docs.github.com/en/copilot/concepts/prompting-and-context/context-management): automatic at about 80%, and `/compact`; other clients differ | — | — | — |
 | Grok Build (desktop) | [Happens](https://docs.grok.com/build/agents-window/hooks); no setting is documented | — | — | — |
 | Grok Build (terminal) | [Automatic](https://docs.grok.com/build/settings/reference); `auto_compact_threshold_percent` (default 85) | — | — | — |

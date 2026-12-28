@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Cara mengarahkan alat pengodean yang kompatibel ke model GLM milik Z.ai dengan berkas yang ditulis Apothem: tiga endpoint-nya, variabel yang harus diatur, dan pilihan model yang diserahkan kepada Anda."
 machineTranslated: true
-sourceHash: "1b26bf0ce4814ff2"
+sourceHash: "325e3adcbd5cced3"
 ---
 
 GLM adalah keluarga model dari Z.ai, bukan alat yang ditambahi skill atau aturan oleh Apothem.
@@ -24,19 +24,30 @@ apothem install --harness glm --project /path/to/project
 variabel yang dicantumkannya untuk alat Anda. Apothem tidak pernah menulis kunci asli. Profil Anda tidak
 menambahkan apa pun ke berkas ini.
 
+**Pilih kunci yang tepat.** Jenis kunci menentukan penagihan, apa pun alamatnya
+([panduan kunci](https://docs.z.ai/devpack/notice/api-key-management)):
+
+- Untuk memakai kuota Coding Plan, ambil kunci dari Personal Coding Plan atau Team Coding Plan, dan
+  pakai hanya di [alat yang didukung paket itu](https://docs.z.ai/devpack/tool/others).
+- Kunci standar ditagih sesuai pemakaian.
+- Kunci yang dibuat sebelum 16 Oktober 2026 tetap memakai aturan lamanya.
+
 Instalasi juga membuat folder data proyek, `.apothem/`.
 
 ## Endpoint
 
 | Alat Anda memakai | URL dasar | Variabel |
 | --- | --- | --- |
-| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, dan, jika Anda mau, `API_TIMEOUT_MS`, ditambah [tiga peran model](#pilih-model) |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, dan, jika Anda mau, `API_TIMEOUT_MS`, ditambah [tiga peran model](#pilih-model). `CLAUDE_CODE_AUTO_COMPACT_WINDOW` dipakai bersama nama model yang berakhiran `[1m]` |
 | OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 | OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 
-Z.ai mencantumkannya di [mulai cepat](https://docs.z.ai/devpack/quick-start)-nya. Untuk alat yang
-menerima id model secara langsung, berkas itu juga punya tabel `[models]` berisi `default`, `fast`, dan
-`reasoning`.
+Z.ai mencantumkan alamat-alamatnya di [mulai cepat](https://docs.z.ai/devpack/quick-start)-nya.
+Panduannya tidak menyebut variabel `OPENAI_`. Pustaka klien OpenAI yang umum membaca kedua variabel
+ini, jadi periksa apakah alat Anda membacanya. Alat yang mengambil penyedia modelnya dari
+`config.toml` tidak membacanya ([panduan Z.ai](https://docs.z.ai/devpack/tool/codex)). Untuk alat
+yang menerima id model secara langsung, berkas itu juga punya tabel `[models]` berisi `default`,
+`fast`, dan `reasoning`.
 
 **Browser dan desktop:** tidak berlaku. GLM adalah backend model, jadi alat yang memakainya yang menentukan.
 
@@ -44,7 +55,7 @@ menerima id model secara langsung, berkas itu juga punya tabel `[models]` berisi
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, dan
 `ANTHROPIC_DEFAULT_HAIKU_MODEL` menyatakan model GLM mana yang mengisi tiap peran. Pernyataan Z.ai sendiri
-saling bertentangan (dibaca 2026-12-26), jadi Apothem tidak memilih di antaranya dan berkas itu berisi
+saling bertentangan (dibaca 2026-12-27), jadi Apothem tidak memilih di antaranya dan berkas itu berisi
 placeholder:
 
 | Sumber | Opus dan sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

@@ -2,7 +2,7 @@
 title: "설치"
 description: "설치 방법을 고르고, 명령을 실행하고, 결과를 확인합니다: Claude Code 플러그인, npx, 설치 스크립트, VS Code 확장, 도구 확장 세 가지, 체크아웃."
 machineTranslated: true
-sourceHash: "9c99febe326011dd"
+sourceHash: "1800c0441cb56fed"
 ---
 
 모든 방법에는 `PATH`에 **Python 3.10 이상**이 필요합니다. 일부 방법은 Node.js나 git도
@@ -223,18 +223,18 @@ cosign이 있으면 `APOTHEM_VERIFY=signature`를 추가하세요. 또한 메인
 
 ## 4. VS Code 확장
 
-확장 하나로 VS Code 계열 편집기를 지원합니다. Extensions 보기나
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)에서
-**Apothem for VS Code**를 설치하거나, 다음을 실행하세요.
+확장 하나로 VS Code 계열 편집기를 지원합니다. VS Code에서는 Extensions 보기나
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)에서 **Apothem
+for VS Code**를 설치하거나, 다음을 실행하세요.
 
 ```bash
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-파일에서 설치하려면 최신 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases)에서
-서명된 `apothem.vsix`를 내려받아 `code --install-extension apothem.vsix`를 실행하거나, 편집기의
-*Install from VSIX…* 명령을 사용하세요. 이전 확장 `ahmed-g-gad.apothem`이 있으면 두 확장이 같은
-명령을 등록하지 않도록 이전 확장을 제거하세요.
+Devin Desktop처럼 자체 확장 갤러리가 있는 편집기에는 이 확장이 올라와 있지 않습니다. 그런 편집기에서, 또는 VS Code에서 파일로 설치하려면 최신
+[GitHub Release](https://github.com/ahmed-g-gad/apothem/releases)에서 서명된 `apothem.vsix`를 내려받아
+`code --install-extension apothem.vsix`를 실행하거나, 편집기의 *Install from VSIX…* 명령을 사용하세요. 이전 확장
+`ahmed-g-gad.apothem`이 있으면 두 확장이 같은 명령을 등록하지 않도록 이전 확장을 제거하세요.
 
 그다음 명령 팔레트를 열고 **Apothem: Install in this workspace**를 실행하세요. **Verify**,
 **Update**, **Uninstall**, **Doctor**도 거기에 있습니다. Doctor를 뺀 나머지는 어느 하니스에

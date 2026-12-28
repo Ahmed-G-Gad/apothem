@@ -2,7 +2,7 @@
 title: "Apothem vs konfigurasi mentah Grok Build"
 description: "Yang Anda tulis manual untuk aturan, subagen, dan hook Grok Build, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "a98b0eb84474296c"
+sourceHash: "34cf65a5460d4d81"
 ---
 
 Grok Build memiliki aplikasi desktop dan aplikasi terminal, `grok`. Keduanya membaca aturan proyek dalam
@@ -12,10 +12,10 @@ format MDC (Markdown dengan header pendek) dari `.cursor/rules/`
 
 | Apa | Manual | Dengan Apothem |
 | --- | --- | --- |
-| Instruksi | Berkas `.mdc`, masing-masing dengan `description`, `globs`, dan `alwaysApply` | Satu berkas untuk kedua aplikasi, `.cursor/rules/apothem-rules.mdc`, dengan `alwaysApply: true` agar aplikasi terminal memuat seluruhnya |
+| Instruksi | Berkas `.mdc`, masing-masing dengan `description`, `globs`, dan `alwaysApply` | Satu berkas untuk kedua aplikasi, `.cursor/rules/apothem-rules.mdc`, dengan `alwaysApply: true` agar aplikasi terminal memuat seluruhnya setelah foldernya dipercaya |
 | Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
 | Agen pembantu | Berkas di `.cursor/agents/` (desktop) dan `.grok/agents/` (terminal) | Dua belas berkas di tiap folder, sudah dikonversi |
-| Hook | `.cursor/hooks.json`, yang dibaca kedua aplikasi | Satu entri `sessionStart` di berkas itu. Tidak ada penjaga sebelum pemanggilan alat |
+| Hook | `.cursor/hooks.json` untuk aplikasi desktop, `.grok/hooks/` untuk aplikasi terminal | Satu entri `sessionStart` di berkas aplikasi desktop. Tidak ada penjaga sebelum pemanggilan alat |
 
 Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
 [Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan

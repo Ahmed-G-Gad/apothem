@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Apothem が Qwen Code に設定する内容: ~/.qwen の設定、フック、指示、コマンド、スキル、サブエージェント、共同作成者の切り替え、更新で消えるもの。"
 machineTranslated: true
-sourceHash: "3fc6a28499d4ae66"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 Alibaba Cloud の Qwen Code には、フックを含む設定、指示ファイル、コマンド、スキル、サブエージェントが、すべてホームフォルダー内に入ります。このアダプターは Beta です。
@@ -40,8 +40,8 @@ apothem install --harness qwen-code
 
 ## スキルとコマンド
 
-- **ツールのリスト。** Qwen Code は、スキルが使えるツールを YAML のリスト形式の `allowedTools` から読み、`allowed-tools` は無視します。インストールはこのキーを書き換え、`Bash(git status *)` のようなパターンも含め、各エントリーはそのまま残します。Qwen Code がパターンをどう読むかは、Apothem では確認していません。その他のキーは変わりません。
-- **`/` メニューに余分な項目が 2 つ表示されます。** `plan-suite` と `research-suite` はテンプレートのフォルダーで、実行するスキルではありません。Qwen Code は、これらを非表示にするキーを読みません。
+- **ツールの一覧はありません。** Qwen Code では、スキルの `allowedTools` に書いたツールが、セッションの残りの間、確認なしで実行されます（[skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)）。また、`qwen -p` による 1 回だけの実行では、この一覧を持つスキルを読み込めません（[1 回だけの実行](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)）。インストールはこの一覧を外すため、Qwen Code は Web 検索の前に通常どおり確認します。
+- **ルール。** Qwen Code は `~/.qwen/rules/` からルールを読み込みます（[rules](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)）。Apothem はそこに書き込みません。Apothem のルールは参照ファイルで、`QWEN.md` のブロックがその名前を示します。
 - **同じ名前が 2 つのフォルダーにある場合。** Qwen Code は `~/.agents/skills/` も読み、プロジェクトでは `.qwen/skills/` と `.agents/skills/` も読みます。`.qwen` 配下のスキルは `.agents` 配下のスキルより優先されるため、`~/.qwen/skills/` の Apothem のスキルは、別のインストールが `~/.agents/skills/` に書いたコピーより優先されます。
 - **名前。** Qwen Code には独自の `/plan` と `/goal` があり、同じ名前のコマンドやスキルはそれらを置き換えてしまいます。インストールでは両方を除外します。[Qwen Code の拡張機能](/docs/reference/harness-registry#command-names-on-each-install-path)が追加するのは `/apothem` だけで、このコマンドがこのインストールを実行します。
 

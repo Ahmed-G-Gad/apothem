@@ -6289,7 +6289,8 @@ or message file changes per vendor:
    with no entry passes through unchanged.
 3. **Payload keys.** Vendor key spellings (``sessionId``, ``conversation_id``,
    ``toolName``, ``toolArgs``, ``workspace_roots``) fill the Claude keys the
-   handlers read.
+   handlers read. A shell result that states its exit code only in its text
+   gets the code as a field.
 4. **Output shape.** The handler's envelope is rewritten to the shape the
    vendor reads: the envelope itself (``envelope``), the bare context text
    (``plain``), ``{"additionalContext": ...}`` (``flat``) or
@@ -6377,6 +6378,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import time
 from collections.abc import Callable, Mapping
@@ -6437,6 +6439,8 @@ class Contract:
             Claude Code setting, so that only the first is answered.
         project_dir_env: The variable that names the project when the payload has no
             working folder.
+        exit_code_text: Finds the exit code in the text a shell result ends with,
+            for a vendor that states it nowhere else.
     """
 
     contract_id: str
@@ -6446,6 +6450,7 @@ class Contract:
     tools: Mapping[str, str] = field(default_factory=dict)
     dedupe_session_start: bool = False
     project_dir_env: str = ""
+    exit_code_text: re.Pattern[str] | None = None
 
     def canonical_event(self, name: str) -> str:
         """Return the canonical spelling of the vendor event *name*."""
@@ -6484,6 +6489,13 @@ _COPILOT_TOOLS: Final[dict[str, str]] = {
     "glob": "Glob",
     "grep": "Grep",
 }
+
+#: The last line of a Copilot CLI shell result. A command that exits with another
+#: code than 0 is a successful tool call there (``postToolUse``, ``resultType``
+#: ``success``), and only this line names the code (seen with 1.0.129, 2026-12-27).
+_COPILOT_EXIT_CODE: Final[re.Pattern[str]] = re.compile(
+    r"<shellId: [^\n<>]+ completed with exit code (-?\d+)>\s*\Z"
+)
 
 #: Kiro tool ids (kiro.dev hooks and tool-matcher docs).
 _KIRO_TOOLS: Final[dict[str, str]] = {
@@ -6570,6 +6582,7 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
         ),
         events=_COPILOT_EVENTS,
         tools=_COPILOT_TOOLS,
+        exit_code_text=_COPILOT_EXIT_CODE,
     ),
     "kiro": Contract(
         "kiro",
@@ -6635,6 +6648,15 @@ def _tool_args(value: object) -> object:
     return value
 
 
+def _with_exit_code(contract: Contract, response: object) -> object:
+    """Return *response* with the exit code that its text ends with as a field."""
+    if contract.exit_code_text is None or not isinstance(response, dict):
+        return response
+    text = response.get("textResultForLlm") or response.get("text_result_for_llm")
+    found = contract.exit_code_text.search(text) if isinstance(text, str) else None
+    return {**response, "exit_code": int(found[1])} if found else response
+
+
 def normalise_payload(
     contract: Contract, payload: Mapping[str, object], event: str
 ) -> dict[str, object]:
@@ -6670,7 +6692,7 @@ def normalise_payload(
     if "tool_response" not in out:
         for key in ("toolResult", "tool_result", "tool_output"):
             if key in payload:
-                out["tool_response"] = payload[key]
+                out["tool_response"] = _with_exit_code(contract, payload[key])
                 break
     return out
 
@@ -12494,7 +12516,7 @@ A five-class sweep in every language the target uses; list them from its manifes
 
 1. **Secrets.** Grep for key / token / password / private-key / certificate literals, `.env`-committed values, and credential-shaped assignments. Read each hit to confirm a *live* literal versus a placeholder, fixture, or doc example.
 2. **Injection.** Grep for untrusted input that reaches a shell, a query or a command line as text — for example `shell=True` (Python), `child_process.exec` (Node.js), `Runtime.exec` (Java), `sh -c` through any process call, and SQL built by joining or formatting strings.
-3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example `eval`, `exec`, `new Function`, `Invoke-Expression`, templates the user supplies.
+3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example the eval and exec functions, `new Function`, the PowerShell command that runs a string as code, templates the user supplies.
 4. **Unsafe deserialization.** Grep for calls that rebuild live objects from untrusted bytes — for example `pickle.loads` or `yaml.load` without a safe loader (Python), `readObject` (Java), `BinaryFormatter` (.NET), `unserialize` (PHP), `Marshal.load` (Ruby).
 5. **Config risk.** Inspect CI workflow `permissions:` scopes, unpinned GitHub Actions `uses:` references, network-egress allowances, and over-broad file/secret access. Honor the host's adopted scanner config and pinning policy discovered per `rules/host-discovery.md`. Never recommend *widening* a pin or *escalating* a scope — that inverts the posture you are auditing.
 
@@ -12595,8 +12617,6 @@ Apothem propagates a shared governance and convention surface across every suppo
 - **Rules** — engineering rules applied on every interaction (`trigger: always_on`). This install writes this one rules file in the project; the disciplines below are the rule text in force here, and the full rule and template files are installed in `~/.config/apothem/` (the Apothem support files section below names them).
 - **Skills and commands** — Apothem's skills and slash-style command prompts are installed as skills in `~/.agents/skills/`, in your user home. That folder is one copy for every project and for every tool that reads it, so it is not part of this project. Open the `SKILL.md` of a skill there when a task calls for it.
 - **Agents and hooks** — Apothem's sub-agent definitions are installed as Devin Local subagents in `.devin/agents/` in this project, one file each (the three that need web tools are not installed); Devin Local loads them while Subagents (Preview) is on. Two Devin Local hooks, a session-start bootstrap and a context-size advisory after tool use, are registered in `.devin/config.local.json`, with their scripts in `.apothem/support/windsurf/hooks/`; Devin runs them once the workspace is out of Restricted Mode.
-- **Workflows** — Windsurf's slash-command surface (`.windsurf/workflows/`) is user-authored, not apothem-managed.
-- **Memories** — Windsurf's memory surface (`~/.codeium/windsurf/memories/`) is machine-local, not apothem-managed.
 
 ## Engineering disciplines in force
 
@@ -12649,7 +12669,7 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Role:** release engineer
 - **Email:** golden@corpus.invalid
 - **Website:** https://golden.corpus.invalid
-- **GitHub:** @golden-corpus-operator
+- **GitHub:** https://github.com/golden-corpus-operator
 
 ## Preferences
 
@@ -12673,7 +12693,7 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Routing:** composite, effort-first; no model set for fast, balanced, deep, peak (pass a family this tool offers for such work when it costs less than the model in use, else pass none)
 - **Effort control:** a thinking level in the model picker, or Alt+T
 - **Planning mode:** Plan mode
-- **Automatic or paired models:** Fusion, `/fusion`: a lead model plans, a cheaper one carries it out
+- **Automatic or paired models:** Adaptive, `/model adaptive`: a router picks the model (off by default for enterprises); Fusion, `/fusion`: a lead model plans, a cheaper one carries it out
 - **Subagent model and effort:** the model in use for `subagent_general`; for the others the agent file's `model`, else `agent.subagent_model`, else a routed model; the call takes a profile, not a model
 - **Interactive planning:** on; **prompt refinement:** on; **skill building:** off
 - **Limits:** save state at 50%; suggest compacting at 75%; pause on usage at 90% (the tool's own automatic compaction stays in charge; save state before it)

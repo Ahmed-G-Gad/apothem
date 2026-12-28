@@ -6289,7 +6289,8 @@ or message file changes per vendor:
    with no entry passes through unchanged.
 3. **Payload keys.** Vendor key spellings (``sessionId``, ``conversation_id``,
    ``toolName``, ``toolArgs``, ``workspace_roots``) fill the Claude keys the
-   handlers read.
+   handlers read. A shell result that states its exit code only in its text
+   gets the code as a field.
 4. **Output shape.** The handler's envelope is rewritten to the shape the
    vendor reads: the envelope itself (``envelope``), the bare context text
    (``plain``), ``{"additionalContext": ...}`` (``flat``) or
@@ -6377,6 +6378,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import time
 from collections.abc import Callable, Mapping
@@ -6437,6 +6439,8 @@ class Contract:
             Claude Code setting, so that only the first is answered.
         project_dir_env: The variable that names the project when the payload has no
             working folder.
+        exit_code_text: Finds the exit code in the text a shell result ends with,
+            for a vendor that states it nowhere else.
     """
 
     contract_id: str
@@ -6446,6 +6450,7 @@ class Contract:
     tools: Mapping[str, str] = field(default_factory=dict)
     dedupe_session_start: bool = False
     project_dir_env: str = ""
+    exit_code_text: re.Pattern[str] | None = None
 
     def canonical_event(self, name: str) -> str:
         """Return the canonical spelling of the vendor event *name*."""
@@ -6484,6 +6489,13 @@ _COPILOT_TOOLS: Final[dict[str, str]] = {
     "glob": "Glob",
     "grep": "Grep",
 }
+
+#: The last line of a Copilot CLI shell result. A command that exits with another
+#: code than 0 is a successful tool call there (``postToolUse``, ``resultType``
+#: ``success``), and only this line names the code (seen with 1.0.129, 2026-12-27).
+_COPILOT_EXIT_CODE: Final[re.Pattern[str]] = re.compile(
+    r"<shellId: [^\n<>]+ completed with exit code (-?\d+)>\s*\Z"
+)
 
 #: Kiro tool ids (kiro.dev hooks and tool-matcher docs).
 _KIRO_TOOLS: Final[dict[str, str]] = {
@@ -6570,6 +6582,7 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
         ),
         events=_COPILOT_EVENTS,
         tools=_COPILOT_TOOLS,
+        exit_code_text=_COPILOT_EXIT_CODE,
     ),
     "kiro": Contract(
         "kiro",
@@ -6635,6 +6648,15 @@ def _tool_args(value: object) -> object:
     return value
 
 
+def _with_exit_code(contract: Contract, response: object) -> object:
+    """Return *response* with the exit code that its text ends with as a field."""
+    if contract.exit_code_text is None or not isinstance(response, dict):
+        return response
+    text = response.get("textResultForLlm") or response.get("text_result_for_llm")
+    found = contract.exit_code_text.search(text) if isinstance(text, str) else None
+    return {**response, "exit_code": int(found[1])} if found else response
+
+
 def normalise_payload(
     contract: Contract, payload: Mapping[str, object], event: str
 ) -> dict[str, object]:
@@ -6670,7 +6692,7 @@ def normalise_payload(
     if "tool_response" not in out:
         for key in ("toolResult", "tool_result", "tool_output"):
             if key in payload:
-                out["tool_response"] = payload[key]
+                out["tool_response"] = _with_exit_code(contract, payload[key])
                 break
     return out
 
@@ -13481,16 +13503,16 @@ The two-tier reporting discipline at §1 governs intra-phase / intra-suite repor
 | Tier | Phase count | Spec count | Validation cadence | Indexing | Decomposition |
 |---|---|---|---|---|---|
 | `small` | Fewer than `medium` | Fewer than `medium` | Full-suite each pass — `/plan-review` audits every phase, every spec section, every constraint per cycle | In-line refs (PLAN-NOTES.md narrative trace tables) | Monolithic — single suite at `<project-root>/.apothem/plans/{suite}/` |
-| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | Incremental + sampled-rollup — per-phase validation continues, plus phase-group rollups sampled per cycle | Suite-root `MASTER-INDEX.md` per `src/apothem/templates/master-index-template.md` | Phase-grouped — `phases/NN-group/NNL-phase/` two-level shape, each group holds from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases |
+| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | Incremental + sampled-rollup — per-phase validation continues, plus phase-group rollups sampled per cycle | Suite-root `MASTER-INDEX.md` per `templates/master-index-template.md` | Phase-grouped — `phases/NN-group/NNL-phase/` two-level shape, each group holds from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases |
 | `large` | From the `plan.phase_tiers.large` setting (default 500) | From the `plan.spec_tiers.large` setting (default 1000) | Index-driven + on-demand drilldown — `MASTER-INDEX.md` is queried first, sub-suite REPORTs read on demand | `MASTER-INDEX.md` per sub-suite + suite-of-suites parent index | Sub-suite federation — multiple plan suites with parent-child relationship; each child suite is small or medium |
 
 #### 7.2 Drift-Prevention Mechanisms
 
 | Mechanism | Tier applicability | Description |
 |---|---|---|
-| Trace matrix | All tiers | Every spec requirement maps to one or more phases; every phase maps to one or more spec requirements. Bidirectional. At small tier, narrative trace tables inside the plan suite's notes file substitute for the formal trace-matrix file; at medium+ tier, `src/apothem/templates/trace-matrix-template.md` is materialized at the suite root. |
+| Trace matrix | All tiers | Every spec requirement maps to one or more phases; every phase maps to one or more spec requirements. Bidirectional. At small tier, narrative trace tables inside the plan suite's notes file substitute for the formal trace-matrix file; at medium+ tier, `templates/trace-matrix-template.md` is materialized at the suite root. |
 | Stable IDs | medium+ | Cross-references use stable IDs (`R-NNNN` for requirements; `P-NN` for phases) so renames do not break refs. |
-| `MASTER-INDEX.md` | medium+ | Suite-root index of every phase + every spec section + every constraint + every named decision per `src/apothem/templates/master-index-template.md`. |
+| `MASTER-INDEX.md` | medium+ | Suite-root index of every phase + every spec section + every constraint + every named decision per `templates/master-index-template.md`. |
 | Sub-suite federation | large | Plan decomposes into multiple plan suites with parent-child relationship; each child suite is small or medium; the parent index aggregates. |
 | Per-phase verification | All tiers | Every phase emits a per-phase REPORT.md per §1.1. |
 | Phase-rollup verification | medium+ | Every phase group (§7.1) emits a rollup REPORT per §1.2. |
@@ -13506,7 +13528,7 @@ A plan suite with 24 PHASE.md files, well under the default 50-phase boundary, i
 
 #### 7.5 Tier Transition
 
-When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier suite the `large` one), the transition is a deliberate user decision routed through `/plan-review` plus a tier-classification structured inquiry. The transition emits the medium-tier (or large-tier) infrastructure in the same change-set: `MASTER-INDEX.md` materialized, stable IDs assigned to existing phases / requirements, trace-matrix file produced per `src/apothem/templates/trace-matrix-template.md`, sub-suite federation laid out (large only). Silent transitions are non-conformant — a suite past the boundary with no `MASTER-INDEX.md` is a structural failure on the same axis as a missing per-phase REPORT.md.
+When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier suite the `large` one), the transition is a deliberate user decision routed through `/plan-review` plus a tier-classification structured inquiry. The transition emits the medium-tier (or large-tier) infrastructure in the same change-set: `MASTER-INDEX.md` materialized, stable IDs assigned to existing phases / requirements, trace-matrix file produced per `templates/trace-matrix-template.md`, sub-suite federation laid out (large only). Silent transitions are non-conformant — a suite past the boundary with no `MASTER-INDEX.md` is a structural failure on the same axis as a missing per-phase REPORT.md.
 
 ## Enforcement
 
@@ -13518,7 +13540,7 @@ Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**
 - **Satisfies →** ● the fifteen-mandate registry row **M12 — Phase Reporting & Canonical Layout** (operational depth tier; standing-directive tier is the parent rule). ● `rules/canonical-layout.md` per-section anchors (each anchor's `(Companion Sub-Rule Anchor)` pointer line resolves to a section here).
 - **Established by ↑** ● `rules/canonical-layout.md` (parent rule; this companion carries the operational depth the parent's anchors point to). ● the fifteen-mandate registry (establishes M12). ● the Pre-Emission Gate row 12.
 - **Gated by ←** ● The path-filter (the eight glob patterns) — this rule demand-loads only on plan-suite / phase / migration artifact touches. ● `rules/canonical-layout.md` baseline (parent rule must be live for the per-section anchors to surface and resolve here). ● The trivial-vs-non-trivial threshold (trivial-scope work bypasses the two-tier requirement; this rule's body never engages).
-- **Cross-bound with ↔** ↔ `rules/canonical-layout.md` (parent rule; per-section anchors bind this companion). ↔ `rules/agile-sprints.md` (M11 — the §6 M11 ↔ M12 correspondence table is the mutual-reinforcement surface; sprint apparatus and layout / reporting surface bind both ways). ↔ `rules/bidirectional-binding.md` (M10 — §4 reciprocal producer / consumer cross-references operationalize M10 reciprocity at the artifact layer). ↔ `rules/host-discovery.md` (M1 — §1.1 / §1.2 / §2 honor host-discovered conventions for filenames and prefix schemes). ↔ `rules/pre-emission-gate.md` (M4 — bar 12 enforces this rule's two-tier + canonical-layout + orphan-prevention invariants). ↔ `rules/disclosure-ledger.md` (M2 — output / report / orphan-resolution emissions are recorded in the parent's ledger). ↔ `rules/interactive-questions.md` (§3's orphan retirement uses its destructive-operation option set; §7.3's borderline-tier inquiry routes through the structured channel). ↔ `src/apothem/templates/master-index-template.md` (medium+ tier suite-root index per §7.2). ↔ `src/apothem/templates/trace-matrix-template.md` (all-tier trace-matrix surface per §7.2; small tier substitutes a narrative trace table in the plan suite's notes file).
+- **Cross-bound with ↔** ↔ `rules/canonical-layout.md` (parent rule; per-section anchors bind this companion). ↔ `rules/agile-sprints.md` (M11 — the §6 M11 ↔ M12 correspondence table is the mutual-reinforcement surface; sprint apparatus and layout / reporting surface bind both ways). ↔ `rules/bidirectional-binding.md` (M10 — §4 reciprocal producer / consumer cross-references operationalize M10 reciprocity at the artifact layer). ↔ `rules/host-discovery.md` (M1 — §1.1 / §1.2 / §2 honor host-discovered conventions for filenames and prefix schemes). ↔ `rules/pre-emission-gate.md` (M4 — bar 12 enforces this rule's two-tier + canonical-layout + orphan-prevention invariants). ↔ `rules/disclosure-ledger.md` (M2 — output / report / orphan-resolution emissions are recorded in the parent's ledger). ↔ `rules/interactive-questions.md` (§3's orphan retirement uses its destructive-operation option set; §7.3's borderline-tier inquiry routes through the structured channel). ↔ `templates/master-index-template.md` (medium+ tier suite-root index per §7.2). ↔ `templates/trace-matrix-template.md` (all-tier trace-matrix surface per §7.2; small tier substitutes a narrative trace table in the plan suite's notes file).
 ==== file: .kimi-code/.apothem/support/rules/canonical-layout.md ====
 ---
 name: "canonical-layout"
@@ -13561,7 +13583,7 @@ Operational bodies live at the (Companion Sub-Rule Anchor) sibling rule, demand-
 
 (Companion Sub-Rule Anchor) **§6 — M11 ↔ M12 correspondence.** Sprint apparatus per `rules/agile-sprints.md` and layout / reporting discipline are mutually reinforcing — Goal / Backlog / DoR / DoD / Review / Retrospective / Velocity each ↔ a layout-tier surface. See `rules/canonical-layout-reporting-tiers.md` §6 for the full table.
 
-(Companion Sub-Rule Anchor) **§7 — three-tier scalability.** The size bands and the group size are settings, stated in §7.1 of the companion with their defaults. `small` — full-suite validation each pass, in-line refs, monolithic single suite. `medium` — incremental + sampled-rollup validation, suite-root `MASTER-INDEX.md`, phase-grouped decomposition (groups sized by the `plan.group_phases` setting). `large` — index-driven + on-demand drilldown validation, queryable index, sub-suite federation. Drift-prevention mechanisms (trace matrix all-tier; stable IDs / MASTER-INDEX.md / phase-rollup verification at medium+; sub-suite federation / suite-rollup at large) per the templates at `src/apothem/templates/master-index-template.md` and `src/apothem/templates/trace-matrix-template.md`. Borderline-tier (±10% of a boundary) routes through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silent-pick. See `rules/canonical-layout-reporting-tiers.md` §7 for tier table, drift-prevention table, and small-tier worked example.
+(Companion Sub-Rule Anchor) **§7 — three-tier scalability.** The size bands and the group size are settings, stated in §7.1 of the companion with their defaults. `small` — full-suite validation each pass, in-line refs, monolithic single suite. `medium` — incremental + sampled-rollup validation, suite-root `MASTER-INDEX.md`, phase-grouped decomposition (groups sized by the `plan.group_phases` setting). `large` — index-driven + on-demand drilldown validation, queryable index, sub-suite federation. Drift-prevention mechanisms (trace matrix all-tier; stable IDs / MASTER-INDEX.md / phase-rollup verification at medium+; sub-suite federation / suite-rollup at large) per the templates at `templates/master-index-template.md` and `templates/trace-matrix-template.md`. Borderline-tier (±10% of a boundary) routes through the structured-inquiry channel per `rules/authority-inquiry.md` rather than silent-pick. See `rules/canonical-layout-reporting-tiers.md` §7 for tier table, drift-prevention table, and small-tier worked example.
 
 ### §8 — the `.apothem/` workspace
 
@@ -16131,9 +16153,9 @@ Discovery walks read the harness's vendor-pinned schema (per the STANDARD CONVEN
 | qwen_code | Materializes `settings.json` plus `QWEN.md` and writes native command, skill, and agent cohorts under `~/.qwen/` |
 | windsurf | No materializer; project-scope adapter writes `<project>/.devin/rules/apothem-rules.md` (the preferred Devin Desktop surface; `.windsurf/rules/` is the backward-compat fallback) via one `sentinel_merge`, writes nine of the agents as Devin Local subagents in `<project>/.devin/agents/`, registers the SessionStart and PostToolUse hooks in `<project>/.devin/config.local.json` with the dispatcher under `<project>/.apothem/support/windsurf/hooks/`, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | codebuddy | No materializer; project-scope adapter writes `<project>/.codebuddy/rules/apothem-rules.md`, writes the agents as CodeBuddy subagents in `<project>/.codebuddy/agents/`, registers the SessionStart and PostToolUse hooks in the uncommitted `<project>/.codebuddy/settings.local.json` with the dispatcher under `<project>/.apothem/support/hooks/`, installs skills and command skills in the user-level `~/.codebuddy/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
-| kiro | No materializer; project-scope adapter writes `<project>/.kiro/steering/apothem-rules.md`, writes the agents as Kiro custom agents in `<project>/.kiro/agents/`, registers the SessionStart hook in the Apothem-owned `<project>/.kiro/hooks/apothem.json` with the dispatcher under `<project>/.apothem/support/kiro/hooks/`, installs skills and command skills in the user-level `~/.kiro/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
+| kiro | No materializer; project-scope adapter writes `<project>/.kiro/steering/apothem-rules.md`, writes the agents as Kiro custom agents in `<project>/.kiro/agents/`, registers the SessionStart and PostCompact hooks in the Apothem-owned `<project>/.kiro/hooks/apothem.json` with the dispatcher under `<project>/.apothem/support/kiro/hooks/`, installs skills and command skills in the user-level `~/.kiro/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | muse_code | No materializer; project-scope adapter writes one `sentinel_merge` managed block in `<project>/.agents/AGENTS.md`, installs skills and command skills in the shared `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
-| trae | No materializer; project-scope adapter writes `<project>/.trae/rules/apothem-rules.md` alongside the vendor `project_rules.md` / `user_rules.md` anchors without clobbering them, writes the agents as Trae subagents in `<project>/.trae/agents/`, and installs skills and command skills in the user-level `~/.trae/skills/` and the rules and templates corpus in `~/.config/apothem/` |
+| trae | No materializer; project-scope adapter writes `<project>/.trae/rules/apothem-rules.md` and leaves the other files of that folder and the global rules in `~/.trae/user_rules` alone, writes the agents as Trae subagents in `<project>/.trae/agents/`, and installs skills and command skills in the user-level `~/.trae/skills/` and the rules and templates corpus in `~/.config/apothem/` |
 | zed | No materializer; project-scope adapter writes the project-root `<project>/.rules` file, installs skills and command skills in the shared user-level `~/.agents/skills/` and the rules and templates corpus in `~/.config/apothem/`, and authors no other cohorts |
 | glm | No rules/skills/commands cohort; backend-provider adapter writes a single `<project>/.apothem/providers/glm.toml` configuring GLM (Z.ai) as an Anthropic/OpenAI-compatible model backend, and authors no governance surface |
 
@@ -20181,7 +20203,7 @@ steps).>
 ==== file: .kimi-code/.apothem/support/templates/concept-brief.md ====
 # Concept Brief Template
 
-The concept brief is the output of the Concept Brief step that `src/apothem/commands/plan-spec.md` runs before Phase 1, and that `/plan` runs through it. It records what the user wants, the approaches considered, the quick test of the chosen one, and the decision, so the spec starts from a settled direction. It lands at `{suite}/_inputs/concept-brief.md`. `--no-brief`, `--refine-existing` and `--quick` skip it. `/plan-design` can also start from a brief alone, before any suite exists.
+The concept brief is the output of the Concept Brief step that `commands/plan-spec.md` runs before Phase 1, and that `/plan` runs through it. It records what the user wants, the approaches considered, the quick test of the chosen one, and the decision, so the spec starts from a settled direction. It lands at `{suite}/_inputs/concept-brief.md`. `--no-brief`, `--refine-existing` and `--quick` skip it. `/plan-design` can also start from a brief alone, before any suite exists.
 
 ## Purpose
 
@@ -20265,7 +20287,7 @@ Copy the block below into `{suite}/_inputs/concept-brief.md` and fill every plac
 ==== file: .kimi-code/.apothem/support/templates/consideration-log.md ====
 # Consideration Log Template
 
-The Consideration Log is the deliverable of Discipline D1 (Meticulous Consideration) inside `src/apothem/commands/plan-spec.md`. Every transformation choice the Forge makes traces back to one row in this log; an empty / skeletal / sham log fires the D1 ◇ Gate at P0 severity and blocks emission.
+The Consideration Log is the deliverable of Discipline D1 (Meticulous Consideration) inside `commands/plan-spec.md`. Every transformation choice the Forge makes traces back to one row in this log; an empty / skeletal / sham log fires the D1 ◇ Gate at P0 severity and blocks emission.
 
 ## Purpose
 
@@ -20298,14 +20320,14 @@ The D1 ◇ Gate fires at G0 (Consideration-Log-Complete standing). An empty log,
 
 ## Cross-references
 
-- Discipline D1 Meticulous Consideration definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 2.
-- Pairing into the Potency Map: `src/apothem/templates/potency-map.md`.
-- Preservation Audit's verdict per row: `src/apothem/templates/preservation-audit.md` (the Preservation Audit's `clause-id` shares the namespace with this log's `item-id` for traceability).
-- Question-Resolution Audit's row when a consideration surfaced via the structured-inquiry channel: `src/apothem/templates/question-resolution-audit.md`.
+- Discipline D1 Meticulous Consideration definition: `commands/plan-spec.md` §Workflow Phase 2.
+- Pairing into the Potency Map: `templates/potency-map.md`.
+- Preservation Audit's verdict per row: `templates/preservation-audit.md` (the Preservation Audit's `clause-id` shares the namespace with this log's `item-id` for traceability).
+- Question-Resolution Audit's row when a consideration surfaced via the structured-inquiry channel: `templates/question-resolution-audit.md`.
 ==== file: .kimi-code/.apothem/support/templates/expertise-gap-log.md ====
 # Expertise-Gap Log Template
 
-The Expertise-Gap Log is the deliverable of Discipline D4 (Extensive Expertise) inside `src/apothem/commands/plan-spec.md`. Every transformation in the prose-to-spec run records which of the seven expertise axes applied, which were not applicable (with rationale), and which surfaced an expertise-envelope limit needing routing.
+The Expertise-Gap Log is the deliverable of Discipline D4 (Extensive Expertise) inside `commands/plan-spec.md`. Every transformation in the prose-to-spec run records which of the seven expertise axes applied, which were not applicable (with rationale), and which surfaced an expertise-envelope limit needing routing.
 
 ## Purpose
 
@@ -20357,12 +20379,532 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## Cross-references
 
-- Discipline D4 Extensive Expertise definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 5.
+- Discipline D4 Extensive Expertise definition: `commands/plan-spec.md` §Workflow Phase 5.
 - Inline amendment markers: appear in the emitted `_spec/spec.md` as `**[Expertise amendment — axis: X — rationale: ...]**` annotations whose `axis` field joins to a row in this log.
+==== file: .kimi-code/.apothem/support/templates/handoff-manifest.yaml ====
+# Handoff Manifest Schema
+#
+# YAML-fronted schema specification for the Handoff Manifest carried through
+# the `/plan-*` pipeline, and through the `/research-*` pipeline with the
+# optional `research` block. `plan-spec` creates the manifest; `plan-generate`,
+# `plan-review`, `plan-design`, `plan-verify`, `plan-execute`, and `plan-doc`
+# augment it as they add validated artifacts; `plan-amend` records the time of
+# its last amendment. Downstream commands refuse to proceed if the manifest is
+# missing, malformed, or violates the `p0-unresolved: 0` / `p1-unresolved: 0`
+# invariant.
+#
+# Manifest instances land at `{suite}/_inputs/handoff-manifest.yml` per the
+# command's Output table. Standalone invocations still emit the manifest with
+# `downstream: "none (standalone invocation)"` — terminal-ness is never silent.
+
+# Field-level schema
+
+command:
+  type: string
+  required: true
+  enum:
+    - plan-spec
+    - plan-generate
+    - plan-review
+    - plan-design
+    - plan-verify
+    - plan-execute
+    - plan-doc
+    - plan-amend
+    - plan-status
+  description: |
+    The most recent command that emitted or augmented this manifest. The
+    canonical sequence is `plan-spec` → `plan-generate` → `plan-review` →
+    `plan-design` (conditional for architecture-bearing suites) →
+    `plan-verify` (readiness) → `plan-execute` → `plan-verify` (conformance) →
+    `plan-doc`; `plan-amend` writes the manifest when it changes a suite at
+    any point; `plan-status` is read-only but may report against the same
+    manifest shape.
+
+repository:
+  type: string
+  required: true
+  pattern: '^[a-z0-9][a-z0-9-]*$'
+  description: |
+    Repo-bound identifier per the work-root naming convention. Kebab-case,
+    starts with a letter or digit. Non-empty.
+
+mission:
+  type: string
+  required: true
+  pattern: '^[a-z0-9][a-z0-9-]*$'
+  description: |
+    Mission-bearing identifier per the work-root naming convention. Kebab-case,
+    starts with a letter or digit. Distinct from `repository`. Non-empty.
+
+created_at:
+  type: string
+  required: true
+  format: iso8601
+  description: |
+    Timestamp at G5 emission. ISO-8601 UTC with `Z` suffix. Example:
+    `<TIMESTAMP>`.
+
+invocation_sequence:
+  type: integer
+  required: true
+  minimum: 1
+  description: |
+    Monotonically increasing per-suite invocation counter. Initial run = 1;
+    each `--refine-existing` run increments by 1. Lets downstream commands
+    detect spec drift between consecutive Forge runs.
+
+downstream:
+  type: string
+  required: true
+  description: |
+    The downstream consumer. One of the canonical command paths
+    (`/plan-generate`, `/plan-review`, `/plan-design`, `/plan-verify`,
+    `/plan-execute`, `/plan-doc`, `/plan-status`) OR the literal string `none (standalone invocation)` per
+    the standalone-invocation discipline.
+
+p0-unresolved:
+  type: integer
+  required: true
+  enum: [0]
+  description: |
+    Count of P0-severity questionables that did not resolve at their gate and
+    do not carry a deferred-with-placeholder routing. The four-discipline
+    operational invariant requires this field to read `0`. A non-zero value is
+    a P0 integrity failure; downstream refuses to proceed.
+
+p1-unresolved:
+  type: integer
+  required: true
+  enum: [0]
+  description: |
+    Count of P1-severity questionables that did not resolve at their gate and
+    do not carry a deferred-with-placeholder routing. Required to read `0` per
+    the operational invariant. Non-zero = downstream refuses to proceed.
+
+placeholders:
+  type: array
+  required: true
+  items:
+    type: object
+    properties:
+      kind:
+        type: string
+        required: true
+        description: |
+          The questionable's kind tag (e.g., `identity`, `workroot-scheme`,
+          `ops-verification`). Joins to the Question-Resolution Audit row's
+          `trigger-category` and to the spec's inline placeholder.
+      defer-reason:
+        type: string
+        required: true
+        description: |
+          One sentence; cites the concrete reason deferral was selected over
+          inline resolution.
+      defer-timestamp:
+        type: string
+        required: true
+        format: iso8601
+        description: |
+          ISO-8601 UTC timestamp at deferral.
+      deferred-by-command:
+        type: string
+        required: true
+        enum:
+          - plan-spec
+          - plan-generate
+          - plan-review
+          - plan-design
+          - plan-verify
+          - plan-execute
+          - plan-doc
+        description: |
+          The command that surfaced and deferred the question.
+      resolve-by-gate:
+        type: string
+        required: true
+        description: |
+          The downstream gate at which resolution is expected. Either a named
+          gate of a downstream command (`/plan-generate G1` etc.) or the
+          literal `next-Forge-iteration` for refinement-loop deferrals.
+  description: |
+    Empty array `[]` is admissible when no questionable was deferred.
+    Otherwise carries one row per `<USER-CONFIRM:...>` placeholder embedded in
+    the emitted spec.
+
+appendices:
+  type: object
+  required: true
+  properties:
+    consideration_log:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+          description: Path to the Consideration Log file (e.g., `_spec/consideration-log.md`).
+        row_count:
+          type: integer
+          required: true
+          minimum: 1
+    potency_map:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        row_count:
+          type: integer
+          required: true
+          minimum: 1
+    preservation_audit:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        l1_pass:
+          type: integer
+          required: true
+        l1_fail:
+          type: integer
+          required: true
+          enum: [0]
+        l2_pass:
+          type: integer
+          required: true
+        l2_fail:
+          type: integer
+          required: true
+          enum: [0]
+        l3_pass:
+          type: integer
+          required: true
+        l3_partial:
+          type: integer
+          required: true
+        l3_fail:
+          type: integer
+          required: true
+          enum: [0]
+    expertise_gap_log:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        applied_axes_count:
+          type: integer
+          required: true
+          minimum: 0
+          maximum: 7
+        not_applicable_axes_count:
+          type: integer
+          required: true
+          minimum: 0
+          maximum: 7
+        envelope_limited_axes_count:
+          type: integer
+          required: true
+          minimum: 0
+          maximum: 7
+    question_resolution_audit:
+      type: object
+      properties:
+        path:
+          type: string
+          required: true
+        row_count:
+          type: integer
+          required: true
+          minimum: 0
+        p0_count:
+          type: integer
+          required: true
+        p1_count:
+          type: integer
+          required: true
+        p2_count:
+          type: integer
+          required: true
+  description: |
+    Each of the five mandatory appendices reports its anchor + summary
+    statistics so downstream commands can verify the spec's appendix integrity
+    without re-parsing the spec body.
+
+plan_review:
+  type: object
+  required: false
+  properties:
+    scorecards_path:
+      type: string
+      required: false
+    verdict:
+      type: string
+      required: false
+      enum:
+        - pass
+        - fail
+        - not-run
+  description: |
+    Optional augmentation emitted by `/plan-review`. `/plan-design` consumes
+    this block at SHARED+ seriousness and refuses to author a design when the
+    review verdict is missing or failing.
+
+plan_design:
+  type: object
+  required: false
+  properties:
+    applicability:
+      type: string
+      required: false
+      enum:
+        - architecture-bearing
+        - non-architecture-bearing
+      description: |
+        Classification emitted by `/plan-design` or by the upstream review
+        handoff. `architecture-bearing` requires `artifact_path`;
+        `non-architecture-bearing` records an explicit skip and allows
+        `/plan-execute` to proceed without `_inputs/design.md`.
+    skipped_reason:
+      type: string
+      required: false
+      description: |
+        One-sentence rationale when `applicability` is
+        `non-architecture-bearing`; omitted for architecture-bearing suites.
+    artifact_path:
+      type: string
+      required: false
+      description: |
+        Path to the design artifact, normally `_inputs/design.md`.
+    design_gate:
+      type: object
+      required: false
+      description: |
+        Fifteen-bar validation-gate attestation emitted by `/plan-design`.
+    seven_axis_attestation:
+      type: object
+      required: false
+      description: |
+        Per-axis coverage against Architecture, Concurrency, Performance,
+        Security, Testing, Tooling, and Observability.
+    binding_matrix_summary:
+      type: object
+      required: false
+      description: |
+        Bidirectional Binding Matrix summary emitted when the design triggers
+        the matrix threshold.
+  description: |
+    Optional architecture-bearing augmentation emitted by `/plan-design`.
+    `/plan-execute` consumes this block for phases whose PHASE.md declares
+    architecture-bearing outputs; `/architecture-review` consumes the same
+    design artifact during the Audit Review Sequence.
+
+plan_verify:
+  type: object
+  required: false
+  properties:
+    readiness:
+      type: object
+      required: false
+      properties:
+        verdict:
+          type: string
+          required: true
+          enum:
+            - READY
+            - DIVERGES
+            - BLOCKED
+        verdict_path:
+          type: string
+          required: true
+          description: |
+            Path to the readiness verdict file, normally
+            `_outputs/verify/readiness.md`.
+        checked_at:
+          type: string
+          required: true
+          format: iso8601
+          description: |
+            ISO-8601 UTC timestamp of the readiness run, the same value as the
+            verdict file's `checked_at:` line.
+      description: |
+        Written by `/plan-verify --mode readiness` (and by a `both` run).
+        `/plan-execute` gates on this entry only: it refuses on `DIVERGES` or
+        `BLOCKED`, and treats the entry as absent when `checked_at` is older
+        than `plan_amend.amended_at`.
+    conformance:
+      type: object
+      required: false
+      properties:
+        verdict:
+          type: string
+          required: true
+          enum:
+            - CONFORMS
+            - DIVERGES
+            - BLOCKED
+        verdict_path:
+          type: string
+          required: true
+          description: |
+            Path to the conformance verdict file, normally
+            `_outputs/verify/conformance.md`.
+        checked_at:
+          type: string
+          required: true
+          format: iso8601
+          description: |
+            ISO-8601 UTC timestamp of the conformance run.
+        phases:
+          type: array
+          required: true
+          items:
+            type: string
+          description: |
+            The executed phases the run checked (for example `["03"]`).
+      description: |
+        Written by `/plan-verify --mode conformance` (and by a `both` run),
+        which checks every executed phase, and by `/plan-execute` for the one
+        phase it just built or, at its Sequence Gate, for the completed phase
+        immediately before the one it starts. `/plan-execute` starts a phase
+        only after a current `CONFORMS` verdict for that previous phase; a
+        phase's own verdict never stops it from being re-run. `/plan-doc`
+        reads a `CONFORMS` verdict here as the signal that the built work
+        matches the spec only when `phases` names every executed phase (every
+        phase the PROGRESS.md Phase Tracker marks COMPLETE) and `checked_at`
+        is newer than each of those phases' finish times and
+        `plan_amend.amended_at`. This entry never stands in for `readiness`.
+    findings_path:
+      type: string
+      required: false
+      description: |
+        Path to the findings registry shared by every mode, normally
+        `_outputs/verify/findings.md`; each row records its mode.
+  description: |
+    Optional augmentation emitted by `/plan-verify`. Readiness and conformance
+    keep separate entries and separate verdict files, so a run in one mode
+    never overwrites the other mode's verdict. A closing run writes only its
+    own verdict file (`_outputs/verify/closing.md`) and adds no entry here.
+
+plan_amend:
+  type: object
+  required: false
+  properties:
+    amended_at:
+      type: string
+      required: true
+      format: iso8601
+      description: |
+        ISO-8601 UTC timestamp of the most recent `/plan-amend` run, the same
+        value as its PLAN-NOTES.md decision-ledger entry.
+  description: |
+    Optional augmentation emitted by `/plan-amend`, which also sets
+    `command: plan-amend`. A readiness or conformance verdict whose
+    `checked_at` is older than `amended_at` is stale, and `/plan-execute`,
+    `/plan-status` and `/plan-doc` treat it as absent.
+
+research:
+  type: object
+  required: false
+  properties:
+    contribution-type:
+      type: string
+      required: false
+      enum:
+        - method
+        - mechanism
+        - empirical-finding
+        - dataset-or-resource
+        - design
+        - proof
+        - interpretation
+        - position
+        - synthesis
+        - replication
+      description: |
+        The contribution type `/research-spec` records from the discipline
+        profile, using the values of the contribution-type table in
+        `skills/research-suite/references/discipline-profile.md`. It sets the
+        evidence the advancement gate expects.
+    discipline-profile:
+      type: string
+      required: false
+      description: |
+        Path to the discipline profile, normally
+        `_inputs/discipline-profile.md`. Every research stage reads it.
+    skipped-stages:
+      type: array
+      required: false
+      items:
+        type: object
+        properties:
+          stage:
+            type: string
+            required: true
+          reason:
+            type: string
+            required: true
+      description: |
+        Each research stage skipped for this suite, with the recorded reason.
+        Only stages the discipline profile marks skippable may appear; review
+        is never skipped. A successor stage's Sequence Gate accepts a
+        predecessor listed here.
+    loop-round:
+      type: integer
+      required: false
+      minimum: 0
+      description: |
+        The `/research` improvement-loop round that produced this manifest;
+        0 before the first loop round. The round count never exceeds the
+        `research.max_rounds` setting.
+  description: |
+    Optional augmentation carried by the `/research-*` stages. The research
+    stages reuse the manifest's common fields with their own stage names; this
+    block holds what is specific to a research suite.
+
+# Worked example
+#
+# command: plan-spec
+# repository: apothem
+# mission: database-migration-v2
+# created_at: <TIMESTAMP>
+# invocation_sequence: 1
+# downstream: /plan-generate
+# p0-unresolved: 0
+# p1-unresolved: 0
+# placeholders: []
+# appendices:
+#   consideration_log:
+#     path: _spec/consideration-log.md
+#     row_count: 38
+#   potency_map:
+#     path: _spec/potency-map.md
+#     row_count: 47
+#   preservation_audit:
+#     path: _spec/preservation-audit.md
+#     l1_pass: 124
+#     l1_fail: 0
+#     l2_pass: 47
+#     l2_fail: 0
+#     l3_pass: 12
+#     l3_partial: 0
+#     l3_fail: 0
+#   expertise_gap_log:
+#     path: _spec/expertise-gap-log.md
+#     applied_axes_count: 5
+#     not_applicable_axes_count: 2
+#     envelope_limited_axes_count: 0
+#   question_resolution_audit:
+#     path: _spec/question-resolution-audit.md
+#     row_count: 6
+#     p0_count: 0
+#     p1_count: 4
+#     p2_count: 2
 ==== file: .kimi-code/.apothem/support/templates/master-index-template.md ====
 # MASTER-INDEX — `[SUITE_NAME]`
 
-> **Purpose.** Suite-root index for **medium+ tier** plan suites (by default 50 or more phases, or 100 or more spec sections, per `src/apothem/rules/canonical-layout.md` §7 Three-Tier Scalability). The index is the queryable surface a fresh session, a `/plan-review` cycle, or a sub-suite-federation parent reads to navigate the suite without scanning every PHASE.md or spec section linearly.
+> **Purpose.** Suite-root index for **medium+ tier** plan suites (by default 50 or more phases, or 100 or more spec sections, per `rules/canonical-layout.md` §7 Three-Tier Scalability). The index is the queryable surface a fresh session, a `/plan-review` cycle, or a sub-suite-federation parent reads to navigate the suite without scanning every PHASE.md or spec section linearly.
 >
 > **When required.** Mandatory at medium and large tier; absent at small tier (in-line refs in `PLAN-NOTES.md` substitute). A small-tier suite that reaches the `plan.phase_tiers.medium` (default 50 phases) or `plan.spec_tiers.medium` (default 100 spec sections) setting materializes this index in the same change-set per the §7.5 tier-transition rule.
 >
@@ -20401,7 +20943,7 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 | Stable ID | Constraint name | Source citation | Affected phases | Notes |
 |---|---|---|---|---|
-| `C-01` | `[constraint name]` | `_spec/spec.md §M.N` or `src/apothem/rules/<rule>.md §X` | `P-NN`, `P-NN` | `[mitigation / verification surface]` |
+| `C-01` | `[constraint name]` | `_spec/spec.md §M.N` or `rules/<rule>.md §X` | `P-NN`, `P-NN` | `[mitigation / verification surface]` |
 
 ---
 
@@ -20417,7 +20959,7 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## 5. Cross-Suite Federation (Large Tier Only)
 
-> **Schema.** Large-tier suites decompose into multiple child suites with parent-child relationship per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.1 Decomposition. The parent's MASTER-INDEX.md carries this section listing every child suite plus its own MASTER-INDEX.md path. Child suites omit this section (they are small or medium per §7.1).
+> **Schema.** Large-tier suites decompose into multiple child suites with parent-child relationship per `rules/canonical-layout-reporting-tiers.md` §7.1 Decomposition. The parent's MASTER-INDEX.md carries this section listing every child suite plus its own MASTER-INDEX.md path. Child suites omit this section (they are small or medium per §7.1).
 
 | Child suite | Path | Tier | Phase count | Spec count | MASTER-INDEX path | Last rollup |
 |---|---|---|---|---|---|---|
@@ -20446,15 +20988,15 @@ When more than two axes carry `disposition: not-applicable-with-rationale`, the 
 
 ## 7. Bindings
 
-- **Drives →** Every fresh-session navigation of this suite (the index is the first read after PROGRESS.md per `src/apothem/rules/context-management.md` §6 Blind Bootstrap at medium+ tier); every `/plan-review` cycle's audit-coverage decision (the §6 cadence table records what was last audited and what is due); every cross-suite federation parent's child-suite enumeration at large tier.
-- **Satisfies →** `src/apothem/rules/canonical-layout.md` §7 Three-Tier Scalability (medium+ tier indexing requirement); the §7.2 drift-prevention `MASTER-INDEX.md` mechanism; the §7.5 tier-transition emission contract.
-- **Established by ↑** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the medium-tier transition decision recorded in PLAN-NOTES.md when the suite reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100).
+- **Drives →** Every fresh-session navigation of this suite (the index is the first read after PROGRESS.md per `rules/context-management.md` §6 Blind Bootstrap at medium+ tier); every `/plan-review` cycle's audit-coverage decision (the §6 cadence table records what was last audited and what is due); every cross-suite federation parent's child-suite enumeration at large tier.
+- **Satisfies →** `rules/canonical-layout.md` §7 Three-Tier Scalability (medium+ tier indexing requirement); the §7.2 drift-prevention `MASTER-INDEX.md` mechanism; the §7.5 tier-transition emission contract.
+- **Established by ↑** `rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the medium-tier transition decision recorded in PLAN-NOTES.md when the suite reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100).
 - **Gated by ←** Tier classification (small-tier suites omit this index); user's borderline-tier structured inquiry resolution per §7.3 of the canonical-layout companion when phase count sits within ±10% of a boundary.
-- **Cross-bound with ↔** `src/apothem/templates/trace-matrix-template.md` (sibling drift-prevention surface; the trace matrix's row × column shape and this index's anchor tables together close the bidirectional traceability invariant); `PROGRESS.md` (per-phase status mirrors the §2 Phase Anchor Table's Status column); `_spec/spec.md` (every §1 row maps back to a spec section); `PLAN-NOTES.md` (every §4 row maps back to a Q-NNN resolution); every `phases/NN-kebab-topic/PHASE.md` (every §2 row resolves to a PHASE.md file).
+- **Cross-bound with ↔** `templates/trace-matrix-template.md` (sibling drift-prevention surface; the trace matrix's row × column shape and this index's anchor tables together close the bidirectional traceability invariant); `PROGRESS.md` (per-phase status mirrors the §2 Phase Anchor Table's Status column); `_spec/spec.md` (every §1 row maps back to a spec section); `PLAN-NOTES.md` (every §4 row maps back to a Q-NNN resolution); every `phases/NN-kebab-topic/PHASE.md` (every §2 row resolves to a PHASE.md file).
 ==== file: .kimi-code/.apothem/support/templates/potency-map.md ====
 # Potency Map Template
 
-The Potency Map is the deliverable of Discipline D2 (EXTREME Potency) inside `src/apothem/commands/plan-spec.md`. Every preserved prose element pairs with its potent operational form here; missing pairings raise a `**P1**` block at emission.
+The Potency Map is the deliverable of Discipline D2 (EXTREME Potency) inside `commands/plan-spec.md`. Every preserved prose element pairs with its potent operational form here; missing pairings raise a `**P1**` block at emission.
 
 ## Purpose
 
@@ -20504,13 +21046,13 @@ A row missing its `paired-potent-form` raises a `**P1**` block at emission. A ro
 
 ## Cross-references
 
-- Discipline D2 EXTREME Potency definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 3.
-- Source consideration item: `src/apothem/templates/consideration-log.md` (row's `item-id` is the upstream join key).
-- Preservation Audit's verdict for the same clause: `src/apothem/templates/preservation-audit.md`.
+- Discipline D2 EXTREME Potency definition: `commands/plan-spec.md` §Workflow Phase 3.
+- Source consideration item: `templates/consideration-log.md` (row's `item-id` is the upstream join key).
+- Preservation Audit's verdict for the same clause: `templates/preservation-audit.md`.
 ==== file: .kimi-code/.apothem/support/templates/preservation-audit.md ====
 # Preservation Audit Template
 
-The Preservation Audit is the deliverable of Discipline D3 (STRICT Preservation) inside `src/apothem/commands/plan-spec.md`. It records the per-clause verdicts at all three preservation levels — Level 1 syntactic · Level 2 semantic · Level 3 tonal — that gate emission of the spec.
+The Preservation Audit is the deliverable of Discipline D3 (STRICT Preservation) inside `commands/plan-spec.md`. It records the per-clause verdicts at all three preservation levels — Level 1 syntactic · Level 2 semantic · Level 3 tonal — that gate emission of the spec.
 
 ## Purpose
 
@@ -20565,17 +21107,17 @@ The summary is the inspection surface for the four-discipline operational invari
 
 ## Cross-references
 
-- Discipline D3 STRICT Preservation definition: `src/apothem/commands/plan-spec.md` §Workflow Phase 4.
-- Source consideration item: `src/apothem/templates/consideration-log.md` (`item-id` ↔ `clause-id`).
-- Operational enforcement target: `src/apothem/templates/potency-map.md` (`PM-NNN` referenced in `l2-enforcement-anchor`).
+- Discipline D3 STRICT Preservation definition: `commands/plan-spec.md` §Workflow Phase 4.
+- Source consideration item: `templates/consideration-log.md` (`item-id` ↔ `clause-id`).
+- Operational enforcement target: `templates/potency-map.md` (`PM-NNN` referenced in `l2-enforcement-anchor`).
 ==== file: .kimi-code/.apothem/support/templates/question-resolution-audit.md ====
 # Question-Resolution Audit Template
 
-The Question-Resolution Audit is the deliverable of Discipline D5 (Question-Resolution Audit) inside `src/apothem/commands/plan-spec.md` Phase 6. Every structured-inquiry invocation across the six mandatory gate points G0–G5, and every open point decided from evidence without asking, lands one row here; silent-defaulted rows are forbidden by the D8 anti-pattern set.
+The Question-Resolution Audit is the deliverable of Discipline D5 (Question-Resolution Audit) inside `commands/plan-spec.md` Phase 6. Every structured-inquiry invocation across the six mandatory gate points G0–G5, and every open point decided from evidence without asking, lands one row here; silent-defaulted rows are forbidden by the D8 anti-pattern set.
 
 ## Purpose
 
-Realize the operational audit surface for the standard-channel obligation of `src/apothem/rules/interactive-questions.md`. Every questionable identified by the ten D1 trigger categories produces a row; every row corresponds to an actual structured inquiry call or to a decision whose evidence the row names; every P0/P1-severity row resolves at its gate or carries a `<USER-CONFIRM:kind=...; defer-reason=...; defer-timestamp=...; deferred-by-command=plan-spec/>` placeholder routed downstream via the Handoff Manifest. The audit is the proof that no question was suppressed, no default was silent, no fabrication occurred.
+Realize the operational audit surface for the standard-channel obligation of `rules/interactive-questions.md`. Every questionable identified by the ten D1 trigger categories produces a row; every row corresponds to an actual structured inquiry call or to a decision whose evidence the row names; every P0/P1-severity row resolves at its gate or carries a `<USER-CONFIRM:kind=...; defer-reason=...; defer-timestamp=...; deferred-by-command=plan-spec/>` placeholder routed downstream via the Handoff Manifest. The audit is the proof that no question was suppressed, no default was silent, no fabrication occurred.
 
 ## Schema
 
@@ -20617,14 +21159,14 @@ The audit is checked at G4 (Pre-emission). Required invariants:
 
 ## Cross-references
 
-- Discipline D5 Question-Resolution Audit definition: `src/apothem/commands/plan-spec.md` Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10).
-- Standard channel obligation: `src/apothem/rules/interactive-questions.md`.
-- Handoff Manifest target: `src/apothem/schemas/handoff-manifest.yaml`.
-- Trigger-category D1 enumeration source: `src/apothem/commands/plan-spec.md` §Workflow Phase 6 D1.
+- Discipline D5 Question-Resolution Audit definition: `commands/plan-spec.md` Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10).
+- Standard channel obligation: `rules/interactive-questions.md`.
+- Handoff Manifest target: `templates/handoff-manifest.yaml`.
+- Trigger-category D1 enumeration source: `commands/plan-spec.md` §Workflow Phase 6 D1.
 ==== file: .kimi-code/.apothem/support/templates/trace-matrix-template.md ====
 # TRACE-MATRIX — `[SUITE_NAME]`
 
-> **Purpose.** Bidirectional traceability surface mapping every spec requirement to the phase(s) that satisfy it, and every phase to the requirement(s) it covers. Closes the **all-tier** drift-prevention invariant per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.2: at small tier a narrative trace table inside `PLAN-NOTES.md` substitutes for this formal file; at medium and large tier the formal matrix is materialized at the suite root.
+> **Purpose.** Bidirectional traceability surface mapping every spec requirement to the phase(s) that satisfy it, and every phase to the requirement(s) it covers. Closes the **all-tier** drift-prevention invariant per `rules/canonical-layout-reporting-tiers.md` §7.2: at small tier a narrative trace table inside `PLAN-NOTES.md` substitutes for this formal file; at medium and large tier the formal matrix is materialized at the suite root.
 >
 > **Stable-ID convention** (medium+ tier per §7.2). Every prose directive line in `_spec/spec.md` becomes `R-NNNN` (zero-padded sequential within the suite). Every phase number becomes `P-NN` (matching `phases/NN-kebab-topic/`). Sub-phases use `P-NN.L` (matching `phases/NN-topic/NNL-subtopic/`). The matrix's row × column cells record presence / absence of mapping with the cell legend at §1.
 >
@@ -20686,17 +21228,17 @@ The audit is checked at G4 (Pre-emission). Required invariants:
 
 ## 5. Small-Tier Substitution
 
-At small tier (per `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.1), the formal matrix file is replaced by a narrative trace table inside the plan suite's notes file. The narrative form preserves the bidirectional invariant — every requirement names the phase(s) that satisfy it; every phase names the requirement(s) it covers — without the per-cell two-dimensional grid. A small-tier suite that reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100) materializes this formal matrix in the same change-set as the medium-tier transition (per §7.5 of the canonical-layout companion).
+At small tier (per `rules/canonical-layout-reporting-tiers.md` §7.1), the formal matrix file is replaced by a narrative trace table inside the plan suite's notes file. The narrative form preserves the bidirectional invariant — every requirement names the phase(s) that satisfy it; every phase names the requirement(s) it covers — without the per-cell two-dimensional grid. A small-tier suite that reaches `plan.phase_tiers.medium` phases (default 50) or `plan.spec_tiers.medium` specs (default 100) materializes this formal matrix in the same change-set as the medium-tier transition (per §7.5 of the canonical-layout companion).
 
 ---
 
 ## 6. Bindings
 
 - **Drives →** Every `/plan-review` cycle's drift audit (the §4 orphan tables produce review findings); every medium-to-large tier transition's matrix-decomposition step (the matrix splits along the sub-suite federation seam at large tier per `MASTER-INDEX.md` §5); every fresh-session understanding of "what spec coverage looks like" without re-reading every PHASE.md.
-- **Satisfies →** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7.2 drift-prevention trace-matrix mechanism (all-tier obligation); the §7.5 tier-transition emission contract for the small→medium boundary.
-- **Established by ↑** `src/apothem/rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the §7.2 drift-prevention mechanisms there (the trace-matrix row of which this template is the materialization).
+- **Satisfies →** `rules/canonical-layout-reporting-tiers.md` §7.2 drift-prevention trace-matrix mechanism (all-tier obligation); the §7.5 tier-transition emission contract for the small→medium boundary.
+- **Established by ↑** `rules/canonical-layout-reporting-tiers.md` §7 Three-Tier Scalability Framework; the §7.2 drift-prevention mechanisms there (the trace-matrix row of which this template is the materialization).
 - **Gated by ←** Tier classification (small-tier suites substitute the §5 narrative form); the assignment of stable IDs (`R-NNNN`, `P-NN`) at `/plan-generate` time gates this template's authorability — without IDs the matrix has no row / column keys.
-- **Cross-bound with ↔** `src/apothem/templates/master-index-template.md` (sibling drift-prevention surface — its §1 spec-section anchor table and §2 phase anchor table together provide the row / column legends this matrix consumes); `PLAN-NOTES.md` (small-tier substitute lives there per §5; deferred-orphan rationales recorded there); every `phases/NN-kebab-topic/REPORT.md` (the verification-surface column resolves to a REPORT.md path); `_spec/spec.md` (the Source column anchors every row to a spec section).
+- **Cross-bound with ↔** `templates/master-index-template.md` (sibling drift-prevention surface — its §1 spec-section anchor table and §2 phase anchor table together provide the row / column legends this matrix consumes); `PLAN-NOTES.md` (small-tier substitute lives there per §5; deferred-orphan rationales recorded there); every `phases/NN-kebab-topic/REPORT.md` (the verification-surface column resolves to a REPORT.md path); `_spec/spec.md` (the Source column anchors every row to a spec section).
 ==== file: .kimi-code/agents/citation-auditor.md ====
 ---
 name: "citation-auditor"
@@ -21880,7 +22422,7 @@ A five-class sweep in every language the target uses; list them from its manifes
 
 1. **Secrets.** Grep for key / token / password / private-key / certificate literals, `.env`-committed values, and credential-shaped assignments. Read each hit to confirm a *live* literal versus a placeholder, fixture, or doc example.
 2. **Injection.** Grep for untrusted input that reaches a shell, a query or a command line as text — for example `shell=True` (Python), `child_process.exec` (Node.js), `Runtime.exec` (Java), `sh -c` through any process call, and SQL built by joining or formatting strings.
-3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example `eval`, `exec`, `new Function`, `Invoke-Expression`, templates the user supplies.
+3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example the eval and exec functions, `new Function`, the PowerShell command that runs a string as code, templates the user supplies.
 4. **Unsafe deserialization.** Grep for calls that rebuild live objects from untrusted bytes — for example `pickle.loads` or `yaml.load` without a safe loader (Python), `readObject` (Java), `BinaryFormatter` (.NET), `unserialize` (PHP), `Marshal.load` (Ruby).
 5. **Config risk.** Inspect CI workflow `permissions:` scopes, unpinned GitHub Actions `uses:` references, network-egress allowances, and over-broad file/secret access. Honor the host's adopted scanner config and pinning policy discovered per `rules/host-discovery.md`. Never recommend *widening* a pin or *escalating* a scope — that inverts the posture you are auditing.
 
@@ -22166,7 +22708,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Referees scholarly work as reviewer and handling editor: numbered or eight-section report, one verdict, a note to the editor. Manual only. Seven-axis scored review or a rebuttal: research-review; notes: paper-toolkit."
 archetype: "research-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[brief|full|advice] [manuscript, abstract, revision, rebuttal, or reviews] [venue]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -23018,7 +23560,7 @@ Execute `/architecture-review`: ingest the target repository and its design arti
 
 **Handoff Manifest.**
 
-- **Consumed.** The target repository's source tree under its adopted source layout, the design artifact at `_inputs/design.md`, the suite's `_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The design artifact is authoritative — every audited code surface traces back to a design-artifact section or surfaces as an **undesigned-component** finding.
+- **Consumed.** The target repository's source tree under its adopted source layout, the design artifact at `_inputs/design.md`, the suite's `_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. The design artifact is authoritative — every audited code surface traces back to a design-artifact section or surfaces as an **undesigned-component** finding.
 - **Emitted.** The findings report at `_inputs/architecture-review-findings.md` with per-finding severity (HIGH / MEDIUM / LOW), concrete-driver rationale per `rules/interactive-questions-canonical-shapes.md` §3.2.1, design-section back-reference, and recommended remediation surface. The handoff manifest is augmented with the findings-report path and the per-axis attestation against the seven expertise axes.
 
 **Pre-flight inquiry set.** Phase 0 (Input Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the design artifact is absent or stale, when the target repository's layout diverges from the design's declared structure, or when the user-supplied `--focus` axis is ambiguous. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`.
@@ -23399,7 +23941,7 @@ Execute `/code-audit`: ingest the target repository, run the phases the chosen l
 
 **Handoff Manifest.**
 
-- **Consumed.** The consuming suite's `_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` when present (the per-phase reports and the deployment attestation); it is read as context and never gates the `craft` lens. Phase 0 reads the deployed repository's manifest as prerequisite evidence; under the `forensic` lens a failing CI gate blocks emission until resolved.
+- **Consumed.** The consuming suite's `_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` when present (the per-phase reports and the deployment attestation); it is read as context and never gates the `craft` lens. Phase 0 reads the deployed repository's manifest as prerequisite evidence; under the `forensic` lens a failing CI gate blocks emission until resolved.
 - **Emitted.** The same manifest augmented with the findings path, the per-severity counts (HIGH / MEDIUM / LOW), the per-phase tool-output attestations (type-checker exit code, dead-code count, duplicate count, coverage report path) and the validation-gate block.
 
 **Pre-flight inquiry set.** Phase 0 and Phase 1 emit the typed inquiry set per `rules/authority-inquiry.md`: a missing or ambiguous source tree, a `--focus` path that does not exist, unclear module boundaries, undeclared layer assignments, a missing coverage baseline, or unconfirmed severity thresholds. Each surfaces through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3.
@@ -23605,7 +24147,7 @@ version: "0.1.0"
 updated: "2026-12-20"
 description: "Picks between options with a weighted, evidence-cited matrix. Use for 'help me choose between' or 'weigh the trade-offs'."
 archetype: "research-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[decision question]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -23751,7 +24293,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Builds a high-stakes deck as Markdown slide source, one slide at a time, then reviews it, preps Q&A and packages delivery. Manual only. Slides from a paper you teach: teaching-pack; talk plan for your own paper: research."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[audience, objective, core message] [brief, deck, or data] [deck type and time budget]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -24406,7 +24948,7 @@ Dispatch the `dependency-auditor` subagent (`agents/dependency-auditor.md`) thro
 | **The ecosystem's own audit tool** | one per ecosystem | known vulnerabilities per resolved version, for example `npm audit`, `pip-audit`, `cargo audit`, `govulncheck`, `bundle-audit`, `composer audit`, `dotnet list package --vulnerable --include-transitive` (`dotnet package list` from .NET 10) |
 | **A cross-ecosystem scanner** | all | the same lockfiles against a shared advisory database, for example `osv-scanner`; the cross-check, and the fallback where an ecosystem has no tool of its own |
 | **License analysis** | all | each dependency's declared `license` field resolved against the host's accepted-license list (SPDX-license-expression standard) |
-| **Deprecation analysis** | all | registry deprecation markers (for example npm `deprecated`, crates.io `yanked`) per resolved version |
+| **Deprecation analysis** | all | registry deprecation markers (for example `deprecated` on npm, `yanked` on crates.io) per resolved version |
 
 Attest each detected issue as one finding class:
 
@@ -24514,7 +25056,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Upgrades third-party dependencies with changelog review, pinned versions and the host's lint, test and type-check gates. Manual only ('bump deps', 'refresh the lockfile'). Major bumps stop for a question; --dry-run classifies only."
 archetype: "maintenance-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--package NAME] [--dry-run]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"
@@ -24622,7 +25164,7 @@ version: "0.2.0"
 updated: "2026-12-26"
 description: "Runs build loops: reproduce-first debugging, check-first changes, slices into issues, spec interviews. Use for 'debug this' or 'finish this spec'."
 archetype: "engineering-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[task or defect] [--mode diagnose|check|slice|decompose|interview|mockup|skills-first|restart|goal]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, TodoWrite, TaskCreate, TaskGet, TaskList, TaskUpdate"
@@ -24816,7 +25358,7 @@ version: "0.2.0"
 updated: "2026-12-20"
 description: "Draws and renders diagrams and charts. Use for 'draw a diagram' or 'chart this'. Research models: research-theory; UI: ui-design."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[diagram subject] [--notation auto|declarative|data-driven] [--format svg|png|pdf]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -24956,7 +25498,7 @@ This review does not rewrite pages; rewriting belongs to document-authoring.
 
 ## Instructions
 
-Execute `/docs-review`: ingest the documentation corpus, walk every Markdown page under the host docs source (Apothem: `site/content/docs/`) plus the root-level singletons (`README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`, ADR/RFC directories), apply the Markdown craft rule and the ten-dimension check per page, and emit a per-page findings artifact at the consuming suite's `_inputs/docs-review-findings.md` ready for remediation.
+Execute `/docs-review`: ingest the documentation corpus, walk every Markdown page under the project's docs source, found per `rules/host-discovery.md`, plus the root-level singletons (`README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`, ADR/RFC directories), apply the Markdown craft rule and the ten-dimension check per page, and emit a per-page findings artifact at the consuming suite's `_inputs/docs-review-findings.md` ready for remediation.
 
 Governance scales with seriousness per the seriousness-scaling discipline; creative architecture is active throughout.
 
@@ -24970,7 +25512,7 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 **Handoff Manifest.**
 
-- **Consumed.** The repository's documentation corpus (`site/content/docs/**/*.{md,mdx}` plus root-level documentation singletons for Apothem). No upstream manifest is required; the command operates against the on-disk state. When the consuming suite carries a Handoff Manifest at `_inputs/handoff-manifest.yml`, the prior audit-chain attestations are read as context but do not gate execution.
+- **Consumed.** The repository's documentation corpus (every Markdown and MDX page under the project's docs source, plus the root-level documentation singletons). No upstream manifest is required; the command operates against the on-disk state. When the consuming suite carries a Handoff Manifest at `_inputs/handoff-manifest.yml`, the prior audit-chain attestations are read as context but do not gate execution.
 - **Emitted.** The findings artifact at `_inputs/docs-review-findings.md` plus an optional Handoff Manifest augmentation with the per-page finding count, the per-severity breakdown, the per-dimension-failure breakdown (against the ten dimensions), the per-axis attestation against the seven expertise axes, and the review's `verified:` date.
 
 **Pre-flight inquiry set.** Phase 0 (Input Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the documentation-corpus shape is ambiguous (e.g., the docs source directory is absent, the focus argument points at a non-existent path, the host's docs-site generator is not host-discoverable). Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`.
@@ -25142,7 +25684,7 @@ version: "0.2.0"
 updated: "2026-12-20"
 description: "Writes a long cited document (thesis, report, LaTeX) and compiles the PDF. Use for 'write a thesis' or 'compile to PDF'."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[document subject] [--kind thesis|paper|report|book|manual] [--format NAME]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch, TodoWrite, TaskCreate, TaskGet, TaskList, TaskUpdate"
@@ -26357,7 +26899,7 @@ version: "0.2.0"
 updated: "2026-12-26"
 description: "Audits your agent setup: stale, conflicting or dangling rules, unused tools. Use for 'audit my agent config'."
 archetype: "audit-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--mode config|apothem] [--focus area] [--fix]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, Agent, TodoWrite, TaskCreate, TaskGet, TaskList, TaskUpdate"
@@ -27034,7 +27576,7 @@ version: "0.1.0"
 updated: "2026-12-26"
 description: "Builds a reproducible model, prompt or skill eval: dataset, scorer, report. Use for 'build an eval'."
 archetype: "ai-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--mode measure|skill] [--dataset PATH] [--scorer NAME]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, Agent"
@@ -27466,7 +28008,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Writes or runs an incident runbook with a rollback per action. Use for 'write a runbook'. Not post-mortems."
 archetype: "runbook-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--system NAME]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -27560,7 +28102,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Takes a reported defect from issue to fix, one stage per run: create, size, reproduce, fix, ask the reporter, open a draft PR. Manual only; posts nothing unasked. Debug loops or splitting a requirement: dev-toolkit; advisories: vuln-triage."
 archetype: "engineering-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[create|size|reproduce|fix|publish] [issue number or description]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git show *)"
@@ -27909,7 +28451,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Files notes and wiki pages, answers from them, synthesizes given documents. Use for 'add to the wiki', 'synthesize these' or 'search my notes'."
 archetype: "research-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--mode ingest|synthesize|inbox|ask|review|lint|drift|hubs] [--kb PATH] [--source PATH_OR_ID] [--sources GLOB_OR_PATHS] [--focus QUESTION]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -28581,7 +29123,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Drafts, polishes, red-teams, and rebuts a journal manuscript as compile-ready LaTeX, one unit at a time, with a session ledger. Manual only. A paper from a research suite: research-paper; a dissertation: thesis-architect."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[draft, idea, reviews, or directive] [outlet] [mode I-VI]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -28827,9 +29369,9 @@ Each is delivered alone when the user asks for it: a gap-topography table (type 
 name: "media-authoring"
 version: "0.1.0"
 updated: "2026-12-26"
-description: "Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this', 'edit this podcast' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring."
+description: "Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[brief or media file] [--mode make|edit|check] [--medium auto|video|animation|audio]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -29856,7 +30398,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Audits, referees, repairs, implements, and benchmarks metaheuristics as stochastic processes, stripping the metaphor. Manual only. Solving your own schedule, route, or budget: optimize."
 archetype: "optimization-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[audit|review|synthesize|implement|benchmark|consult] [method, paper, or code]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -30545,7 +31087,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Turns research and drafts into a press-ready scholarly book: narrative outline, chapters, blurb, and modular LaTeX. Manual only. A thesis: thesis-architect; reports and manuals: document-authoring."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[research, draft, or chapter] [press] [readership]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -30698,7 +31240,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Models and solves optimization: schedules, routes, budgets, mixes. Use for 'find the best schedule'. Few options: decision-matrix."
 archetype: "optimization-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[problem] [--mode frame|solve|benchmark] [--device auto|cpu|gpu] [--time-limit SECONDS] [--gap TOLERANCE]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -31098,7 +31640,7 @@ version: "0.1.0"
 updated: "2026-12-20"
 description: "Paper tasks: notes, related work, reviewer questions, novelty, DOIs to BibTeX. Referee review: research-review."
 archetype: "research-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--mode note|compare|related|critique|novelty|style|entries] [PAPER_DRAFT_OR_IDENTIFIERS...] [--focus QUESTION]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch, Agent"
@@ -31600,7 +32142,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Argues a contested question from several viewpoints, then reconciles them. Use for 'argue both sides'."
 archetype: "research-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[contested question] [--isolated]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch, Agent"
@@ -32109,7 +32651,7 @@ Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation
 
 **Handoff Manifest.**
 
-- **Consumed.** The suite's `_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest carries the Review Scorecards from `/plan-review`. The Phase 0 input-ingest step reads the scorecards as prerequisite evidence; FAIL scorecards block design authoring until resolved.
+- **Consumed.** The suite's `_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. The upstream manifest carries the Review Scorecards from `/plan-review`. The Phase 0 input-ingest step reads the scorecards as prerequisite evidence; FAIL scorecards block design authoring until resolved.
 - **Emitted.** The same manifest augmented with the design-artifact path (`_inputs/design.md`), the design-gate attestation block from Phase 5, the per-axis attestation against the seven expertise axes, and the design's Bidirectional Binding Matrix summary. Downstream `/plan-execute` reads the design artifact at every architecture-bearing phase.
 
 **Pre-flight inquiry set.** Phase 1 (Architectural Decomposition Pass) emits the typed inquiry set per `rules/authority-inquiry.md`. Every architectural-decomposition gap — open interface decisions, ambiguous component boundaries, undeclared dependency edges, infrastructure ratifications absent from the spec — that the evidence does not settle surfaces as a structured-inquiry invocation with the three-segment annotation per `rules/interactive-questions.md` §3.
@@ -32318,7 +32860,7 @@ Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against t
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-23 %%
 %% provenance: commands/plan-design.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-design invoked/] --> Arg{Argument is a brief or notes file?}
     Arg -->|yes: draft mode| Fresh
@@ -32506,7 +33048,7 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per the schema at `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome from `/plan-generate`, the review-augmented Review Scorecards from `/plan-review`, the `plan_verify.readiness` and `plan_verify.conformance` entries from `/plan-verify`, and the `plan_amend.amended_at` timestamp from `/plan-amend`. The Step 2 Review Gate at SHARED+ reads the scorecards as the prerequisite evidence for execution; FAIL scorecards block until resolved or overridden via the Step 2 inquiry surface.
+- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per the schema at `templates/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome from `/plan-generate`, the review-augmented Review Scorecards from `/plan-review`, the `plan_verify.readiness` and `plan_verify.conformance` entries from `/plan-verify`, and the `plan_amend.amended_at` timestamp from `/plan-amend`. The Step 2 Review Gate at SHARED+ reads the scorecards as the prerequisite evidence for execution; FAIL scorecards block until resolved or overridden via the Step 2 inquiry surface.
 - **Emitted.** Per-phase REPORT.md files at the canonical layout (`phases/NN-topic/REPORT.md`) and user-facing mirrors at `{suite}/_outputs/<phase-name>/REPORT.md`; Phase Output Registry rows in PROGRESS.md (verified outputs with on-disk paths); the Resumption Contract at every phase exit (next-action prose, active-task pointer, critical-files manifest); and the final COMPLETION.md at the suite root when the last phase exits clean. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` is updated at every phase exit with the phase's verified-output set, gate-attestation block, and watch items.
 
 **Pre-flight inquiry set.** Step 2 (Verify Prerequisites and Conformity) and Step 3 (Execute Tasks) emit the per-phase pre-flight inquiry set. Every prerequisite gap, missing input, scorecard FAIL, quality-gate exhaustion, and partial-task resumption surfaces via the structured-inquiry channel per `rules/interactive-questions.md` with the three-segment option annotation. The inquiry surface fires at the phase boundary so authoritative-data gaps are resolved before tasks execute, not mid-execution.
@@ -32810,7 +33352,7 @@ invocation.
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-20 %%
 %% provenance: commands/plan-execute.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-execute invoked/] --> Found{Any suite under .apothem/plans/?}
     Found -->|no| NoSuite[STOP — no suite yet · recommend /plan-spec]
@@ -32923,7 +33465,7 @@ Execute the `/plan-generate` skill. Ingest prose, generate a complete plan suite
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest is the source of truth for the spec path, the five-appendix attestations, the Question-Resolution Audit's open / resolved counts, and the four-discipline attestation block. `/plan-generate` refuses to proceed when the manifest's `refuses_to_proceed_if` preconditions fail.
+- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. The upstream manifest is the source of truth for the spec path, the five-appendix attestations, the Question-Resolution Audit's open / resolved counts, and the four-discipline attestation block. `/plan-generate` refuses to proceed when the manifest's `refuses_to_proceed_if` preconditions fail.
 - **Emitted.** An updated Manifest at the same path, augmented with the suite-generation outcome — phase count, sub-phase count, dependency-graph hash, decision-log entries, scorecard verdicts, and the spec-version pin propagated from the upstream manifest. Downstream commands (`/plan-review`, `/plan-execute`) consume this updated manifest as their authoritative input.
 
 **Pre-flight inquiry set.** Step 3 (Discovery & User Clarification) emits the typed inquiry set as an upfront workflow operation per `rules/interactive-questions.md`. Every authoritative-data gap surfaces as a structured-inquiry invocation with the three-segment annotation; placeholders that would otherwise carry a fabricated default route to the inquiry surface. The inquiry set's resolution is recorded in PLAN-NOTES.md and the answers feed downstream Steps 4–8.
@@ -33199,7 +33741,7 @@ Plan suite in `<project-root>/.apothem/plans/<YYYY-MM-DD>-<slug>/`:
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-23 %%
 %% provenance: commands/plan-generate.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-generate invoked/] --> Spec{Prose spec exists?}
     Spec -->|no| Recommend[STOP — recommend /plan-spec]
@@ -33310,7 +33852,7 @@ Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, in
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome (phase counts, dependency-graph hash, scorecard verdicts, spec-version pin) and the four-discipline attestation block from `/plan-spec`. `/plan-review` refuses to proceed when the upstream manifest's `refuses_to_proceed_if` preconditions fail.
+- **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome (phase counts, dependency-graph hash, scorecard verdicts, spec-version pin) and the four-discipline attestation block from `/plan-spec`. `/plan-review` refuses to proceed when the upstream manifest's `refuses_to_proceed_if` preconditions fail.
 - **Emitted.** The same manifest path, augmented with the review outcome — Review Scorecards verdicts (Prose Fidelity, Internal Consistency, Completeness, Quality, Risk, Standards, Domain, Architecture, Creative Quality), per-finding severity counts, the Review Scope (which dimensions were audited; relevant when `--focus` is narrower than `all`), and the unaudited-dimensions list. Downstream `/plan-execute` reads the Review Scorecards to gate execution at SHARED+ seriousness.
 
 **Pre-flight inquiry set.** Step 7 (User Clarification Batches) emits the inquiry set as part of audit-finding disposition — every finding whose handling is genuinely uncertain surfaces via the structured-inquiry channel per `rules/interactive-questions.md`. The pre-flight surface is canonicalized here so review-time inquiries surface before the audit fires (Step 1, Load Plan Suite), not only after it completes; the upfront surface inventories authoritative-data gaps the audit would otherwise stall on. The post-audit batches in Step 7 retain their per-finding disposition role.
@@ -33442,7 +33984,7 @@ Run the passes in order. Each pass's detail lives in `plan-review-workflow.md`, 
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-03 %%
 %% provenance: commands/plan-review.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-review invoked/] --> Found{Any suite under .apothem/plans/?}
     Found -->|no| NoSuite[STOP — no suite yet · recommend /plan-spec]
@@ -33540,7 +34082,7 @@ Framing a research question belongs to research-spec.
 **Handoff Manifest.**
 
 - **Consumed.** None (initial-position command).
-- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. Carries: the authored `_spec/spec.md` path; the five appendix files' paths and state (Consideration Log · Potency Map · Preservation Audit · Expertise-Gap Log · Question-Resolution Audit), each `appendices.*.path` naming its own file under `_spec/`; the Question-Resolution Audit's open-vs-resolved counts; the Deferral Ledger's downstream routing entries; the four-discipline attestation block.
+- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. Carries: the authored `_spec/spec.md` path; the five appendix files' paths and state (Consideration Log · Potency Map · Preservation Audit · Expertise-Gap Log · Question-Resolution Audit), each `appendices.*.path` naming its own file under `_spec/`; the Question-Resolution Audit's open-vs-resolved counts; the Deferral Ledger's downstream routing entries; the four-discipline attestation block.
 
 **Pre-flight inquiry set.** Phase 1 (Discovery & Extraction) opens the inquiry set: the suite-name inquiry surfaces before any forge write per `rules/interactive-questions.md`; every Phase 2 contradiction enters the set at G3 (Pre-amendment); every authoritative-data gap surfaces as a `<USER-CONFIRM:kind=...>` placeholder per the standard-channel rule.
 
@@ -33581,7 +34123,7 @@ When uncertain about identity / scope / preference / security / naming / infrast
 | `path/to/prose-source` | Path or inline content | Yes | The free-form prose, raw notes, requirements document, or ad-hoc request to refine. A single file, a directory of fragments, or inline content piped via stdin. |
 | `--suite-name <kebab-case>` | Flag + value | No | The plan-suite slug. The suite folder is `<YYYY-MM-DD>-<slug>`, with today's UTC date. If omitted, surface via the structured-inquiry channel at Phase 1 before any forge write. |
 | `--refine-existing` | Flag | No | When the suite folder already carries a `_spec/spec.md`, treat the existing spec as the starting point and apply iterative refinement; otherwise the run starts from `_inputs/forge.md` and promotes to `_spec/spec.md` at G4. |
-| `--standalone` | Flag | No | Mark the invocation as standalone (no downstream `/plan-generate` consumer). The Handoff Manifest still emits with `downstream: none (standalone invocation)`; the manifest shape is `src/apothem/schemas/handoff-manifest.yaml`. |
+| `--standalone` | Flag | No | Mark the invocation as standalone (no downstream `/plan-generate` consumer). The Handoff Manifest still emits with `downstream: none (standalone invocation)`; the manifest shape is `templates/handoff-manifest.yaml`. |
 | `--no-brief` | Flag | No | Skip the [Concept Brief](#concept-brief-before-phase-1) step. Use it when the approach is already settled. Implied by `--refine-existing` and `--quick`. |
 | `--no-draft-review` | Flag | No | Skip the [Draft Review](#draft-review-at-g4-before-promotion) pause; the draft is promoted once G4 passes. Implied by `--quick`. |
 | `--quick <slug>` | Flag + value | No | Bypass Forge elicitation entirely; write one short plan file at `<project-root>/.apothem/plans/<YYYY-MM-DD>-<kebab-slug>/plan.md`. Mutually exclusive with `--refine-existing` and the six-phase Forge workflow. See [Mode: `--quick`](#mode---quick-lightweight-plan-local-write). |
@@ -33615,7 +34157,7 @@ When uncertain about identity / scope / preference / security / naming / infrast
 2. **Refuse global-ecosystem paths.** If the resolved project root is any harness config root (e.g., `~/.claude/` on the claude_code harness) or any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees), halt with an explicit refusal — `--quick` writes are project-local by design; global locations require explicit user action through a separate path (`/plan-generate` for plan-suite work; direct file authoring for global-config work).
 3. **Ensure `<project-root>/.apothem/plans/` exists.** Create the directory if absent. In a git project, run `git check-ignore -q .apothem/private`; when it fails, append the canonical snippet, the `.gitignore` block of `rules/canonical-layout.md` §8, and tell the user. A project that already ignores `.apothem/*` is left as it is.
 4. **Compose the destination path.** The plan is a named folder holding one file: `<YYYY-MM-DD>-<kebab-slug>/plan.md` — `YYYY-MM-DD` is today's UTC date and `<kebab-slug>` is the user-supplied slug, validated as kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). The folder is the same shape a full suite takes, so a quick plan can grow into a suite in place. When the folder already exists, ask whether to pick another slug or stop; never overwrite.
-5. **Write `plan.md` with frontmatter.** Required fields, as `src/apothem/schemas/plan.schema.json` lists them: `title` (a human-readable title; the slug in words when none is given), `project` (the git remote address without any credential in it, else the project folder's name; never an absolute path, since the plan can be committed), `created` and `updated` (both today's UTC date, `YYYY-MM-DD`), `status` (`draft`), `tags` (array from `--tag` invocations; empty array if none), `supersedes` and `promotes-to` (both empty arrays). Add `kind` (`quick`): the marker every `/plan` stage tests to skip this folder when it picks a suite by default (`site/content/docs/reference/plans-discipline.mdx` §3). Check the frontmatter against that schema before writing; nothing validates it after the write.
+5. **Write `plan.md` with frontmatter.** Required fields: `title` (a human-readable title; the slug in words when none is given), `project` (the git remote address without any credential in it, else the project folder's name; never an absolute path, since the plan can be committed), `created` and `updated` (both today's UTC date, `YYYY-MM-DD`), `status` (`draft`), `tags` (array from `--tag` invocations; empty array if none), `supersedes` and `promotes-to` (both empty arrays). Add `kind` (`quick`): the marker every `/plan` stage tests to skip this folder when it picks a suite by default (`site/content/docs/reference/plans-discipline.mdx` §3). Check the frontmatter against that schema before writing; nothing validates it after the write.
 6. **Print metadata-only output.** Emit four lines: absolute destination path, resolved project root, chosen folder and filename, one-line confirmation. Do NOT echo the plan body, Forge appendices, or any pipeline state — `--quick` is a single-shot write.
 
 ### Mutual Exclusivity
@@ -33912,7 +34454,7 @@ Invoke `/plan-generate` to consume the ratified `_spec/` folder, starting at `_s
 
 - **Drives →** ● `commands/plan-generate.md` (the canonical downstream consumer; `/plan-generate` consumes the promoted `_spec/spec.md`). ● `{suite}/_spec/spec.md` (the principal artifact). ● `{suite}/_inputs/handoff-manifest.yml` (the G5 Handoff Manifest). ◐ Standalone-invocation users (Handoff Manifest emits with `downstream: none (standalone invocation)`).
 - **Satisfies →** ● This command's own specification (the sections above). ● The single-sprint posture: every operation is a disciplined sprint, never a waterfall stage. ● `rules/interactive-questions.md` §1 standard-channel obligation (every question asked routes through the structured-inquiry channel). ● `rules/context-management-scratch.md` §2 forge → spec lifecycle.
-- **Established by ↑** ● This command file (the canonical specification of the prose-to-spec transformation). ● `rules/stage-files.md` (the Intent and Spec stages it writes). ● The `src/apothem/commands/` cohort (this command joins it as the upstream entry to the `/plan` pipeline). ● `rules/agile-sprints.md` (the single-sprint posture).
+- **Established by ↑** ● This command file (the canonical specification of the prose-to-spec transformation). ● `rules/stage-files.md` (the Intent and Spec stages it writes). ● The `commands/` cohort (this command joins it as the upstream entry to the `/plan` pipeline). ● `rules/agile-sprints.md` (the single-sprint posture).
 - **Gated by ←** ● User invocation with a prose source. ● `rules/interactive-questions.md` (every structured-inquiry invocation conforms). ● `rules/context-management-scratch.md` §2 (suite-locality invariant for `_inputs/`, `_outputs/`, and `_spec/` directories).
 - **Cross-bound with ↔** ↔ `commands/plan-generate.md` (Forge → Generate handoff; `/plan-generate` consumes spec.md and produces the plan suite). ↔ `commands/plan-execute.md` (Generate → Execute handoff; spec.md fidelity preserved through the pipeline). ↔ `commands/plan-review.md` (Forge fidelity is reviewable via the Preservation Audit appendix). ↔ `rules/interactive-questions.md` (every structured-inquiry call obeys the standard-channel rule). ↔ `rules/context-management-scratch.md` §2 (forge → spec lifecycle compliance).
 
@@ -34164,7 +34706,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Master Plan Suite template that the /plan stages read by path; master-template.md indexes its linked parts. Not invoked directly and not listed; use the /plan commands."
 archetype: "workflow-template"
-userInvocable: false
+user-invocable: false
 disable-model-invocation: true
 allowed-tools: "Read"
 ---
@@ -34982,9 +35524,9 @@ review before implementation. Create a draft plan, then iterate to refine:
 
 | Tier     | Phase count | Spec count | Required infrastructure |
 | -------- | ----------- | ---------- | ----------------------- |
-| `small`  | Fewer than `medium` | Fewer than `medium` | Narrative trace tables in `PLAN-NOTES.md` (substitute for `src/apothem/templates/trace-matrix-template.md`); no `MASTER-INDEX.md`; monolithic single suite. |
-| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | `MASTER-INDEX.md` per `src/apothem/templates/master-index-template.md` at suite root; `src/apothem/templates/trace-matrix-template.md` at suite root; phase-grouped decomposition (each group from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases). |
-| `large`  | From the `plan.phase_tiers.large` setting (default 500) | From the `plan.spec_tiers.large` setting (default 1000) | Sub-suite federation per `MASTER-INDEX.md` §5; per-child-suite `MASTER-INDEX.md` and `src/apothem/templates/trace-matrix-template.md`; suite-of-suites parent index. |
+| `small`  | Fewer than `medium` | Fewer than `medium` | Narrative trace tables in `PLAN-NOTES.md` (substitute for `templates/trace-matrix-template.md`); no `MASTER-INDEX.md`; monolithic single suite. |
+| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | `MASTER-INDEX.md` per `templates/master-index-template.md` at suite root; `templates/trace-matrix-template.md` at suite root; phase-grouped decomposition (each group from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases). |
+| `large`  | From the `plan.phase_tiers.large` setting (default 500) | From the `plan.spec_tiers.large` setting (default 1000) | Sub-suite federation per `MASTER-INDEX.md` §5; per-child-suite `MASTER-INDEX.md` and `templates/trace-matrix-template.md`; suite-of-suites parent index. |
 
 **Borderline declaration.** When the suite's phase count sits within ±10% of a tier boundary (at the defaults, 45–55 for small/medium and 450–550 for medium/large), `/plan-generate` and `/plan-review` MUST surface a tier-classification structured inquiry per `rules/authority-inquiry.md` instead of silent-pick. The `default-pointer:` is `no-default: user decision required` per `rules/canonical-layout-reporting-tiers.md` §7.3.
 
@@ -36377,7 +36919,7 @@ When this skill is installed by Apothem, resolve a repository-style reference ag
 name: "projectify"
 version: "0.2.0"
 updated: "2026-12-25"
-description: "Moves knowledge between a chat-app Project and your tools: imports a Project's instructions and files as skills, agents or prompts, or exports a repo's knowledge as a Project. Use for 'projectify this'."
+description: "Moves knowledge between a chat-app Project and your tools: imports a Project as skills, agents or prompts, or exports a repo's knowledge as a Project. Use for 'projectify this'."
 argument-hint: "[import|export] [export folder | subject] [--platform NAME] [--autonomous]"
 disable-model-invocation: false
 portability: "universal"
@@ -36571,7 +37113,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Builds, repairs, runs, teaches, compares or stress-tests one prompt in six modes, one copy-ready block with a review. Manual only. A prompt proven against eval cases, or an agent team: prompt-engineering."
 archetype: "ai-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[goal, or an existing prompt and its complaint] [build | debug | run | teach | compare | stress-test]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -36692,7 +37234,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Designs and tests prompts and agent teams. Use for 'write a system prompt', 'improve this prompt' or 'design an agent team'."
 archetype: "ai-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--task DESCRIPTION] [--team]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -37191,7 +37733,7 @@ version: "0.1.0"
 updated: "2026-12-22"
 description: "Extracts a function or file without changing behavior, then checks nothing regressed. Use for 'extract this function'."
 archetype: "refactor-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--target SYMBOL_OR_FILE]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, Agent"
@@ -37529,7 +38071,7 @@ Planning the study belongs to research-design; the write-up to research-paper.
 
 **Handoff Manifest.**
 
-- **Consumed.** The raw data at the host-natural location the experiment stage recorded (resolved from `{suite}/_outputs/experiment-log.md` and `{suite}/_outputs/reproducibility-manifest.md`) plus `{suite}/_inputs/preregistration.md` — the frozen analysis plan that fixes which tests run, on which variables, at which alpha, with which correction. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
+- **Consumed.** The raw data at the host-natural location the experiment stage recorded (resolved from `{suite}/_outputs/experiment-log.md` and `{suite}/_outputs/reproducibility-manifest.md`) plus `{suite}/_inputs/preregistration.md` — the frozen analysis plan that fixes which tests run, on which variables, at which alpha, with which correction. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
 - **Emitted.** `{suite}/_outputs/analysis.md` — the preregistered tests with effect sizes and CIs, the multiple-comparison correction, the robustness/sensitivity battery, the disclosed-deviation ledger, and recorded null results — plus figures and tables at the host-natural location (`analysis/figures/`, `analysis/tables/`, discovered per `rules/host-discovery.md`). The manifest's `invocation_sequence` increments, `downstream` names `/research-paper`, and the verification attestation records the per-result refute-by-default outcomes and the deviation count.
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the preregistration leaves a test's parameter unspecified that the data forces a choice on (a tie-break rule, a tail direction, an exclusion criterion or a missing-data handling the raw data forces, the independent unit of analysis), when the correction method is undeclared for a comparison family the data reveals, or when a diagnostic trigger fires for a planned test whose preregistration names no fallback, so the substitution needs user approval. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Scope-direction and any deviation-from-preregistration inquiry block emission until answered.
@@ -37764,7 +38306,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Turns a vague interest into a defended research blueprint for your academic level, then reviews it as Reviewer #2. Manual only. A sourced, file-based research suite: research; a paper to referee: academic-reviewer."
 archetype: "research-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[topic, idea, or proposal] [academic level] [discipline and constraints]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -38150,7 +38692,7 @@ The stage runs as a single disciplined sprint: two authoritative artifacts (the 
 
 **Handoff Manifest.**
 
-- **Consumed.** The proposal `/research-proposal` produced (the framed study rationale, aims, and significance), `{suite}/_inputs/synthesis.md` (the SOTA map + literature matrix + consolidated theoretical model + explicit gap statement from `/research-synthesis`), and `{suite}/_spec/research-spec.md` (the falsifiable hypotheses, scope, inclusion/exclusion criteria, and success metrics from `/research-spec`). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
+- **Consumed.** The proposal `/research-proposal` produced (the framed study rationale, aims, and significance), `{suite}/_inputs/synthesis.md` (the SOTA map + literature matrix + consolidated theoretical model + explicit gap statement from `/research-synthesis`), and `{suite}/_spec/research-spec.md` (the falsifiable hypotheses, scope, inclusion/exclusion criteria, and success metrics from `/research-spec`). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
 - **Emitted.** `{suite}/_inputs/study-design.md` — the operationalized predictions, the variable specification (independent / dependent / control), the sample frame, the instruments, the power analysis, and the threats-to-validity ledger; and `{suite}/_inputs/preregistration.md` — the frozen analysis plan (hypotheses, primary and secondary outcomes, control conditions, allocation and masking, statistical tests, stopping rule, multiple-comparison correction). The manifest's `invocation_sequence` increments, `downstream` names `/research-experiment`, and the attestation records the preregistration freeze timestamp.
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the design type is underspecified, when the smallest effect size of interest feeding the power analysis is not grounded in the spec's success metrics or a practical-significance threshold the synthesis supplies, when the sample frame touches human or animal subjects (R6), when a hypothesis admits more than one operational measure, when masking is infeasible for a role the outcome depends on, or when a one-sided test or an unequal allocation ratio is proposed. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Scope-direction, security/ethics-posture, and primary-outcome-naming inquiries block emission until answered.
@@ -38446,7 +38988,7 @@ Read the publication record in full. Compose the preprint announcement (the prep
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_outputs/publication-record.md` (the submission package manifest, the reserved DOI, the archival/DOI plan, and the submission-checklist outcome from `/research-publish`). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block and the publication record's `ready` verdict.
+- **Consumed.** `{suite}/_outputs/publication-record.md` (the submission package manifest, the reserved DOI, the archival/DOI plan, and the submission-checklist outcome from `/research-publish`). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block and the publication record's `ready` verdict.
 - **Emitted.** `{suite}/_outputs/dissemination-plan.md` — the preprint announcement, the public-artifact plan, the FAIR archival deposit record, the altmetrics and impact-tracking plan, and the registered-report stage-2 path. The manifest's `invocation_sequence` increments, `downstream` names `user dissemination (terminal)`, and the attestation records the per-identifier resolution outcomes (R8) and the per-artifact claim-match outcomes (R4).
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the archival repository is unnamed and undiscoverable from the suite context, when the preprint server differs from the one the publish stage planned, when an impact-tracking authority requires an account the user alone holds, or when the data carries an access restriction whose basis the suite has not recorded. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. The archival-repository naming and the data/code-availability basis are required-category inquiries that block emission until answered — these are never invented (R6, R8).
@@ -38683,7 +39225,7 @@ The stage runs as a single disciplined sprint: one protocol execution, one exper
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/study-design.md` (the operationalized predictions, variables, controls, sample, instruments, and threats-to-validity from `/research-design`) and `{suite}/_inputs/preregistration.md` (the frozen analysis plan per R5). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block. The register row of a contingency that fires is read from `{suite}/_inputs/proposal.md` §4.
+- **Consumed.** `{suite}/_inputs/study-design.md` (the operationalized predictions, variables, controls, sample, instruments, and threats-to-validity from `/research-design`) and `{suite}/_inputs/preregistration.md` (the frozen analysis plan per R5). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block. The register row of a contingency that fires is read from `{suite}/_inputs/proposal.md` §4.
 - **Emitted.** `{suite}/_outputs/experiment-log.md` (the timestamped protocol trace), the raw data at a host-natural location discovered per `rules/host-discovery.md` (e.g. `data/`), and `{suite}/_outputs/reproducibility-manifest.md` (the environment snapshot, the seed, the protocol log, and the version pins per R2). The manifest's `invocation_sequence` increments, `downstream` names `/research-analysis`, and the attestation records the protocol-adherence-vs-deviation outcome.
 
 **Pre-flight inquiry set.** Phase 1 (Pre-Run Validation) emits the typed inquiry set per `rules/authority-inquiry.md` when the raw-data destination is undeclared (a real-world path binding per the Infrastructure inquiry category), when the seed source is unspecified for a stochastic protocol, when the protocol step the design names cannot execute as written, or when execution would touch human-subject, animal, or private data the ethics declaration does not yet cover (R6). Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Infrastructure (data destination), security (data-privacy posture), and any human-subject inquiry block emission until answered.
@@ -38955,7 +39497,7 @@ Read the domain notes or seed material in full. Scan the opportunity-and-gap spa
 **Handoff Manifest.**
 
 - **Consumed.** None (entry-position stage).
-- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per the schema at `src/apothem/schemas/handoff-manifest.yaml`. The manifest carries the authored `_inputs/ideation.md` path, the ideation artifact's section completeness (framed problem space · opportunity-and-gap scan · invalidated-prior-hypothesis scan · ranked list of candidate questions · theoretical anchor), the Question-Resolution Audit's open-vs-resolved counts, and the rigor-mandate attestation block (R1 / R3 / R10 applicability per §Mandates), naming `downstream: /research-spec`.
+- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per the schema at `templates/handoff-manifest.yaml`. The manifest carries the authored `_inputs/ideation.md` path, the ideation artifact's section completeness (framed problem space · opportunity-and-gap scan · invalidated-prior-hypothesis scan · ranked list of candidate questions · theoretical anchor), the Question-Resolution Audit's open-vs-resolved counts, and the rigor-mandate attestation block (R1 / R3 / R10 applicability per §Mandates), naming `downstream: /research-spec`.
 
 **Pre-flight inquiry set.** The suite-name inquiry surfaces before any ideation write per `rules/interactive-questions.md`. Every undefined domain boundary, every theoretical-anchor choice, every ranking criterion enters the inquiry set; every authoritative-data gap surfaces as a `USER-CONFIRM` placeholder (the `kind=`-tagged form) per the channel rule.
 
@@ -39179,7 +39721,7 @@ Critique belongs to research-review; theses and long reports to document-authori
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/synthesis.md` (the SOTA map, literature matrix, and explicit gap statement the paper's introduction and related-work sections build on), `{suite}/_inputs/study-design.md` (the operationalized predictions, variables, controls, sample, and instruments the method section reproduces), and `{suite}/_outputs/analysis.md` (the confirmed results with effect sizes and CIs, the disclosed-deviation ledger, and the null/fragile results the results and limitations sections report). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
+- **Consumed.** `{suite}/_inputs/synthesis.md` (the SOTA map, literature matrix, and explicit gap statement the paper's introduction and related-work sections build on), `{suite}/_inputs/study-design.md` (the operationalized predictions, variables, controls, sample, and instruments the method section reproduces), and `{suite}/_outputs/analysis.md` (the confirmed results with effect sizes and CIs, the disclosed-deviation ledger, and the null/fragile results the results and limitations sections report). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
 - **Emitted.** The paper deliverable at the host-natural location (`paper/`, discovered per `rules/host-discovery.md`) — abstract, introduction, related work, method, results, discussion, limitations, conclusion, and references — plus the verified reference list. The manifest's `invocation_sequence` increments, `downstream` names `/research-review`, and the verification attestation records the per-reference resolve-by-default outcomes and the count of citations that resolved against the count claimed.
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the venue or citation style is undeclared and the host carries no existing manuscript convention to discover, when the manuscript's authorship line requires identity the user has not supplied (author names, affiliations, corresponding-author contact — never invented per R6), or when a synthesis claim the introduction needs lacks a resolvable source in the source ledger. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Scope-direction, identity (authorship), and any citation-source-gap inquiry block emission until answered.
@@ -39464,7 +40006,7 @@ Read the synthesis and the theory in full. Express the study's objectives as an 
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/synthesis.md` (the SOTA map + explicit gap statement from `/research-synthesis`) and `{suite}/_inputs/theory.md` (the theoretical framework + impact-pathway anchor from `/research-theory`; absent when the manifest's `research.skipped-stages` records that stage as skipped, and the frame then comes from the spec and the synthesis). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
+- **Consumed.** `{suite}/_inputs/synthesis.md` (the SOTA map + explicit gap statement from `/research-synthesis`) and `{suite}/_inputs/theory.md` (the theoretical framework + impact-pathway anchor from `/research-theory`; absent when the manifest's `research.skipped-stages` records that stage as skipped, and the frame then comes from the spec and the synthesis). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
 - **Emitted.** `{suite}/_inputs/proposal.md` — the aims hierarchy, the feasibility assessment, the resource / timeline / risk register with its contingencies, the use and impact path, the preregistration plan, the data management and sharing plan, and the reporting-standard pre-selection; with a supplied funder call, also `{suite}/_inputs/call-requirements.md`. The manifest's `invocation_sequence` increments, `downstream` names `/research-design`, and the attestation records R5 / R9 / R10 / R6 / R8 coverage.
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when an aim's achievability rests on a resource the suite has not recorded, when the preregistration registry is unnamed, when the reporting standard admits more than one choice, when the ethics feasibility requires a fact the user alone holds, when a named funder call lacks its text or states no tool-use policy, when supplied budget lines do not reconcile, when no source sets the data repository or retention period, or when a contingency's responsible role is unrecorded. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Scope-direction, security (data-handling feasibility), preregistration-registry, and tool-use-policy inquiries block emission until answered.
@@ -39733,7 +40275,7 @@ The stage runs as one disciplined sprint: a single venue-formatted package at th
 
 **Handoff Manifest.**
 
-- **Consumed.** The paper deliverable at the host-natural location the paper stage wrote (resolved from `{suite}/_inputs/handoff-manifest.yml` — `paper/` in the common case) plus `{suite}/_outputs/review-report.md` — the reviewer scorecard and the required-revision list whose HIGH-severity items are addressed before the package is assembled. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block and the review report's open-finding count.
+- **Consumed.** The paper deliverable at the host-natural location the paper stage wrote (resolved from `{suite}/_inputs/handoff-manifest.yml` — `paper/` in the common case) plus `{suite}/_outputs/review-report.md` — the reviewer scorecard and the required-revision list whose HIGH-severity items are addressed before the package is assembled. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block and the review report's open-finding count.
 - **Emitted.** The venue-formatted submission package at the host-natural location (the formatted manuscript + supplementary materials + data/code-availability statement + cover letter + ethics/COI declarations + tool-and-model use statement, discovered per `rules/host-discovery.md` — `paper/submission/` in the common case), the preprint/archival plan carrying the reserved DOI, `{suite}/_outputs/publication-record.md` recording the package manifest plus the submission-checklist outcome, and the submission checklist itself. The manifest's `invocation_sequence` increments, `downstream` names `/research-disseminate` (with the user-submission hand-off recorded as the in-stage action that precedes it), and the verification attestation records the per-citation resolution outcomes (R4) and the per-declaration presence/accuracy outcomes (R6).
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the target venue is unnamed and undiscoverable from the suite context, when the venue template is unavailable and the formatting target is therefore underdetermined, when an ethics declaration requires a fact the user alone holds (IRB/ethics-board approval number, an animal-protocol identifier, a data-privacy basis), when a conflict-of-interest declaration requires author-funding or affiliation facts not present in the suite, when the tool-and-model use statement needs a fact the session record does not hold (which tool or model touched which part of the output, and what a person checked afterwards) or the venue's disclosure policy is unknown, or when the preprint server and DOI-minting authority are unspecified. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Identity (author names, affiliations), the ethics/COI declarations, and the venue-naming inquiry are required-category inquiries that block emission until answered — these are never invented (R6).
@@ -40032,7 +40574,7 @@ Answering grant reviewers belongs to research-proposal (`--resubmission`); likel
 
 **Handoff Manifest.**
 
-- **Consumed.** The paper deliverable at the host-natural location the paper stage recorded (`paper/`, resolved per `rules/host-discovery.md`) plus, for evidence cross-checking, `{suite}/_inputs/synthesis.md` (the SOTA map and gap statement the paper's novelty claim rests on), `{suite}/_inputs/study-design.md` and `{suite}/_inputs/preregistration.md` (the frozen plan the paper's method must match), and `{suite}/_outputs/analysis.md` (the confirmed results the paper reports). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
+- **Consumed.** The paper deliverable at the host-natural location the paper stage recorded (`paper/`, resolved per `rules/host-discovery.md`) plus, for evidence cross-checking, `{suite}/_inputs/synthesis.md` (the SOTA map and gap statement the paper's novelty claim rests on), `{suite}/_inputs/study-design.md` and `{suite}/_inputs/preregistration.md` (the frozen plan the paper's method must match), and `{suite}/_outputs/analysis.md` (the confirmed results the paper reports). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
 - **Emitted.** `{suite}/_outputs/review-report.md` — the seven-axis reviewer scorecard (novelty · rigor · reproducibility · clarity · ethics · statistical review · reporting-guideline conformance), the severity-triaged required-revision list (HIGH / MEDIUM / LOW, each with a concrete-driver rationale), the reproducibility-package and re-run verdict, the citation-integrity audit, and the overall verdict (`accept` · `minor-revision` · `major-revision` · `reject`). The manifest's `invocation_sequence` increments, `downstream` names `/research-publish`, and the verification attestation records the per-finding refute-by-default outcomes and the HIGH-finding count.
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the target venue and its standard are unstated and the paper does not name one (the novelty and rigor bars are venue-relative), when the paper's claimed contribution is ambiguous enough that the novelty axis cannot be scored without user approval, or when an ethics concern (undisclosed human-subjects handling, a conflict of interest the paper omits) requires the user to confirm scope before the critique proceeds. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Scope-direction and any ethics-blocking inquiry block emission until answered.
@@ -40397,7 +40939,7 @@ With no spec yet, use research with --depth light. Does not synthesize.
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_spec/research-spec.md` (the approved research spec: aims-and-objectives hierarchy, falsifiable hypotheses, scope, inclusion/exclusion criteria, success metrics, glossary) plus the theoretical grounding `/research-theory` produced (which frames the evidence the search prioritizes). The upstream `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` records `/research-theory` as the producing stage; this command refuses to proceed when the manifest is absent, malformed, or carries unresolved P0/P1 markers.
+- **Consumed.** `{suite}/_spec/research-spec.md` (the approved research spec: aims-and-objectives hierarchy, falsifiable hypotheses, scope, inclusion/exclusion criteria, success metrics, glossary) plus the theoretical grounding `/research-theory` produced (which frames the evidence the search prioritizes). The upstream `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` records `/research-theory` as the producing stage; this command refuses to proceed when the manifest is absent, malformed, or carries unresolved P0/P1 markers.
 - **Emitted.** `{suite}/sources/<id>.md` (one provenance-bearing extraction per surviving source) plus `{suite}/_inputs/source-ledger.md` (the ranked, screened, deduplicated ledger with a citation index, a dedup record, the search record, and the report-to-study map). The Handoff Manifest is amended at stage exit with the emitted paths, the screened-in vs. screened-out counts, the dedup-collapse count, and the R1/R4 attestation block. `/research-synthesis` consumes both surfaces.
 
 **Pre-flight inquiry set.** Phase 1 emits the pre-flight inquiry set — the source-budget ceiling (`--max-sources`) surfaces when neither the flag nor a spec-declared ceiling fixes it; institutional access is settled once (Phase 1); every inclusion/exclusion criterion the spec leaves under-specified surfaces as a screening-criterion confirmation placeholder per `rules/interactive-questions.md` (channel; three-segment option annotation). A spec gap that blocks screening blocks emission until resolved.
@@ -40700,8 +41242,8 @@ Read the question or notes in full. Triple-extract the implicit **claim**, **sco
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/ideation.md` (the ideation from `/research-ideate`) when present, otherwise the research question or notes source the user supplies (see the Sequence Gate). When `/research-ideate` ran, the Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for its attestation block.
-- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per the schema at `src/apothem/schemas/handoff-manifest.yaml`. The manifest carries the authored `_spec/research-spec.md` path, the spec's section completeness (question · contribution type and acceptance criteria · hypotheses · scope · inclusion/exclusion criteria · success metrics · glossary), the Question-Resolution Audit's open-vs-resolved counts, the Deferral Ledger's downstream routing entries, the rigor-mandate attestation block (R1–R10 applicability per §Mandates), and the `contribution-type`, `discipline-profile` and `skipped-stages` fields (each skipped stage with its reason). Also emitted: `{suite}/_spec/mission.md` and `{suite}/_inputs/discipline-profile.md`.
+- **Consumed.** `{suite}/_inputs/ideation.md` (the ideation from `/research-ideate`) when present, otherwise the research question or notes source the user supplies (see the Sequence Gate). When `/research-ideate` ran, the Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for its attestation block.
+- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per the schema at `templates/handoff-manifest.yaml`. The manifest carries the authored `_spec/research-spec.md` path, the spec's section completeness (question · contribution type and acceptance criteria · hypotheses · scope · inclusion/exclusion criteria · success metrics · glossary), the Question-Resolution Audit's open-vs-resolved counts, the Deferral Ledger's downstream routing entries, the rigor-mandate attestation block (R1–R10 applicability per §Mandates), and the `contribution-type`, `discipline-profile` and `skipped-stages` fields (each skipped stage with its reason). Also emitted: `{suite}/_spec/mission.md` and `{suite}/_inputs/discipline-profile.md`.
 
 **Pre-flight inquiry set.** The suite-name inquiry surfaces before any spec write per `rules/interactive-questions.md`. Every implicit hypothesis form, every unstated scope boundary, every undefined success threshold enters the inquiry set; every authoritative-data gap surfaces as a `USER-CONFIRM` placeholder (the `kind=`-tagged form) per the channel rule.
 
@@ -40773,7 +41315,7 @@ Emit the blocked line, name the absent ideation artifact, and halt. Do not inven
 2. **Refuse global-ecosystem paths.** When the resolved root is any harness's config root (e.g., `~/.claude/` for the claude_code harness) or any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees), halt with an explicit refusal — `--quick` writes are project-local by design.
 3. **Ensure `<project-root>/.apothem/plans/` exists.** Create the directory when absent. In a git project, run `git check-ignore -q .apothem/private`; when it fails, append the canonical snippet, the `.gitignore` block of `rules/canonical-layout.md` §8, and tell the user. A project that already ignores `.apothem/*` is left as it is.
 4. **Compose the destination path.** The brief is a named folder holding one file, `<YYYY-MM-DD>-<kebab-slug>/brief.md`, the folder convention every plan follows (`site/content/docs/reference/plans-discipline.mdx` §2): `YYYY-MM-DD` is today's UTC date and `<kebab-slug>` is the user-supplied slug validated as kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). When the folder already exists, ask whether to pick another slug or stop; never overwrite.
-5. **Write the lightweight research brief.** The brief sits in the plans folder, so its frontmatter carries every field `src/apothem/schemas/plan.schema.json` requires: `title` (the research question in a few words; the slug in words when none is given), `project` (the git remote address without any credential in it, else the project folder's name; never an absolute path, since the brief can be committed), `created` and `updated` (both today's UTC date, `YYYY-MM-DD`), `status` (`draft`), `tags` (array from `--tag` invocations; empty array when none supplied), `supersedes` and `promotes-to` (both empty arrays), plus `kind` (`quick`) so the `/plan` stages never pick the brief as a suite. It may also carry `name` (the slug). Check the frontmatter against that schema before writing; nothing validates it after the write. Body carries the question, one or more falsifiable hypotheses with null forms (R3), a short scope statement, and the success metric. The brief is a single-shot artifact, not the seven-section spec.
+5. **Write the lightweight research brief.** The brief sits in the plans folder, so its frontmatter carries every field a plan needs: `title` (the research question in a few words; the slug in words when none is given), `project` (the git remote address without any credential in it, else the project folder's name; never an absolute path, since the brief can be committed), `created` and `updated` (both today's UTC date, `YYYY-MM-DD`), `status` (`draft`), `tags` (array from `--tag` invocations; empty array when none supplied), `supersedes` and `promotes-to` (both empty arrays), plus `kind` (`quick`) so the `/plan` stages never pick the brief as a suite. It may also carry `name` (the slug). Check the frontmatter against that schema before writing; nothing validates it after the write. Body carries the question, one or more falsifiable hypotheses with null forms (R3), a short scope statement, and the success metric. The brief is a single-shot artifact, not the seven-section spec.
 6. **Print metadata-only output.** Emit the absolute destination path, the resolved project root, the chosen folder and filename, and a one-line confirmation. Do NOT echo the brief body or any pipeline state.
 
 ### Mutual Exclusivity
@@ -40954,7 +41496,7 @@ version: "0.1.0"
 updated: "2026-10-26"
 description: "Research Suite template that the /research stages read by path: the rigor mandates, the stage lifecycle and the discipline profile. Not invoked directly and not listed; use the /research commands."
 archetype: "workflow-template"
-userInvocable: false
+user-invocable: false
 disable-model-invocation: true
 allowed-tools: "Read"
 ---
@@ -42380,7 +42922,7 @@ inside `.apothem/plans/`.
 | Call-requirement matrix | `{suite}/_inputs/call-requirements.md` | Optional: each requirement of a supplied funder call mapped to the proposal section that answers it, its draft location, and its status (`/research-proposal --call`) |
 | Study design | `{suite}/_inputs/study-design.md` | Operationalized predictions, variables, control conditions, experimental unit, allocation and masking, sample, instruments, power analysis, threats-to-validity |
 | Preregistration | `{suite}/_inputs/preregistration.md` | The frozen plan, fixed before the evidence is seen, in the form the method family calls for (R5) |
-| Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Stage-to-stage chain per `src/apothem/schemas/handoff-manifest.yaml` |
+| Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Stage-to-stage chain per `templates/handoff-manifest.yaml` |
 | Model | `{suite}/_outputs/model.md` | The model stage of `rules/stage-files.md` §1: a small working model of the riskiest part of the plan (a pilot run, screening slice, simulation or worked example), what it showed, and what the frozen plan changed because of it; written by `/research-design` before the freeze, or skipped with its reason recorded |
 | Discovery record | `{suite}/_outputs/discovery-record.md` | Target, sets, baseline, rounds against the `eval.discovery_budget` setting, the winner and its held-out result, per [`test-time-discovery.md`](test-time-discovery.md) |
 | Experiment log | `{suite}/_outputs/experiment-log.md` + `{suite}/_outputs/reproducibility-manifest.md` | Run log + env/seed/protocol/version pins (R2) |
@@ -45934,7 +46476,7 @@ Source IDs are kebab-case `<first-author>-<year>` with a disambiguating suffix o
 
 ## 3. The Thirteen Stages
 
-> Each stage is a first-class `/research-<stage>` command chained by a **Sequence Gate** (predecessor precondition) and a **Handoff Manifest** (`{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`). A stage refuses to run when its predecessor's artifact is absent and `--override` is not set.
+> Each stage is a first-class `/research-<stage>` command chained by a **Sequence Gate** (predecessor precondition) and a **Handoff Manifest** (`{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`). A stage refuses to run when its predecessor's artifact is absent and `--override` is not set.
 
 The sequence is `/research-ideate → /research-spec → /research-theory → /research-sources → /research-synthesis → /research-proposal → /research-design → /research-experiment → /research-analysis → /research-paper → /research-review → /research-publish → /research-disseminate`. The per-stage inputs, outputs and rigor floor live in [`references/lifecycle.md`](references/lifecycle.md) and the artifact homes in [`references/directory-structure.md`](references/directory-structure.md); this template does not repeat them. Which stages a suite may skip depends on its method family, and each skip records its reason ([`references/discipline-profile.md`](references/discipline-profile.md)); review is never skipped.
 
@@ -46136,11 +46678,11 @@ flowchart TD
 
 ## Bindings
 
-- **Drives →** ● Every `/research-<stage>` command's resolution of this template at `skills/research-suite/research-template.md`. ● Every `R-N` cross-reference resolution across the thirteen pipeline stages. ● Every research-suite emission's structural conformity (the template is the schema for the directory layout, per-stage artifact slots, and rigor floor). ◐ The Handoff Manifest chaining per `src/apothem/schemas/handoff-manifest.yaml`.
+- **Drives →** ● Every `/research-<stage>` command's resolution of this template at `skills/research-suite/research-template.md`. ● Every `R-N` cross-reference resolution across the thirteen pipeline stages. ● Every research-suite emission's structural conformity (the template is the schema for the directory layout, per-stage artifact slots, and rigor floor). ◐ The Handoff Manifest chaining per `templates/handoff-manifest.yaml`.
 - **Satisfies →** ● The research-suite knowledge surface the thirteen `/research-<stage>` commands consume by path. ● The ten-mandate rigor floor (R1–R10) every stage honors.
 - **Established by ↑** ● `skills/research-suite/SKILL.md` (the skill container that declares this template's path and resolution contract). ● `CLAUDE.md` Source Layout (skills/ class declaration). ● The research-pipeline design contract that approves the thirteen-stage shape, the storage convention, and the R1–R10 mandates.
 - **Gated by ←** ● The harness's Read tool surface (commands resolve the template by reading the path). ● The presence of the template file at the path (path-based resolution, no fallback registry). ● The Sequence-Gate predecessor chain (a stage refuses to run when its predecessor artifact is absent and `--override` is unset).
-- **Cross-bound with ↔** ↔ `skills/plan-suite/master-template.md` (sibling template; the plan-pipeline analogue this template mirrors section-for-section). ↔ `skills/research-suite/SKILL.md` (the skill container resolving this template). ↔ `skills/research-suite/references/source-discovery.md` + `skills/knowledge-wiki/SKILL.md` (the discovery procedure and the synthesis procedure the sources and synthesis stages use). ↔ `src/apothem/schemas/handoff-manifest.yaml` (the Handoff Manifest schema that chains the thirteen stages). ↔ `rules/context-management-scratch.md` (§2 suite-locality invariant; the storage convention). ↔ `rules/host-discovery.md` (host agnosticism — deliverables land at host-natural locations). ↔ `rules/ten-dimension-check.md` (dimension 9 — citation integrity, R4). ↔ `rules/agent-orchestration.md` (source-extraction parallelization).
+- **Cross-bound with ↔** ↔ `skills/plan-suite/master-template.md` (sibling template; the plan-pipeline analogue this template mirrors section-for-section). ↔ `skills/research-suite/SKILL.md` (the skill container resolving this template). ↔ `skills/research-suite/references/source-discovery.md` + `skills/knowledge-wiki/SKILL.md` (the discovery procedure and the synthesis procedure the sources and synthesis stages use). ↔ `templates/handoff-manifest.yaml` (the Handoff Manifest schema that chains the thirteen stages). ↔ `rules/context-management-scratch.md` (§2 suite-locality invariant; the storage convention). ↔ `rules/host-discovery.md` (host agnosticism — deliverables land at host-natural locations). ↔ `rules/ten-dimension-check.md` (dimension 9 — citation integrity, R4). ↔ `rules/agent-orchestration.md` (source-extraction parallelization).
 ==== file: .kimi-code/skills/research-synthesis/SKILL.md ====
 ---
 name: "research-synthesis"
@@ -46179,7 +46721,7 @@ Needs a research-sources ledger; loose documents belong to knowledge-wiki.
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_inputs/source-ledger.md` (the ranked, screened, dedup'd source index from `/research-sources`) plus the per-source extractions under `{suite}/sources/<id>.md`. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
+- **Consumed.** `{suite}/_inputs/source-ledger.md` (the ranked, screened, dedup'd source index from `/research-sources`) plus the per-source extractions under `{suite}/sources/<id>.md`. The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
 - **Emitted.** `{suite}/_inputs/synthesis.md` — the SOTA map, the literature matrix, the certainty-of-evidence ratings, the consolidated theoretical model, the contested-findings ledger, and the explicit one-sentence gap statement. The manifest's `invocation_sequence` increments, `downstream` names `/research-proposal`, and the verification attestation records the per-claim refute-by-default outcomes.
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the comparison dimensions for the literature matrix are underspecified, when two sources contest a load-bearing finding with comparable authority, or when the gap statement admits more than one defensible framing. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Scope-direction and naming-of-the-gap inquiries block emission until answered.
@@ -46440,7 +46982,7 @@ Read the research spec in full. Build the conceptual / theoretical framework: na
 
 **Handoff Manifest.**
 
-- **Consumed.** `{suite}/_spec/research-spec.md` (the framed question, falsifiable hypotheses, scope, and glossary from `/research-spec`). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
+- **Consumed.** `{suite}/_spec/research-spec.md` (the framed question, falsifiable hypotheses, scope, and glossary from `/research-spec`). The Handoff Manifest at `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml` is read for the predecessor stage's attestation block.
 - **Emitted.** `{suite}/_inputs/theory.md` — the conceptual / theoretical framework, the theory-of-change / logic model, the constructs with their operational definitions, and the conceptual-model diagram. The manifest's `invocation_sequence` increments, `downstream` names `/research-sources`, and the attestation records R10 / R1 / R3 coverage.
 
 **Pre-flight inquiry set.** Phase 1 (Ingest) emits the typed inquiry set per `rules/authority-inquiry.md` when the theoretical framework admits more than one defensible choice, when a construct's operational definition rests on a threshold the spec leaves unstated, or when the theory-of-change's outcome boundary is underspecified. Settle each ambiguity from the evidence and record the decision; ask through the structured-inquiry channel, with the three-segment option annotation per `rules/interactive-questions.md` §3, when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`. Scope-direction and naming-of-constructs inquiries block emission until answered.
@@ -46683,7 +47225,7 @@ The orchestration patterns (refute-by-default critique, the verify panel, the di
 
 **Pipeline position.** Wrapped-workflow orchestrator over the whole `/research` pipeline; the single-call entry for the pipeline. It consumes a research mission (raw question or an existing suite path) and drives the stage chain to completion; it emits no artifact of its own beyond the chain's outputs (the suite, its per-stage artifacts, the paper or other deliverable, the publication record) plus the improvement-loop record, the deterministic result surface and the run trace. The stage sequence is `/research-ideate → /research-spec → /research-theory → /research-sources → /research-synthesis → /research-proposal → /research-design → /research-experiment → /research-analysis → /research-paper → /research-review → /research-publish → /research-disseminate`.
 
-**Consumed.** The user's question or suite path; the `--depth` tier; the `--autonomous` opt-in; the `--verify-panel` and `--max-rounds` overrides; the optional `--from <stage>` resume point. At each stage transition, the upstream stage's **Handoff Manifest** at `{suite}/_inputs/handoff-manifest.yml` (per `src/apothem/schemas/handoff-manifest.yaml`) is the named return contract the next phase consumes; its `contribution-type`, `discipline-profile`, `skipped-stages` and `loop-round` fields carry the run's shape forward.
+**Consumed.** The user's question or suite path; the `--depth` tier; the `--autonomous` opt-in; the `--verify-panel` and `--max-rounds` overrides; the optional `--from <stage>` resume point. At each stage transition, the upstream stage's **Handoff Manifest** at `{suite}/_inputs/handoff-manifest.yml` (per `templates/handoff-manifest.yaml`) is the named return contract the next phase consumes; its `contribution-type`, `discipline-profile`, `skipped-stages` and `loop-round` fields carry the run's shape forward.
 
 **Emitted.** The chain's own artifacts (owned by each stage command — the research spec, discipline profile, source ledger, synthesis, study design, experiment log, analysis, paper, review report, publication record), plus `{suite}/_outputs/loop-record.md` (one row per improvement-loop round) and the workflow's deterministic result surface: the research outcome, the per-stage verified hand-offs with evidence, the skipped stages with their reasons, the per-deliverable advance-gate decisions with the thresholds each cleared (verified from the stage's own advancement-gate attestation, never recomputed), the loop rounds and the stop reason, the disclosure ledger of any beyond-mission remediation, the fifteen-bar gate attestation, the per-run workflow trace, and the single recommended next move.
 
@@ -46853,7 +47395,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Use when a credential has leaked or been committed ('rotate a secret', 'a key leaked'): revokes it at the issuer first, issues a least-privilege replacement, moves config to env vars or a secret manager, checks no plaintext remains. Manual only."
 archetype: "security-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--scope PATH]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"
@@ -46981,7 +47523,7 @@ Execute `/security-audit`: ingest the host repository, apply six audit phases ag
 
 **Handoff Manifest.**
 
-- **Consumed.** The consuming suite's `_inputs/handoff-manifest.yml` per the schema at `src/apothem/schemas/handoff-manifest.yaml` when invoked from a plan-suite context. The manifest names the repository path, the audit scope (full / focused via `--focus`), and any prior audit's findings artifact for delta comparison.
+- **Consumed.** The consuming suite's `_inputs/handoff-manifest.yml` per the schema at `templates/handoff-manifest.yaml` when invoked from a plan-suite context. The manifest names the repository path, the audit scope (full / focused via `--focus`), and any prior audit's findings artifact for delta comparison.
 - **Emitted.** The same manifest augmented with the findings-artifact path (`_inputs/security-audit-findings.md`), the per-category severity counts (HIGH / MEDIUM / LOW), the OWASP ASVS coverage attestation, the CWE Top 25 coverage attestation, and the Phase 5 validation-gate attestation block.
 
 **Pre-flight inquiry set.** Phase 0 (Input Ingest) emits the typed inquiry set per `rules/authority-inquiry.md`. Every authority-bearing audit decision — secrets-rotation cadence, accepted-risks list, trusted-action allowlist, MCP-server auth endpoint specifics, false-positive triage outcomes — surfaces as a structured-inquiry invocation with the three-segment option annotation per `rules/interactive-questions.md` §3.
@@ -47059,7 +47601,7 @@ Read the host repository's surface in full. Deploy a Research Team for parallel 
 
 **Input-validation surface.** Identify every external-data boundary — HTTP request handlers, CLI argument parsers, config-file readers, message-queue consumers, file uploads, third-party API responses. For each, verify the input is validated against an explicit schema (a schema or validation library, for example JSON Schema or Pydantic; a typed parser; or a hand-written guard) before reaching business logic. Findings cite the boundary site, the absent validation, the downstream consumer that trusts the unvalidated input, and the violated OWASP ASVS requirement (V2 Validation and Business Logic, or V1 Encoding and Sanitization where the missing step is output encoding).
 
-**Command- and code-injection surfaces.** Run the static analyzer chosen in Phase 0 (for example `semgrep scan` with a rule set the user accepts, as `--config auto` pulls rules from Semgrep's servers and sends usage metrics by default; or `bandit -r . -ll` for Python), then find every call that hands a string to a shell, an interpreter or a dynamic evaluator. Examples: `subprocess.run(..., shell=True)`, `os.system(...)`, `os.popen(...)`, `eval(...)` and `exec(...)` in Python, `child_process.exec(...)` in Node.js, `Runtime.exec(...)` in Java, `exec.Command("sh", "-c", ...)` in Go, backticks or `system(...)` in Ruby and PHP, `Invoke-Expression` in PowerShell, unquoted `eval` in a shell script. Classify each: untrusted-input → **HIGH** (direct RCE, CWE-78 OS Command Injection); user-trusted-input → **MEDIUM** (surface exists; reachability requires user authorization); literal-only-input → **LOW** (no injection surface; lint-noise).
+**Command- and code-injection surfaces.** Run the static analyzer chosen in Phase 0 (for example `semgrep scan` with a rule set the user accepts, as `--config auto` pulls rules from Semgrep's servers and sends usage metrics by default; or `bandit -r . -ll` for Python), then find every call that hands a string to a shell, an interpreter or a dynamic evaluator. Examples: `subprocess.run(..., shell=True)`, `os.system(...)`, `os.popen(...)`, the eval and exec functions in Python, `child_process.exec(...)` in Node.js, `Runtime.exec(...)` in Java, `exec.Command("sh", "-c", ...)` in Go, backticks or `system(...)` in Ruby and PHP, the PowerShell command that runs a string as code, an unquoted eval in a shell script. Classify each: untrusted-input → **HIGH** (direct RCE, CWE-78 OS Command Injection); user-trusted-input → **MEDIUM** (surface exists; reachability requires user authorization); literal-only-input → **LOW** (no injection surface; lint-noise).
 
 **SQL-injection surfaces.** Walk every DB-query call site; verify that values are bound as parameters by the driver, query builder or ORM, never joined into the query text (for example `cursor.execute(query, params)` with psycopg2, or `text()` with bound parameters in SQLAlchemy). Examples of the unsafe form: an f-string or template literal inside a query call, `Statement` with `+` in Java where `PreparedStatement` fits, a raw-query escape hatch in an ORM. Apply the same check to other query languages (NoSQL filters, LDAP, XPath, GraphQL). Findings cite the call site, the unparameterised construction, CWE-89 (SQL Injection), and OWASP Top 10 A05:2025 (Injection).
 
@@ -47151,7 +47693,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "A principal-level advisor: designs systems, writes production-grade code, reviews with severity and a verdict, stops unsafe practice. Manual only. A repo against its design doc: architecture-review; a planned design: plan-design."
 archetype: "engineering-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[question, requirement, design, or code] [constraints: scale, consistency, latency, team]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -48015,7 +48557,7 @@ version: "0.1.0"
 updated: "2026-12-26"
 description: "Makes a minimal, anchored edit, then reviews only its diff. Use for 'edit surgically' or 'make a minimal diff'."
 archetype: "guard-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[change target] [--guard clean-code|test|docs|all]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, TodoWrite, TaskCreate, TaskGet, TaskList, TaskUpdate"
@@ -48133,7 +48675,7 @@ version: "0.1.0"
 updated: "2026-12-22"
 description: "Turns one paper or any source into a teaching pack: curriculum, examples, quiz. Use for 'teach me this paper'."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[source path] [--audience newcomer|practitioner|specialist] [--parts LIST] [--slides]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -48601,7 +49143,7 @@ version: "0.1.0"
 updated: "2026-12-26"
 description: "Writes behavior-first tests for one unit: happy path, edges, failures. Use for 'write tests for this function'."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--focus PATH] [--framework NAME]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, Agent"
@@ -48846,7 +49388,7 @@ version: "0.1.0"
 updated: "2026-12-27"
 description: "Engineers a thesis or dissertation as a compile-clean, multi-file LaTeX project and argues with its logic as co-author. Manual only. Other long documents: document-authoring; a journal article: manuscript-architect."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[idea, abstract, chapter, or .bib] [discipline or template]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, WebSearch"
@@ -49226,7 +49768,7 @@ version: "0.2.0"
 updated: "2026-12-22"
 description: "Designs, mocks up or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic."
 archetype: "authoring-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[surface or page] [--scope page|component|app] [--genre editorial|product-minimal|atmospheric|playful] [--redesign full|restyle|polish] [--mockup] [--custom] [--fast] [--verbatim]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch, Agent"
@@ -53545,7 +54087,7 @@ version: "0.1.0"
 updated: "2026-12-23"
 description: "Triages one named CVE or advisory: severity, reachability, fix route. Use for 'does this advisory affect us'."
 archetype: "security-template"
-userInvocable: true
+user-invocable: true
 argument-hint: "[--advisory ID] [--focus PATH]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -53705,7 +54247,7 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Role:** release engineer
 - **Email:** golden@corpus.invalid
 - **Website:** https://golden.corpus.invalid
-- **GitHub:** @golden-corpus-operator
+- **GitHub:** https://github.com/golden-corpus-operator
 
 ## Preferences
 

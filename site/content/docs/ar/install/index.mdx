@@ -2,7 +2,7 @@
 title: "التثبيت"
 description: "اختر طريقة تثبيت، وشغِّل أمرها وتحقّق من النتيجة: إضافة Claude Code، أو npx، أو سكربتات المثبِّت، أو امتداد VS Code، أو ثلاثة امتدادات لأدوات، أو نسخة محلية من المستودع."
 machineTranslated: true
-sourceHash: "9c99febe326011dd"
+sourceHash: "1800c0441cb56fed"
 ---
 
 تحتاج كل طريقة إلى **<bdi>Python 3.10</bdi> أو أحدث** في `PATH`؛ ويحتاج بعضها أيضًا إلى
@@ -237,8 +237,8 @@ pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
 
 ## 4. امتداد <bdi>VS Code</bdi>
 
-امتداد واحد يغطّي المحرّرات من عائلة <bdi>VS Code</bdi>. ثبِّت **<bdi>Apothem for VS
-Code</bdi>** من عرض <bdi>Extensions</bdi> أو من
+امتداد واحد يغطّي المحرّرات من عائلة <bdi>VS Code</bdi>. في <bdi>VS Code</bdi>، ثبِّت **<bdi>Apothem
+for VS Code</bdi>** من عرض <bdi>Extensions</bdi> أو من
 [<bdi>Visual Studio Marketplace</bdi>](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)،
 أو شغِّل:
 
@@ -246,11 +246,11 @@ Code</bdi>** من عرض <bdi>Extensions</bdi> أو من
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-للتثبيت من ملف بدلًا من ذلك، نزِّل `apothem.vsix` الموقَّع من أحدث
+المحرّرات التي لها معرض امتدادات خاص بها، مثل <bdi>Devin Desktop</bdi>، لا تعرضه. ولتلك المحرّرات،
+أو للتثبيت من ملف في <bdi>VS Code</bdi>، نزِّل `apothem.vsix` الموقَّع من أحدث
 [<bdi>GitHub Release</bdi>](https://github.com/ahmed-g-gad/apothem/releases) وشغِّل
-`code --install-extension apothem.vsix`، أو استعمل أمر المحرّر <bdi>*Install from
-VSIX…*</bdi>. إذا كان لديك الامتداد الأقدم `ahmed-g-gad.apothem`، فألغِ
-تثبيته، كي لا يسجّل الاثنان الأوامر نفسها.
+`code --install-extension apothem.vsix`، أو استعمل أمر المحرّر <bdi>*Install from VSIX…*</bdi>. إذا
+كان لديك الامتداد الأقدم `ahmed-g-gad.apothem`، فألغِ تثبيته، كي لا يسجّل الاثنان الأوامر نفسها.
 
 ثم افتح لوحة الأوامر وشغِّل **Apothem: Install in this workspace**.
 وتجد هناك أيضًا **Verify** و**Update** و**Uninstall** و**Doctor**. تسأل كلها ما عدا

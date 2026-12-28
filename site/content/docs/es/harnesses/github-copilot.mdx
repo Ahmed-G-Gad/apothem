@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Qué configura Apothem para GitHub Copilot en un repositorio: instrucciones, perfiles de ayudantes, tres hooks y skills compartidas, qué ve el servicio en la nube y qué puede fallar."
 machineTranslated: true
-sourceHash: "e1420be7456b9e95"
+sourceHash: "30fe2c70396b6395"
 ---
 
 GitHub Copilot recibe un archivo de instrucciones, perfiles de ayudantes y tres hooks en tu
@@ -39,7 +39,11 @@ apothem install --harness github-copilot --project /path/to/project
   instalación lo nombra. El [registro](/docs/reference/harness-registry#shared-roots) indica quién lee
   cada uno.
 
-**Navegador y escritorio:** el control del navegador viene integrado en Copilot en VS Code, para las páginas que compartes con él; Copilot CLI no lo tiene. El control del escritorio proviene de un servidor MCP que tú agregas.
+**Navegador y escritorio:** el control del navegador viene integrado en Copilot en VS Code, para las
+páginas que compartes con él, y Copilot CLI tiene un plugin de navegador, desactivado hasta que lo
+actives. El control del escritorio viene integrado en Copilot CLI y en la aplicación de Copilot como
+versión preliminar, desactivado hasta que
+[lo actives](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/computer-use).
 
 ### Skills
 
@@ -51,7 +55,8 @@ apothem install --harness github-copilot --project /path/to/project
 - **Otras claves.** Copilot CLI también lee `user-invocable`, `disable-model-invocation` y
   `argument-hint`
   ([referencia de comandos de la CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)).
-  Apothem no ha confirmado qué hace Copilot con la clave `metadata`.
+  Copilot CLI carga skills que además tienen una clave `metadata` (probado el 2026-12-27). Apothem
+  no ha confirmado qué hace VS Code con ella.
 - **¿Demasiadas skills para la CLI?** Las versiones publicadas desde el 8 de diciembre de 2026
   muestran una advertencia cuando la información de las skills se acorta o se omite. Define
   `SKILL_CHAR_BUDGET` para cambiar el límite
@@ -93,10 +98,10 @@ commit de `.github/agents/` para usarlos allí. En él, `web` y `todo` no hacen 
 pueden usar la web.
 
 **Cuando dos perfiles comparten nombre,** Copilot CLI usa primero `~/.copilot/agents/`, después
-`.github/agents/` y después `.claude/agents/` (misma referencia de la CLI). Apothem no ha confirmado el
-orden en el servicio en la nube ni en VS Code, ni cómo tratan una clave que no enumeran. La
-documentación de Copilot no dice qué pasa cuando una carpeta tiene a la vez `<name>.md` y
-`<name>.agent.md`.
+`.github/agents/` y después `.claude/agents/` (misma referencia de la CLI). Apothem no ha confirmado
+el orden en el servicio en la nube ni en VS Code, ni cómo tratan una clave que no enumeran. Cuando
+una carpeta tiene a la vez `<name>.md` y `<name>.agent.md`, Copilot CLI los cuenta como un solo
+perfil y usa el primero que encuentra. En una prueba del 2026-12-27 fue `<name>.agent.md`.
 
 ## Hooks
 
@@ -106,9 +111,14 @@ rechazadas y tus propios hooks. El formato de Copilot está en su
 
 | Evento | Qué se ejecuta |
 | --- | --- |
-| `sessionStart` | Da al modelo los datos de la sesión, el índice de skills, un resumen de la memoria y los planes, y las reglas permanentes |
+| `sessionStart` | Da al modelo los datos de la sesión, un resumen de la memoria y los planes, y las comprobaciones permanentes |
 | `postToolUse`, todas las herramientas | Cuenta la actividad y le dice al modelo que guarde su estado o que compacte, como máximo `context.advisory_limit` veces (2 de forma predeterminada) por ciclo de compactación |
 | `postToolUseFailure`, todas las herramientas | [Registra el fallo](/docs/reference/hooks#execution-signals) y da una línea de consejo cuando una herramienta [sigue fallando](/docs/reference/hooks#repeated-failures) |
+
+- **Marca primero la carpeta como de confianza.** Copilot CLI y VS Code ejecutan los hooks de un
+  repositorio solo en una carpeta que apruebas, y no dan ningún error cuando los omiten
+  ([hooks en VS Code](https://code.visualstudio.com/docs/agent-customization/hooks)). Para una
+  ejecución con `copilot -p` en una carpeta que no has aprobado, agrega `--trust-folder`.
 
 - **Ninguno bloquea nada.** Si un hook falla, Copilot lo registra y continúa.
 - **No se ejecuta ninguna guarda antes de una herramienta.** En `preToolUse`, Copilot solo lee permisos
@@ -124,7 +134,18 @@ rechazadas y tus propios hooks. El formato de Copilot está en su
   a `apothem.json` se conserva. Pero si `apothem.json` no es JSON válido (basta un comentario), una
   instalación hace una copia de seguridad y lo reemplaza.
 - **Para omitir solo este archivo,** pon en él `"disableAllHooks": true`.
-- **Los hooks Local más antiguos de VS Code** usan otro formato. Este archivo no funciona allí.
+- **Local, la forma más antigua de ejecutar Copilot en VS Code,** ejecuta los hooks de inicio de
+  sesión y posteriores a una herramienta, pero no lee lo que imprimen, y no tiene un evento para una
+  herramienta que falla. Microsoft retira Local en febrero de 2027
+  ([hooks de Local](https://code.visualstudio.com/docs/agents/reference/hooks-reference)).
+
+## El plugin de Claude Code en Copilot CLI
+
+Copilot CLI también puede leer el marketplace de Apothem para Claude Code, y entonces instala la
+edición para Claude Code
+([referencia de plugins](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)).
+Usa `apothem install` en su lugar. Los hooks de esa edición están escritos para Claude Code, y con
+ambas instaladas Copilot tiene cada skill y cada ayudante dos veces.
 
 ## Comprobar, actualizar y desinstalar
 
@@ -137,7 +158,7 @@ de instalación.
 | Lo que ves | Qué hacer |
 | --- | --- |
 | Copilot no muestra ningún ayudante de Apothem | Comprueba que `.github/agents/` tenga los archivos `.agent.md` en la rama que usas. `verify` pasa aunque falten, así que ejecuta `apothem diff --harness github-copilot --project /path/to/project`. Si muestra `.github/agents`, ejecuta `apothem update` con las mismas opciones |
-| Los hooks no se ejecutan | Comprueba que `.github/hooks/apothem.json` esté en tu rama y que `.apothem/support/github-copilot/hooks/` esté en esta máquina. El archivo solo funciona en la máquina que ejecutó la instalación, así que instala en cada una |
+| Los hooks no se ejecutan | Marca primero la carpeta como de confianza en Copilot. Después comprueba que `.github/hooks/apothem.json` esté en tu rama y que `.apothem/support/github-copilot/hooks/` esté en esta máquina. El archivo solo funciona en la máquina que ejecutó la instalación, así que instala en cada una |
 
 ## En una copia local del repositorio de Apothem
 

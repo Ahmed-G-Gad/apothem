@@ -14,7 +14,6 @@ from pathlib import Path
 from apothem.lib.error_text import error_text
 
 from .install_driver_backup import _replace_path, backup_existing, write_bytes_safely
-from .install_driver_converters import _native_skill_emission
 from .install_driver_folders import ensure_directory
 from .install_driver_pathsafety import (
     _is_link,
@@ -24,6 +23,9 @@ from .install_driver_pathsafety import (
     _write_boundary,
     kept_links_detail,
     kept_paths,
+)
+from .install_driver_skill_emission import (
+    _native_skill_emission,
 )
 from .install_driver_types import (
     STAGING_SUFFIX,

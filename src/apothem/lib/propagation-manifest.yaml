@@ -263,8 +263,8 @@ harnesses:
     # installs that write it. Cline documents no file format for its agents
     # folder, so Apothem's agents install as reference files in
     # ~/.config/apothem/agents/, beside the rules and templates corpus. Cline
-    # runs hooks as JavaScript or TypeScript plugin code and documents no file
-    # format for its hooks folder, so no hooks are written.
+    # runs hooks from plugins and from script files in its hooks folders; none
+    # are written.
     # global-settings.json and cline_mcp_settings.json stay operator-owned.
     install:
       # User-level entries run first, so a failure writing the user home
@@ -414,7 +414,7 @@ harnesses:
         ownership_class: apothem-owned
       - source: "skills/"
         target: "${HARNESS_ROOT}/config/plugins/apothem/skills/"
-        mode: merge_tree_entries
+        mode: native_skills
         ownership_class: apothem-owned
       - source: "agents/"
         target: "${HARNESS_ROOT}/config/plugins/apothem/agents/"
@@ -477,7 +477,7 @@ harnesses:
         ownership_class: apothem-owned
       - source: "skills/"
         target: "${PROJECT_ROOT}/.gemini/skills/"
-        mode: merge_tree_entries
+        mode: native_skills
         ownership_class: apothem-owned
       - source: "agents/"
         target: "${PROJECT_ROOT}/.gemini/agents/"
@@ -663,15 +663,15 @@ harnesses:
       # with name, description and an allowed-tools list of lowercase Devin tool
       # names (Bash is exec), and never model or max-nesting. The three agents
       # that need web tools (citation-auditor, fact-checker, research-scout) are
-      # held back, because the allowed-tools names for web tools are
-      # undocumented; no release shipped a Windsurf agents entry, so there is
+      # held back: a skill's allowed-tools takes web_search and not webfetch (Devin
+      # CLI 3000.18.13, 2026-12-27), and no page or run shows what either name does
+      # in a subagent's list; no release shipped a Windsurf agents entry, so there is
       # nothing to retire. Custom subagents are experimental and sit behind the
       # Subagents (Preview) setting. A same-named file the user wrote is
       # backed up first. Project scope only; the shared .agents/agents/ folder,
       # which Devin also reads, stays unwritten.
-      # TODO(clarify): the allowed-tools names of Devin's web tools, which values
-      # `model` accepts, and the folder the CLI's .claude/ subagent import reads
-      # (Devin Desktop uses the CLI's discovery, so the import applies there).
+      # TODO(clarify): whether a subagent's allowed-tools gives it web_search and
+      # webfetch, and which values `model` accepts.
       - source: "agents/"
         target: "${PROJECT_ROOT}/.devin/agents/"
         mode: devin_agents
@@ -779,14 +779,14 @@ harnesses:
       # (https://docs.grok.com/build/agents-window/subagents, retrieved
       # 2026-12-21), so each app gets one copy. grok_build_agents writes each
       # agent with name, description and, for an agent that is read-only and
-      # holds no shell, readonly: true; Grok Build has no tools key. The desktop
+      # holds no shell, readonly: true, which only the desktop app documents. The
+      # terminal app's guide (16-subagents.md, Grok 2.0.25, read 2026-12-27) shows
+      # the same file format with a tools list and names no tools for it but
+      # examples, so the adapter writes none. The desktop
       # app also reads .grok/agents/ while its third-party import switch is on,
       # and keeps the .cursor/ copy on a name clash, so it shows each agent
       # once; a native .cursor/agents/ file also wins over the same name in
       # .claude/agents/. A same-named file the user wrote is backed up first.
-      # TODO(clarify): the terminal app's own pages name .grok/agents/ but not
-      # the file format or keys it reads; the desktop page gives the format for
-      # that folder (a Markdown file with YAML frontmatter).
       - source: "agents/"
         target: "${PROJECT_ROOT}/.cursor/agents/"
         mode: grok_build_agents
@@ -798,9 +798,12 @@ harnesses:
       # The desktop app runs hooks from <project>/.cursor/hooks.json (version 1,
       # a map from camelCase event to a flat array of {command, type, timeout,
       # ...} entries; https://docs.grok.com/build/agents-window/hooks, retrieved
-      # 2026-12-21), and the terminal app reads that file too, accepting its
-      # camelCase event names (https://docs.grok.com/build/features/hooks), so no
-      # .grok/hooks/ file is written. It is the one project hook file, so it is
+      # 2026-12-27). The terminal app runs that file's entries only while its
+      # cursor_hook_entries feature is on, off by default, and it does not pass a
+      # SessionStart hook's output to the model
+      # (https://docs.grok.com/build/features/hooks and its guide, 10-hooks.md,
+      # Grok 2.0.25, read 2026-12-27), so no .grok/hooks/ file is written either.
+      # It is the one project hook file, so it is
       # the user's: native_hooks merges into it without the matcher nesting
       # of a Claude settings file, keeps the user's entries and other keys
       # ahead of Apothem's, tells Apothem's entries apart by the dispatcher path
@@ -870,7 +873,7 @@ harnesses:
     per-directory-filters: {}
 
   deepseek_harness:
-    # DeepSeek Harness (dsh, developer preview, pinned at dsh-v0.3.0-rc.4) reads
+    # DeepSeek Harness (dsh, developer preview, pinned at dsh-v0.4.0-rc.1) reads
     # $DSH_HOME/AGENTS.md (default ~/.dsh/AGENTS.md) as the first file of its
     # user-global instruction chain, and scans $DSH_HOME/skills and
     # $DSH_AGENTS_HOME/skills (default ~/.agents/skills) among its skill roots
@@ -939,7 +942,7 @@ harnesses:
     install:
       - source: "skills/"
         target: "${HARNESS_ROOT}/skills/"
-        mode: merge_tree_entries
+        mode: native_skills
         ownership_class: apothem-owned
       - source: "commands/"
         target: "${HARNESS_ROOT}/commands/"
@@ -990,10 +993,9 @@ harnesses:
         target: "${HARNESS_ROOT}/QWEN.md"
         mode: sentinel_merge
         ownership_class: operator-owned
-      # native_skills rewrites each skill's `allowed-tools` string as the
-      # `allowedTools` array Qwen Code reads; Qwen Code ignores the hyphenated
-      # key and rejects a non-array value. Qwen Code also reads ~/.agents/skills/,
-      # where a same-named skill in ~/.qwen/skills/ wins.
+      # native_skills writes no tool list: in Qwen Code a skill's list grants
+      # tools for the session. Qwen Code also reads ~/.agents/skills/, where a
+      # same-named skill in ~/.qwen/skills/ wins.
       - source: "skills/"
         target: "${HARNESS_ROOT}/skills/"
         mode: native_skills
@@ -1056,7 +1058,7 @@ harnesses:
         ownership_class: apothem-owned
       - source: "skills/"
         target: "${HARNESS_ROOT}/.apothem/support/skills/"
-        mode: merge_tree_entries
+        mode: native_skills
         ownership_class: apothem-owned
       - source: "agents/"
         target: "${HARNESS_ROOT}/.apothem/support/agents/"
@@ -1109,7 +1111,7 @@ harnesses:
         ownership_class: apothem-owned
       - source: "skills/"
         target: "${HARNESS_ROOT}/.apothem/support/skills/"
-        mode: merge_tree_entries
+        mode: native_skills
         ownership_class: apothem-owned
       - source: "agents/"
         target: "${HARNESS_ROOT}/.apothem/support/agents/"
@@ -1246,12 +1248,11 @@ harnesses:
     # install at the shared user-level ~/.agents/skills/, a user skills folder
     # Muse Code documents (https://dev.meta.ai/docs/muse-code/extending,
     # retrieved 2026-12-21), and the rules and templates corpus at
-    # ~/.config/apothem/, ahead of the project file. No agents: an unknown key
-    # is documented as invalid for JSON agent definitions and undocumented for
-    # Markdown agent files, and no tool names are documented
-    # (https://dev.meta.ai/docs/muse-code/agents). No hooks: .muse/hooks.json
-    # and the hooks settings key have no documented schema. No MCP: the
-    # mcp_servers block of the user's settings.json is operator-owned. The
+    # ~/.config/apothem/, ahead of the project file. No agents: an agent file
+    # keeps its tool limits only with Muse Code's own tool names, which the docs
+    # do not list (https://dev.meta.ai/docs/muse-code/agents). No hooks:
+    # .muse/hooks.json and the hooks settings key have no documented schema. No
+    # MCP: the mcpServers block of the user's settings.json is operator-owned. The
     # adapter at src/apothem/harnesses/muse_code/ opts into the project-scope
     # contract (requires_project = True).
     install:
@@ -1303,8 +1304,8 @@ harnesses:
     # .codebuddy/settings.local.json (see the hooks entries below). The
     # adapter at src/apothem/harnesses/codebuddy/ opts into the project-scope
     # contract (requires_project = True). Skills and command skills install at
-    # CodeBuddy's user-level skills folder ~/.codebuddy/skills/ (CodeBuddy
-    # documents ~/.codebuddy/skills/ and does not document ~/.agents/skills/),
+    # CodeBuddy's user-level skills folder ~/.codebuddy/skills/ (which
+    # wins over ~/.agents/skills/, a folder CodeBuddy Code reads from 2.192.0),
     # and the rules and templates corpus at ~/.config/apothem/, ahead of the
     # project rule.
     install:
@@ -1487,8 +1488,8 @@ harnesses:
   trae:
     # Trae's canonical rules surface is the project-scope Markdown format at
     # <project>/.trae/rules/*.md (per https://docs.trae.ai/ide/rules). The
-    # vendor anchors project_rules.md and user_rules.md are operator-owned
-    # and never clobbered; Apothem writes only its own apothem-rules.md file.
+    # other files in that folder and the global rules in ~/.trae/user_rules are
+    # the user's; Apothem writes only its own apothem-rules.md file.
     # The project .trae/mcp.json and .trae/skills/ surfaces are operator-owned
     # and out of Apothem's adapter scope. Skills and command skills install at
     # Trae's user-level skills folder ~/.trae/skills/, and the rules and templates

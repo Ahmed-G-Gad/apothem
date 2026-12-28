@@ -2,13 +2,12 @@
 title: "CodeBuddy"
 description: "Apothem이 프로젝트에서 Tencent CodeBuddy에 설정하는 것: 규칙 파일, 서브에이전트, 검토할 훅 두 개, 공유 스킬, 각각이 놓이는 곳과 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-Tencent의 CodeBuddy에는 프로젝트에 규칙 파일, 서브에이전트, 훅 두 개가
-설치되고, 홈 디렉터리에 Apothem의 스킬이 설치됩니다. CodeBuddy Code(명령줄
-도구)와 CodeBuddy IDE는 같은 규칙 및 서브에이전트 폴더를 읽습니다. 어댑터는
-정식 출시(GA) 상태입니다.
+Tencent의 CodeBuddy(IDE의 이름은 버전 5.1부터 WorkBuddy Code)에는 프로젝트에 규칙 파일, 서브에이전트, 훅 두 개가 설치되고, 홈 디렉터리에
+Apothem의 스킬이 설치됩니다. CodeBuddy Code(명령줄 도구)와 CodeBuddy IDE는 같은 규칙 및 서브에이전트 폴더를 읽습니다. 어댑터는 정식 출시(GA)
+상태입니다.
 
 ## 설치
 
@@ -28,7 +27,7 @@ apothem install --harness codebuddy --project /path/to/project
 | `<project>/.codebuddy/agents/` | [서브에이전트](#서브에이전트), 도우미마다 파일 하나 |
 | `<project>/.codebuddy/settings.local.json` | 여러분의 설정에 추가되는 [훅](#훅) 두 개 |
 | `<project>/.apothem/` | `support/hooks/`의 훅 스크립트와 프로젝트의 데이터 |
-| `~/.codebuddy/skills/` | [스킬, 그리고 스킬이 된 명령](/docs/harnesses#skills-in-your-user-home). CodeBuddy만 이 폴더를 읽습니다 |
+| `~/.codebuddy/skills/` | [스킬, 그리고 스킬이 된 명령](/docs/harnesses#skills-in-your-user-home). CodeBuddy만 이 폴더를 읽습니다. CodeBuddy Code는 2.192부터 `~/.agents/skills/`도 읽으며, 이름이 같으면 이 폴더가 우선합니다 |
 | `~/.config/apothem/rules/`, `templates/` | 스킬이 인용하는 전체 규칙과 템플릿 |
 
 - **규칙 파일은 모든 세션에서 로드됩니다**(`alwaysApply: true`). CodeBuddy Code는
@@ -52,7 +51,9 @@ apothem install --harness codebuddy --project /path/to/project
   직접 설정한 값은 그대로 유지되며, 마지막 제거 때 Apothem이 넣은 값이 삭제됩니다. 파일에 주석이 있으면
   설치는 파일을 그대로 두고 추가할 줄을 보여 줍니다.
 
-**브라우저와 데스크톱:** CodeBuddy에는 자체 브라우저나 데스크톱 도구가 없습니다. 둘 다 여러분이 추가하는 MCP 서버에서 옵니다.
+**브라우저와 데스크톱:** IDE에는 버전 5.0부터 브라우저가 내장되어 있으며, `codingcopilot.browserAutomation` 설정을 켜면 쓸 수
+있습니다([preview](https://www.codebuddy.cn/docs/ide/User-guide/preview)). CodeBuddy Code의 브라우저와 양쪽의
+데스크톱 제어는 여러분이 추가하는 MCP 서버에서 옵니다.
 
 ## 서브에이전트
 
@@ -71,8 +72,10 @@ git과 이름이 같은 파일에 대해서는
 
 - **파일을 편집할 수 없는 도우미는 그대로 유지됩니다:** `Write`와 `Edit`는
   `tools`에 없고 `disallowedTools`에 나열됩니다.
-- **CodeBuddy가 문서화한 도구 이름만 작성합니다.** `PowerShell`, `TodoWrite` 등
-  그 밖의 이름은 두 목록 모두에서 뺍니다.
+- **CodeBuddy가 문서화한 도구 이름만 작성합니다.** `TodoWrite` 등 그 밖의 이름은 두 목록 모두에서 뺍니다.
+- **`PowerShell`은 `Bash`와 짝을 이룹니다.** Git Bash가 없는 Windows에서는 `PowerShell`이 CodeBuddy의 유일한
+  셸입니다([tools](https://www.codebuddy.cn/docs/cli/tools-reference)). 그래서 서브에이전트는 둘 다 쓸 수 있거나 둘 다 쓸 수
+  없습니다.
 - **패턴은 목록에 담을 수 없습니다.** 허용된 `Bash(git status)`는 빠집니다. 거부된
   `Bash(rm *)`는 `Bash` 전체를 거부합니다.
 - **`model`, `permissionMode`, `hooks` 키는** 작성하지 않으므로 CodeBuddy가 모델을
@@ -86,7 +89,7 @@ git과 이름이 같은 파일에 대해서는
 
 | 이벤트 | 실행되는 것 |
 | --- | --- |
-| `SessionStart` | 모델에게 세션 정보, 스킬 색인, 메모리와 계획의 요약, 상시 규칙을 전달합니다 |
+| `SessionStart` | 모델에게 세션 정보, 메모리와 계획의 요약, 상시 점검 사항을 전달합니다 |
 | `PostToolUse`, 모든 도구 | 활동을 세고, 모델에게 상태를 저장하거나 컨텍스트를 압축하라고 알립니다. 압축 주기마다 최대 `context.advisory_limit`회(기본값 2) |
 
 - **어느 훅도 아무것도 차단하지 않습니다.**

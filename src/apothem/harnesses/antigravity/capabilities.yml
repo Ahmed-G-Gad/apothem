@@ -42,16 +42,15 @@ tool_surface_restrictions:
 system_prompt_template_path: "templates/GEMINI.md"
 agent_memory_surface: "not-documented-in-current-pin"
 # What each source frontmatter key becomes in a converted cohort (see
-# tests/unit/test_conversion_losses.py for the value vocabulary). Antigravity
-# skills read only name and description and are always model-selectable, so
-# disable-model-invocation has no effect here; plugin agents get no tool list
-# (an unmapped Antigravity tool name can hang a subagent).
+# tests/unit/test_conversion_losses.py for the value vocabulary). Plugin agents
+# get no tool list: a wrong Antigravity tool name can hang a subagent, and the
+# docs name no tool for finding files or searching text.
 conversion_losses:
   commands:
     name: "native:name"
     description: "native:description"
     argument-hint: "ignored"
-    disable-model-invocation: "ignored"
+    disable-model-invocation: "native:disable-model-invocation"
     allowed-tools: "ignored"
     version: "ignored"
     updated: "ignored"
@@ -71,9 +70,9 @@ conversion_losses:
     pathFilter: "native:globs"
     alwaysApply: "native:trigger"
 # Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
-# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
-# up by the user), via-mcp (no native tool; an MCP server the user adds can
-# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server or
+# plugin, set up by the user), via-mcp (no native tool; an MCP server the user
+# adds can supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
 # "Browser and Computer Use".
 computer_use:
   browser: "built-in"

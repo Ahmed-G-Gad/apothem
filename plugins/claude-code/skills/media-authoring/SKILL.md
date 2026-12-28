@@ -1,6 +1,6 @@
 ---
 name: "media-authoring"
-description: "Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this', 'edit this podcast' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring."
+description: "Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring."
 user-invocable: true
 argument-hint: "[brief or media file] [--mode make|edit|check] [--medium auto|video|animation|audio]"
 disable-model-invocation: false

@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Apothem が OpenCode 1 と 2 に設定する内容: 設定、ルール、コマンド、スキル、サブエージェント、MCP サーバー、リンクになっている ~/.config を通したインストール方法、設定ファイルに関する各注記の直し方。"
 machineTranslated: true
-sourceHash: "397b6346fb5fde76"
+sourceHash: "82beefb32f7fb9b9"
 ---
 
 OpenCode には、Apothem のルールを読み込む設定エントリーに加えて、Apothem のコマンド、スキル、サブエージェント、プロファイルの MCP サーバーが入ります。1 回のインストールで OpenCode 1 と OpenCode 2 の両方に対応します。このアダプターは Beta です。
@@ -26,6 +26,8 @@ apothem install --harness opencode
 - **毎セッションで読み込まれるもの。** OpenCode は [`instructions` のすべてのファイルを読み込みます](https://opencode.ai/docs/instructions/)。Apothem は、あなたのプロファイル文書、ルール `agnostic-posture`、`authority-inquiry`、`context-management`、`session-closure`、そして `apothem-rule-index` を登録します。OpenCode はパスを指定してルールを読み込めないため、その他の各ルールをいつ読むかは索引が示します。あなた自身のエントリーは残ります。
 - **ここではルールが短くなります。** 末尾の `## Bindings` セクションはメンテナー向けのため、省かれます。
 - **サブエージェントはツールを拒否するだけです。** OpenCode は既定ですべてのツールを許可し、`.env` ファイルを読む前には確認します。サブエージェントに `allow` ルールがあると、この確認が無効になり、あなたのより厳しいルールも上書きされます。そのため Apothem はそのようなルールを書き込みません。サブエージェントはあなたの `permission` 設定に従います。
+- **あなたが開始するスキル。** OpenCode 2 は、これらをモデルに見せません。OpenCode 1 は見せます（[skills](https://opencode.ai/v1/docs/skills/)）。そこでスキルを隠すには、`permission.skill` の下にそのスキルの `deny` ルールを追加してください。
+- **含めない名前:** Apothem の `goal`。OpenCode 2 には独自の `/goal` があるためです。
 - **`~/.config/opencode/apothem/rules/` には自分のファイルを置かないでください。** インストールと更新のたびに、Apothem が書き込んでいないファイルはすべて削除されます。削除前に `~/.apothem/backups/` に保存されますが、より新しいバックアップが 10 セットできると、そのコピーも削除されます。
 - これらのフォルダーでは、あなたのコマンド、スキル、サブエージェントに **Apothem の名前を使わないでください。** インストールと更新はそれを置き換えます。コピーは `~/.apothem/backups/` に保存されますが、メッセージは表示されません。
 

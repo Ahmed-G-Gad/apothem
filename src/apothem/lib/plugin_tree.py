@@ -85,9 +85,11 @@ PLUGIN_LISTING_URLS: Final[dict[str, str]] = {
 }
 #: Directory-listing icon: the path ``plugin.json`` names, inside the plugin
 #: root (manifest reference, "Directory listing fields": "the path of an image
-#: file inside the plugin", retrieved 2026-12-22). The assembler copies the
-#: repository's 1024 px logo there; Claude Code ignores the field at load time.
-PLUGIN_ICON_REL: Final[str] = "./icon.png"
+#: file inside the plugin", retrieved 2026-12-27). The plugin directory's
+#: validation asks for the icon in ``.claude-plugin/``, so that no command that
+#: reads a content folder reads a picture. The assembler copies the repository's
+#: 1024 px logo there; Claude Code ignores the field at load time.
+PLUGIN_ICON_REL: Final[str] = "./.claude-plugin/icon.png"
 
 #: Repository-relative source of the icon, resolved from the source package
 #: (``<repo>/src/apothem`` -> ``<repo>/assets/logo-1024.png``). An installed
@@ -290,6 +292,12 @@ _PLUGIN_README: Final[str] = """# Apothem
 
 Commands, helper agents, skills, output styles and working rules for planning,
 research, review and audits.
+
+## Install
+
+```text
+/plugin install apothem --marketplace ahmed-g-gad/apothem
+```
 
 ## Try it
 
@@ -740,7 +748,7 @@ def _translate_catalog_skills(skills_dir: Path) -> None:
     import time). Files are rewritten with ``\\n`` newlines so the committed
     tree stays byte-identical across platforms.
     """
-    from apothem.harnesses._shared.install_driver_converters import (
+    from apothem.harnesses._shared.install_driver_skill_emission import (
         claude_code_skill_text,
     )
 
@@ -780,7 +788,7 @@ def _emit_command_skills(commands_dir: Path, skills_dir: Path) -> None:
     Files are written with ``\\n`` newlines so the committed tree stays
     byte-identical across platforms.
     """
-    from apothem.harnesses._shared.install_driver_converters import (
+    from apothem.harnesses._shared.install_driver_skill_emission import (
         claude_code_command_skill_files,
     )
 
@@ -861,7 +869,9 @@ def assemble_plugin_tree(
 
     dest_root.mkdir(parents=True, exist_ok=True)
     if icon_file is not None:
-        shutil.copyfile(icon_file, dest_root / PLUGIN_ICON_REL.removeprefix("./"))
+        icon_dest = dest_root / PLUGIN_ICON_REL.removeprefix("./")
+        icon_dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(icon_file, icon_dest)
     if not with_engine:
         # The rules are left out too: the plugin loads none of them, and the
         # only pointer to them is the session-start hook this copy leaves out.

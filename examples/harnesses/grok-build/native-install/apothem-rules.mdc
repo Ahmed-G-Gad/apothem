@@ -6,7 +6,7 @@ alwaysApply: true
 <!-- BEGIN APOTHEM MANAGED BLOCK -->
 # Apothem — Project Instructions
 
-Apothem wrote this block with `apothem install --harness grok-build`. It lands at `<project>/.cursor/rules/apothem-rules.mdc`, in the Grok Build project rules folder (<https://docs.grok.com/build/agents-window/rules>). The Grok Build desktop and terminal apps both load this rules file, and other tools that import `.cursor/rules/` load it too, so this block carries project-wide guidance only and names no single tool as its reader.
+Apothem wrote this block with `apothem install --harness grok-build`. It lands at `<project>/.cursor/rules/apothem-rules.mdc`, in the Grok Build project rules folder (<https://docs.grok.com/build/agents-window/rules>). The Grok Build desktop app loads this rules file, and so does the terminal app in a folder you trust, and other tools that import `.cursor/rules/` load it too, so this block carries project-wide guidance only and names no single tool as its reader.
 
 ## Apothem reference material
 
@@ -14,7 +14,7 @@ The install placed Apothem's files in this project and in your user home:
 
 - **Rules** — the engineering disciplines below, summarized from Apothem's always-on and path-filtered rules. This install writes this one rules file in the project; the summary below is the rule text in force here, and the full rule and template files are installed in `~/.config/apothem/` (the Apothem support files section below names them).
 - **Skills and commands** — Apothem's skills and slash-style command prompts are installed as skills in `~/.agents/skills/`, in your user home. That folder is one copy for every project and for every tool that reads it, so it is not part of this project. Open the `SKILL.md` of a skill there when a task calls for it.
-- **Agents and hooks** — Apothem's sub-agent definitions are installed as Grok Build subagents in this project, one file each, in `.cursor/agents/` for the desktop app and in `.grok/agents/` for the terminal app; Grok Build loads them when it delegates a task. One Grok Build hook, a session-start bootstrap, is added to `.cursor/hooks.json`, which both apps read, with its scripts in `.apothem/support/grok-build/hooks/`; your own entries in that file are untouched.
+- **Agents and hooks** — Apothem's sub-agent definitions are installed as Grok Build subagents in this project, one file each, in `.cursor/agents/` for the desktop app and in `.grok/agents/` for the terminal app; Grok Build loads them when it delegates a task. One hook for the desktop app, a session-start bootstrap, is added to `.cursor/hooks.json`, with its scripts in `.apothem/support/grok-build/hooks/`; your own entries in that file are untouched.
 - **Conformity checks** — Apothem's mechanical pre-emission checks run where the `apothem` command is installed; this install registers no tool-call hook.
 
 ## Engineering disciplines in force
@@ -68,7 +68,7 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Role:** senior software engineer
 - **Email:** dev@example.invalid
 - **Website:** https://example.invalid
-- **GitHub:** @example-user
+- **GitHub:** https://github.com/example-user
 
 ## Preferences
 

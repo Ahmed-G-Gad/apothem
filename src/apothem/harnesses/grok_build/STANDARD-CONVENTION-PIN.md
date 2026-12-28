@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-21
+- Snapshot date: 2026-12-27
 - Snapshot note: every page under Vendor Sources was read on 2026-12-21 from
   `docs.grok.com/build`. Grok Build has two apps that read one project: the
   desktop app (the Agents Window, downloaded from `cursor.com/downloads`, which
@@ -11,6 +11,10 @@
   `.grok/` and `~/.grok/`, and say which `.cursor/` files the terminal app also
   reads. The adapter writes each file once, in the place both apps read when
   there is one.
+- Snapshot note (2026-12-27): the terminal app 2.0.25 was run offline on an
+  installed project (`grok inspect`, `grok plugin validate`, `grok plugin
+  marketplace add`), and its installed guide, the hooks, skills and settings
+  pages were read again. The desktop app was not run.
 - Adapter source: `src/apothem/harnesses/grok_build/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
 
@@ -18,17 +22,18 @@
 
 | File the adapter writes | Desktop app | Terminal app (`grok`) |
 |---|---|---|
-| `<project>/.cursor/rules/apothem-rules.mdc` | yes | yes (an `.mdc` file directly in `.cursor/rules/`; `alwaysApply: true` loads it in full) |
+| `<project>/.cursor/rules/apothem-rules.mdc` | yes | in a folder the user trusts (an `.mdc` file directly in `.cursor/rules/`; `alwaysApply: true` loads it in full) |
 | `<project>/.cursor/agents/<name>.md` | yes | no |
 | `<project>/.grok/agents/<name>.md` | yes, while the Third-Party Imports switch is on, below `.cursor/agents/` on a name clash | yes |
-| `<project>/.cursor/hooks.json` (one `sessionStart` entry) | yes | yes, once the project is trusted |
-| `<project>/.apothem/support/grok-build/hooks/` | the scripts the hook entry runs | the scripts the hook entry runs |
+| `<project>/.cursor/hooks.json` (one `sessionStart` entry) | yes | no: `[features] cursor_hook_entries` is off by default |
+| `<project>/.apothem/support/grok-build/hooks/` | the scripts the hook entry runs | not run |
 | `~/.agents/skills/` | yes | yes ("the only directory both surfaces read") |
 | `~/.config/apothem/{rules,templates}/` | Apothem-owned support corpus, referenced from the rules file | same |
 
 The adapter writes no `.grok/rules/`, `.grok/hooks/` or `.grok/skills/` file,
-because the terminal app already reads the `.cursor/` rules file and hook file
-and the shared skills folder. Agents are the one cohort written twice: the
+because the terminal app already reads the `.cursor/` rules file and the shared
+skills folder, and it does not pass a SessionStart hook's output to the model
+(see Hooks). Agents are the one cohort written twice: the
 terminal app reads `.grok/agents/` and `~/.grok/agents/` only, and the desktop
 app reads `.grok/agents/` only while the Third-Party Imports switch is on, so
 neither folder alone reaches both apps in every setup.
@@ -73,13 +78,13 @@ neither folder alone reaches both apps in every setup.
   `color` and `metadata`. With `disable-model-invocation: true` the agent does
   not apply the skill on its own and you invoke it with `/skill-name`, which is
   what the key means in Claude Code, so `conversion_losses` maps it to the native
-  key. Grok Build documents no `allowed-tools`, so a skill's tool list grants
-  nothing there.
-  TODO(clarify): the vendor docs do not say how Grok Build treats a `SKILL.md`
-  frontmatter key it does not list. The shared emission also sets
-  `user-invocable`, `allowed-tools` and `argument-hint`; probe both apps with
-  the full set before a release and, if either rejects extras, change
-  `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
+  key.
+- Skill frontmatter, terminal app (read 2026-12-27,
+  <https://docs.grok.com/build/features/skills-plugins-marketplaces>): the page
+  also lists `argument-hint` (shown while the user types), `user-invocable`
+  (`false` hides the skill from the user and the model) and `allowed-tools`
+  ("Does not grant or restrict tools"), and says other keys are ignored. The
+  desktop page lists none of the three.
 - Built-in skill and command names (read 2026-12-21): the skills page lists the
   desktop app's built-in skills and
   <https://docs.grok.com/build/modes-and-commands> lists the terminal app's
@@ -97,11 +102,14 @@ neither folder alone reaches both apps in every setup.
 - Terminal subagents (read 2026-12-21,
   <https://docs.grok.com/build/features/subagents>): "Add or override types under
   `.grok/agents/` or `~/.grok/agents/`".
-  TODO(clarify): the terminal page does not document the subagent file format.
-  The adapter writes the same Markdown-with-frontmatter file the desktop page
-  documents for `.grok/agents/`; confirm with the terminal app that it reads
-  `name`, `description` and `readonly` from it.
-- Agent file keys (read 2026-12-21): `name`, `description`, `model` (`inherit` is
+  The guide the app installs (`16-subagents.md`, Grok 2.0.25, read 2026-12-27)
+  shows a Markdown file with frontmatter and an example `tools: search_tool,
+  use_tool, Read`. It does not list `readonly`. `grok inspect` lists the files
+  the adapter writes there.
+  TODO(clarify): which names the terminal app's `tools` key takes, and what an
+  unknown name does. Until a page says, the adapter writes no `tools` line, and
+  no helper is limited in the terminal app.
+- Agent file keys, desktop app (read 2026-12-21): `name`, `description`, `model` (`inherit` is
   the default), `readonly` and `is_background`. No `tools` key is documented: a
   subagent inherits every tool of its parent. `readonly: true` is the only
   documented restriction (no file edits and no state-changing shell commands).
@@ -143,7 +151,8 @@ neither folder alone reaches both apps in every setup.
 - The vendor documents plugins (<https://docs.grok.com/build/agents-window/reference/plugins>:
   "Every Grok Build Plugin requires a `.cursor-plugin/plugin.json` manifest
   file", bundling skills, MCP servers, rules, agents, commands, hooks and
-  variables). The adapter authors no plugin bundle.
+  variables). `plugins/apothem/` is one, with a single skill; see Plugin-alone
+  Persistence.
 - Settings (app-managed) and status lines are not file surfaces the adapter
   owns.
 
@@ -162,9 +171,11 @@ Read 2026-12-21 (<https://docs.grok.com/build/agents-window/hooks>,
   other sources, command hooks only. "Grok Build watches `hooks.json` files and
   reloads them on save."
 - Terminal files: `~/.grok/hooks/*.json` and `<project>/.grok/hooks/*.json`, and
-  "Hook files from Claude Code (`.claude/settings.json`) and the Grok Build
-  desktop app (`.cursor/hooks.json`) are read as well", including the desktop
-  app's camelCase event names. The first time a repository with hooks is opened,
+  Claude Code's `.claude/settings.json`. The app reads `.cursor/hooks.json` and
+  runs the entries written for the desktop app only while `[features]
+  cursor_hook_entries` is on, which it is not by default (guide `10-hooks.md`,
+  Grok 2.0.25, and `grok inspect`, 2026-12-27). The desktop page says "a hook
+  written for one surface does not run on the other as-is". The first time a repository with hooks is opened,
   the terminal app needs trust through `/hooks-trust` or the `--trust` launch
   flag; the decision is saved in `~/.grok/trusted_folders.toml`.
 - Schema: `{"version": 1, "hooks": {"<event>": [{"command": "<string>", "type":
@@ -189,12 +200,11 @@ Read 2026-12-21 (<https://docs.grok.com/build/agents-window/hooks>,
   under the desktop app; `CLAUDE_PROJECT_DIR` is no signal because Grok Build
   exports it as an alias.
 - Terminal command contract: every hook process receives `GROK_HOOK_EVENT`,
-  `GROK_HOOK_NAME`, `GROK_SESSION_ID` and `GROK_WORKSPACE_ROOT`.
-  TODO(clarify): the terminal hooks page does not say whether SessionStart
-  stdout adds context to the model, nor which shell runs hook commands (it says
-  nothing about Windows). The registered command passes `--contract grok-build`
-  itself, so the dispatcher does not depend on the environment to pick the
-  output shape.
+  `GROK_HOOK_NAME`, `GROK_SESSION_ID` and `GROK_WORKSPACE_ROOT`. The page says the
+  stdout of a passive event, SessionStart among them, is ignored, so a session
+  bootstrap cannot reach the model there and the adapter registers none. The
+  registered desktop command passes `--contract grok-build` itself, so the
+  dispatcher does not depend on the environment to pick the output shape.
 - Where the adapter's context can land: `additional_context` is documented for
   sessionStart and for postToolUse. Version 1 of the adapter registers
   sessionStart only, the session bootstrap; the postToolUse tracker stays
@@ -226,13 +236,20 @@ Read 2026-12-21 (<https://docs.grok.com/build/agents-window/hooks>,
   source) in the hook state directory, so whichever runs second is silent. The
   default command line takes part only when `CURSOR_PROJECT_DIR` or
   `CURSOR_VERSION` is set.
-- TODO(clarify): the third-party hooks page says the terminal app's Claude Code
-  import is covered by `[compat.claude]` in `config.toml`, a table no other page
-  documents.
+- Claude Code import, terminal app (read 2026-12-27,
+  <https://docs.grok.com/build/settings/reference> and
+  <https://docs.grok.com/build/features/skills-plugins-marketplaces>): the
+  `skills`, `rules`, `agents`, `mcps` and `hooks` cells of `[compat.claude]` in
+  `~/.grok/config.toml` are `true` by default. The app then loads Claude Code's
+  plugins, hooks, `~/.claude/CLAUDE.md` and every file in `~/.claude/rules/`,
+  each rule whole, without its `paths` key. With the Apothem Claude Code install
+  on the machine, `grok inspect` listed 95 instruction files (about 185,000
+  tokens), 12 hooks and each skill twice. `rules = false`, `hooks = false` and
+  `[plugins] disabled = ["apothem"]` stop that.
 - Files the adapter writes: the dispatcher tree at
   `<project>/.apothem/support/grok-build/hooks/` (Apothem-owned; nested under the
   harness name; the project's `.gitignore` snippet ignores `.apothem/support/`) and one
-  entry in `<project>/.cursor/hooks.json`, which both apps read and which is the
+  entry in `<project>/.cursor/hooks.json`, which is the
   user's file: the `native_hooks` mode (operator-owned) keeps their entries
   and other keys ahead of Apothem's, tells Apothem's entry apart by what its
   command runs (the `.apothem/support/<harness>/hooks/dispatch.py` path with a
@@ -243,9 +260,8 @@ Read 2026-12-21 (<https://docs.grok.com/build/agents-window/hooks>,
   backslash or a control character is refused at install. A file with comments,
   trailing commas, a non-object value or the other vendor's `hooks` shape is
   refused with `config.unparseable` and left as it is. The user files
-  `~/.cursor/hooks.json` and `~/.grok/hooks/` are never written, and no
-  `.grok/hooks/` file is written because the terminal app reads
-  `.cursor/hooks.json`. The registration names an absolute interpreter and
+  `~/.cursor/hooks.json` and `~/.grok/hooks/` are never written, nor is a
+  `.grok/hooks/` file. The registration names an absolute interpreter and
   project path, which are machine-specific, in a file the vendor documents as
   committed; the install prints that hazard.
 - TODO(clarify): the desktop default `timeout` is not stated; the entry sets 30
@@ -294,7 +310,10 @@ All retrieved 2026-12-21.
 - <https://docs.grok.com/build/agents-window/subagents> (subagent folders, keys, `readonly`, precedence)
 - <https://docs.grok.com/build/features/subagents> (terminal subagent folders)
 - <https://docs.grok.com/build/agents-window/hooks> (desktop hook files, schema, events, the sessionStart contract, exit codes, the Windows PowerShell note, cloud agents, environment variables)
-- <https://docs.grok.com/build/features/hooks> (terminal hook files, trust, timeouts, environment variables)
+- <https://docs.grok.com/build/features/hooks> (terminal hook files, trust, timeouts, environment variables; re-read 2026-12-27)
+- <https://docs.grok.com/build/features/skills-plugins-marketplaces> (terminal skill keys, plugins and the Claude Code import; read 2026-12-27)
+- <https://docs.grok.com/build/settings/reference> (`[compat.claude]`, `[plugins]`; read 2026-12-27)
+- The user guide the terminal app installs, version 2.0.25 (`09-plugins.md`, `10-hooks.md`, `12-project-rules.md`, `16-subagents.md`; read 2026-12-27)
 - <https://docs.grok.com/build/agents-window/reference/third-party-hooks> (the Third-Party Imports switch and the Claude Code hook import)
 - <https://docs.grok.com/build/agents-window/reference/plugins> (the plugin manifest, a separate surface)
 - <https://docs.grok.com/build/agents-window/agent/tools/browser> (Browser tool)
@@ -322,26 +341,27 @@ All retrieved 2026-12-21.
 
 ## Plugin-alone Persistence
 
-Grok Build documents a vendor plugin mechanism (`.cursor-plugin/plugin.json`
-that can bundle agents, commands, skills, and hooks), but **Apothem ships no
-Grok Build plugin bundle** — the adapter writes a merged MDC rules file at
+The Apothem plugin for Grok Build, `plugins/apothem/`, carries one skill that
+installs and manages the rest. `.cursor-plugin/marketplace.json` offers it to the
+desktop app and `.grok-plugin/marketplace.json` to the terminal app, which would
+otherwise fall back to the Claude Code marketplace file. The adapter writes a
+merged MDC rules file at
 `<project>/.cursor/rules/apothem-rules.mdc`, the agents at
 `<project>/.cursor/agents/` and `<project>/.grok/agents/`, one hook entry in
 `<project>/.cursor/hooks.json` with its scripts under
 `<project>/.apothem/support/grok-build/hooks/`, the skills at
 `~/.agents/skills/`, and the rules and templates corpus at `~/.config/apothem/`,
-and authors no other cohort. There is no Apothem-distributable standalone
-bundle; every artifact requires the full
+and authors no other cohort. Each of these requires the full
 `apothem install --harness grok-build --project <path>` engine run.
 
 | Artifact class | Persists standalone? | Mechanism / limit |
 |---|---|---|
-| Rules | No — requires `apothem install` | The merged `apothem-rules.mdc` (carrying the embedded behavioral mandates) is written only by the engine into the vendor-native `.cursor/rules/` directory, which both apps read. Nothing persists before that run. |
+| Rules | No — requires `apothem install` | The merged `apothem-rules.mdc` (carrying the embedded behavioral mandates) is written only by the engine into the vendor-native `.cursor/rules/` directory, which the desktop app reads, and the terminal app in a trusted folder. Nothing persists before that run. |
 | Skills and commands | No — requires `apothem install` | The engine writes them as skills to the user-level `~/.agents/skills/`, one copy shared by every project and every tool that reads that folder. Nothing persists before that run. |
 | Agents | No — requires `apothem install` | The engine writes them as subagents to the project's `.cursor/agents/` (desktop app) and `.grok/agents/` (terminal app). Nothing persists before that run. |
-| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/grok-build/hooks/` and merges a `sessionStart` entry into `<project>/.cursor/hooks.json`, which both apps read. Nothing persists before that run. A plugin manifest also accepts hooks, but Apothem authors no Grok Build plugin. |
+| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/grok-build/hooks/` and merges a `sessionStart` entry into `<project>/.cursor/hooks.json`, for the desktop app. Nothing persists before that run. A plugin manifest also accepts hooks, but the Apothem plugin carries none. |
 | MCP / Settings | No — operator-owned | `~/.cursor/mcp.json`, `.cursor/mcp.json`, the terminal app's `config.toml` and app-managed settings are operator-owned; the adapter authors no entries. |
 
-Platform note: the vendor plugin surface exists; the Apothem-distributable
-plugin bundle does not yet. The files `apothem install` writes are the sole
-persistence surface for now.
+Platform note: the plugin gives Grok Build one skill, which runs the Apothem
+engine. `grok plugin validate plugins/apothem` accepts it (Grok 2.0.25,
+2026-12-27).

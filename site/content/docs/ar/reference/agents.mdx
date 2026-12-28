@@ -2,7 +2,7 @@
 title: "المساعِدون المفوَّضون"
 description: "المساعِدون المفوَّضون الذين يشحنهم Apothem، والأدوات التي يجوز لكلٍّ منهم استعمالها، وما يفرضه كل مساعد برمجي حين يثبِّتهم."
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 المساعِد المفوَّض (وكيل فرعي) يؤدّي نوعًا واحدًا من المهام، مثل التدقيق أو إعادة الهيكلة،
@@ -78,7 +78,7 @@ apothem profile set agents.max_turns.quality-gate 30
 | --- | --- | --- |
 | <bdi>Claude Code</bdi> | `tools` و`disallowedTools` كما كُتبا، إضافة إلى خوادم MCP التي تمنحها | `maxTurns` |
 | <bdi>Gemini CLI</bdi> | قائمة سماح `tools` بأسماء Gemini، إضافة إلى خوادم MCP التي تمنحها. دون `tools`: القائمة التي يقتضيها الرفض، إضافة إلى `mcp_*` | `max_turns` |
-| <bdi>Qwen Code</bdi> | `tools` و`disallowedTools` بأسماء Qwen. دون `tools`، لا قائمة، فتُورَث أدوات MCP | لا يوجد |
+| <bdi>Qwen Code</bdi> | `tools` و`disallowedTools` بأسماء Qwen. دون `tools`، لا قائمة، فتُورَث أدوات MCP | `maxTurns` |
 | <bdi>OpenCode</bdi> | `deny` واحد لكل أداة مرفوضة ولا `allow`، فتنطبق افتراضيات OpenCode (مثل السؤال قبل قراءة ملفات `.env`) وقواعدك. أدوات MCP غير مقيَّدة | لا يوجد |
 | <bdi>CodeBuddy</bdi> | `tools` و`disallowedTools`، بالأسماء التي يوثّقها CodeBuddy فقط | `maxTurns` |
 | <bdi>Trae</bdi> | `tools` و`disallowedTools`، بالأسماء التي يوثّقها Trae فقط | لا يوجد |

@@ -2,7 +2,9 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-22
+- Snapshot date: 2026-12-27
+- Snapshot note (2026-12-27): the docs pages and the v1.33.0 source were read; Zed was not run. Read in the source: `crates/agent/src/tools/read_file_tool.rs`, `crates/agent/src/agent.rs` and `crates/agent_skills/agent_skills.rs` at <https://github.com/zed-industries/zed/tree/v1.33.0>. Added page: <https://zed.dev/docs/ai/tool-permissions>.
+- Files outside the project: Zed's `read_file` and `list_directory` tools accept paths in the project and below `~/.agents/skills/` only. The rules file therefore tells the agent to read `~/.config/apothem/` with the terminal tool.
 - Snapshot note (release check): the latest stable release is v1.33.0 (2026-12-16). Between the v1.30.2 and v1.33.0 tags the instructions, MCP and tools pages are byte-identical, and the agent-profiles page changed only in defaults and notifications. One skills fact is new: from v1.31.0 a remote project takes its global skills from the remote machine (see Skills). The 50KB catalog cap stands. Release notes were searched by keyword. Previous 2026-11-28.
 - Snapshot note: re-read on 2026-11-28 against the four Zed docs pages under Vendor Sources (instructions, skills, MCP, tools) and the release list; the instruction order, the skill folders, the 50KB catalog cap and the `context_servers` key are unchanged, and the MCP page names only "your settings file". The tools page, read for the first time, settles the web-fetch cell (`partial`) and documents a built-in `spawn_agent` subagent tool; no Zed docs page documents agent hooks. The adapter installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
 - Adapter source: `src/apothem/harnesses/zed/`
@@ -50,26 +52,25 @@
   size of all skill names and descriptions is capped at 50KB; skills past the
   cap are dropped from the catalog with a warning. A skill with
   `disable-model-invocation: true` is hidden from the agent's catalog and stays
-  reachable as a slash command or @-mention. That such a skill does not count
-  toward the cap is an inference; the page does not say so. In a remote project
+  reachable as a slash command or @-mention. Such a skill does not count toward the
+  cap (`select_catalog_skills` in `crates/agent/src/agent.rs`, v1.33.0): of the 72
+  skills installed, the 52 that count take about 7 KB. Each skill the agent uses goes
+  through the tool permission prompt, where a default per skill can be set. In a remote project
   (SSH, WSL or a dev container), global skills come from `~/.agents/skills/` on
   the remote machine, not the local one (v1.31.0,
   <https://github.com/zed-industries/zed/pull/66767>;
   <https://zed.dev/docs/ai/skills#remote-projects>), so an install on the local
   machine does not reach such a project.
-  TODO(clarify): the vendor docs do not say how Zed treats a `SKILL.md`
-  frontmatter key it does not list. The shared
-  emission sets `user-invocable`, `disable-model-invocation`, `allowed-tools`,
-  `argument-hint`, and a `metadata` map; probe Zed with the full set before a
-  release and, if it rejects extras, change `SHARED_TOPLEVEL_KEYS` in
-  `install_driver_shared.py`.
+  Zed reads `name`, `description` and `disable-model-invocation` from the frontmatter
+  and ignores every other key (`crates/agent_skills/agent_skills.rs`, v1.33.0).
 - The vendor documents threads, agent profiles, and external agents as
   separate surfaces; the adapter authors none of them. Agent profiles (built-in
   Write, Ask and Minimal, plus custom ones) live in settings and control which
   tools the Zed Agent may use.
 - Subagents: the Zed Agent's built-in `spawn_agent` tool spawns a subagent with
   its own context window. The docs define no file-based subagent format, so the
-  adapter authors no agents and `sub_agent_dispatch` stays `false`.
+  adapter authors no agents, and the rules file names `spawn_agent` instead
+  (`sub_agent_dispatch: true`).
 - Hooks: no Zed docs page documents agent hooks or hook events (checked
   2026-11-28 against the tools page and a search of `zed.dev/docs`; no release
   note from v1.31.0 to v1.33.0 matched agent hooks); the

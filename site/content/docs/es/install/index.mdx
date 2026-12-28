@@ -2,7 +2,7 @@
 title: "Instalación"
 description: "Elige un método de instalación, ejecuta su comando y comprueba el resultado: el plugin de Claude Code, npx, los scripts instaladores, la extensión de VS Code, tres extensiones de herramientas o una copia local del repositorio."
 machineTranslated: true
-sourceHash: "9c99febe326011dd"
+sourceHash: "1800c0441cb56fed"
 ---
 
 Todos los métodos necesitan **Python 3.10 o posterior** en tu `PATH`; algunos también
@@ -239,7 +239,7 @@ Solo se ejecuta un script de instalación, actualización o desinstalación a la
 
 ## 4. Extensión de VS Code
 
-Una sola extensión cubre los editores de la familia VS Code. Instala **Apothem for VS
+Una sola extensión cubre los editores de la familia VS Code. En VS Code, instala **Apothem for VS
 Code** desde la vista Extensions o desde el
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode),
 o ejecuta:
@@ -248,11 +248,12 @@ o ejecuta:
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-Para instalar en cambio desde un archivo, descarga el `apothem.vsix` firmado de la
+Los editores con su propia galería de extensiones, como Devin Desktop, no la ofrecen. Para ellos, o
+para instalar desde un archivo en VS Code, descarga el `apothem.vsix` firmado de la
 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) más reciente y ejecuta
-`code --install-extension apothem.vsix`, o usa el comando *Install from VSIX…* del editor.
-Si tienes la extensión anterior `ahmed-g-gad.apothem`, desinstálala, para que las dos no
-registren los mismos comandos.
+`code --install-extension apothem.vsix`, o usa el comando *Install from VSIX…* del editor. Si tienes
+la extensión anterior `ahmed-g-gad.apothem`, desinstálala, para que las dos no registren los mismos
+comandos.
 
 Después abre la paleta de comandos y ejecuta **Apothem: Install in this workspace**. También
 están allí **Verify**, **Update**, **Uninstall** y **Doctor**. Todos menos Doctor preguntan

@@ -2,7 +2,7 @@
 title: "Auxiliares"
 description: "Os agentes auxiliares que o Apothem distribui, as ferramentas que cada um pode usar e o que cada harness impõe ao instalá-los."
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 Um auxiliar (um subagente) faz um tipo de tarefa, como uma auditoria ou uma
@@ -82,7 +82,7 @@ instruções dele proíbem isso.
 | --- | --- | --- |
 | Claude Code | `tools` e `disallowedTools` como escritos, mais os servidores MCP que você conceder | `maxTurns` |
 | Gemini CLI | Lista de itens permitidos em `tools` com nomes do Gemini, mais os servidores MCP que você conceder. Sem `tools`: a lista que as negações implicam, mais `mcp_*` | `max_turns` |
-| Qwen Code | `tools` e `disallowedTools` com nomes do Qwen. Sem `tools`, nenhuma lista, então as ferramentas MCP são herdadas | Nenhum |
+| Qwen Code | `tools` e `disallowedTools` com nomes do Qwen. Sem `tools`, nenhuma lista, então as ferramentas MCP são herdadas | `maxTurns` |
 | OpenCode | Um `deny` por ferramenta negada e nenhum `allow`, então valem os padrões do OpenCode (como perguntar antes de ler arquivos `.env`) e as suas regras. As ferramentas MCP não são limitadas | Nenhum |
 | CodeBuddy | `tools` e `disallowedTools`, só nomes que o CodeBuddy documenta | `maxTurns` |
 | Trae | `tools` e `disallowedTools`, só nomes que o Trae documenta | Nenhum |

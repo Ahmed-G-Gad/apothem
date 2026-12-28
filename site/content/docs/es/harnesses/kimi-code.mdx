@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Qué configura Apothem para Kimi Code: un bloque en el AGENTS.md del proyecto, skills y subagentes en .kimi-code, cómo lograr que se use un ayudante y qué borra una actualización."
 machineTranslated: true
-sourceHash: "f8c8db3588caf635"
+sourceHash: "ed9cc3981bc9477b"
 ---
 
 Kimi Code, de Moonshot, recibe un bloque en el `AGENTS.md` del proyecto, además de las
@@ -39,7 +39,10 @@ más cercana que tenga `.git` y busca allí `.kimi-code/`.
   [archivos de configuración](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)
   de Kimi Code.
 
-**Navegador y escritorio:** Kimi Code no tiene una herramienta propia de navegador ni de escritorio; ambas provienen de un servidor MCP que tú agregas.
+**Navegador y escritorio:** ambos provienen de los plugins del propio proveedor, Kimi Browser
+Extension y Kimi Computer Use (macOS y Windows). Instálalos desde la pestaña Official de `/plugins`.
+La [página de plugins](https://moonshotai.github.io/kimi-code/en/customization/plugins.md) enumera
+los pasos adicionales para la extensión del navegador y para Windows.
 
 ## Subagentes
 
@@ -98,13 +101,13 @@ anterior todavía describe la delegación automática, así que esto puede cambi
 
 ## Sin hooks
 
-Kimi Code solo lee hooks de `~/.kimi-code/config.toml`, o de
-`$KIMI_CODE_HOME/config.toml`
-([hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html),
-consultado el 2026-10-24). Apothem no escribe ninguno: el archivo está fuera del proyecto,
-una entrada con un campo distinto de `event`, `command`, `matcher` y `timeout` impide que
-se cargue el archivo entero, y Apothem no podría después eliminar solo sus propias
-entradas.
+Kimi Code lee hooks de `~/.kimi-code/config.toml` (o `$KIMI_CODE_HOME/config.toml`), de los plugins
+locales y de la política administrada de un administrador
+([hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks.md), consultado el
+2026-12-27). Un proyecto no tiene archivo de hooks. Apothem no escribe ningún hook: `config.toml`
+está fuera del proyecto, una entrada con un campo distinto de `event`, `command`, `matcher` y
+`timeout` impide que se cargue el archivo entero, y Apothem no podría después eliminar solo sus
+propias entradas.
 
 ## Comprobar, actualizar y desinstalar
 

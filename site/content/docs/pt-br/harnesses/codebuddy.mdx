@@ -2,13 +2,13 @@
 title: "CodeBuddy"
 description: "O que o Apothem configura no CodeBuddy, da Tencent, em um projeto: um arquivo de regras, subagentes, dois hooks para revisar e skills compartilhadas, onde vai cada um e o que pode dar errado."
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-O CodeBuddy, da Tencent, recebe um arquivo de regras, subagentes e dois hooks no seu projeto,
-além das skills do Apothem na sua pasta do usuário. O CodeBuddy Code (a ferramenta de linha de
-comando) e a IDE CodeBuddy leem as mesmas pastas de regras e de subagentes. O adaptador está em
-disponibilidade geral (GA).
+O CodeBuddy, da Tencent, cuja IDE se chama WorkBuddy Code a partir da versão 5.1, recebe um arquivo
+de regras, subagentes e dois hooks no seu projeto, além das skills do Apothem na sua pasta do
+usuário. O CodeBuddy Code (a ferramenta de linha de comando) e a IDE CodeBuddy leem as mesmas pastas
+de regras e de subagentes. O adaptador está em disponibilidade geral (GA).
 
 ## Instalação
 
@@ -28,7 +28,7 @@ depois que você os revisa ali.
 | `<project>/.codebuddy/agents/` | [Subagentes](#subagentes), um arquivo por auxiliar |
 | `<project>/.codebuddy/settings.local.json` | Dois [hooks](#hooks), adicionados aos seus |
 | `<project>/.apothem/` | Os scripts de hook, em `support/hooks/`, e os dados do projeto |
-| `~/.codebuddy/skills/` | [Skills e comandos como skills](/docs/harnesses#skills-in-your-user-home). Só o CodeBuddy lê esta pasta |
+| `~/.codebuddy/skills/` | [Skills e comandos como skills](/docs/harnesses#skills-in-your-user-home). Só o CodeBuddy lê esta pasta. A partir do CodeBuddy Code 2.192, ele também lê `~/.agents/skills/`, e com nomes iguais esta pasta prevalece |
 | `~/.config/apothem/rules/`, `templates/` | As regras completas e os modelos que as skills citam |
 
 - **O arquivo de regras é carregado em toda sessão** (`alwaysApply: true`). O CodeBuddy Code
@@ -52,7 +52,11 @@ depois que você os revisa ali.
   desinstalação remove o do Apothem. Se o arquivo tiver comentários, a instalação o deixa como está e
   mostra a linha a acrescentar.
 
-**Navegador e área de trabalho:** o CodeBuddy não tem ferramenta própria de navegador nem de área de trabalho; as duas vêm de um servidor MCP que você adiciona.
+**Navegador e área de trabalho:** a IDE tem um navegador embutido a partir da versão 5.0, depois que
+você ativa a configuração `codingcopilot.browserAutomation`
+([visualização](https://www.codebuddy.cn/docs/ide/User-guide/preview)). No CodeBuddy Code, um
+navegador vem de um servidor MCP que você adiciona, e o mesmo vale para o controle da área de
+trabalho nos dois.
 
 ## Subagentes
 
@@ -70,8 +74,11 @@ uma sessão nova para carregar os arquivos ([CodeBuddy Code](https://www.codebud
 
 - **Um auxiliar que não pode editar arquivos continua assim:** `Write` e `Edit` não aparecem
   em `tools` e são listadas em `disallowedTools`.
-- **Só são gravados nomes de ferramentas que o CodeBuddy documenta.** Outros, como
-  `PowerShell` e `TodoWrite`, ficam fora das duas listas.
+- **Só são gravados nomes de ferramentas que o CodeBuddy documenta.** Outros, como `TodoWrite`,
+  ficam fora das duas listas.
+- **`PowerShell` acompanha `Bash`.** No Windows sem Git Bash, `PowerShell` é o único shell do
+  CodeBuddy ([ferramentas](https://www.codebuddy.cn/docs/cli/tools-reference)), por isso um auxiliar
+  pode usar os dois ou nenhum.
 - **Padrões não cabem na lista.** Um `Bash(git status)` permitido fica de fora. Um
   `Bash(rm *)` negado nega o `Bash` inteiro.
 - **Nenhuma chave `model`, `permissionMode` ou `hooks`** é gravada, portanto o CodeBuddy
@@ -85,7 +92,7 @@ seus próprios hooks e de como desativar os do Apothem. O CodeBuddy marca os hoo
 
 | Evento | O que é executado |
 | --- | --- |
-| `SessionStart` | Entrega ao modelo os detalhes da sessão, o índice de skills, um resumo da memória e dos planos e as regras permanentes |
+| `SessionStart` | Entrega ao modelo os detalhes da sessão, um resumo da memória e dos planos e as verificações permanentes |
 | `PostToolUse`, em toda ferramenta | Conta a atividade e diz ao modelo que salve o estado ou compacte, no máximo `context.advisory_limit` vezes (padrão 2) por ciclo de compactação |
 
 - **Nenhum dos dois bloqueia nada.**

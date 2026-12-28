@@ -16,6 +16,10 @@ The install needs CPython 3.10 or later and stops before it writes anything when
 none. The hooks run that Python by its full path. If you move or remove it, run
 `apothem update --harness codex`.
 
+**Then trust the hooks.** Open `/hooks` in Codex and trust the Apothem hooks. Until you do,
+Codex skips them and says so when it starts. It asks again for a hook that changed, so look
+at `/hooks` after an update ([hooks](https://learn.chatgpt.com/docs/hooks)).
+
 ## What it writes
 
 `~/.codex/` means the folder in use, if you [moved it](#another-codex-folder).
@@ -73,7 +77,8 @@ warning. The budget covers only this list: Codex reads a skill in full when it r
 | `PreToolUse`, on shell commands and file edits | [Guards](/docs/reference/hooks) that advise the model |
 | `Stop` | The session-end protocol, if you turned it on |
 
-If a guard fails or runs out of time, the action goes ahead.
+None of them runs before you [trust it](#install). If a guard fails or runs out of time,
+the action goes ahead.
 
 ## Helpers
 
@@ -97,6 +102,12 @@ block.** Install, update and verify print a note that names it; verify still pas
   outside the block.
 - An empty override, or a symbolic link to `AGENTS.md`, is fine. A hard link or a copy is
   not: it becomes a separate file when an install rewrites `AGENTS.md`.
+
+## Problems and fixes
+
+| What you see | What to do |
+| --- | --- |
+| No Apothem context at the start of a session, or a warning at startup that names hooks | Open `/hooks` in Codex and trust the Apothem hooks |
 
 ## Another Codex folder
 
@@ -133,6 +144,8 @@ You can also add the Codex plugin from the repository's marketplace
 - **No agents, hooks or MCP servers.** Codex documents no agents in a plugin. It limits
   plugin hooks to plugins installed by hand in Codex desktop, and does not trust them
   automatically.
+- **Desktop only.** The manifest says the plugin needs your computer
+  (`requires_local_executor`), because its skill runs a command there.
 - **Marketplace policy.** `policy.installation` is `AVAILABLE` and `policy.authentication`
   is `ON_INSTALL`, the defaults Codex documents.
 

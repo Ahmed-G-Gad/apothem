@@ -2,10 +2,10 @@
 title: "Kiro"
 description: "Apothem が Kiro に設定する内容: ステアリングファイル、カスタムエージェントファイル、2 つのフックとスキル、Kiro で信頼済みワークスペースが必要な理由、起こりうる問題。"
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
-AWS の Kiro には、ステアリングファイル 1 つ、カスタムエージェントファイルにした Apothem のサブエージェント、2 つのフック、Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
+AWS の Kiro には、ステアリングファイル 1 つ、カスタムエージェントファイルにした Apothem のサブエージェント、2 つのフック、Apothem のスキルが入ります。プロジェクトのファイルは、Kiro IDE、Kiro CLI、[Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/) で使えます。どれも同じ `.kiro/` フォルダーを読みます。このアダプターは一般提供（GA）です。
 
 ## インストール
 
@@ -14,6 +14,17 @@ apothem install --harness kiro --project /path/to/project
 ```
 
 **次に、ワークスペースを信頼してください。** 信頼するまで、Kiro はプロジェクトのステアリングファイル、カスタムエージェントファイル、フックを読み込みません。Kiro CLI 2.33 以降では、フォルダーで対話型の V3 セッションを初めて開始すると "Trust this workspace?" と尋ねられます。V3 は Kiro CLI 3.0 以降の既定です。それより古いバージョンでは `kiro-cli --v3` で起動してください。
+
+**任意: Kiro が確認なしでルールの全文を読めるようにします。** Kiro はワークスペースのファイルを確認なしで読み、それ以外はすべて確認します。そのため、`~/.config/apothem/` のルールを開く前にも確認が出ます。ターミナルのない実行では、これは拒否として扱われます（[permissions](https://kiro.dev/docs/permissions/)）。許可するには、次のルールを `~/.kiro/settings/permissions.yaml` に追加してください。
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**または、インストーラーだけを追加します。** このリポジトリのコピーで `kiro-cli powers install <path to plugins/apothem>` を実行すると、インストールコマンドを代わりに実行するスキルが 1 つ追加されます。それだけでは、以下のファイルは 1 つも入りません。
 
 ## 書き込まれるもの
 
@@ -52,8 +63,8 @@ Kiro のツールリストは 1 つだけなので、許可するツールと拒
 - **拒否されているツールを含むカテゴリーは、サブエージェントに与えません。** `write` を持つのは `mcp-builder` と `refactor-surgeon` だけです。`TodoWrite`、`Monitor`、MCP のエントリーなど、カテゴリーのないツールは除外します。何も残らないサブエージェントには `tools: []` が設定されます。すべてのツールではありません。
 - **CLI では `read` でもファイルを変更できます。** この[カテゴリー](https://kiro.dev/docs/tools/)には `code` ツールが含まれ、CLI ではパターンによるコードの書き換えができます。ファイルの名前変更や整形の前には確認を求めます（[コードインテリジェンス](https://kiro.dev/docs/tools/code-intelligence/)、2026-12-26 に確認）。`read` には、Kiro に関する質問に答える `introspect` も含まれます。
 - **モデル。** `model` キーは書き込まないため、サブエージェントは Kiro が選ぶモデルで動きます。`permissions`、`excludedTools`、`resources`、`mcpServers`、`hooks` も書き込みません。
-- **サブエージェントでのスキルとステアリング。** Kiro のページ同士で説明が食い違っています。スキルのページでは、カスタムエージェントに `skill://` リソースが必要とされ、ステアリングのページでは、ステアリングファイルは自動では読み込まれないとされています。設定リファレンスでは、両方を引き継ぐとされています。Apothem は `resources` を追加しないため、サブエージェントがこれらを参照できるのは、リファレンスの説明が正しい場合だけです。
-- **未確認:** `tools` がない場合の Kiro の動作と、`name` 以外にどのキーが必須かは確認していません。
+- **サブエージェントでのスキルとステアリング。** Kiro CLI 2.7 から、サブエージェントはステアリングファイル、スキル、`AGENTS.md` を自動で受け取ります。`chat.disableInheritingDefaultResources` 設定を有効にすると受け取りません（[release notes](https://kiro.dev/changelog/cli/2-7/)）。Kiro のスキルとステアリングのページには今も逆のことが書かれていて、IDE でどちらになるかを示すページはありません。
+- **未確認:** `tools` がない場合の Kiro の動作は確認していません。
 
 ## フック
 
@@ -61,7 +72,7 @@ Kiro は `.kiro/hooks/` のフックを実行します（[Kiro のフック](htt
 
 | トリガー | 追加される内容 |
 | --- | --- |
-| `SessionStart` | セッションの詳細、スキルの索引、メモリーとプランの要約 |
+| `SessionStart` | プランの要約、メモリーがある場合はその要約、常設の確認事項 |
 | `PostCompact` | ファイルから作業状態を復元する手順。IDE か Kiro CLI 3.1 以降が必要です |
 
 - **このファイルはコミットできますが、注意してください。** [このマシンでしか動作しません](/docs/harnesses#hooks-in-a-project)。チームメンバーのチェックアウトでは、Kiro はコマンドの失敗を知らせる警告を表示し、セッションは続行します。Kiro Web はコミットされたファイルの `SessionStart` を実行し、そこでは失敗します。Kiro Web は `PostCompact` を実行しません。
@@ -81,15 +92,16 @@ Kiro は `.kiro/hooks/` のフックを実行します（[Kiro のフック](htt
 ## Kiro のスキル
 
 - **フォルダー。** インストールは `~/.kiro/skills/` に書き込み、IDE と CLI の両方がこれを読み込みます。2026 年 11 月下旬以降の CLI のリリースは、共有の `~/.agents/skills/` も読み込みます。両方に同じ名前のスキルがあると、`~/.kiro/skills/` のスキルが優先されます。ワークスペースのスキルは、そのどちらよりも優先されます。
+- **`KIRO_HOME` には対応していません。** この変数を設定すると、Kiro CLI はそのフォルダーでスキルを探しますが、インストールは `~/.kiro/skills/` に書き込みます。一方からもう一方へリンクを張るか、変数を設定しないでください。
 - **他のエディター 1 つも、このフォルダーを読みます。** そのエディターの `read_config_from.kiro` 設定がオン（既定）の場合です（[レジストリ](/docs/reference/harness-registry#skills-listed-twice)）。
 - **名前。** Kiro CLI には独自の `/plan`、`/goal`、`/workflow` があり、スキルが同じ名前を持つ場合にどちらが実行されるかを Kiro は示していません。インストールでは `plan` と `goal` を除外します（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
-- **未確認:** Kiro の一覧にない `SKILL.md` のヘッダーキーを Kiro がどう扱うかは、確認していません。
+- **未確認:** あなただけが開始するスキルを示す `disable-model-invocation` に Kiro が従うかどうかは、確認していません。Kiro のページには、このキーが載っていません。
 
 ## 問題と対処法
 
 | 症状 | 対処 |
 | --- | --- |
-| Kiro がルールに従わない、Apothem のサブエージェントが一覧にない、またはフックが実行されない | ワークスペースを信頼し、新しいセッションを開始して、IDE か `kiro-cli --v3` を使ってください |
+| Kiro がルールに従わない、Apothem のサブエージェントが一覧にない、またはフックが実行されない | ワークスペースを信頼し、新しいセッションを開始して、IDE、Kiro for VS Code、`kiro-cli --v3` のいずれかを使ってください |
 | セッション開始時にフックのコマンドに関する警告が出る | このマシンに Python か `.apothem/support/kiro/hooks/` フォルダーがありません。このマシンでインストールを実行してください。Kiro Web では常に失敗します |
 
 どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

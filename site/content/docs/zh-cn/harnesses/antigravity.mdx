@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Apothem 为 Google Antigravity 设置什么：供其 CLI、App 和 IDE 使用的一个插件（含技能、规则和子代理），各部分放在哪里，以及更新会移除什么。"
 machineTranslated: true
-sourceHash: "4743df59853d96b2"
+sourceHash: "957af922fccffc3a"
 ---
 
 Google 的 Antigravity 会得到 `~/.gemini/GEMINI.md` 中的一个区块，以及一个包含
@@ -55,7 +55,11 @@ Antigravity 会忽略开头没有有效 `trigger`
 
 ### 子代理
 
-子代理文件有 `name` 和 `description`，但没有工具列表，因此子代理获得父代理的工具。Antigravity 有自己的工具名称，其文档警告说未知的名称可能让子代理卡住。那里也没有任何机制强制只读限制，因此描述中不写“read-only”。
+子代理文件没有工具列表，因此子代理获得父代理的工具，描述中也不写“read-only”。Antigravity 可以把子代理限制在列出的工具内（[subagents](https://antigravity.google/docs/subagents)），但写错名称可能让子代理卡住，而且文档没有给出查找文件和搜索文本的工具名称，Apothem 的只读子代理需要这些工具。`mainAgent: false` 使子代理不出现在选择对话对象的菜单中。
+
+### 较长的技能
+
+Antigravity 只加载技能的前 24,000 字节（[skills](https://antigravity.google/docs/skills)）。安装时把更长命令的后续部分放进 `references/` 下的文件，由 `SKILL.md` 说明何时读取每个文件。
 
 ### 技能名称
 

@@ -2,7 +2,7 @@
 title: "Apothem مقارنةً بتهيئة Qwen Code الخام"
 description: "ما تكتبه يدويًا في مجلد ~/.qwen الخاص بأداة Qwen Code، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "b26748280e246001"
+sourceHash: "bbef60cb89ac5184"
 ---
 
 يقرأ <bdi>Qwen Code</bdi> الملفين `~/.qwen/settings.json` و`~/.qwen/QWEN.md`، والأوامر والمهارات
@@ -12,7 +12,7 @@ sourceHash: "b26748280e246001"
 | ما | يدويًا | باستعمال Apothem |
 | --- | --- | --- |
 | التعليمات | `~/.qwen/QWEN.md` | كتلة واحدة بين علامتين في ذلك الملف. ويبقى نصك خارج الكتلة |
-| القواعد | نص في `QWEN.md` | ملفات في `~/.qwen/.apothem/support/rules/` تشير إليها الكتلة |
+| القواعد | ملفات في `~/.qwen/rules/`، أو نص في `QWEN.md` | ملفات في `~/.qwen/.apothem/support/rules/` تشير إليها الكتلة |
 | المهارات والأوامر | ملفات في `~/.qwen/skills/` و`~/.qwen/commands/` | تُكتَب في المجلدين نفسيهما |
 | المساعِدون المفوَّضون | ملفات في `~/.qwen/agents/` | اثنا عشر ملفًا في ذلك المجلد، محوَّلة |
 | الخطّافات | مُدخَلات في `settings.json` | مُدخَلات للأحداث `SessionStart` و`PreToolUse` و`Stop` في ذلك الملف |

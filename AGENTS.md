@@ -250,8 +250,8 @@ plugins and extensions (the Claude Code plugin via
 and a VS Code-family extension published to the Visual Studio Marketplace as
 `ahmed-g-gad.apothem-vscode` and packaged as `apothem.vsix`, which the release
 workflow attaches to each new GitHub Release), the npm shim
-(`npx @ahmed-g-gad/apothem` — also the install path for OpenCode and every
-other adapter-only tool, which expose no harness-native plugin surface), and
+(`npx @ahmed-g-gad/apothem` — also the install path for every tool that Apothem
+ships no native plugin for, such as OpenCode), and
 the one-shot script installers (`install.sh`
 / `install.ps1`) — and each tagged release attaches its signed artifacts
 (sdist + wheel + SBOM + cosign signature + SLSA provenance) to its own

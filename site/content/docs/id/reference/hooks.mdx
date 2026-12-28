@@ -2,7 +2,7 @@
 title: "Hook"
 description: "Apa yang dilakukan hook Apothem saat sesi dimulai, sebelum dan sesudah pemanggilan alat, dan di akhir sesi, di harness mana, cara menyetel atau membungkamnya, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 Hook berjalan saat asisten memulai sesi, memanggil alat, atau berhenti. Hook Apothem menambahkan
@@ -36,7 +36,7 @@ saran singkat berisi temuannya dan nama berkas yang memuat prosedur lengkapnya.
 | Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build (desktop dan terminal) | sessionStart | `.cursor/hooks.json` |
+| Grok Build (aplikasi desktop) | sessionStart | `.cursor/hooks.json` |
 
 Harness lain tidak mendapat hook; di sana aturan yang membawa panduannya. Sebuah peristiwa hanya
 didaftarkan di tempat harness meneruskan keluarannya ke asisten. Claude Code, Codex, dan Qwen Code tidak
@@ -179,11 +179,13 @@ Dengan `orchestration.blender` aktif (bawaan), setiap pemanggilan alat menambahk
 - Setelah melebihi 5 MB, berkas itu dipindahkan ke `signals.jsonl.1`.
 - Atur `orchestration.blender` ke `false` untuk menghentikannya.
 
-**Pemanggilan yang gagal.** Claude Code tidak mengirim peristiwa untuk pemanggilan yang Anda batalkan
-atau yang ditolak sebelum dimulai, sehingga keduanya tidak tercatat. GitHub Copilot melaporkan
-pemanggilan yang gagal lewat peristiwanya sendiri, yang dicatat Apothem. CodeBuddy dan Windsurf (Devin
-Local) mencatat kegagalan saat hasilnya menyatakan demikian. Pemanggilan Devin Local hanya dicatat saat
-Apothem terpasang untuk Windsurf, bukan lewat pengaturan Claude Code yang diimpornya.
+**Pemanggilan yang gagal.** Claude Code tidak mengirim peristiwa untuk pemanggilan yang Anda
+batalkan atau yang ditolak sebelum dimulai, sehingga keduanya tidak tercatat. GitHub Copilot punya
+peristiwa sendiri untuk alat yang gagal, yang dicatat Apothem. Ia melaporkan perintah shell yang
+berakhir dengan galat sebagai pemanggilan biasa, dan Apothem membaca kode keluar di akhir
+keluarannya. CodeBuddy dan Windsurf (Devin Local) mencatat kegagalan saat hasilnya menyatakan
+demikian. Pemanggilan Devin Local hanya dicatat saat Apothem terpasang untuk Windsurf, bukan lewat
+pengaturan Claude Code yang diimpornya.
 
 **Pelajaran.** Dengan `enforcement.learning_loop` aktif (nonaktif secara bawaan), pemanggilan yang
 gagal juga disimpan sebagai pengamatan di folder `learning/` ruang kerja, dan kegagalan agen pembantu
@@ -284,11 +286,12 @@ tidak memerlukan shell. [`apothem doctor`](/docs/cli-reference/doctor) melaporka
 
 ## Dua harness di satu mesin
 
-Aplikasi desktop Grok Build dan Devin Local juga memuat hook di pengaturan Claude Code, sehingga saat
-Apothem terpasang untuk keduanya, dua set bisa berjalan. Teks awal sesi dikirim sekali. Saran konteks
-tidak: saran itu menghitung di kedua tempat dan muncul lebih awal. Instalasi menyebutkan sakelar yang
-menonaktifkan impor: "Include Third-Party Plugins, Skills, and Other Configs" di Grok Build, atau
-`read_config_from.claude` di Devin.
+Grok Build dan Devin Local juga memuat hook di pengaturan Claude Code, sehingga saat Apothem
+terpasang untuk keduanya, dua set bisa berjalan. Teks awal sesi dikirim sekali. Saran konteks tidak:
+saran itu menghitung di kedua tempat dan muncul lebih awal. Instalasi menyebutkan sakelar yang
+menonaktifkan impor: "Include Third-Party Plugins, Skills, and Other Configs" di aplikasi desktop
+Grok Build, `[compat.claude]` di `config.toml` aplikasi terminalnya, atau `read_config_from.claude`
+di Devin.
 
 ## Hook milik Anda
 

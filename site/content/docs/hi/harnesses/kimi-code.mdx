@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Apothem Kimi Code के लिए क्या सेट अप करता है: प्रोजेक्ट की AGENTS.md में एक ब्लॉक, .kimi-code में स्किल और सबएजेंट, सबएजेंट से काम कैसे करवाएँ, और अपडेट क्या हटाता है।"
 machineTranslated: true
-sourceHash: "f8c8db3588caf635"
+sourceHash: "ed9cc3981bc9477b"
 ---
 
 Moonshot के Kimi Code को प्रोजेक्ट की `AGENTS.md` में एक ब्लॉक मिलता है, साथ में Apothem की
@@ -37,7 +37,10 @@ apothem install --harness kimi-code --project /path/to/project
 - **मॉडल और सेटिंग्स:** Kimi Code की
   [कॉन्फ़िगरेशन फ़ाइलें](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files) देखें।
 
-**ब्राउज़र और डेस्कटॉप:** Kimi Code के पास अपना कोई ब्राउज़र या डेस्कटॉप टूल नहीं है; दोनों आपके जोड़े हुए MCP सर्वर से आते हैं।
+**ब्राउज़र और डेस्कटॉप:** दोनों वेंडर के अपने प्लगइन से आते हैं, Kimi Browser Extension और Kimi
+Computer Use (macOS और Windows)। इन्हें `/plugins` के Official टैब से इंस्टॉल करें। ब्राउज़र
+एक्सटेंशन और Windows के अतिरिक्त कदम
+[प्लगइन पेज](https://moonshotai.github.io/kimi-code/en/customization/plugins.md) पर हैं।
 
 ## सबएजेंट
 
@@ -92,12 +95,12 @@ Kimi Code हर सबएजेंट के लिए `.kimi-code/agents/` स
 
 ## कोई हुक नहीं
 
-Kimi Code हुक सिर्फ़ `~/.kimi-code/config.toml`, या
-`$KIMI_CODE_HOME/config.toml` से पढ़ता है
-([हुक](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html),
-2026-10-24 को पढ़ा गया)। Apothem कोई नहीं लिखता: वह फ़ाइल प्रोजेक्ट के बाहर है, `event`,
-`command`, `matcher` और `timeout` के अलावा किसी फ़ील्ड वाली एक प्रविष्टि पूरी फ़ाइल को लोड होने से
-रोक देती है, और Apothem बाद में सिर्फ़ अपनी प्रविष्टियाँ नहीं हटा सकता।
+Kimi Code हुक `~/.kimi-code/config.toml` (या `$KIMI_CODE_HOME/config.toml`), लोकल प्लगइन और एडमिन की
+managed policy से पढ़ता है ([हुक](https://moonshotai.github.io/kimi-code/en/customization/hooks.md),
+2026-12-27 को पढ़ा गया)। प्रोजेक्ट की कोई हुक फ़ाइल नहीं होती। Apothem कोई हुक नहीं लिखता:
+`config.toml` प्रोजेक्ट के बाहर है, `event`, `command`, `matcher` और `timeout` के अलावा किसी फ़ील्ड
+वाली एक प्रविष्टि पूरी फ़ाइल को लोड होने से रोक देती है, और Apothem बाद में सिर्फ़ अपनी प्रविष्टियाँ
+नहीं हटा सकता।
 
 ## जाँच, अपडेट और अनइंस्टॉल
 

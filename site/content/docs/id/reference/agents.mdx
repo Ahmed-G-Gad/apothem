@@ -2,7 +2,7 @@
 title: "Agen pembantu"
 description: "Agen pembantu yang disertakan Apothem, alat yang boleh dipakai masing-masing, dan apa yang diberlakukan setiap harness saat memasangnya."
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 Agen pembantu (subagen) mengerjakan satu jenis tugas, seperti audit atau refaktor,
@@ -78,7 +78,7 @@ masih bisa mengubah berkas lewat shell; hanya instruksinya yang melarang hal itu
 | --- | --- | --- |
 | Claude Code | `tools` dan `disallowedTools` seperti tertulis, ditambah server MCP yang Anda berikan | `maxTurns` |
 | Gemini CLI | Daftar yang diizinkan `tools` dengan nama Gemini, ditambah server MCP yang Anda berikan. Tanpa `tools`: daftar yang tersirat dari penolakan, ditambah `mcp_*` | `max_turns` |
-| Qwen Code | `tools` dan `disallowedTools` dengan nama Qwen. Tanpa `tools`, tidak ada daftar, sehingga alat MCP diwarisi | Tidak ada |
+| Qwen Code | `tools` dan `disallowedTools` dengan nama Qwen. Tanpa `tools`, tidak ada daftar, sehingga alat MCP diwarisi | `maxTurns` |
 | OpenCode | Satu `deny` per alat yang ditolak dan tanpa `allow`, sehingga bawaan OpenCode (seperti meminta konfirmasi sebelum membaca berkas `.env`) dan aturan Anda berlaku. Alat MCP tidak dibatasi | Tidak ada |
 | CodeBuddy | `tools` dan `disallowedTools`, hanya nama yang didokumentasikan CodeBuddy | `maxTurns` |
 | Trae | `tools` dan `disallowedTools`, hanya nama yang didokumentasikan Trae | Tidak ada |

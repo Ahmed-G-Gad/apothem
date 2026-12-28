@@ -75,6 +75,8 @@ _HOME_PREFIX = "~/"
 _PROJECT_PREFIX = "<project>/"
 # The one shared agents root is Claude Code's, which holds ``<name>.md`` files.
 _AGENT_SUFFIXES = (".md",)
+# A rules folder that holds this file holds the rules an install wrote.
+_RULE_INDEX_FILE = "apothem-rule-index.md"
 
 
 def _display_name(public_id: str) -> str:
@@ -127,6 +129,8 @@ def _holds_apothem_content(resolved: Path) -> bool:
                 (resolved / name / "SKILL.md").is_file()
                 for name in _apothem_skill_names()
             ):
+                return True
+            if (resolved / _RULE_INDEX_FILE).is_file():
                 return True
             return any(
                 (resolved / f"{name}{suffix}").is_file()
@@ -303,15 +307,17 @@ def shared_root_advisories(
 # Hook review advisories
 
 #: Harnesses that load a hook registration an install wrote only after the
-#: user reviews it, mapped to the project-relative file the install wrote
-#: and the note the advisory carries. CodeBuddy snapshots its settings at
-#: startup and applies an externally edited file only after the entries are
-#: confirmed in the /hooks panel (https://www.codebuddy.ai/docs/cli/hooks and
+#: user reviews it, mapped to the file the install wrote, relative to the
+#: project or to the folder :data:`_HOOK_HOMES` finds, and the note the advisory
+#: carries. CodeBuddy snapshots its settings at startup and applies an
+#: externally edited file only after the entries are confirmed in the /hooks panel (https://www.codebuddy.ai/docs/cli/hooks and
 #: /hooks-guide, retrieved 2026-10-28). Kiro CLI loads a workspace's hooks only
 #: after the user trusts the workspace (https://kiro.dev/docs/permissions/,
 #: retrieved 2026-10-27), and its Web sessions run none
-#: (https://kiro.dev/docs/hooks/, retrieved 2026-10-28). Copilot has no review
-#: step; its note names the committed-file hazard instead, because the file
+#: (https://kiro.dev/docs/hooks/, retrieved 2026-10-28). Copilot runs a
+#: repository's hooks only in a trusted folder
+#: (https://code.visualstudio.com/docs/agent-customization/hooks, retrieved
+#: 2026-12-27); its note also names the committed-file hazard, because the file
 #: lives in a folder repositories commit and holds this machine's paths
 #: (https://docs.github.com/en/copilot/reference/hooks-reference, retrieved
 #: 2026-10-28). Devin Local loads no hook in Restricted Mode
@@ -321,11 +327,21 @@ def shared_root_advisories(
 #: (https://docs.devin.ai/cli/extensibility/hooks/overview.md, retrieved
 #: 2026-10-28). The Grok Build desktop app's project hook file is checked into
 #: version control and runs in trusted workspaces
-#: (https://docs.grok.com/build/agents-window/hooks, retrieved 2026-12-21), and
-#: the terminal app reads the same file and runs project hooks only after
-#: /hooks-trust or --trust (https://docs.grok.com/build/features/hooks,
-#: retrieved 2026-12-21).
+#: (https://docs.grok.com/build/agents-window/hooks, retrieved 2026-12-27). The
+#: terminal app does not run the desktop app's entries by default, and it loads
+#: the project's rules file only in a folder the user trusts (user guide,
+#: 12-project-rules.md and 10-hooks.md, Grok 2.0.25, retrieved 2026-12-27).
+#: Codex skips a hook in the user's hooks.json until the user trusts that exact
+#: definition in its /hooks panel (https://learn.chatgpt.com/docs/hooks,
+#: retrieved 2026-12-27); its file is in the Codex home, not in a project.
 _HOOK_REVIEW: dict[str, tuple[str, str]] = {
+    "codex": (
+        "hooks.json",
+        "Apothem registers its SessionStart, PreToolUse and Stop hooks in "
+        "{path}. Codex runs none of them until you trust them: open /hooks in "
+        "Codex and trust the Apothem hooks. Codex asks again for a hook whose "
+        "definition changed, so check /hooks after an update.",
+    ),
     "codebuddy": (
         ".codebuddy/settings.local.json",
         "Apothem registers its SessionStart and PostToolUse hooks in "
@@ -351,9 +367,12 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
     ),
     "github-copilot": (
         ".github/hooks/apothem.json",
-        "Apothem registers its sessionStart and postToolUse hooks in {path}. "
-        "The file names this machine's Python interpreter and this project's "
-        "path, and .github/hooks/ is part of the repository, so commit it "
+        "Apothem registers its sessionStart, postToolUse and "
+        "postToolUseFailure hooks in {path}. Copilot runs them only in a folder "
+        "you trust, and gives no error otherwise: accept the trust question the "
+        "first time you open this folder, or add --trust-folder to a run with "
+        "copilot -p. The file names this machine's Python interpreter and this "
+        "project's path, and .github/hooks/ is part of the repository, so commit it "
         "only if your team shares that layout. Copilot's cloud agent reads the "
         "file and runs only its bash command, which finds no interpreter "
         "there; Copilot logs the failure and the run goes on.",
@@ -376,11 +395,11 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
         "Apothem registers its sessionStart hook in {path}, your project hook "
         "file; your own entries and keys in it stay. The Grok Build desktop "
         "app documents project hooks as checked into version control and runs "
-        "them in trusted workspaces. The terminal app (grok) reads the same "
-        "file and runs project hooks only after you trust them: run "
-        "/hooks-trust, or start grok with --trust, the first time you open "
-        "this project. The command names this machine's Python interpreter "
-        "and this project's path, so commit the file only if your team shares "
+        "them in trusted workspaces. The terminal app (grok) does not run it. "
+        "It loads the rules file .cursor/rules/apothem-rules.mdc only after "
+        "you trust the project: start grok with --trust, or run /hooks-trust, "
+        "the first time you open it. The command names this machine's Python "
+        "interpreter and this project's path, so commit the file only if your team shares "
         "that layout; where the command is missing, Grok Build reports the "
         "hook as failed and the session goes on. On a Windows host the command "
         "starts with the PowerShell call operator (&), because the desktop app "
@@ -394,7 +413,9 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
 #: from every source, and reads the Claude Code hooks while "Include Third-Party
 #: Plugins, Skills, and Other Configs" is on, its default
 #: (https://docs.grok.com/build/agents-window/reference/third-party-hooks,
-#: retrieved 2026-12-21).
+#: retrieved 2026-12-27). The terminal app reads them, and Claude Code's rules,
+#: while the cells of [compat.claude] are true, their default
+#: (https://docs.grok.com/build/settings/reference, retrieved 2026-12-27).
 #: Devin loads them while read_config_from.claude is on, its default for the CLI
 #: (https://docs.devin.ai/cli/extensibility/hooks/overview.md and
 #: /cli/reference/configuration/read-config-from.md, retrieved 2026-12-26), and
@@ -437,30 +458,42 @@ _HOOK_IMPORT: dict[str, tuple[str, str]] = {
         "model once, but each of its PostToolUse counters runs in addition. "
         "To run only the hook in "
         "{path}, turn that setting off; it also stops the desktop app importing "
-        "third-party plugins, skills and other configs.",
+        "third-party plugins, skills and other configs. The terminal app also "
+        "loads Claude Code's hooks, and every file in ~/.claude/rules/ in "
+        "full. To stop that, set hooks = false and rules = false under "
+        "[compat.claude] in ~/.grok/config.toml.",
     ),
 }
 
 
+#: Harnesses whose hook file sits in a folder under the user home, mapped to the
+#: function that finds that folder. Every other file above is in the project.
+_HOOK_HOMES: dict[str, Callable[[Path], Path]] = {"codex": codex_home}
+
+
 def hook_review_advisories(
-    public_id: str, *, project: Path | None
+    public_id: str, *, home: Path, project: Path | None
 ) -> list[dict[str, object]]:
     """Return the notes for *public_id*'s hook registration, if it has any.
 
     The ``hook_review`` note names the file the install wrote and the step the
     user takes before the hooks run, or the hazard of the file. The
     ``hook_import`` note names the switch that stops a harness running the hooks
-    Claude Code wrote beside Apothem's own. A harness with neither, or an install
-    with no *project*, gets none. Reads nothing; writes nothing.
+    Claude Code wrote beside Apothem's own. A harness with neither gets none, and
+    so does one whose hook file is in the project when there is no *project*.
+    Reads nothing; writes nothing.
 
     Args:
         public_id: The registry id of the harness just installed.
+        home: The user's home folder.
         project: The project folder the hooks were written into.
 
     Returns:
         At most two advisory entries, ``hook_review`` first.
     """
-    if project is None:
+    in_home = _HOOK_HOMES.get(public_id)
+    folder = project if in_home is None else in_home(home)
+    if folder is None:
         return []
     advisories: list[dict[str, object]] = []
     for operation, table in (
@@ -471,7 +504,7 @@ def hook_review_advisories(
         if note is None:
             continue
         relative, template = note
-        path = project / relative
+        path = folder / relative
         advisories.append(
             {
                 "harness": public_id,

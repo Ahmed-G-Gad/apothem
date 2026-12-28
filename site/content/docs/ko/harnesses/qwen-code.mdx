@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Apothem이 Qwen Code에 설정하는 것: ~/.qwen의 설정, 훅, 지침, 명령, 스킬, 서브에이전트, 공동 작성자 스위치, 업데이트가 지우는 것."
 machineTranslated: true
-sourceHash: "3fc6a28499d4ae66"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 Alibaba Cloud의 Qwen Code에는 훅이 포함된 설정, 지침 파일, 명령, 스킬, 서브에이전트가 모두 홈
@@ -51,12 +51,14 @@ apothem install --harness qwen-code
 
 ## 스킬과 명령
 
-- **도구 목록.** Qwen Code는 스킬의 허용 도구를 YAML 목록인 `allowedTools`에서 읽고
-  `allowed-tools`는 무시합니다. 설치는 이 키를 다시 쓰고, `Bash(git status *)` 같은 패턴을 포함한
-  각 항목은 그대로 둡니다. Qwen Code가 패턴을 어떻게 읽는지는 Apothem이 확인하지 못했습니다.
-  다른 키는 모두 그대로입니다.
-- **`/` 메뉴의 추가 항목 두 개.** `plan-suite`와 `research-suite`는 실행할 스킬이 아니라 템플릿
-  폴더입니다. Qwen Code는 이를 숨기는 키를 읽지 않습니다.
+- **도구 목록 없음.** Qwen Code에서 스킬의 `allowedTools`는 그 도구들이 남은 세션 동안 묻지 않고 실행되게
+  합니다([skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)). 또한 `qwen -p`로 한
+  번만 실행할 때는 이 목록이 있는 스킬을 불러올 수
+  없습니다([한 번만 실행](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  설치는 이 목록을 빼므로, Qwen Code는 웹 검색 전에 평소처럼 묻습니다.
+- **규칙.** Qwen Code는 `~/.qwen/rules/`에서 규칙을
+  불러옵니다([rules](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). Apothem은 그곳에
+  작성하지 않습니다. Apothem의 규칙은 참고 파일이며, `QWEN.md`의 블록이 그 이름을 알려 줍니다.
 - **같은 이름이 두 폴더에 있을 때.** Qwen Code는 `~/.agents/skills/`도 읽고, 프로젝트에서는
   `.qwen/skills/`와 `.agents/skills/`도 읽습니다. `.qwen` 아래의 스킬이 `.agents` 아래의 스킬보다
   우선하므로, `~/.qwen/skills/`의 Apothem 스킬이 다른 설치가 `~/.agents/skills/`에 작성한

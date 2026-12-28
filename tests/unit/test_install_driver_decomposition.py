@@ -62,6 +62,7 @@ EXPECTED_MODULES = {
     "install_driver_holders",
     "install_driver_sharedback",
     "install_driver_sharedlock",
+    "install_driver_skill_emission",
     "install_driver_skillguard",
     "install_driver_treeops",
     "install_driver_undo",

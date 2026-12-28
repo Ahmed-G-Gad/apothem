@@ -138,7 +138,9 @@ FRONT_PAGE_READMES = frozenset(
 # carry their own drift gate — the generator is the contract, not a file table.
 # Prefix matching keeps the exclusion narrow: the bare part "claude-code" would
 # also silence unrelated folders that happen to share the name.
-GENERATED_TREES = frozenset({Path("plugins/claude-code")})
+GENERATED_TREES = frozenset(
+    {Path("plugins/claude-code"), Path("plugins/claude-directory")}
+)
 
 
 def is_excluded(path: Path) -> bool:

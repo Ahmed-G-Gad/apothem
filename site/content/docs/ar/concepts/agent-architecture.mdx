@@ -2,7 +2,7 @@
 title: "بنية الوكلاء"
 description: "الخطّافات التي يسجّلها كل محوِّل من المحوِّلات العشرين، وأين تذهب قواعده، وهل يولِّد ملف تهيئة."
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 لمؤلّفي المحوِّلات: الخطّافات التي يسجّلها كل محوِّل من المحوِّلات العشرين، وأين تذهب قواعده،
@@ -21,14 +21,14 @@ sourceHash: "4eb8c405ecfca70a"
 |---------|-------|--------------------|-------|---------------|
 | <bdi>antigravity</bdi> | ملفات دعم فقط، مع أن المورِّد لديه خطّافات | `GEMINI.md`، إضافةً إلى قواعد في إضافة Apothem | <bdi>Class I</bdi> | لا شيء |
 | <bdi>claude-code</bdi> | <bdi>SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop</bdi> | ملفات `.md` في `rules/`، وكتلة في `CLAUDE.md` | <bdi>Class II-A</bdi> | لا شيء (قالب إعدادات) |
-| <bdi>cline</bdi> | لا شيء؛ يوثّق المورِّد الخطّافات شيفرةَ إضافة لا صيغةَ ملف | `~/.cline/rules/apothem-rules.md` | <bdi>Class I</bdi> | لا شيء |
+| <bdi>cline</bdi> | لا شيء، مع أن لدى المورِّد خطّافات | `~/.cline/rules/apothem-rules.md` | <bdi>Class I</bdi> | لا شيء |
 | <bdi>codebuddy</bdi> | <bdi>SessionStart, PostToolUse</bdi> في `.codebuddy/settings.local.json`. لا <bdi>PreToolUse</bdi>: لا يوثّق المورِّد `additionalContext` هناك | `.codebuddy/rules/apothem-rules.md` | <bdi>Class I</bdi> | لا شيء |
 | <bdi>codex</bdi> | <bdi>SessionStart, PreToolUse, Stop</bdi> في `hooks.json` | `AGENTS.md`، إضافةً إلى قواعد تشير إليها المهارات المثبَّتة | <bdi>Class I</bdi> | لا شيء |
 | <bdi>deepseek-harness</bdi> | ملفات دعم فقط | `AGENTS.md` في مجلد الأداة الرئيسي | <bdi>Class I</bdi> | لا شيء |
 | <bdi>gemini-cli</bdi> | ملفات دعم فقط، مع أن المورِّد لديه خطّافات | `GEMINI.md`، إضافةً إلى `.gemini/.apothem/support/rules/` | <bdi>Class I</bdi> | لا شيء |
 | <bdi>github-copilot</bdi> | <bdi>sessionStart, postToolUse, postToolUseFailure</bdi> في `.github/hooks/apothem.json`. لا <bdi>preToolUse</bdi>: لا يقرأ المورِّد هناك إلا حقول الأذونات | `.github/copilot-instructions.md` | <bdi>Class I</bdi> | لا شيء |
 | <bdi>glm</bdi> | لا شيء؛ مزوِّد نماذج لا أداة | لا شيء؛ `.apothem/providers/glm.toml` فقط | <bdi>Class I</bdi> | لا شيء |
-| <bdi>grok-build</bdi> | <bdi>sessionStart</bdi> في `.cursor/hooks.json` الخاص بالمشروع، الذي يقرؤه تطبيقا سطح المكتب والطرفية كلاهما | ملف `.mdc` واحد في `.cursor/rules/`، مع `description` و`globs` و`alwaysApply` | <bdi>Class I</bdi> | لا شيء |
+| <bdi>grok-build</bdi> | <bdi>sessionStart</bdi> في `.cursor/hooks.json` الخاص بالمشروع، لتطبيق سطح المكتب. ولا يشغّله تطبيق الطرفية | ملف `.mdc` واحد في `.cursor/rules/`، مع `description` و`globs` و`alwaysApply` | <bdi>Class I</bdi> | لا شيء |
 | <bdi>hermes</bdi> | ملفات دعم فقط | `config.yaml`، إضافةً إلى مجلد مهارات خارجي تُحمَّل منه مهارة واحدة في كل جلسة | <bdi>Class II-B</bdi> | `config.yaml` |
 | <bdi>kimi-code</bdi> | ملفات دعم فقط | `AGENTS.md`، إضافةً إلى `.kimi-code/.apothem/support/` | <bdi>Class I</bdi> | لا شيء |
 | <bdi>kiro</bdi> | <bdi>SessionStart, PostCompact</bdi> في `.kiro/hooks/apothem.json`. لا خطّاف لأحداث الأدوات: يتجاهل المورِّد مخرجاتها | `.kiro/steering/apothem-rules.md` | <bdi>Class I</bdi> | لا شيء |

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Was Apothem für Claude Code einrichtet: das Plugin mit Skills und Helfern, Regeln, Hooks, Berechtigungen und Statuszeile, wohin alles kommt und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "96964a337ab4a14a"
+sourceHash: "5d505be6f4300494"
 ---
 
 Anthropics Claude Code erhält den vollständigen Apothem-Satz: Skills, Helfer und Ausgabestile
@@ -53,9 +53,10 @@ werden geladen, und ein Apothem-Hook kann zweimal laufen. Um das veröffentlicht
 - **Hooks starten Python mit `-E -s`,** sodass `PYTHONPATH`, die anderen `PYTHON*`-Variablen
   und Ihre benutzereigenen site-packages nie in einen Hook geladen werden.
 - **Ihre eigenen Dateien bleiben,** `commands/` und `hooks/` eingeschlossen.
-- **Andere Werkzeuge lesen diese `CLAUDE.md`,** sehen den Block also auch. Die Installation
-  nennt sie, und die
-  [Registry](/docs/reference/harness-registry#shared-roots) sagt, wann jedes sie liest.
+- **Andere Werkzeuge lesen diese `CLAUDE.md`,** sehen den Block also auch. Die Terminal-App von Grok
+  Build lädt außerdem jede Datei in `~/.claude/rules/` vollständig, sofern Sie das nicht
+  [abschalten](/docs/harnesses/grok-build#together-with-claude-code). Die Installation nennt sie,
+  und die [Registry](/docs/reference/harness-registry#shared-roots) sagt, wann jedes sie liest.
 - **Die `workspace`-Einstellungen des Profils verschieben nur den Plugin-Ordner,** nicht die drei
   Datenordner. Mit `workspace.scope: user-home` und einem anderen `CLAUDE_CONFIG_DIR`
   als `~/.claude` heißt der Ordner `plugins/claude-code-<id>/apothem/`, sodass jede

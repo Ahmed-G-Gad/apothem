@@ -41,7 +41,7 @@ mcp_servers:
 | Hermes (`hermes`) | Projected: written into the tool's MCP config | — |
 | Kimi Code (`kimi-code`) | Not projected (discovery-pending) | `.kimi-code/mcp.json` holds the MCP servers and is the user's; the adapter names it but writes no entries. |
 | Kiro (`kiro`) | Not projected (discovery-pending) | MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries. |
-| Muse Code (`muse-code`) | Not projected (discovery-pending) | `mcp_servers` in the user settings.json is the user's; the adapter names it but writes no entries. |
+| Muse Code (`muse-code`) | Not projected (discovery-pending) | `mcpServers` in the user settings.json (older form `mcp_servers`, never both) and a trusted project's .mcp.json are the user's; the adapter names them but writes no entries. |
 | Open-Claw (`open-claw`) | Not projected (unsupported) | Open-Claw MCP lives in the mcp.servers config block managed via the openclaw mcp CLI; the adapter authors no entries. |
 | OpenCode (`opencode`) | Projected: written into the tool's MCP config | — |
 | Qwen Code (`qwen-code`) | Projected: written into the tool's MCP config | — |

@@ -2,10 +2,12 @@
 title: "Cline"
 description: "Apothem 为 Cline 设置什么：供 CLI、IDE 扩展和 SDK 使用的一个全局规则文件和共享技能，各自放在哪里，以及哪些仍归你管理。"
 machineTranslated: true
-sourceHash: "cc1c9889f1113bf1"
+sourceHash: "2d369713edebf3d3"
 ---
 
 Cline 是 Cline Bot 出品的开源助手，它会得到一个在每个工作区都生效的规则文件，以及 Apothem 的技能。CLI、IDE 扩展和 SDK 共用它们。此适配器已正式可用（GA）。
+
+Cline [即将并入 Replit](https://docs.cline.bot/joining-replit.md)。它不再接受新账户，Cline 额度和 ClinePass 将于 2027 年 1 月 15 日终止。使用你自己的提供商密钥无需账户。
 
 ## 安装
 
@@ -27,12 +29,11 @@ apothem install --harness cline
 
 - **规则。** 该文件没有文件头，因此 Cline 在所有地方应用它（[rules](https://docs.cline.bot/customization/cline-rules.md)）。该文件夹中的其他文件不受影响。Cline 还读取工作区中的 `.clinerules/`、`.cline/rules/` 和 `AGENTS.md`，工作区规则优先于全局规则。
 - **Cline 读取那里的哪些文件。** 其文档没有说明。2026-12-21 查阅的 CLI 源码读取该文件夹顶层的 `.md`、`.markdown` 和 `.txt` 文件。
-- **技能。** 当你的请求与某个技能的描述匹配，或你输入
-  `/` 并选中它时，Cline 启动该技能（[skills](https://docs.cline.bot/customization/skills.md)）。对于
-  Cline 未列出的 `SKILL.md` 文件头键，Apothem
-  尚未确认 Cline 如何处理。
-- **子代理。** Cline 没有为其 `agents/` 文件夹记载任何文件格式。规则文件让它读取子代理文件，并把文本交给一个子代理。
-- **钩子未安装。** Cline 以 JavaScript 或 TypeScript 插件中的代码形式运行钩子。
+- **技能。** 当你的请求与某个技能的描述匹配，或你输入 `/` 并选中它时，Cline 启动该技能（[skills](https://docs.cline.bot/customization/skills.md)）。它忽略标明技能只由你启动的文件头键，因此规则文件让它只在你点名要求时才启动这类技能。
+- **更新会重新开启技能。** Cline 把开关状态保存在技能自己的文件中，而 `apothem update` 或重新安装会重写该文件。
+- **子代理。** Cline 没有为其 `agents/` 文件夹记载任何文件格式。CLI 会读取其中的 `.yml` 文件，但安装目前还不写入这种文件。规则文件让 CLI 和 Cline Desktop 把文件的文本交给一个子代理。VS Code 和 JetBrains 扩展没有子代理，因此在那里由 Cline 自己遵循文本。
+- **一次批准涵盖整个子代理。** 你批准某个子代理后，它在 Act 模式下可以更改文件和运行命令，不再询问（[subagents](https://docs.cline.bot/features/subagents.md)）。
+- **钩子未安装。** Cline 从插件和其钩子文件夹中的脚本文件运行钩子。Apothem 两者都不写。
 - **MCP 和设置仍归你管理。** Apothem 不写入 `~/.cline/data/settings/` 中的
   `cline_mcp_settings.json` 或 `global-settings.json`。
 - **省略的名称：** `goal`、`plan` 和 `research`。Cline 并不使用它们，但其他读取 `~/.agents/skills/` 的工具使用。
@@ -53,5 +54,6 @@ apothem install --harness cline
 | 现象 | 处理办法 |
 | --- | --- |
 | 规则文件在错误的文件夹中 | 检查 `CLINE_DIR`。按 Cline 看到的方式设置它，然后重新安装 |
+| CLI 询问是否信任该文件夹，或脚本在那里以 exit code 1 停止 | 在终端中信任该文件夹一次，或为脚本设置 `CLINE_TRUST_WORKSPACE=1`（[release notes](https://github.com/cline/cline/blob/main/apps/cli/CHANGELOG.md)） |
 
 所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "ما يهيّئه Apothem من أجل Kimi Code: كتلة في ملف AGENTS.md الخاص بالمشروع، ومهارات ووكلاء فرعيون في .kimi-code، وكيف تجعله يستعمل مساعِدًا مفوَّضًا، وما يمسحه التحديث."
 machineTranslated: true
-sourceHash: "f8c8db3588caf635"
+sourceHash: "ed9cc3981bc9477b"
 ---
 
 يحصل <bdi>Kimi Code</bdi> من <bdi>Moonshot</bdi> على كتلة في ملف `AGENTS.md` الخاص بالمشروع، مع
@@ -37,7 +37,11 @@ apothem install --harness kimi-code --project /path/to/project
 - **النماذج والإعدادات:** راجع
   [ملفات تهيئة](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files) <bdi>Kimi Code</bdi>.
 
-**المتصفّح وسطح المكتب:** ليس في <bdi>Kimi Code</bdi> أداة خاصة به للمتصفّح ولا لسطح المكتب؛ يأتي كلاهما من خادم MCP تضيفه أنت.
+**المتصفّح وسطح المكتب:** يأتي كلاهما من إضافات المورِّد نفسه، <bdi>Kimi Browser Extension</bdi>
+و<bdi>Kimi Computer Use</bdi> (على macOS وWindows). ثبِّتهما من تبويب <bdi>Official</bdi> في
+`/plugins`. وتذكر
+[صفحة الإضافات](https://moonshotai.github.io/kimi-code/en/customization/plugins.md) الخطوات الإضافية
+لامتداد المتصفّح ولنظام Windows.
 
 ## الوكلاء الفرعيون
 
@@ -92,12 +96,12 @@ apothem install --harness kimi-code --project /path/to/project
 
 ## لا خطّافات
 
-لا يقرأ <bdi>Kimi Code</bdi> الخطّافات إلا من `~/.kimi-code/config.toml`، أو
-`$KIMI_CODE_HOME/config.toml`
-([الخطّافات](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)، قُرئ
-2026-10-24). لا يكتب Apothem أيًّا منها: فالملف خارج المشروع، وأي مُدخَلة فيها حقل
-غير `event` و`command` و`matcher` و`timeout` توقف تحميل الملف كله، ولن
-يستطيع Apothem لاحقًا إزالة مُدخَلاته وحدها.
+يقرأ <bdi>Kimi Code</bdi> الخطّافات من `~/.kimi-code/config.toml` (أو
+`$KIMI_CODE_HOME/config.toml`)، ومن الإضافات المحلية، ومن السياسة التي يديرها المسؤول
+([الخطّافات](https://moonshotai.github.io/kimi-code/en/customization/hooks.md)، قُرئ 2026-12-27).
+وليس للمشروع ملف خطّافات. لا يكتب Apothem أي خطّاف: فالملف `config.toml` خارج المشروع، وأي مُدخَلة
+فيها حقل غير `event` و`command` و`matcher` و`timeout` توقف تحميل الملف كله، ولن يستطيع Apothem
+لاحقًا إزالة مُدخَلاته وحدها.
 
 ## الفحص والتحديث وإلغاء التثبيت
 

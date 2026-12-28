@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Was Apothem für Google Antigravity einrichtet: ein Plugin für CLI, App und IDE mit Skills, Regeln und Helfern, wohin jeder Teil kommt und was eine Aktualisierung entfernt."
 machineTranslated: true
-sourceHash: "4743df59853d96b2"
+sourceHash: "957af922fccffc3a"
 ---
 
 Googles Antigravity erhält einen Block in `~/.gemini/GEMINI.md` und ein Plugin mit
@@ -63,10 +63,19 @@ Antigravity aus den größten Verweise, die es bei Bedarf liest. Apothems fünf 
 
 ### Helfer
 
-Eine Helferdatei hat einen `name` und eine `description`, aber keine Werkzeugliste, sodass der Helfer die
-Werkzeuge des übergeordneten Assistenten erhält. Antigravity hat eigene Werkzeugnamen, und seine Dokumentation warnt, dass ein unbekannter
-Name einen Subagenten hängen lassen kann. Nichts dort erzwingt außerdem eine Nur-Lese-Beschränkung, deshalb
-steht in den Beschreibungen nicht „read-only“.
+Eine Helferdatei hat keine Werkzeugliste, sodass der Helfer die Werkzeuge des übergeordneten
+Assistenten erhält, und in den Beschreibungen steht nicht „read-only“. Antigravity kann einen Helfer
+auf aufgeführte Werkzeuge beschränken ([Subagenten](https://antigravity.google/docs/subagents)),
+aber ein falscher Name kann ihn hängen lassen, und die Dokumentation nennt die Werkzeuge zum Finden
+von Dateien und zum Durchsuchen von Text nicht, die Apothems nur lesende Helfer brauchen.
+`mainAgent: false` hält die Helfer aus dem Menü heraus, in dem Sie Ihren Gesprächspartner wählen.
+
+### Lange Skills
+
+Antigravity lädt die ersten 24.000 Byte eines Skills
+([Skills](https://antigravity.google/docs/skills)). Die Installation verschiebt die späteren Teile
+eines längeren Befehls in Dateien unter `references/`, und `SKILL.md` sagt, wann welche zu lesen
+ist.
 
 ### Skill-Namen
 

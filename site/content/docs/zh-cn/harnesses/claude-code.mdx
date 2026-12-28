@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem 为 Claude Code 设置什么：含技能和子代理的插件、规则、钩子、权限和状态栏，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "96964a337ab4a14a"
+sourceHash: "5d505be6f4300494"
 ---
 
 Anthropic 的 Claude Code 会得到完整的 Apothem 套件：技能、子代理和输出样式以插件形式提供，另有规则、钩子、权限，以及你的
@@ -48,7 +48,7 @@ apothem install --harness claude-code
   `"attribution": {"commit": "", "pr": "", "sessionUrl": false}`。
 - **钩子以 `-E -s` 启动 Python，** 因此 `PYTHONPATH`、其他 `PYTHON*` 变量和你的用户 site-packages 绝不会加载到钩子中。
 - **你自己的文件会保留，** 包括 `commands/` 和 `hooks/`。
-- **其他工具也读取这个 `CLAUDE.md`，** 因此它们也会看到该区块。安装时会列出它们，[工具注册表](/docs/reference/harness-registry#shared-roots)说明各自何时读取。
+- **其他工具也读取这个 `CLAUDE.md`，** 因此它们也会看到该区块。Grok Build 的终端应用还会完整加载 `~/.claude/rules/` 中的每个文件，除非你[停用这一行为](/docs/harnesses/grok-build#together-with-claude-code)。安装时会列出这些工具，[工具注册表](/docs/reference/harness-registry#shared-roots)说明各自何时读取。
 - **配置档案的 `workspace` 设置项只移动插件文件夹，** 不移动那三个数据文件夹。当 `workspace.scope: user-home` 且 `CLAUDE_CONFIG_DIR` 不是
   `~/.claude` 时，该文件夹为 `plugins/claude-code-<id>/apothem/`，因此每个安装保有自己的副本。
 

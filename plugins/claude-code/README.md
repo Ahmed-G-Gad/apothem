@@ -3,6 +3,12 @@
 Commands, helper agents, skills, output styles and working rules for planning,
 research, review and audits.
 
+## Install
+
+```text
+/plugin install apothem --marketplace ahmed-g-gad/apothem
+```
+
 ## Try it
 
 - `/apothem:plan` followed by what you want to build or write

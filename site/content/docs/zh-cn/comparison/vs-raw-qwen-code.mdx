@@ -2,7 +2,7 @@
 title: "Apothem 与手工配置 Qwen Code 的对比"
 description: "在 Qwen Code 的 ~/.qwen 文件夹中手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "b26748280e246001"
+sourceHash: "bbef60cb89ac5184"
 ---
 
 Qwen Code 读取 `~/.qwen/settings.json` 和 `~/.qwen/QWEN.md`，并从它们旁边的文件夹读取命令、技能和子代理（[设置](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/)）。
@@ -10,7 +10,7 @@ Qwen Code 读取 `~/.qwen/settings.json` 和 `~/.qwen/QWEN.md`，并从它们旁
 | 项目 | 手动 | 使用 Apothem |
 | --- | --- | --- |
 | 指令 | `~/.qwen/QWEN.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
-| 规则 | `QWEN.md` 中的文本 | `~/.qwen/.apothem/support/rules/` 中的文件，由区块指向它们 |
+| 规则 | `~/.qwen/rules/` 中的文件，或 `QWEN.md` 中的文本 | `~/.qwen/.apothem/support/rules/` 中的文件，由区块指向它们 |
 | 技能和命令 | `~/.qwen/skills/` 和 `~/.qwen/commands/` 中的文件 | 写入相同的文件夹 |
 | 子代理 | `~/.qwen/agents/` 中的文件 | 该文件夹中的十二个文件，经过转换 |
 | 钩子 | `settings.json` 中的条目 | 该文件中的 `SessionStart`、`PreToolUse` 和 `Stop` 条目 |

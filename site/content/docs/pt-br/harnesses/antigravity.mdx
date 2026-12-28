@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "O que o Apothem configura no Google Antigravity: um plugin para a CLI, o App e a IDE com skills, regras e auxiliares, onde vai cada parte e o que uma atualização remove."
 machineTranslated: true
-sourceHash: "4743df59853d96b2"
+sourceHash: "957af922fccffc3a"
 ---
 
 O Antigravity, do Google, recebe um bloco em `~/.gemini/GEMINI.md` e um plugin com
@@ -64,10 +64,18 @@ ocupam cerca de 6.000.
 
 ### Auxiliares
 
-Um arquivo de auxiliar tem um `name` e uma `description`, mas nenhuma lista de ferramentas,
-por isso o auxiliar recebe as ferramentas do agente pai. O Antigravity tem os próprios nomes
-de ferramentas, e a documentação dele avisa que um nome desconhecido pode travar um subagente.
-Nada ali impõe um limite de somente leitura, por isso as descrições não dizem "read-only".
+Um arquivo de auxiliar não tem lista de ferramentas, por isso o auxiliar recebe as ferramentas do
+agente pai, e as descrições não dizem "read-only". O Antigravity pode limitar um auxiliar às
+ferramentas listadas ([subagentes](https://antigravity.google/docs/subagents)), mas um nome errado
+pode travá-lo, e a documentação não nomeia as ferramentas que encontram arquivos e pesquisam texto,
+de que os auxiliares somente leitura do Apothem precisam. `mainAgent: false` mantém os auxiliares
+fora do menu em que você escolhe com quem falar.
+
+### Skills longas
+
+O Antigravity carrega os primeiros 24.000 bytes de uma skill
+([skills](https://antigravity.google/docs/skills)). A instalação move as partes posteriores de um
+comando mais longo para arquivos em `references/`, e o `SKILL.md` diz quando ler cada um.
 
 ### Nomes das skills
 

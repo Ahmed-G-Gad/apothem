@@ -19,18 +19,18 @@ files are installed for reference and nothing runs them.
 |---------|-------|--------------------|-------|---------------|
 | antigravity | Support files only, though the vendor has hooks | `GEMINI.md`, plus rules in the Apothem plugin | Class I | none |
 | claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | `.md` files in `rules/`, and a block in `CLAUDE.md` | Class II-A | none (settings template) |
-| cline | None; the vendor documents hooks as plugin code, not a file format | `~/.cline/rules/apothem-rules.md` | Class I | none |
+| cline | None, though the vendor has hooks | `~/.cline/rules/apothem-rules.md` | Class I | none |
 | codebuddy | SessionStart, PostToolUse in `.codebuddy/settings.local.json`. No PreToolUse: the vendor documents no `additionalContext` there | `.codebuddy/rules/apothem-rules.md` | Class I | none |
 | codex | SessionStart, PreToolUse, Stop in `hooks.json` | `AGENTS.md`, plus rules the installed skills refer to | Class I | none |
 | deepseek-harness | Support files only | `AGENTS.md` in the tool's home folder | Class I | none |
 | gemini-cli | Support files only, though the vendor has hooks | `GEMINI.md`, plus `.gemini/.apothem/support/rules/` | Class I | none |
 | github-copilot | sessionStart, postToolUse, postToolUseFailure in `.github/hooks/apothem.json`. No preToolUse: the vendor reads only permission fields there | `.github/copilot-instructions.md` | Class I | none |
 | glm | None; a model provider, not a tool | None; only `.apothem/providers/glm.toml` | Class I | none |
-| grok-build | sessionStart in the project's `.cursor/hooks.json`, which the desktop and terminal apps both read | One `.mdc` file in `.cursor/rules/`, with `description`, `globs` and `alwaysApply` | Class I | none |
+| grok-build | sessionStart in the project's `.cursor/hooks.json`, for the desktop app. The terminal app does not run it | One `.mdc` file in `.cursor/rules/`, with `description`, `globs` and `alwaysApply` | Class I | none |
 | hermes | Support files only | `config.yaml`, plus an external skills folder with one skill loaded in every session | Class II-B | `config.yaml` |
 | kimi-code | Support files only | `AGENTS.md`, plus `.kimi-code/.apothem/support/` | Class I | none |
 | kiro | SessionStart, PostCompact in `.kiro/hooks/apothem.json`. No tool-event hook: the vendor ignores their output | `.kiro/steering/apothem-rules.md` | Class I | none |
-| muse-code | None; the vendor documents where hooks go but not their format | A block in `.agents/AGENTS.md`, read when the project has no `AGENTS.md` or `CLAUDE.md` | Class I | none |
+| muse-code | None; the vendor documents where hooks go and not their format | A block in `.agents/AGENTS.md`, read when the project has no `AGENTS.md` or `CLAUDE.md` | Class I | none |
 | open-claw | Support files only | `openclaw.json`, plus `apothem/AGENTS.md` in each workspace, loaded by the `bootstrap-extra-files` hook | Class II-B | `openclaw.json` |
 | opencode | Support files only | `opencode.json`, plus native commands, skills and agents | Class II-B | `opencode.json` |
 | qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md`, plus native commands, skills and agents | Class II-B | `settings.json` / `QWEN.md` |

@@ -23,6 +23,7 @@ EXPECTED = frozenset(
         ".claude-plugin",
         ".clusterfuzzlite",
         ".cursor-plugin",
+        ".grok-plugin",
         ".editorconfig",
         ".gitattributes",
         ".github",

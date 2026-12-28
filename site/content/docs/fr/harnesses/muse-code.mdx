@@ -2,7 +2,7 @@
 title: "Muse Code"
 description: "Ce qu'Apothem met en place pour Muse Code : un fichier d'instructions de projet et des skills partagés, lequel de vos fichiers le masque, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "c82bfd6514823ca3"
+sourceHash: "3639a59f6882ab3b"
 ---
 
 Muse Code de Meta (la commande `muse`) reçoit un fichier d'instructions de projet et les skills
@@ -29,13 +29,17 @@ L'installation ne touche pas à ceci :
 - **Les `AGENTS.md` et `CLAUDE.md` du projet.** D'autres outils les partagent, et l'installation de
   [Kimi Code](/docs/harnesses/kimi-code) écrit son propre bloc dans `AGENTS.md`.
 - **Votre `settings.json`,** serveurs MCP compris.
-- **Les sous-agents** (`.agents/agents/`, `~/.config/muse/agents/`). La documentation de Muse Code
-  ne donne aucun nom d'outil pour la liste `tools` d'un sous-agent : ceux d'Apothem ne pourraient donc
-  pas garder leurs limites d'outils.
-- **Les hooks** (`.muse/hooks.json`, ou `hooks` dans les paramètres). Muse Code documente leur
-  emplacement, mais pas leur format.
+- **Les sous-agents** (`.agents/agents/`, `~/.config/muse/agents/`). Un sous-agent ne garde ses
+  limites qu'avec les noms d'outils propres à Muse Code, que sa documentation ne liste pas.
+- **Les hooks** (`.muse/hooks.json`, ou `hooks` dans les paramètres). La documentation dit où ils
+  vont, et non leur format.
 
-**Navigateur et bureau :** Muse Code n'a pas d'outil de navigateur ni de bureau intégré ; les deux passent par un serveur MCP que vous ajoutez.
+**Le plugin Claude Code d'Apothem ne s'installe pas dans Muse Code.** Muse Code 1.5 refuse une clé
+dont ses hooks ont besoin sous Windows. Utilisez la commande ci-dessus.
+
+**Navigateur et bureau :** le contrôle du bureau est intégré et démarre avec `/computer-use on`. Son
+texte de configuration traite de macOS, et aucune page ne nomme les autres plateformes. Un
+navigateur vient d'un serveur MCP que vous ajoutez.
 
 ## Quel fichier d'instructions lit Muse Code
 
@@ -67,8 +71,8 @@ Deux autres points à connaître :
 - **Antigravity lit aussi `.agents/AGENTS.md` :** il reçoit donc le bloc dans ce projet.
   L'installation le dit.
 - **Une installation d'Apothem pour Claude Code atteint Muse Code.** Muse Code lit les règles
-  utilisateur dans `~/.claude/CLAUDE.md`, ou dans son propre dossier de configuration si vous les y
-  gardez : il charge donc aussi le bloc de ce fichier
+  utilisateur dans `~/.config/muse/AGENTS.md`, et dans `~/.claude/CLAUDE.md` quand ce fichier
+  n'existe pas : il peut donc charger aussi le bloc du second
   ([qui le lit](/docs/reference/harness-registry#shared-roots)).
 
 ## Noms que Muse Code utilise déjà
@@ -77,8 +81,8 @@ Muse Code a son propre skill `/plan` et sa propre commande `/goal`. L'installati
 `plan` et `research`, parce que des outils qui partagent le dossier des skills utilisent ces noms
 ([noms sur chaque installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-La documentation de Muse Code nomme un skill d'après son dossier et ne liste aucune clé d'en-tête de
-`SKILL.md`. Apothem n'a pas confirmé comment il traite les clés que portent ses skills.
+**Clés des skills.** Muse Code 1.5 lit les clés que portent les skills d'Apothem. Un skill marqué
+comme manuel ne démarre que quand vous tapez son nom. `allowed-tools` n'accorde ni ne limite rien.
 
 ## Problèmes et solutions
 
@@ -86,6 +90,8 @@ La documentation de Muse Code nomme un skill d'après son dossier et ne liste au
 | --- | --- |
 | Muse Code ne suit pas les règles d'Apothem | Cherchez un `AGENTS.md` ou un `CLAUDE.md` dans le projet. [Muse Code le lit en premier](#quel-fichier-dinstructions-lit-muse-code) |
 | Muse Code ne lit aucune instruction de projet | Approuvez l'espace de travail dans Muse Code |
+| Le démarrage affiche « `skills_catalog` was trimmed to fit its size limit » | Rien. Muse Code donne 32 Ko à sa liste de skills et affiche une description plus courte pour certains. Celles d'Apothem gardent la demande à laquelle répond chaque skill |
+| `apothem install`, `update` ou `profile set` échoue avec « Read-only file system » | Exécutez la commande dans votre propre terminal. Les commandes que Muse Code exécute ne peuvent écrire ni dans `.agents` ni dans votre dossier personnel |
 
 Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
 [contrôle de conformité](/docs/harnesses#conformity-gate) et

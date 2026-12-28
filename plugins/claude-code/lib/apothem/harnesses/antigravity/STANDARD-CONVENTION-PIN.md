@@ -2,8 +2,9 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-26
-- Snapshot note: every page under Vendor Sources was re-read on 2026-12-26 from the raw Markdown it serves, with the changelogs up to CLI 1.5.30 (2026-12-18) and App 2.43.1 (2026-12-24). The issue-tracker entries were last read on 2026-11-28. Every claim below holds as written.
+- Snapshot date: 2026-12-27
+- Snapshot note (2026-12-27): the plugin, marketplace, skills, rules, subagents, hooks, customization, status-line, models and dynamic-workflows pages were read again, and CLI 1.6.4 (package of 2026-12-24) ran offline against an installed plugin: `agy plugin validate` and `agy plugin list` accept it with 73 skills, 12 agents and 94 rules. Found: a skill's body is cut at 24,000 bytes, `disable-model-invocation` and `disable-slash-command` are skill keys, `flash_lite` is a helper model, and the CLI has a `statusLine` setting (`~/.gemini/antigravity-cli/settings.json`). `agy changelog` prints 1.6.x notes that the web changelog, whose latest is 1.5.30 of 2026-12-12, does not have.
+- Snapshot note: every page under Vendor Sources was re-read on 2026-12-26 from the raw Markdown it serves, with the changelogs up to CLI 1.5.30 (2026-12-12) and App 2.43.1 (2026-12-24). The issue-tracker entries were last read on 2026-11-28. Every claim below holds as written.
 - Adapter source: `src/apothem/harnesses/antigravity/`.
 - Evidence level: vendor-doc pinned (living docs; the pages carry no version or commit, so the no-immutable-source exception stands; the CLI changelog and the issue tracker supply the version evidence for the plugin folder). No vendor-native UI claim is made here.
 
@@ -76,12 +77,10 @@
   definitions apply in the App and IDE as well as the CLI. `plugin.json` has no
   field that limits a plugin to one surface and the docs describe no other
   per-surface switch; issue 1165 asks for one.
-- TODO(clarify): whether the current CLI (1.5.30, released 2026-12-18, the
-  changelog's latest on 2026-12-26) still loads a
-  plugin from `~/.gemini/antigravity-cli/plugins/`. `agy` does not run in the
-  repository's checks and no CI job installs it, so a run of a current `agy`
-  against a plugin staged there settles it. Issue 1165 reports that such a
-  plugin is not loaded; the adapter writes only the new folder either way.
+- `~/.gemini/antigravity-cli/plugins/`: CLI 1.6.4 moved that folder to
+  `~/.gemini/config/plugins/` on its first start and left a link in its place
+  (run offline 2026-12-27). An install, a check and an uninstall over that link
+  succeeded. The adapter writes only `~/.gemini/config/plugins/`.
 
 ## Plugin rules and manifest (verified 2026-12-26)
 
@@ -109,7 +108,15 @@
   21,000 bytes or 6,000 tokens at 3.5 bytes per token, so none is demoted;
   every other rule is `glob`. Single rule files are truncated past 24,000
   bytes. No installed rule file exceeds that; the largest,
-  `context-management-protocol`, is 23,097 bytes (measured 2026-12-24).
+  `agent-orchestration-patterns`, is 24,000 bytes (measured 2026-12-27).
+- Skills (<https://antigravity.google/docs/skills>, read 2026-12-27): the body of
+  a skill that is preloaded or inlined is cut at 24,000 bytes. A skill started with
+  `/name`, or by the agent itself, is read as a file, and one read returns at most
+  800 lines or 46,080 bytes. The install splits a command whose body is longer than
+  the first limit: `SKILL.md` stays under it
+  and names files under `references/`, one level deep. The keys are `name`,
+  `description`, `disable-slash-command` (hides the skill from the `/` menu) and,
+  on the build-plugins page, `disable-model-invocation`.
 - Manifest: `plugin.json` at the plugin root (or `.antigravity-plugin/plugin.json`,
   which takes precedence) is checked by `agy plugin validate` against the
   published schema, which sets `additionalProperties: false`. `name` is the only
@@ -124,9 +131,9 @@
   accepts the manifest in a `.gemini-plugin/` subfolder.
 - Agents: plugin agents live in `agents/<name>.md` (or
   `agents/<name>/agent.md`) with required `name` and `description`; the
-  optional `mainAgent` and `subagent` keys both default to `true`, so each
-  Apothem helper definition can run as a delegated subagent and can also be
-  picked as the session's main agent. `tools` is an allowlist defaulting to all
+  optional `mainAgent` and `subagent` keys both default to `true`. The adapter
+  writes `mainAgent: false`, so an Apothem helper runs as a subagent and is not
+  offered as the agent to chat with. `tools` is an allowlist defaulting to all
   tools; the adapter leaves it out (see `conversion_losses` in
   `capabilities.yml`).
 - Skill names: the vendor pages disagree (re-read 2026-12-26). The

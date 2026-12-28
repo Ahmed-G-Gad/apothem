@@ -2,7 +2,7 @@
 title: "子代理"
 description: "Apothem 随附的子代理、各自可使用的工具，以及各工具在安装它们时强制执行的限制。"
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 子代理负责一类任务（例如审计或重构），有自己的指令和工具列表。能自行启动子代理的工具按描述挑选；你也可以按名称点名。
@@ -64,7 +64,7 @@ apothem profile set agents.max_turns.quality-gate 30
 | --- | --- | --- |
 | Claude Code | 按原样使用 `tools` 和 `disallowedTools`，外加你授予的 MCP 服务器 | `maxTurns` |
 | Gemini CLI | 使用 Gemini 名称的 `tools` 允许列表，外加你授予的 MCP 服务器。没有 `tools` 时：由拒绝项推出的列表，外加 `mcp_*` | `max_turns` |
-| Qwen Code | 使用 Qwen 名称的 `tools` 和 `disallowedTools`。没有 `tools` 时不写列表，因此继承 MCP 工具 | 无 |
+| Qwen Code | 使用 Qwen 名称的 `tools` 和 `disallowedTools`。没有 `tools` 时不写列表，因此继承 MCP 工具 | `maxTurns` |
 | OpenCode | 每个被拒绝的工具一条 `deny`，不写 `allow`，因此适用 OpenCode 的默认值（例如读取 `.env` 文件前先询问）和你的规则。不限制 MCP 工具 | 无 |
 | CodeBuddy | `tools` 和 `disallowedTools`，仅包含 CodeBuddy 文档记载的名称 | `maxTurns` |
 | Trae | `tools` 和 `disallowedTools`，仅包含 Trae 文档记载的名称 | 无 |

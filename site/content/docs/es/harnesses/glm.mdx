@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Cómo dirigir una herramienta de programación compatible a los modelos GLM de Z.ai con el archivo que escribe Apothem: sus tres endpoints, las variables que debes definir y la elección de modelo que queda en tus manos."
 machineTranslated: true
-sourceHash: "1b26bf0ce4814ff2"
+sourceHash: "325e3adcbd5cced3"
 ---
 
 GLM es una familia de modelos de Z.ai, no una herramienta a la que Apothem agregue skills o reglas.
@@ -25,19 +25,30 @@ apothem install --harness glm --project /path/to/project
 variables que indica para tu herramienta. Apothem nunca escribe una clave real. Tu perfil no agrega
 nada a este archivo.
 
+**Elige la clave correcta.** El tipo de clave decide la facturación, sea cual sea la dirección
+([guía de claves](https://docs.z.ai/devpack/notice/api-key-management)):
+
+- Para usar la cuota de un Coding Plan, toma una clave de Personal Coding Plan o Team Coding Plan, y
+  úsala solo en una [herramienta que el plan admite](https://docs.z.ai/devpack/tool/others).
+- Una clave estándar se factura por uso.
+- Una clave creada antes del 16 de octubre de 2026 conserva sus reglas anteriores.
+
 La instalación también crea la carpeta de datos del proyecto, `.apothem/`.
 
 ## Endpoints
 
 | Tu herramienta habla | URL base | Variables |
 | --- | --- | --- |
-| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` y, si quieres, `API_TIMEOUT_MS`, además de los [tres roles de modelo](#elige-los-modelos) |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` y, si quieres, `API_TIMEOUT_MS`, además de los [tres roles de modelo](#elige-los-modelos). `CLAUDE_CODE_AUTO_COMPACT_WINDOW` va con los nombres de modelo que terminan en `[1m]` |
 | OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 | OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 
-Z.ai los enumera en su [inicio rápido](https://docs.z.ai/devpack/quick-start). Para una herramienta que
-recibe directamente un id de modelo, el archivo también tiene una tabla `[models]` con `default`, `fast`
-y `reasoning`.
+Z.ai enumera las direcciones en su [inicio rápido](https://docs.z.ai/devpack/quick-start). Sus guías
+no nombran ninguna variable `OPENAI_`. Las bibliotecas cliente de OpenAI más comunes leen estas dos,
+así que comprueba si tu herramienta lo hace. Una herramienta que toma su proveedor de modelos de
+`config.toml` no lo hace ([guía de Z.ai](https://docs.z.ai/devpack/tool/codex)). Para una
+herramienta que recibe directamente un id de modelo, el archivo también tiene una tabla `[models]`
+con `default`, `fast` y `reasoning`.
 
 **Navegador y escritorio:** no se aplica. GLM es un backend de modelos, así que decide la herramienta que lo usa.
 
@@ -45,7 +56,7 @@ y `reasoning`.
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` y `ANTHROPIC_DEFAULT_HAIKU_MODEL`
 indican qué modelo GLM cumple cada rol. Las propias indicaciones de Z.ai no coinciden entre sí
-(consultado el 2026-12-26), así que Apothem no elige entre ellas y el archivo contiene marcadores de
+(consultado el 2026-12-27), así que Apothem no elige entre ellas y el archivo contiene marcadores de
 posición:
 
 | Fuente | Opus y Sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

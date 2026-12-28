@@ -2,7 +2,7 @@
 title: "المساهمة في Apothem: دليل المطوّر"
 description: "صُن منظومة Apothem ووسّعها بكتابة القواعد والأوامر والمساعِدين المفوَّضين والمهارات والخطّافات وفق مخططات معتمَدة ومتطلبات ترويسة وإجراءات تحقّق."
 machineTranslated: true
-sourceHash: "1a4e2037c36b421f"
+sourceHash: "2edf24abc46207ea"
 ---
 
 كيف تضيف أو تغيّر قاعدة أو أمرًا أو مساعِدًا مفوَّضًا أو مهارة أو خطّافًا أو محوِّل مساعد برمجي،
@@ -212,9 +212,13 @@ src/apothem/hooks/hooks.json
 تحت `src/apothem/hooks/` هي `find-python.{ps1,sh}` و`find-pwsh.{ps1,sh}` و`bootstrap.sh`؛ ويفشل `scripts/dev/validate_hooks.py` مع أي غيرها.
 وتسرد صفحة [تطوير الخطّافات](/docs/usage/hook-development) الأحداث.
 
-وحين يبدأ خطّاف في قراءة شيء جديد أو كتابته أو إرساله، فاذكر ذلك في
-`_PLUGIN_README` في `src/apothem/lib/plugin_tree.py`. يكتب المُجمِّع ذلك النص في
-`README.md` الخاص بالإضافة، وهو ما يعرضه دليل الإضافات في صفحتها.
+وحين يبدأ خطّاف في قراءة شيء جديد أو كتابته أو إرساله، فاذكر ذلك في `_PLUGIN_README` في
+`src/apothem/lib/plugin_tree.py`. يكتب المُجمِّع ذلك النص في `README.md` الخاص بالإضافة.
+
+الإصدار المخصّص لدليل إضافات <bdi>Claude</bdi>، `plugins/claude-directory/`، ليس فيه خطّافات. ويسمّي
+`scripts/dev/directory_edition.py` مهاراته ووكلاءه وقواعده، ويحوي ملف `README.md` الخاص به. وحين
+تتجاوز مهارة مذكورة حدّ الحجم، يفشل `scripts/dev/check_directory_rules.py`: احذف عندئذ اسمًا من تلك
+القوائم.
 
 ## أضِف محوِّل مساعد برمجي أو غيّره
 

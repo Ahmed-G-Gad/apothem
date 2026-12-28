@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "ما يُعدّه Apothem لأداة Claude Code: الإضافة بمهاراتها ومساعِديها المفوَّضين، والقواعد والخطّافات والأذونات وشريط الحالة، وأين يذهب كل منها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "96964a337ab4a14a"
+sourceHash: "5d505be6f4300494"
 ---
 
 تحصل أداة Claude Code من Anthropic على مجموعة Apothem كاملة: المهارات والمساعِدون المفوَّضون وأنماط
@@ -53,8 +53,9 @@ apothem install --harness claude-code
 - **تشغّل الخطّافات Python مع `-E -s`،** فلا يُحمَّل فيها `PYTHONPATH` ولا متغيرات
   `PYTHON*` الأخرى ولا حزم <bdi>site-packages</bdi> الخاصة بالمستخدم أبدًا.
 - **تبقى ملفاتك،** بما فيها `commands/` و`hooks/`.
-- **تقرأ أدوات أخرى ملف `CLAUDE.md` هذا،** فترى الكتلة أيضًا. يسمّيها
-  التثبيت، ويقول
+- **تقرأ أدوات أخرى ملف `CLAUDE.md` هذا،** فترى الكتلة أيضًا. ويحمّل تطبيق الطرفية في <bdi>Grok
+  Build</bdi> كذلك كل ملف في `~/.claude/rules/` كاملًا، ما لم
+  [توقف ذلك](/docs/harnesses/grok-build#together-with-claude-code). يسمّيها التثبيت، ويقول
   [السجلّ](/docs/reference/harness-registry#shared-roots) متى تقرؤه كل منها.
 - **إعدادات `workspace` في الملف التعريفي تنقل مجلد الإضافة فقط،** لا مجلدات البيانات
   الثلاثة. ومع `workspace.scope: user-home` و`CLAUDE_CONFIG_DIR` غير

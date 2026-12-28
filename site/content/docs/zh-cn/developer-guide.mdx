@@ -2,7 +2,7 @@
 title: "为 Apothem 做贡献：开发者指南"
 description: "按规范模式、frontmatter 要求和校验流程编写规则、命令、子代理、技能和钩子，以维护和扩展 Apothem 生态系统。"
 machineTranslated: true
-sourceHash: "1a4e2037c36b421f"
+sourceHash: "2edf24abc46207ea"
 ---
 
 如何添加或修改规则、命令、子代理、技能、钩子或工具适配器，以及如何测试。[`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
@@ -182,8 +182,9 @@ src/apothem/hooks/hooks.json
 `find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}` 和
 `bootstrap.sh`；出现其他任何文件时 `scripts/dev/validate_hooks.py` 会失败。[钩子开发](/docs/usage/hook-development)列出事件。
 
-当某个钩子开始读取、写入或发送新的内容时，在
-`src/apothem/lib/plugin_tree.py` 的 `_PLUGIN_README` 中说明。组装脚本会把这段文字写入插件的 `README.md`，插件目录会在条目页面上显示它。
+当某个钩子开始读取、写入或发送新的内容时，在 `src/apothem/lib/plugin_tree.py` 的 `_PLUGIN_README` 中说明。组装脚本会把这段文字写入插件的 `README.md`。
+
+面向 Claude 插件目录的版本 `plugins/claude-directory/` 没有钩子。`scripts/dev/directory_edition.py` 列出它的技能、代理和规则的名称，并保存它的 `README.md`。当列表中的某个技能超出大小限制时，`scripts/dev/check_directory_rules.py` 会失败：此时从这些列表中去掉一个名称。
 
 ## 添加或修改工具适配器
 

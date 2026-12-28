@@ -1,0 +1,79 @@
+---
+name: "vuln-triage"
+description: "Triages one named CVE or advisory: severity, reachability, fix route. Use for 'does this advisory affect us'."
+user-invocable: true
+argument-hint: "[--advisory ID] [--focus PATH]"
+disable-model-invocation: false
+allowed-tools: "Read, Glob, Grep"
+---
+
+> **Where things are.** `rules/`, `agents/` and `skills/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. This is Apothem's text-only edition. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
+
+## Purpose
+
+Triage one vulnerability or security advisory against the host tree. The skill severity-classifies the advisory with a named scheme, locates the affected surface in the host, determines whether the affected code is reachable and exploitable, selects a remediation route, and records the disposition with cited rationale as a structured triage record. The output drives the user's remediation decision; the skill does not apply the remediation itself.
+
+## Detection Signal
+
+The user references a `CVE` identifier, cites a `security advisory` (GHSA, OSV, vendor bulletin), asks to `triage this vuln`, or asks `is this vulnerable`. Any single phrasing that names a concrete advisory or asks whether the host carries a known vulnerability matches.
+
+**Falsifiable counter-signal.** A request for a repository-wide scan, an exploit proof-of-concept, or the application of a fix is NOT a match — those route to the host's scanner CI, a penetration-test surface, and the remediation change-set respectively.
+
+## Non-Goals
+
+A deliberately narrow surface. The skill is NOT:
+
+- **A full vulnerability scanner.** It triages one named advisory per invocation against a known surface. Repository-wide scanning belongs to the scanners the project already runs in its CI (found per `rules/host-discovery.md`) and to `/dependency-audit` and `/security-audit`; the skill consumes a scanner's output, it does not replace it.
+- **A remediation executor.** It selects a remediation route and records it; it does not apply the patch, bump the dependency, or edit the vulnerable code. Remediation lands as a separate user-driven change-set governed by `rules/production-ready-prs.md`.
+- **A penetration tester.** Exploitability is assessed by reachability analysis and advisory metadata, not by constructing or executing an exploit. No proof-of-concept payload is authored or run.
+- **A CVSS authority.** It applies a CVSS-style classification to rank the advisory against the host's actual exposure; it does not publish or amend the upstream CVSS base score.
+- **A dependency-graph resolver.** Transitive-dependency math is the package manager's job; the skill reads the resolved lockfile, it does not re-solve the graph.
+- **When not to use.** Applies no fixes. A repo-wide scan belongs to security-audit.
+
+## Workflow
+
+Five numbered steps. Step 2 may short-circuit the workflow to step 5 when no affected surface exists (`not-applicable`).
+
+1. **Classify severity using a named scheme.** Read the advisory metadata (CVSS vector, affected version range, attack vector, attack complexity, privileges required, user interaction). Assign a CVSS-style band — `critical` (9.0–10.0) / `high` (7.0–8.9) / `medium` (4.0–6.9) / `low` (0.1–3.9) / `none` (0.0) — and record the vector string that justifies it, with its CVSS version (v4.0 or v3.1; the bands are the same). A score is severity, not likelihood: also record whether the flaw is known to be exploited (a listing in CISA's Known Exploited Vulnerabilities catalog) and its EPSS probability when one is published.
+2. **Map the advisory to the affected surface in the host tree.** Use Glob and Grep to locate the affected package, module, or call site under `--focus PATH` (default: host root). Read the host's resolved manifest or lockfile (the one its package ecosystem uses, found per `rules/host-discovery.md`) and confirm the installed version falls inside the advisory's affected range. When no affected surface exists, the disposition is `not-applicable` and the workflow terminates at step 5.
+3. **Determine exploitability and reachability.** Grep for call sites that reach the vulnerable function, configuration, or code path. Record whether the path is reachable (`reachable` / `unreachable` / `conditional`), whether the attack vector applies to the host's deployment (network-exposed, local-only, build-time-only), and whether a precondition (specific config, untrusted-input flow) is required.
+4. **Route remediation.** Select exactly one route from the closed set `{patch, upgrade, mitigate, accept}` — `patch` (apply the upstream fix or backport), `upgrade` (bump to a fixed version), `mitigate` (configuration change, input validation, or network restriction that removes reachability), `accept` (document and accept the residual risk when unreachable or out of scope). The selection cites the severity band and exploitation evidence from step 1 and the reachability verdict from step 3.
+5. **Record the disposition with rationale.** Emit the triage record per the Return Contract. The rationale cites the advisory ID, the affected-surface path, the reachability verdict, and the concrete driver for the chosen route. The record is the disposition's authoritative source.
+
+## Return Contract
+
+The skill emits one triage record per invocation. The record carries seven fields, every field populated:
+
+| Field | Content |
+|-------|---------|
+| `id` | The advisory identifier (CVE / GHSA / OSV / vendor-bulletin ID) |
+| `severity` | The CVSS-style band from step 1 plus the vector string with its CVSS version, and the exploitation evidence (KEV listing, EPSS) or `none found` |
+| `affected-surface` | The host path mapped in step 2 (package + module + installed version), or `none` |
+| `exploitability` | The reachability verdict from step 3 (`reachable` / `unreachable` / `conditional`) plus the applicable attack vector |
+| `disposition` | The remediation route from step 4 (`patch` / `upgrade` / `mitigate` / `accept`), or `not-applicable` |
+| `rationale` | The cited justification linking severity + reachability + route |
+| `date` | ISO-8601 triage date |
+
+A record with any field unpopulated is non-conformant. The record writes to STDOUT for direct invocation; when the project maintains a security-advisory ledger, the record appends to it there.
+
+## Foundational Stanzas
+
+### Refusal & Escalation
+
+REFUSE any request that asks the skill to act outside its triage mission — applying remediation edits, constructing or running exploit payloads, repository-wide scanning, re-publishing CVSS scores. Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md`. When the advisory cannot be resolved to host state — the advisory ID is malformed, the affected package is absent, or the lockfile is unreadable — the skill STOPs and surfaces the recovery options; it never guesses a severity or fabricates an affected surface.
+
+### Output Surface
+
+The skill emits one triage record (the Return Contract). The record writes to STDOUT for direct invocation; when the host maintains a security-advisory ledger or `SECURITY.md` tracking surface, the record appends there, at the path found per `rules/host-discovery.md`. NEVER write the record to a global-ecosystem location, and NEVER edit the vulnerable code as part of triage. Remediation artifacts a downstream change-set emits land at their domain-natural host locations per `rules/host-discovery.md`; per `rules/operational-mandates.md` "Coherent Product", those artifacts carry natural domain language and no plan-internal references.
+
+### New Files
+
+A new file follows the project's own conventions, found per `rules/host-discovery.md`; the skill runs the project's own tools, never Apothem's.
+
+### Structured Inquiry on Ambiguity
+
+When triage reaches a decision in any of the seven authoritative-data categories per `rules/host-discovery.md` and `rules/interactive-questions.md` — identity, scope direction (which subtree to triage), preference (which severity scheme when the project uses one other than CVSS), security posture (accepted-risk threshold, deployment exposure model), naming of public surfaces, infrastructure endpoints, version pins (the fixed-version target for an `upgrade` route) — and the host is silent, ask through the structured-inquiry channel with a rationale, a recommendation, and a default pointer per `rules/interactive-questions.md` §3. NEVER invent authoritative data — a severity band, an affected version range, or an accepted-risk disposition is discovered or inquired, never invented. The `accept` route is a security decision; when the project has no recorded accepted-risk threshold, the route waits for the user's answer.
+
+## Recommended Next Step
+
+**Run the host's remediation change-set for the chosen route** — apply the `patch` / `upgrade` / `mitigate` action recorded in the triage record under `rules/production-ready-prs.md`, shipping the fix with its test, CHANGELOG entry, and CI-green attestation in one change-set. When the disposition is `accept`, record the accepted-risk entry the user approved in the project's security policy file instead.

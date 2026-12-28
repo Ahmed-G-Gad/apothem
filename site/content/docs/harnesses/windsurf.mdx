@@ -41,7 +41,7 @@ apothem install --harness windsurf --project /path/to/project
 Your user config is `~/.config/devin/config.json`, or `%APPDATA%\devin\config.json` on
 Windows.
 
-**Browser and desktop:** browser control is built in: Devin Local can drive Devin Desktop's Browser tabs. Desktop control comes from an MCP server you add; Devin's own computer use runs in cloud sessions only.
+**Browser and desktop:** both are built in. Devin Local can drive Devin Desktop's Browser tabs, and Devin Desktop 3.18 and later and the Devin CLI can control the desktop ([Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md)). Devin asks you to approve each action, unless you allow it for longer.
 
 ## Subagents
 
@@ -54,17 +54,18 @@ go to your user folder.
   **Subagents (Preview)** switch in Devin Settings. In the CLI it is
   `subagents_enabled`, on by default.
 - **Three helpers are not installed:** `citation-auditor`, `fact-checker` and
-  `research-scout`. They need web search and web fetch, and Devin does not say that
-  `allowed-tools` accepts either. A file of yours with one of these names is never
-  touched.
+  `research-scout`. They need web search and web fetch, and Devin does not say whether
+  `allowed-tools` in a subagent file gives either. A file of yours with one of these
+  names is never touched.
 - **Tools.** Besides `name` and `description`, a file has `allowed-tools`: what the helper
   may use, minus what it is denied, because Devin has no key that denies a tool. The names
   are `read`, `edit`, `grep`, `glob`, `exec` (for `Bash`) and `write`. Others are left
   out. Read-only helpers never get `write` or `edit`.
 - **Model.** Devin runs a subagent on its own default subagent model, not the model of
   your session. Apothem writes no `model`, `max-nesting` or turn limit.
-- **Other sources.** Devin also reads `.agents/agents/`, which Apothem never writes, and
-  says it imports subagents from a `.claude/` folder without naming the path.
+- **Other sources.** Devin also reads `.agents/agents/`, which Apothem never writes. It does
+  not import Claude Code's subagents, by its
+  [import page](https://docs.devin.ai/cli/reference/configuration/read-config-from.md).
 - **Not confirmed:** which values `model` accepts, and how an empty `allowed-tools` list
   is read.
 
@@ -77,7 +78,7 @@ session.
 
 | Event | What it adds |
 | --- | --- |
-| `SessionStart` | The session's details, the skill index, and summaries of memory and plans |
+| `SessionStart` | The session's details, a summary of memory and plans, and the standing checks |
 | `PostToolUse` | After any tool, a reminder to save the working state or compact, when the session has grown. At most `context.advisory_limit` times (default 2) per compaction |
 
 - **The hooks go in the local file on purpose.** They
@@ -147,14 +148,18 @@ To turn an import off, set its switch to `false` in your user config or in the p
 ## Skills in Devin
 
 - **`allowed-tools` limits nothing.** The tools a skill lists run without a permission
-  prompt while it runs, and any other tool asks as usual. Apothem's skills list tools that
-  read, search and plan, by Claude Code's names. Apothem has not confirmed that Devin
-  matches those names. A tool it does not match keeps its prompt.
-- **Names.** Windsurf has its own `/plan`. The install leaves out `goal`, `plan` and
+  prompt while it runs, and any other tool asks as usual. Of the names in Apothem's skills,
+  the Devin CLI takes `Read`, `Glob` and `Grep` and drops the rest, such as web
+  search, starting helpers and `git` commands. So those still ask.
+- **Names.** Windsurf has its own `/plan`, and the Devin CLI its own `/goal`. The install leaves out `goal`, `plan` and
   `research`, because tools that share this folder use them
   ([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Not confirmed:** how Devin treats a `SKILL.md` header key it does not list, such as
-  `user-invocable`, `disable-model-invocation` or `metadata`.
+- **Skills only you can start.** Devin's pages do not list `disable-model-invocation`, but the
+  same Devin CLI follows it: only you can start such a skill. It loads skills with a `metadata`
+  key too.
+- **The Claude Code plugin.** Devin [can read](https://docs.devin.ai/cli/extensibility/plugins/overview.md)
+  plugins in Claude Code's format. Apothem's has not been tested there, so use
+  `apothem install --harness windsurf`.
 
 ## Problems and fixes
 

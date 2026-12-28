@@ -7,7 +7,7 @@
 **Handoff Manifest.**
 
 - **Consumed.** None (initial-position command).
-- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. Carries: the authored `_spec/spec.md` path; the five appendix files' paths and state (Consideration Log · Potency Map · Preservation Audit · Expertise-Gap Log · Question-Resolution Audit), each `appendices.*.path` naming its own file under `_spec/`; the Question-Resolution Audit's open-vs-resolved counts; the Deferral Ledger's downstream routing entries; the four-discipline attestation block.
+- **Emitted.** `{suite}/_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. Carries: the authored `_spec/spec.md` path; the five appendix files' paths and state (Consideration Log · Potency Map · Preservation Audit · Expertise-Gap Log · Question-Resolution Audit), each `appendices.*.path` naming its own file under `_spec/`; the Question-Resolution Audit's open-vs-resolved counts; the Deferral Ledger's downstream routing entries; the four-discipline attestation block.
 
 **Pre-flight inquiry set.** Phase 1 (Discovery & Extraction) opens the inquiry set: the suite-name inquiry surfaces before any forge write per `rules/interactive-questions.md`; every Phase 2 contradiction enters the set at G3 (Pre-amendment); every authoritative-data gap surfaces as a `<USER-CONFIRM:kind=...>` placeholder per the standard-channel rule.
 

@@ -146,7 +146,8 @@ def _render_managed_block_body(
     if fields.website:
         lines.append(f"- **Website:** {fields.website}")
     if fields.github:
-        lines.append(f"- **GitHub:** @{fields.github}")
+        # A bare ``@name`` is a file import in some instruction files.
+        lines.append(f"- **GitHub:** https://github.com/{fields.github}")
     lines += ["", "## Preferences", ""]
     if fields.language:
         lines.append(f"- **Primary language:** {fields.language}")

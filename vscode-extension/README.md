@@ -24,9 +24,10 @@ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run:
 
 Install, Verify, Update and Uninstall ask which harness to act on. The list
 starts with this editor's own harness (GitHub Copilot in VS Code, Grok Build, or
-Windsurf); **Other harness…** takes any harness name, and **all** acts on every
-supported harness, including files in your home directory. Each command runs
-as a task in the terminal panel, with the workspace folder as `--project`.
+`windsurf` in Devin Desktop and Windsurf); **Other harness…** takes any harness
+name, and **all** acts on every supported harness, including files in your home
+directory. Each command runs as a task in the terminal panel, with the workspace
+folder as `--project`.
 
 ## Requirements
 
@@ -49,8 +50,9 @@ workspace.
 - Source and issues: <https://github.com/ahmed-g-gad/apothem>
 
 The extension is published on the Visual Studio Marketplace as
-`ahmed-g-gad.apothem-vscode`. Install it from the Extensions view, or run
-`code --install-extension ahmed-g-gad.apothem-vscode`.
+`ahmed-g-gad.apothem-vscode`. In VS Code, install it from the Extensions view, or
+run `code --install-extension ahmed-g-gad.apothem-vscode`. Devin Desktop and other
+editors with an extension gallery of their own do not list it there; use the file below.
 
 It is also distributed as the signed `apothem.vsix` that the release workflow
 attaches to each new GitHub Release (or built from a checkout with the vsce locked in

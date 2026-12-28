@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Qué configura Apothem para Claude Code: el plugin con sus skills y ayudantes, reglas, hooks, permisos y línea de estado, dónde va cada cosa y qué puede fallar."
 machineTranslated: true
-sourceHash: "96964a337ab4a14a"
+sourceHash: "5d505be6f4300494"
 ---
 
 Claude Code, de Anthropic, recibe el conjunto completo de Apothem: skills, ayudantes y estilos de salida como un plugin,
@@ -51,8 +51,10 @@ y un hook de Apothem puede ejecutarse dos veces. Para desactivar el publicado, e
 - **Los hooks inician Python con `-E -s`,** así que `PYTHONPATH`, las demás variables `PYTHON*` y tus site-packages de
   usuario nunca se cargan en uno.
 - **Tus propios archivos se conservan,** incluidos los de `commands/` y `hooks/`.
-- **Otras herramientas leen este `CLAUDE.md`,** así que también ven el bloque. La instalación las nombra, y el
-  [registro](/docs/reference/harness-registry#shared-roots) dice cuándo lo lee cada una.
+- **Otras herramientas leen este `CLAUDE.md`,** así que también ven el bloque. La aplicación de
+  terminal de Grok Build carga además entero cada archivo de `~/.claude/rules/`, salvo que
+  [lo desactives](/docs/harnesses/grok-build#together-with-claude-code). La instalación las nombra,
+  y el [registro](/docs/reference/harness-registry#shared-roots) dice cuándo lo lee cada una.
 - **Los ajustes `workspace` del perfil mueven solo la carpeta del plugin,** no las tres carpetas de datos. Con
   `workspace.scope: user-home` y un `CLAUDE_CONFIG_DIR` distinto de `~/.claude`, la carpeta es
   `plugins/claude-code-<id>/apothem/`, así que cada instalación conserva su propia copia.

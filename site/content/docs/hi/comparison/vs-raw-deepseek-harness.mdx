@@ -2,17 +2,17 @@
 title: "Apothem बनाम हाथ से रखा गया DeepSeek Harness कॉन्फ़िगरेशन"
 description: "DeepSeek Harness की AGENTS.md और स्किल के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "9bad317695b2c101"
+sourceHash: "55f8bc1e1de7a042"
 ---
 
-DeepSeek Harness निर्देश `$DSH_HOME/AGENTS.md` से, जो डिफ़ॉल्ट रूप से `~/.dsh/AGENTS.md` है, और स्किल `~/.agents/skills/` से पढ़ता है ([instructions](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md), [skills](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md))। यह डेवलपर प्रीव्यू है।
+DeepSeek Harness निर्देश `$DSH_HOME/AGENTS.md` से, जो डिफ़ॉल्ट रूप से `~/.dsh/AGENTS.md` है, और स्किल `~/.agents/skills/` से पढ़ता है ([instructions](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/context/agent-instructions/README.md), [skills](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/skill/skill-filesystem/README.md))। यह डेवलपर प्रीव्यू है।
 
 | क्या | हाथ से | Apothem से |
 | --- | --- | --- |
 | निर्देश | `$DSH_HOME/AGENTS.md` | उस फ़ाइल में मार्कर वाला एक ब्लॉक। ब्लॉक के बाहर का आपका टेक्स्ट बना रहता है |
 | स्किल और कमांड | `~/.agents/skills/` में हर एक का एक फ़ोल्डर | `~/.agents/skills/` में लिखे जाते हैं, हर प्रोजेक्ट और उसे पढ़ने वाले हर टूल के लिए एक ही कॉपी। `DSH_AGENTS_HOME` कोई और फ़ोल्डर बताए, तो इंस्टॉल चेतावनी देता है |
 | सबएजेंट | प्लगइन कोड | `$DSH_HOME/.apothem/support/` में रेफ़रेंस फ़ाइलें |
-| हुक | प्लगइन कोड | उसी फ़ोल्डर में रेफ़रेंस फ़ाइलें; कोई रजिस्टर नहीं होता |
+| हुक | प्लगइन कोड, या Claude Code की हुक फ़ाइल के लिए उसका bridge, जिसे चालू करना पड़ता है | उसी फ़ोल्डर में रेफ़रेंस फ़ाइलें; कोई रजिस्टर नहीं होता |
 
 अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 

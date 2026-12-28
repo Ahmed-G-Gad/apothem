@@ -2,7 +2,9 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-22
+- Snapshot date: 2026-12-27
+- Snapshot note (2026-12-27): the CLI pages, the IDE release notes and the changelog were read again. CodeBuddy Code is at 2.192.0 (2026-12-25) and the IDE at 5.1.0 (2026-12-18), which renamed the IDE to WorkBuddy Code; the CLI pages still say CodeBuddy Code, and the `.codebuddy` folders and the package name are unchanged. Added pages: <https://www.codebuddy.cn/docs/cli/tools-reference>, <https://www.codebuddy.cn/docs/cli/skills>, <https://www.codebuddy.cn/docs/cli/env-vars>, <https://www.codebuddy.cn/docs/ide/User-guide/preview> and <https://www.codebuddy.cn/docs/ide/release-notes/release-notes>.
+- Skill list limits (env-vars page, read 2026-12-27): each description in the model's skill list is cut at 200 characters by default, and the whole list has a budget of 10,000 characters. Every skill Apothem offers to the model stays within 200; the longer ones carry `disable-model-invocation: true` and are not in that list.
 - Snapshot note (IDE 5.0, 2026-12-22): the vendor pages under Vendor Sources were read again on 2026-12-22, except the Chinese mirror of the hooks page. CodeBuddy Code is at 2.191.3 (2026-12-15), and the IDE reached 5.0.0 on 2026-12-04, with its Rules, Subagents and hooks pages rewritten and a new upgrade page (<https://www.codebuddy.ai/docs/ide/Getting-Started/Upgrade-5.0>). The IDE now documents flat `.md` rule files, the `disallowedTools` and `maxTurns` agent keys, what a removed tool name does and what `tools: []` means, so two open questions close and two narrow. The two products differ on the key a PreToolUse hook rewrites input with (see Hooks). IDE 5.0 also rejects an imported skill without valid YAML, `name` and `description`, ignores `disable: true` in a `SKILL.md`, and may run commands on Windows through PowerShell instead of `Bash`, which matters to any later `Bash` matcher or an agent whose only shell tool is `Bash`. In CodeBuddy Code, 2.181.0 renamed plugin MCP tools, so older hook matchers no longer match them (Apothem ships no CodeBuddy plugin), and 2.188.0 stopped losing plain-text SessionStart and UserPromptSubmit output. The changelog and the IDE release notes were searched by keyword, not read in full, and neither product was run. Previous 2026-11-28.
 - Snapshot note (full re-read): every vendor page listed under Vendor Sources was re-read on 2026-11-28, through the vendor site and, for the hooks page, its official Chinese mirror. Every claim below still holds, with these corrections and additions: the hooks page gives a stdin example for its ten matrix events but an exit-code row for nine (PostCompact is observational and has none); the plugins-reference event table now lists 26 events with a one-line trigger each (the hooks overview still names 27, adding `Setup`); the hooks page's frontmatter section names four hook types (`command`, `prompt`, `agent`, `http`) and limits `prompt` to Stop, UserPromptSubmit and PreToolUse; `disableAllHooks` is documented on the Settings page, not the hooks page; CodeBuddy adds `.codebuddy/settings.local.json` to `.gitignore` itself; the memory page also documents user rules in `~/.codebuddy/rules/*.md` and a `CODEBUDDY.local.md`; the sub-agents page adds `Defer(X)`/`NoDefer(X)` tool modifiers and shows `tools` as a YAML list in some examples; the Settings page's tool table makes WebFetch and WebSearch documented vendor tools (see Web-Fetch Surface). The old `/docs/ide/Rules` address still answers 200 with the same 3,920-byte shell every unknown `/docs/` address gets. Previous 2026-11-03.
 - Snapshot note (rules page): the IDE Rules page moved to `/docs/ide/User-guide/Rules` and was re-read there on 2026-11-03, together with the rules section of the CLI memory page. The old address still answers 200 with the same empty page that every unknown address under `/docs/` gets, and only a browser script sends it on to the new one. Where the vendor URL check can reach `www.codebuddy.ai` (not from GitHub's runners, which it reports as unroutable) it therefore counts any `/docs/` address as fine, so the move was found by hand. The IDE page describes one folder per rule holding a `RULE.mdc` file; the flat `.codebuddy/rules/*.md` layout the adapter writes is the one the CLI memory page documents (see Official Surface Refresh). Previous 2026-10-28.
@@ -65,7 +67,10 @@
   `~/.codebuddy/skills/`, each a subdirectory with a `SKILL.md`. The skills page
   documents (re-read 2026-11-28) the frontmatter keys `name`, `description`, `agent`, `model`,
   `hooks`, `disable-model-invocation`, `user-invocable`, `allowed-tools`
-  (comma-separated), and `context`; it does not mention `.agents/skills/`. The
+  (comma-separated), and `context`. From 2.192.0 CodeBuddy Code also finds skills in
+  `.agents/skills/` of a trusted project and in `~/.agents/skills/`; for a repeated name
+  the order is project `.codebuddy/skills`, project `.agents/skills`, `~/.codebuddy/skills`,
+  `~/.agents/skills`, so an Apothem skill is listed once. The
   adapter writes Apothem's skills, plus its commands wrapped as skills, to
   `~/.codebuddy/skills/`, and not to the cross-tool folder. The page lists no
   `metadata` or `argument-hint` key. TODO(clarify): probe CodeBuddy with the
@@ -99,11 +104,13 @@
   AskUserQuestion, Bash, Edit, ExitPlanMode, Glob, Grep, LSP, MultiEdit,
   NotebookEdit, Read, Skill, SlashCommand, Task, TaskCreate, TaskGet, TaskList,
   TaskOutput, TaskStop, TaskUpdate, WebFetch, WebSearch and Write (TaskOutput
-  appears twice in the table). `Agent` is
-  not in that table, but the sub-agents page names an Agent tool, so it is kept.
+  appears twice in the table). The tools reference (read 2026-12-27) adds `Agent`,
+  `Artifact` and `PowerShell` and says its names are the ones agent tool lists use. On
+  Windows without Git Bash it turns `Bash` off and leaves `PowerShell` as the only shell,
+  so the adapter writes `PowerShell` beside `Bash` in either field.
   The `tools` and `disallowedTools` fields carry a source tool only when its name
-  is in that vocabulary, in the source order, so PowerShell, Monitor, Artifact
-  and TodoWrite, which neither page names, are left out. A source denial of
+  is in that vocabulary, in the source order, so Monitor and TodoWrite,
+  which no page names, are left out. A source denial of
   MultiEdit and NotebookEdit (citation-auditor and research-scout) and of
   TaskCreate and TaskUpdate (ten of the twelve agents) is carried. A source tool
   with a pattern, such as `Bash(rm *)`, has no form in a comma list: as a grant it
@@ -231,7 +238,7 @@ CodeBuddy Code v1.16.0 or later.
   documented; until a probe shows it does, the PreToolUse guards stay
   unregistered.
 - TODO(clarify): the matcher for a sub-agent spawn is `Task` on the CLI hooks
-  page, while the CLI sub-agents page names the tool `Agent`; IDE 5.0 renamed the
+  page, while the CLI tools reference names the tool `Agent`; IDE 5.0 renamed the
   matcher from `Task` to `Agent` (IDE hooks page). No sub-agent matcher is
   registered.
 - TODO(clarify): the payload, matcher and blocking behavior of the seventeen
@@ -276,10 +283,11 @@ in `rules/agent-capability-discipline-matrix.md`).
 
 ## Browser and Computer Use
 
-- Capability: `computer_use` = browser **via-mcp**, desktop **via-mcp**.
+- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
   The backing dimension for `rules/tool-use-discipline.md` §4 (the most
   direct tool first; desktop control only where nothing else reaches).
-- Browser and desktop, via MCP: the Settings page's table of tools has WebFetch and WebSearch but no browser or desktop tool; an MCP server in `.mcp.json` can add one.
+- Browser, built in to the IDE only: it has browser tools of its own from 5.0 (2026-12-04), on while `codingcopilot.browserAutomation` is on (<https://www.codebuddy.cn/docs/ide/User-guide/preview>, read 2026-12-27). CodeBuddy Code lists none; an MCP server in `.mcp.json` can add one.
+- Desktop, via MCP: neither product lists a desktop tool; an MCP server in `.mcp.json` can add one.
 - Evidence: <https://www.codebuddy.ai/docs/cli/settings> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Commit Attribution

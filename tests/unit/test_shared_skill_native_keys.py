@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from apothem.harnesses._shared import install_driver_converters as conv
+from apothem.harnesses._shared import install_driver_skill_emission as emission
 from apothem.harnesses._shared.install_driver_shared import emission_name
 from apothem.lib.harness_registry import get_harness_entry
 from apothem.lib.propagation import SHARED_EMISSION, load_manifest
@@ -53,7 +53,7 @@ def _rendered(package_key: str) -> dict[str, object]:
     )
     name = emission_name(entry, package_key)
     assert name == SHARED_EMISSION
-    files = conv._command_skill_files(
+    files = emission._command_skill_files(
         _COMMAND, harness_name=name, install_root=Path("/root")
     )
     return _frontmatter(files["SKILL.md"].decode("utf-8"))

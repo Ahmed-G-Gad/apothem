@@ -51,7 +51,9 @@ copies load, and an Apothem hook can run twice. To turn the published one off, r
 - **Hooks start Python with `-E -s`,** so `PYTHONPATH`, the other `PYTHON*` variables
   and your user site-packages never load into one.
 - **Your own files stay,** `commands/` and `hooks/` included.
-- **Other tools read this `CLAUDE.md`,** so they see the block too. The install
+- **Other tools read this `CLAUDE.md`,** so they see the block too. The Grok Build terminal app
+  also loads every file in `~/.claude/rules/` in full, unless you
+  [switch that off](/docs/harnesses/grok-build#together-with-claude-code). The install
   names them, and the
   [registry](/docs/reference/harness-registry#shared-roots) says when each does.
 - **The profile's `workspace` settings move the plugin folder only,** not the three

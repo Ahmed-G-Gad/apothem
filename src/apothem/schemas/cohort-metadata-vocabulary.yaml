@@ -26,19 +26,19 @@ status_vocabulary:
     scope: the `status` field of a plan suite's frontmatter
   review_verdict:
     values: [pass, fail, not-run]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the `plan_review.verdict` field of the handoff manifest
   plan_design_applicability:
     values: [architecture-bearing, non-architecture-bearing]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the `plan_design.applicability` field of the handoff manifest
   plan_verify_mode:
     values: [readiness, conformance]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the `plan_verify` entry keys of the handoff manifest (one entry per mode)
   plan_verify_verdict:
     values: [READY, CONFORMS, DIVERGES, BLOCKED]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: the union of the `plan_verify.readiness.verdict` and `plan_verify.conformance.verdict` enums of the handoff manifest
   materialization_outcome:
     values: [created, updated, unchanged, skipped, warning, error]
@@ -56,7 +56,7 @@ status_vocabulary:
 severity_vocabulary:
   questionable_priority:
     values: [p0, p1, p2]
-    controlled_by: src/apothem/schemas/handoff-manifest.yaml
+    controlled_by: src/apothem/templates/handoff-manifest.yaml
     scope: priority tier of an unresolved questionable in the handoff manifest
   gate_finding_severity:
     values: [error, warning]
@@ -120,8 +120,8 @@ frontmatter:
             version,
           ]
         # Exactly one key of each group is required (the schema's oneOf): the
-        # source corpus spells the flag userInvocable; the Claude Code emission
-        # renames it to user-invocable.
+        # source corpus spells the flag userInvocable; the installed copies spell
+        # it user-invocable.
         one_of_keys: [[user-invocable, userInvocable]]
       output-styles:
         controlled_by: src/apothem/schemas/output-style.schema.json

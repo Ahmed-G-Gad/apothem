@@ -2,11 +2,13 @@
 title: "Kiro"
 description: "Yang disiapkan Apothem untuk Kiro: berkas steering, berkas agen kustom, dua hook dan skill, mengapa Kiro memerlukan ruang kerja tepercaya, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
-Kiro dari AWS mendapat satu berkas steering, agen pembantu Apothem sebagai berkas agen kustom, dua hook, dan
-skill Apothem. Adapternya tersedia umum (GA).
+Kiro dari AWS mendapat satu berkas steering, agen pembantu Apothem sebagai berkas agen kustom, dua
+hook, dan skill Apothem. Berkas proyek itu melayani Kiro IDE, Kiro CLI, dan
+[Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/), yang membaca folder `.kiro/` yang
+sama. Adapternya tersedia umum (GA).
 
 ## Instalasi
 
@@ -18,6 +20,23 @@ apothem install --harness kiro --project /path/to/project
 berkas agen kustom, atau hook milik proyek. Kiro CLI 2.33 dan yang lebih baru bertanya "Trust this workspace?"
 saat pertama kali Anda memulai sesi V3 interaktif di sebuah folder. V3 adalah bawaan sejak
 Kiro CLI 3.0. Pada versi yang lebih lama, mulai dengan `kiro-cli --v3`.
+
+**Opsional: izinkan Kiro membaca aturan lengkap tanpa bertanya.** Kiro membaca berkas ruang kerja
+tanpa bertanya dan bertanya untuk semua yang lain, jadi ia juga bertanya sebelum membuka aturan di
+`~/.config/apothem/`. Eksekusi tanpa terminal menghitungnya sebagai penolakan
+([izin](https://kiro.dev/docs/permissions/)). Untuk mengizinkannya, tambahkan aturan ini ke
+`~/.kiro/settings/permissions.yaml`:
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**Atau tambahkan pemasangnya saja.** Di salinan repositori ini,
+`kiro-cli powers install <path to plugins/apothem>` menambahkan satu skill, yang menjalankan
+perintah instalasi untuk Anda. Dengan sendirinya ia tidak membawa satu pun berkas di bawah ini.
 
 ## Yang ditulis
 
@@ -74,12 +93,12 @@ Kiro punya satu daftar alat, sehingga alat yang diizinkan dan ditolak menjadi ka
   `read` juga mencakup `introspect`, yang menjawab pertanyaan tentang Kiro.
 - **Model.** Tidak ada kunci `model` yang ditulis, sehingga agen pembantu berjalan dengan model yang dipilih Kiro. Tidak ada
   `permissions`, `excludedTools`, `resources`, `mcpServers`, atau `hooks` yang ditulis juga.
-- **Skill dan steering dalam agen pembantu.** Halaman-halaman Kiro tidak sepakat. Halaman skill menyatakan agen
-  kustom memerlukan sumber daya `skill://`, dan halaman steering menyatakan agen itu tidak memuat berkas
-  steering dengan sendirinya. Referensi konfigurasi menyatakan agen itu mewarisi keduanya. Apothem
-  tidak menambahkan `resources`, sehingga agen pembantu melihatnya hanya jika referensi itu benar.
-- **Belum dipastikan:** apa yang dilakukan Kiro bila `tools` tidak ada, dan kunci apa saja yang wajib
-  selain `name`.
+- **Skill dan steering dalam agen pembantu.** Mulai Kiro CLI 2.7, agen pembantu mendapat berkas
+  steering, skill, dan `AGENTS.md` Anda dengan sendirinya, kecuali pengaturan
+  `chat.disableInheritingDefaultResources` menyala
+  ([catatan rilis](https://kiro.dev/changelog/cli/2-7/)). Halaman Kiro tentang skill dan steering
+  masih menyatakan sebaliknya, dan tidak ada halaman yang menyatakan mana yang berlaku di IDE.
+- **Belum dipastikan:** apa yang dilakukan Kiro bila `tools` tidak ada.
 
 ## Hook
 
@@ -89,7 +108,7 @@ alat, pemadatan (compaction), atau sesi.
 
 | Pemicu | Yang ditambahkan |
 | --- | --- |
-| `SessionStart` | Rincian sesi, indeks skill, serta ringkasan memori dan rencana |
+| `SessionStart` | Ringkasan rencana, dan memori jika ada, serta pemeriksaan tetap |
 | `PostCompact` | Langkah-langkah untuk memulihkan keadaan kerja dari berkas. Memerlukan IDE, atau Kiro CLI 3.1 atau yang lebih baru |
 
 - **Berkas ini bisa di-commit, tetapi lakukan dengan hati-hati.** Ia
@@ -125,19 +144,23 @@ Perintahnya, dengan dua path Anda sendiri:
   akhir November 2026 juga membaca folder bersama `~/.agents/skills/`. Bila keduanya memuat
   skill dengan nama yang sama, yang ada di `~/.kiro/skills/` menang. Skill ruang kerja
   mengalahkan keduanya.
+- **`KIRO_HOME` tidak diikuti.** Kiro CLI mencari skill di folder itu saat Anda mengatur
+  variabelnya, dan instalasi tetap menulis `~/.kiro/skills/`. Tautkan yang satu ke yang lain, atau
+  biarkan variabel itu tidak diatur.
 - **Satu editor lain juga membaca folder ini,** selama pengaturan `read_config_from.kiro` miliknya
   aktif, yang merupakan bawaan
   ([registri](/docs/reference/harness-registry#skills-listed-twice)).
 - **Nama.** Kiro CLI punya `/plan`, `/goal`, dan `/workflow` sendiri, dan Kiro tidak menyebutkan
   mana yang berjalan bila sebuah skill bernama sama. Instalasi tidak menyertakan `plan` dan `goal`
   ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Belum dipastikan:** bagaimana Kiro memperlakukan kunci header `SKILL.md` yang tidak ia cantumkan.
+- **Belum dipastikan:** apakah Kiro mematuhi `disable-model-invocation`, yang menandai skill yang
+  hanya Anda mulai sendiri. Halaman Kiro tidak mencantumkan kunci itu.
 
 ## Masalah dan perbaikan
 
 | Yang Anda lihat | Yang harus dilakukan |
 | --- | --- |
-| Kiro tidak mengikuti aturan, tidak mencantumkan satu pun agen pembantu Apothem, atau tidak menjalankan hook | Percayai ruang kerja, mulai sesi baru, dan pakai IDE atau `kiro-cli --v3` |
+| Kiro tidak mengikuti aturan, tidak mencantumkan satu pun agen pembantu Apothem, atau tidak menjalankan hook | Percayai ruang kerja, mulai sesi baru, dan pakai IDE, Kiro for VS Code, atau `kiro-cli --v3` |
 | Peringatan tentang perintah hook saat sesi dimulai | Python atau folder `.apothem/support/kiro/hooks/` tidak ada di mesin ini. Jalankan instalasi di sini. Di Kiro Web ini selalu gagal |
 
 Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),

@@ -2,7 +2,7 @@
 title: "Muse Code"
 description: "ما يهيّئه Apothem من أجل Muse Code: ملف تعليمات للمشروع ومهارات مشتركة، وأي ملفاتك يحجبه، وما قد يفشل."
 machineTranslated: true
-sourceHash: "c82bfd6514823ca3"
+sourceHash: "3639a59f6882ab3b"
 ---
 
 يحصل <bdi>Muse Code</bdi> من <bdi>Meta</bdi> (الأمر `muse`) على ملف تعليمات واحد للمشروع ومهارات
@@ -29,13 +29,15 @@ apothem install --harness muse-code --project /path/to/project
 - **ملفا `AGENTS.md` و`CLAUDE.md` الخاصان بالمشروع.** تشترك فيهما أدوات أخرى، ويكتب تثبيت
   [<bdi>Kimi Code</bdi>](/docs/harnesses/kimi-code) كتلته الخاصة في `AGENTS.md`.
 - **ملفك `settings.json`،** بما فيه خوادم MCP.
-- **المساعِدون المفوَّضون** (`.agents/agents/`، `~/.config/muse/agents/`). لا تذكر وثائق <bdi>Muse Code</bdi>
-  أي أسماء أدوات لقائمة `tools` في المساعِد المفوَّض، فلا يمكن لمساعِدي Apothem المفوَّضين أن يحتفظوا
-  بقيود أدواتهم.
-- **الخطّافات** (`.muse/hooks.json`، أو `hooks` في الإعدادات). يوثّق <bdi>Muse Code</bdi> أين
-  توضع لكنه لا يوثّق صيغتها.
+- **المساعِدون المفوَّضون** (`.agents/agents/`، `~/.config/muse/agents/`). لا يحتفظ المساعِد
+  المفوَّض بقيوده إلا بأسماء الأدوات الخاصة بأداة <bdi>Muse Code</bdi>، ولا تذكرها وثائقه.
+- **الخطّافات** (`.muse/hooks.json`، أو `hooks` في الإعدادات). تقول الوثائق أين توضع، لا صيغتها.
 
-**المتصفّح وسطح المكتب:** ليس في <bdi>Muse Code</bdi> أداة خاصة به للمتصفّح ولا لسطح المكتب؛ يأتي كلاهما من خادم MCP تضيفه أنت.
+**لا تُثبَّت إضافة Apothem المخصّصة لأداة Claude Code في Muse Code.** يرفض <bdi>Muse Code 1.5</bdi>
+مفتاحًا تحتاج إليه خطّافاتها على Windows. استعمل الأمر أعلاه.
+
+**المتصفّح وسطح المكتب:** التحكّم بسطح المكتب مدمج، ويبدأ بالأمر `/computer-use on`. ويتناول نص
+إعداده macOS، ولا تسمّي أي صفحة المنصات الأخرى. أما المتصفّح فيأتي من خادم MCP تضيفه أنت.
 
 ## أي ملف تعليمات يقرؤه <bdi>Muse Code</bdi>
 
@@ -66,9 +68,9 @@ CLAUDE.md
 
 - **يقرأ <bdi>Antigravity</bdi> أيضًا `.agents/AGENTS.md`،** فيحصل على الكتلة في هذا المشروع.
   ويقول التثبيت ذلك.
-- **تثبيت Apothem الخاص بأداة <bdi>Claude Code</bdi> يصل إلى <bdi>Muse Code</bdi>.** يقرأ <bdi>Muse Code</bdi> قواعد المستخدم
-  من `~/.claude/CLAUDE.md`، أو من مجلد تهيئته إذا كنت تحتفظ بها
-  هناك، فيحمّل الكتلة التي في ذلك الملف أيضًا
+- **تثبيت Apothem الخاص بأداة <bdi>Claude Code</bdi> يصل إلى <bdi>Muse Code</bdi>.** يقرأ <bdi>Muse
+  Code</bdi> قواعد المستخدم من `~/.config/muse/AGENTS.md`، ومن `~/.claude/CLAUDE.md` حين لا يوجد ذلك
+  الملف، فقد يحمّل الكتلة التي في الثاني أيضًا
   ([من يقرؤه](/docs/reference/harness-registry#shared-roots)).
 
 ## أسماء يستعملها <bdi>Muse Code</bdi> أصلًا
@@ -77,8 +79,8 @@ CLAUDE.md
 ولا `plan` ولا `research`، لأن أدوات تشترك في مجلد المهارات تستعملها
 ([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-تسمّي وثائق <bdi>Muse Code</bdi> المهارة باسم مجلدها ولا تذكر أي مفاتيح في ترويسة `SKILL.md`.
-ولم يتأكّد Apothem من كيفية معاملته للمفاتيح التي تحملها مهاراته.
+**مفاتيح المهارات.** يقرأ <bdi>Muse Code 1.5</bdi> المفاتيح التي تحملها مهارات Apothem. والمهارة
+الموسومة بأنها يدوية لا تبدأ إلا عندما تكتب اسمها. ولا يمنح `allowed-tools` شيئًا ولا يقيّد شيئًا.
 
 ## المشكلات وحلولها
 
@@ -86,6 +88,8 @@ CLAUDE.md
 | --- | --- |
 | لا يتّبع <bdi>Muse Code</bdi> قواعد Apothem | ابحث عن `AGENTS.md` أو `CLAUDE.md` في المشروع. [يقرأ <bdi>Muse Code</bdi> ذلك أولًا](#أي-ملف-تعليمات-يقرؤه-muse-code) |
 | لا يقرأ <bdi>Muse Code</bdi> أي تعليمات للمشروع | امنح مساحة العمل ثقتك في <bdi>Muse Code</bdi> |
+| يظهر عند بدء التشغيل <bdi>"`skills_catalog` was trimmed to fit its size limit"</bdi> | لا شيء. يخصّص <bdi>Muse Code</bdi> 32 KB لقائمة مهاراته ويعرض وصفًا أقصر لبعضها. وتُبقي أوصاف Apothem الطلب الذي تستجيب له كل مهارة |
+| يفشل `apothem install` أو `update` أو `profile set` مع <bdi>"Read-only file system"</bdi> | شغِّل الأمر في طرفيتك. فالأوامر التي يشغّلها <bdi>Muse Code</bdi> لا تستطيع الكتابة في `.agents` ولا في مجلدك الرئيسي |
 
 ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
 و[بوابة المطابقة](/docs/harnesses#conformity-gate)

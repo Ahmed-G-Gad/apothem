@@ -2,13 +2,13 @@
 title: "CodeBuddy"
 description: "Ce qu'Apothem met en place pour Tencent CodeBuddy dans un projet : un fichier de règles, des sous-agents, deux hooks à examiner et des skills partagés, avec l'emplacement de chacun et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-CodeBuddy de Tencent reçoit un fichier de règles, des sous-agents et deux hooks dans votre
-projet, plus les skills d'Apothem dans votre dossier personnel. CodeBuddy Code (l'outil en
-ligne de commande) et l'IDE CodeBuddy lisent les mêmes dossiers de règles et de sous-agents.
-L'adaptateur est en disponibilité générale (GA).
+CodeBuddy de Tencent, dont l'IDE s'appelle WorkBuddy Code à partir de la version 5.1, reçoit un
+fichier de règles, des sous-agents et deux hooks dans votre projet, plus les skills d'Apothem dans
+votre dossier personnel. CodeBuddy Code (l'outil en ligne de commande) et l'IDE CodeBuddy lisent les
+mêmes dossiers de règles et de sous-agents. L'adaptateur est en disponibilité générale (GA).
 
 ## Installer
 
@@ -28,7 +28,7 @@ programme qu'après que vous les avez examinés là.
 | `<project>/.codebuddy/agents/` | [Les sous-agents](#sous-agents), un fichier par sous-agent |
 | `<project>/.codebuddy/settings.local.json` | Deux [hooks](#hooks), ajoutés aux vôtres |
 | `<project>/.apothem/` | Les scripts de hooks, dans `support/hooks/`, et les données du projet |
-| `~/.codebuddy/skills/` | [Les skills, et les commandes sous forme de skills](/docs/harnesses#skills-in-your-user-home). Seul CodeBuddy lit ce dossier |
+| `~/.codebuddy/skills/` | [Les skills, et les commandes sous forme de skills](/docs/harnesses#skills-in-your-user-home). Seul CodeBuddy lit ce dossier. À partir de CodeBuddy Code 2.192, il lit aussi `~/.agents/skills/`, et à nom égal ce dossier l'emporte |
 | `~/.config/apothem/rules/`, `templates/` | Les règles et modèles de fichiers complets que citent les skills |
 
 - **Le fichier de règles se charge à chaque session** (`alwaysApply: true`). CodeBuddy Code
@@ -51,7 +51,10 @@ programme qu'après que vous les avez examinés là.
   définie reste, et la dernière désinstallation retire celle d'Apothem. Si le fichier contient des
   commentaires, l'installation le laisse tel quel et affiche la ligne à ajouter.
 
-**Navigateur et bureau :** CodeBuddy n'a pas d'outil de navigateur ni de bureau propre ; les deux viennent d'un serveur MCP que vous ajoutez.
+**Navigateur et bureau :** l'IDE a un navigateur intégré à partir de la version 5.0, une fois son
+paramètre `codingcopilot.browserAutomation` activé
+([aperçu](https://www.codebuddy.cn/docs/ide/User-guide/preview)). Dans CodeBuddy Code, un navigateur
+vient d'un serveur MCP que vous ajoutez, et il en va de même du contrôle du bureau dans les deux.
 
 ## Sous-agents
 
@@ -70,8 +73,11 @@ traite de git et des fichiers de même nom. L'installation n'écrit rien dans
 
 - **Un sous-agent qui ne peut pas modifier de fichiers le reste :** `Write` et `Edit` sont
   absents de `tools` et listés dans `disallowedTools`.
-- **Seuls les noms d'outils que CodeBuddy documente sont écrits.** Les autres, comme
-  `PowerShell` et `TodoWrite`, sont omis des deux listes.
+- **Seuls les noms d'outils que CodeBuddy documente sont écrits.** Les autres, comme `TodoWrite`,
+  sont omis des deux listes.
+- **`PowerShell` va avec `Bash`.** Sous Windows sans Git Bash, `PowerShell` est le seul shell de
+  CodeBuddy ([outils](https://www.codebuddy.cn/docs/cli/tools-reference)) : un sous-agent peut donc
+  utiliser les deux ou aucun.
 - **Les motifs n'entrent pas dans la liste.** Un `Bash(git status)` autorisé est omis. Un
   `Bash(rm *)` refusé refuse tout `Bash`.
 - **Aucune clé `model`, `permissionMode` ni `hooks`** n'est écrite : CodeBuddy choisit donc le
@@ -85,7 +91,7 @@ CodeBuddy marque les hooks comme Beta ([hooks](https://www.codebuddy.ai/docs/cli
 
 | Événement | Ce qui s'exécute |
 | --- | --- |
-| `SessionStart` | Donne au modèle les informations de la session, l'index des skills, un résumé de la mémoire et des plans, et les règles permanentes |
+| `SessionStart` | Donne au modèle les informations de la session, un résumé de la mémoire et des plans, et les vérifications permanentes |
 | `PostToolUse`, chaque outil | Compte l'activité et dit au modèle d'enregistrer son état ou de compacter, au plus `context.advisory_limit` fois (2 par défaut) par cycle de compaction |
 
 - **Aucun ne bloque quoi que ce soit.**

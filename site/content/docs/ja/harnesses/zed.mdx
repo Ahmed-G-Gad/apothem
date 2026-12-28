@@ -2,7 +2,7 @@
 title: "Zed"
 description: "Apothem が Zed に設定する内容: プロジェクトの .rules ファイルと共有スキル、.rules が別の指示ファイルを隠す理由、リモートプロジェクト、起こりうる問題。"
 machineTranslated: true
-sourceHash: "5f257a423860a5f6"
+sourceHash: "ee1350053c15f08f"
 ---
 
 Zed Industries の Zed には、プロジェクトの指示ファイル 1 つと Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
@@ -20,7 +20,11 @@ apothem install --harness zed --project /path/to/project
 | `<project>/.rules` | Apothem ブロック 1 つ。周りのあなたの文章は残ります |
 | `~/.agents/skills/` | Apothem のスキルとコマンド（[ホームフォルダー内](/docs/harnesses#skills-in-your-user-home)）と、それらが参照するルールとテンプレート |
 
-Zed には個別のルールファイルを置くフォルダーがないため、ルール一式はすべて `.rules` に入ります。あなたのグローバル指示（`~/.config/zed/AGENTS.md`、Windows では `%APPDATA%\Zed\AGENTS.md`）と、設定内の MCP サーバー（`context_servers`）はあなたのものです。Apothem はどちらにも書き込みません。
+Zed には個別のルールファイルを置くフォルダーがないため、適用されるルールはすべて `.rules` に入ります。ルールファイルの全文は `~/.config/apothem/` にあります。Zed のファイルツールが開けるのはプロジェクトと `~/.agents/skills/` だけなので、`.rules` は、それらのファイルを terminal ツールで読むようエージェントに指示します。その前に確認が出ることがあります（[ツールの権限](https://zed.dev/docs/ai/tool-permissions)）。
+
+**サブエージェントのファイルはありません。** Zed は `spawn_agent` ツールでサブエージェントを開始し、そのためのファイルを文書化していません。そのため、Apothem のサブエージェントはインストールしません。
+
+あなたのグローバル指示（`~/.config/zed/AGENTS.md`、Windows では `%APPDATA%\Zed\AGENTS.md`）と、設定内の MCP サーバー（`context_servers`）はあなたのものです。Apothem はどちらにも書き込みません。
 
 **ブラウザーとデスクトップ:** Zed Agent には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
 
@@ -46,12 +50,13 @@ Apothem インストールの注記には、一覧でより上位のファイル
 
 ## Zed のスキル
 
-- **サイズの上限。** Zed は、すべてのスキルの名前と説明を合計 50 KB までに制限します。収まらないものは、警告を表示して除外します（[Zed のスキル](https://zed.dev/docs/ai/skills)）。Apothem のスキルは約 17 KB を使います。
+- **サイズの上限。** Zed は、すべてのスキルの名前と説明を合計 50 KB までに制限します。収まらないものは、警告を表示して除外します（[Zed のスキル](https://zed.dev/docs/ai/skills)）。あなただけが開始できるスキルは数えません。Apothem のそのほかのスキルは約 7 KB を使います。
 - **あなただけが開始できるスキル。** `disable-model-invocation: true` のスキルは、エージェントには提示されません。スラッシュコマンドとして実行するか、@メンションで指定してください。
+- **Zed はスキルを使う前に確認します。** スキルごとの既定は、[ツールの権限](https://zed.dev/docs/ai/tool-permissions)で設定できます。
 - **信頼。** Zed は、プロジェクト自体のスキルを、信頼されたワークツリーでのみ読み込みます。Apothem が使うホームフォルダーについては、ドキュメントはそのような条件を定めていません。
 - **リモートプロジェクト。** SSH 経由、WSL、開発コンテナーでは、最近の Zed のリリースはリモートマシンのホームフォルダーからスキルを読みます（[リモートプロジェクト](https://zed.dev/docs/ai/skills#remote-projects)）。そちらでもインストールを実行してください。
 - **名前。** Zed は Apothem の名前を 1 つも使っていませんが、このフォルダーを読む他のツールが使っているため、`goal`、`plan`、`research` は除外します（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
-- **未確認:** Zed の一覧にない `SKILL.md` のヘッダーキーを Zed がどう扱うかは、確認していません。
+- **その他のヘッダーキーは無視されます。** Zed が `SKILL.md` から読むのは、`name`、`description`、`disable-model-invocation` です。
 
 ## 問題と対処法
 

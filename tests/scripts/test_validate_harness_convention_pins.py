@@ -344,7 +344,7 @@ def test_repository_pins_pass_on_their_refresh_date(tmp_path: Path) -> None:
             "--harnesses-root",
             str(_REPO_ROOT / "src" / "apothem" / "harnesses"),
             "--today",
-            "2026-12-26",
+            "2026-12-28",
             "--output",
             str(tmp_path / "report.json"),
         ]

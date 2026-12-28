@@ -33,9 +33,9 @@ tool_surface_restrictions:
 system_prompt_template_path: "templates/glm.toml"
 agent_memory_surface: "not-applicable-model-backend (no agent runtime owned by the backend)"
 # Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
-# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
-# up by the user), via-mcp (no native tool; an MCP server the user adds can
-# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server or
+# plugin, set up by the user), via-mcp (no native tool; an MCP server the user
+# adds can supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
 # "Browser and Computer Use".
 computer_use:
   browser: "not-applicable-model-backend"

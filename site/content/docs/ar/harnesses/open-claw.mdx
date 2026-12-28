@@ -2,7 +2,7 @@
 title: "Open-Claw"
 description: "ما يهيّئه Apothem من أجل OpenClaw: مهارات وملف قواعد لكل مساحة عمل، ومتى يترك إعدادات خطّافاتك كما هي، وحدود الحجم، وما يتركه لك إلغاء التثبيت."
 machineTranslated: true
-sourceHash: "e55cfdef1eec66fa"
+sourceHash: "7e67acf5d44cd0c4"
 ---
 
 يحصل <bdi>OpenClaw</bdi> على مهارات Apothem، ووثيقة الملف التعريفي، وملف قواعد في كل مساحة من
@@ -56,7 +56,10 @@ apothem install --harness open-claw
 - **خوادم MCP** تبقى لك: استعمل [`openclaw mcp add`](https://docs.openclaw.ai/cli/mcp).
   لا يكتب Apothem أيًّا منها.
 
-**المتصفّح وسطح المكتب:** التحكّم في المتصفّح مدمج: يشغّل <bdi>OpenClaw</bdi> ملفًا تعريفيًا منفصلًا للمتصفّح يتحكّم فيه. أما التحكّم في سطح المكتب فيأتي من خادم MCP تضيفه أنت.
+**المتصفّح وسطح المكتب:** التحكّم في المتصفّح مدمج: يشغّل <bdi>OpenClaw</bdi> ملفًا تعريفيًا منفصلًا
+للمتصفّح يتحكّم فيه. والتحكّم في سطح المكتب مدمج أيضًا، في صورة الأداة `computer`. وعلى Windows
+وLinux شغِّل إضافته `cua-computer` أولًا
+([computer use](https://docs.openclaw.ai/nodes/computer-use)).
 
 ### إذا كان في `openclaw.json` تعليقات
 
@@ -162,9 +165,16 @@ apothem install --harness open-claw
   مرقّمًا، لذلك لا يُثبَّت أمر Apothem
   ([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
+- **اكتب الأمر مع `_` بدل كل `-`:** `/plan_execute`، أو `/skill plan-execute`
+  ([أوامر الشرطة المائلة](https://docs.openclaw.ai/tools/slash-commands)).
+- **لقائمة المهارات حدّ.** يضع <bdi>OpenClaw</bdi> منها في المُوجِّه 18,000 محرف على الأكثر. ومع
+  مهارات Apothem تكون أطول، فيختصر <bdi>OpenClaw</bdi> كل وصف، حتى أوصافه هو. ولعرضها كاملة، اضبط
+  `skills.limits.maxSkillsPromptChars` على `26000`. ويكلّف ذلك رموزًا أكثر في كل جلسة، لذلك لا يفعله
+  التثبيت.
+
 من صفحات <bdi>OpenClaw</bdi> عن [المهارات](https://docs.openclaw.ai/tools/skills)
 و[تهيئة المهارات](https://docs.openclaw.ai/tools/skills-config)
-و[امتدادات التهيئة](https://docs.openclaw.ai/gateway/config-extensions)، قُرئت 2026-12-22.
+و[امتدادات التهيئة](https://docs.openclaw.ai/gateway/config-extensions)، قُرئت 2026-12-27.
 
 ## الفحص والتحديث وإلغاء التثبيت [#uninstalling]
 

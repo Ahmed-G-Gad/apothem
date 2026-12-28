@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Apothem Qwen Code के लिए क्या सेट अप करता है: ~/.qwen में सेटिंग्स, हुक, निर्देश, कमांड, स्किल और सबएजेंट, co-author स्विच, और अपडेट क्या हटाता है।"
 machineTranslated: true
-sourceHash: "3fc6a28499d4ae66"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 Alibaba Cloud के Qwen Code को हुकों वाली सेटिंग्स, एक निर्देश फ़ाइल, कमांड,
@@ -51,12 +51,14 @@ apothem install --harness qwen-code
 
 ## स्किल और कमांड
 
-- **टूल सूचियाँ।** Qwen Code किसी स्किल के अनुमति वाले टूल `allowedTools` से पढ़ता है, YAML
-  सूची के रूप में, और `allowed-tools` को अनदेखा करता है। इंस्टॉल उस कुंजी को दोबारा लिखता है और हर प्रविष्टि
-  जैसी है वैसी रखता है, `Bash(git status *)` जैसे पैटर्न समेत। Apothem ने यह पुष्टि नहीं की है कि
-  Qwen Code पैटर्न कैसे पढ़ता है। बाकी सभी की वैसी ही रहती हैं।
-- **`/` मेनू में दो अतिरिक्त प्रविष्टियाँ।** `plan-suite` और `research-suite` टेम्पलेट
-  फ़ोल्डर हैं, चलाने वाली स्किल नहीं। Qwen Code वह कुंजी नहीं पढ़ता जो उन्हें छिपाती है।
+- **कोई टूल सूची नहीं।** Qwen Code में स्किल का `allowedTools` उन टूल को बाकी सत्र तक बिना पूछे चलने
+  देता है ([skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)), और
+  `qwen -p` वाला एक बार का रन ऐसी सूची वाली स्किल लोड नहीं कर सकता
+  ([एक बार के रन](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs))।
+  इंस्टॉल इसे छोड़ देता है, इसलिए Qwen Code वेब खोज से पहले हमेशा की तरह पूछता है।
+- **नियम।** Qwen Code `~/.qwen/rules/` से नियम लोड करता है
+  ([rules](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/))। Apothem वहाँ नहीं
+  लिखता। उसके नियम रेफ़रेंस फ़ाइलें हैं, जिनके नाम `QWEN.md` का ब्लॉक देता है।
 - **एक ही नाम दो फ़ोल्डरों में।** Qwen Code `~/.agents/skills/` भी पढ़ता है, और
   प्रोजेक्ट में `.qwen/skills/` और `.agents/skills/` भी। `.qwen` के अंदर की स्किल
   `.agents` के अंदर वाली से ऊपर रहती है, इसलिए `~/.qwen/skills/` की Apothem स्किल उस प्रति से ऊपर रहती है

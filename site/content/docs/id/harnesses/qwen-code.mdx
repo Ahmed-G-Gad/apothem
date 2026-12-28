@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Yang disiapkan Apothem untuk Qwen Code: pengaturan, hook, instruksi, perintah, skill, dan subagen di ~/.qwen, saklar co-author, dan yang dihapus saat pembaruan."
 machineTranslated: true
-sourceHash: "3fc6a28499d4ae66"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 Qwen Code dari Alibaba Cloud mendapat pengaturan dengan hook, satu berkas instruksi, perintah,
@@ -51,12 +51,15 @@ apothem install --harness qwen-code
 
 ## Skill dan perintah
 
-- **Daftar alat.** Qwen Code membaca alat yang diizinkan untuk skill dari `allowedTools`, sebagai daftar
-  YAML, dan mengabaikan `allowed-tools`. Instalasi menulis ulang kunci itu dan mempertahankan tiap entri
-  apa adanya, termasuk pola seperti `Bash(git status *)`. Apothem belum memastikan bagaimana
-  Qwen Code membaca pola. Semua kunci lain tetap sama.
-- **Dua entri tambahan di menu `/`.** `plan-suite` dan `research-suite` adalah folder
-  templat, bukan skill untuk dijalankan. Qwen Code tidak membaca kunci yang menyembunyikannya.
+- **Tanpa daftar alat.** Di Qwen Code, `allowedTools` sebuah skill membuat alat-alat itu berjalan
+  tanpa bertanya selama sisa sesi
+  ([skill](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)), dan sekali jalan
+  dengan `qwen -p` tidak dapat memuat skill yang punya daftar itu
+  ([sekali jalan](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  Instalasi tidak menyertakannya, jadi Qwen Code bertanya sebelum pencarian web, seperti biasa.
+- **Aturan.** Qwen Code memuat aturan dari `~/.qwen/rules/`
+  ([aturan](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). Apothem tidak
+  menulis ke sana. Aturannya adalah berkas referensi yang disebut blok di `QWEN.md`.
 - **Nama sama di dua folder.** Qwen Code juga membaca `~/.agents/skills/` dan, di sebuah
   proyek, `.qwen/skills/` dan `.agents/skills/`. Skill di bawah `.qwen` mengalahkan skill
   di bawah `.agents`, sehingga skill Apothem di `~/.qwen/skills/` mengalahkan salinan yang ditulis

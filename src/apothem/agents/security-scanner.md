@@ -25,7 +25,7 @@ A five-class sweep in every language the target uses; list them from its manifes
 
 1. **Secrets.** Grep for key / token / password / private-key / certificate literals, `.env`-committed values, and credential-shaped assignments. Read each hit to confirm a *live* literal versus a placeholder, fixture, or doc example.
 2. **Injection.** Grep for untrusted input that reaches a shell, a query or a command line as text — for example `shell=True` (Python), `child_process.exec` (Node.js), `Runtime.exec` (Java), `sh -c` through any process call, and SQL built by joining or formatting strings.
-3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example `eval`, `exec`, `new Function`, `Invoke-Expression`, templates the user supplies.
+3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example the eval and exec functions, `new Function`, the PowerShell command that runs a string as code, templates the user supplies.
 4. **Unsafe deserialization.** Grep for calls that rebuild live objects from untrusted bytes — for example `pickle.loads` or `yaml.load` without a safe loader (Python), `readObject` (Java), `BinaryFormatter` (.NET), `unserialize` (PHP), `Marshal.load` (Ruby).
 5. **Config risk.** Inspect CI workflow `permissions:` scopes, unpinned GitHub Actions `uses:` references, network-egress allowances, and over-broad file/secret access. Honor the host's adopted scanner config and pinning policy discovered per `rules/host-discovery.md`. Never recommend *widening* a pin or *escalating* a scope — that inverts the posture you are auditing.
 

@@ -2,7 +2,7 @@
 title: "Помощники"
 description: "Помощники, которые поставляет Apothem, инструменты, доступные каждому, и то, что каждый харнесс обеспечивает при их установке."
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 Помощник (субагент) выполняет один вид задач, например аудит или рефакторинг, со
@@ -85,7 +85,7 @@ apothem profile set agents.max_turns.quality-gate 30
 | --- | --- | --- |
 | Claude Code | `tools` и `disallowedTools` как записаны, плюс MCP-серверы, доступ к которым вы выдали | `maxTurns` |
 | Gemini CLI | Список разрешённых `tools` с именами Gemini плюс MCP-серверы, доступ к которым вы выдали. Без `tools`: список, вытекающий из запретов, плюс `mcp_*` | `max_turns` |
-| Qwen Code | `tools` и `disallowedTools` с именами Qwen. Без `tools` списка нет, поэтому инструменты MCP наследуются | Нет |
+| Qwen Code | `tools` и `disallowedTools` с именами Qwen. Без `tools` списка нет, поэтому инструменты MCP наследуются | `maxTurns` |
 | OpenCode | По одному `deny` на каждый запрещённый инструмент и ни одного `allow`, поэтому действуют настройки OpenCode по умолчанию (например, запрос перед чтением файлов `.env`) и ваши правила. Инструменты MCP не ограничиваются | Нет |
 | CodeBuddy | `tools` и `disallowedTools`, только имена, описанные в документации CodeBuddy | `maxTurns` |
 | Trae | `tools` и `disallowedTools`, только имена, описанные в документации Trae | Нет |

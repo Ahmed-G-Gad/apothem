@@ -2,17 +2,17 @@
 title: "素の Grok Build 設定と Apothem の比較"
 description: "Grok Build のルール、サブエージェント、フックのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "a98b0eb84474296c"
+sourceHash: "34cf65a5460d4d81"
 ---
 
 Grok Build には、デスクトップアプリとターミナルアプリ `grok` があります。どちらも、プロジェクトのルールを `.cursor/rules/` から MDC 形式（短いヘッダー付きの Markdown）で読み込みます（[desktop rules](https://docs.grok.com/build/agents-window/rules)、[terminal rules](https://docs.grok.com/build/features/project-rules)）。
 
 | 対象 | 手作業 | Apothem を使う場合 |
 | --- | --- | --- |
-| 指示 | `.mdc` ファイル。それぞれに `description`、`globs`、`alwaysApply` | 両アプリ共通の 1 つのファイル `.cursor/rules/apothem-rules.mdc`。ターミナルアプリがすべて読み込むように `alwaysApply: true` を指定 |
+| 指示 | `.mdc` ファイル。それぞれに `description`、`globs`、`alwaysApply` | 両アプリ共通の 1 つのファイル `.cursor/rules/apothem-rules.mdc`。フォルダーを信頼した後にターミナルアプリがすべて読み込むように `alwaysApply: true` を指定 |
 | スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
 | サブエージェント | `.cursor/agents/`（デスクトップ）と `.grok/agents/`（ターミナル）内のファイル | 各フォルダーに変換した 12 個のファイル |
-| フック | 両アプリが読む `.cursor/hooks.json` | そのファイルに `sessionStart` のエントリーを 1 つ。ツール呼び出し前のガードはありません |
+| フック | デスクトップアプリは `.cursor/hooks.json`、ターミナルアプリは `.grok/hooks/` | デスクトップアプリ用のファイルに `sessionStart` のエントリーを 1 つ。ツール呼び出し前のガードはありません |
 
 更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 

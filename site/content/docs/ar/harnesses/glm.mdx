@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "كيف توجّه أداة برمجة متوافقة إلى نماذج GLM من Z.ai بالملف الذي يكتبه Apothem: نقاط النهاية الثلاث، والمتغيرات التي تضبطها، واختيار النموذج المتروك لك."
 machineTranslated: true
-sourceHash: "1b26bf0ce4814ff2"
+sourceHash: "325e3adcbd5cced3"
 ---
 
 <bdi>GLM</bdi> عائلة نماذج من <bdi>Z.ai</bdi>، وليست أداة يضيف إليها Apothem مهارات أو قواعد. يكتب
@@ -24,25 +24,36 @@ apothem install --harness glm --project /path/to/project
 المتغيرات التي يسردها لأداتك. لا يكتب Apothem مفتاحًا حقيقيًا أبدًا. ولا يضيف ملفك التعريفي شيئًا
 إلى هذا الملف.
 
+**اختر المفتاح المناسب.** نوع المفتاح هو ما يحدّد الفوترة، أيًّا كان العنوان
+([دليل المفاتيح](https://docs.z.ai/devpack/notice/api-key-management)):
+
+- لاستعمال حصة <bdi>Coding Plan</bdi>، خذ مفتاحًا من <bdi>Personal Coding Plan</bdi> أو <bdi>Team
+  Coding Plan</bdi>، ولا تستعمله إلا في [أداة تدعمها الخطة](https://docs.z.ai/devpack/tool/others).
+- يُحاسَب المفتاح العادي بحسب الاستعمال.
+- المفتاح المنشأ قبل 16 أكتوبر 2026 يحتفظ بقواعده السابقة.
+
 وينشئ التثبيت أيضًا مجلد بيانات المشروع، `.apothem/`.
 
 ## نقاط النهاية
 
 | تتحدّث أداتك | عنوان URL الأساسي | المتغيرات |
 | --- | --- | --- |
-| <bdi>Anthropic</bdi> | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL` و`ANTHROPIC_AUTH_TOKEN`، و`API_TIMEOUT_MS` إن أردت، إضافةً إلى [أدوار النماذج الثلاثة](#اختيار-النماذج) |
+| <bdi>Anthropic</bdi> | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL` و`ANTHROPIC_AUTH_TOKEN`، و`API_TIMEOUT_MS` إن أردت، إضافةً إلى [أدوار النماذج الثلاثة](#اختيار-النماذج). ويترافق `CLAUDE_CODE_AUTO_COMPACT_WINDOW` مع أسماء النماذج التي تنتهي بـ `[1m]` |
 | <bdi>OpenAI Chat Completions</bdi> | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`، `OPENAI_API_KEY` |
 | <bdi>OpenAI Responses</bdi> | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`، `OPENAI_API_KEY` |
 
-تسردها <bdi>Z.ai</bdi> في [البدء السريع](https://docs.z.ai/devpack/quick-start). ولأداة
-تأخذ معرّف نموذج مباشرة، في الملف أيضًا جدول `[models]` فيه `default` و`fast` و`reasoning`.
+تسرد <bdi>Z.ai</bdi> العناوين في [البدء السريع](https://docs.z.ai/devpack/quick-start). ولا تسمّي
+أدلتها أي متغيّر `OPENAI_`. وتقرأ مكتبات عملاء <bdi>OpenAI</bdi> الشائعة هذين المتغيّرين، فتحقّق هل
+تفعل أداتك ذلك. ولا تفعله أداة تأخذ مزوِّد نماذجها من `config.toml`
+([دليل Z.ai](https://docs.z.ai/devpack/tool/codex)). ولأداة تأخذ معرّف نموذج مباشرة، في الملف أيضًا
+جدول `[models]` فيه `default` و`fast` و`reasoning`.
 
 **المتصفّح وسطح المكتب:** لا ينطبق. <bdi>GLM</bdi> خلفية نماذج، فالأداة التي تستعمله هي التي تقرّر.
 
 ## اختيار النماذج
 
 يقول `ANTHROPIC_DEFAULT_OPUS_MODEL` و`ANTHROPIC_DEFAULT_SONNET_MODEL` و`ANTHROPIC_DEFAULT_HAIKU_MODEL` أي نموذج <bdi>GLM</bdi> يملأ كل دور. وتتعارض تصريحات <bdi>Z.ai</bdi>
-نفسها (قُرئت في 2026-12-26)، فلا يختار Apothem بينها ويحوي الملف
+نفسها (قُرئت في 2026-12-27)، فلا يختار Apothem بينها ويحوي الملف
 قيمًا مؤقتة:
 
 | المصدر | <bdi>Opus</bdi> و<bdi>sonnet</bdi> | <bdi>Haiku</bdi> | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |

@@ -2,7 +2,7 @@
 title: "Trae"
 description: "Was Apothem für Trae einrichtet: eine Regeldatei für das Projekt, Helfer als Subagenten und Skills in Ihrem Home-Verzeichnis, der Schalter, den die Subagenten brauchen, und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 ByteDances Trae erhält eine Regeldatei für das Projekt, Apothems Helfer als Subagenten und
@@ -26,15 +26,21 @@ später aktualisierte chinesische Seite sagt, er sei in der Regel eingeschaltet.
 | `<project>/.trae/agents/<name>.md` | Ein [Subagent](#subagenten) je Apothem-Helfer |
 | `~/.trae/skills/` | Apothems Skills und Befehle, [in Ihrem Home-Verzeichnis](/docs/harnesses#skills-in-your-user-home), mit den Regeln und Vorlagen, auf die sie verweisen. Nur Trae liest diesen Ordner |
 
-- **Die Regeln gelten immer.** Die Datei beginnt mit `alwaysApply: true` und einer
-  `description`, das ist Traes Modus Always Apply
-  ([Trae-Regeln](https://docs.trae.ai/ide/rules)).
+- **Die Regeln gelten immer.** Die Datei beginnt mit `alwaysApply: true` und einer `description`,
+  das ist Traes Modus Always Apply ([Trae-Regeln](https://docs.trae.ai/ide/rules)). In TRAE CN gilt
+  das nur in einem Ordner, dem Sie vertrauen ([Probleme](#probleme-und-lösungen)).
+- **Alle Regeln teilen sich eine Größengrenze.** Die [Seite](https://docs.trae.cn/ide_rules) von
+  TRAE CN erlaubt 32 KB für alle Regeldateien zusammen, `AGENTS.md`, `CLAUDE.md` und
+  `CLAUDE.local.md` eingeschlossen. Apothems Datei belegt etwa 9,5 KB.
 - **Der Rest gehört Ihnen:** andere Dateien in `.trae/rules/`, globale Regeln in
   `~/.trae/user_rules`, Projekt-Skills in `.trae/skills/` und MCP-Server in `.trae/mcp.json`.
   Trae hat außerdem Hooks (`.trae/hooks.json`) und eigene Befehlsdateien (`.trae/commands/`).
   Apothem schreibt keine von beiden: Seine Befehle kommen als Skills an.
 
-**Browser und Desktop:** Die Browsersteuerung ist eingebaut, sobald Settings > Browser Trae erlaubt, seinen eingebauten Browser zu steuern. Die Desktopsteuerung stammt aus einem MCP-Server, den Sie hinzufügen.
+**Browser und Desktop:** Die Browsersteuerung ist eingebaut, sobald Settings > Browser Trae erlaubt,
+seinen eingebauten Browser zu steuern. Die Desktopsteuerung stammt aus einem MCP-Server, den Sie
+hinzufügen. Die persönliche Ausgabe von TRAE CN hat außerdem
+[eine eigene](https://docs.trae.cn/ide_computer-use), die Sie in den Einstellungen einschalten.
 
 ## Subagenten
 
@@ -73,16 +79,19 @@ Projektdateien ([committen oder ignorieren](/docs/harnesses#helper-files-in-a-pr
 - **Die China-Ausgabe (TRAE CN)** dokumentiert `~/.trae-cn/skills/`. Ihr Changelog sagt, die
   globalen Skill-Ordner der beiden Ausgaben seien kompatibel, nur für die persönliche Ausgabe.
   Apothem hat nicht bestätigt, ob die anderen Ausgaben `~/.trae/skills/` lesen.
-- **Namen.** Trae hat ein eigenes `/plan`, deshalb fehlt das von Apothem
+- **Namen.** Trae hat ein eigenes `/plan` und `/goal`, deshalb fehlen die von Apothem
   ([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Nicht bestätigt:** wie Trae einen Header-Schlüssel in `SKILL.md` behandelt, den es nicht
-  aufführt.
+- **Skills, die nur Sie starten.** Apothem kennzeichnet sie mit `disable-model-invocation: true`.
+  Nur die [Skills-Seite](https://docs.trae.cn/ide_skills) von TRAE CN dokumentiert diesen Schlüssel.
+- **Nicht bestätigt:** wie Trae die anderen Header-Schlüssel in `SKILL.md` behandelt, die es nicht
+  aufführt, etwa `allowed-tools` und `argument-hint`.
 
 ## Probleme und Lösungen
 
 | Was Sie sehen | Was zu tun ist |
 | --- | --- |
 | Trae listet keinen der Apothem-Helfer auf | Aktivieren Sie **Settings > Beta > Subagents > Enable Subagents Directory** und starten Sie dann einen neuen Chat |
+| In TRAE CN fehlen die Regeln und Helfer des Projekts | Vertrauen Sie dem Ordner ([automatische Ausführung und Sicherheit](https://docs.trae.cn/ide_auto-run-and-security)). Die Skills in Ihrem Home-Verzeichnis werden so oder so geladen |
 
 Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
 [Konformitäts-Gate](/docs/harnesses#conformity-gate) und

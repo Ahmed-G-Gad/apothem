@@ -2,7 +2,7 @@
 title: "Muse Code"
 description: "Was Apothem für Muse Code einrichtet: eine Anweisungsdatei für das Projekt und gemeinsame Skills, welche Ihrer Dateien sie verdeckt und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "c82bfd6514823ca3"
+sourceHash: "3639a59f6882ab3b"
 ---
 
 Metas Muse Code (der Befehl `muse`) erhält eine Anweisungsdatei für das Projekt und Apothems
@@ -30,13 +30,17 @@ Folgendes bleibt unangetastet:
   [Kimi-Code](/docs/harnesses/kimi-code)-Installation schreibt ihren eigenen Block in
   `AGENTS.md`.
 - **Ihre `settings.json`,** MCP-Server eingeschlossen.
-- **Helfer** (`.agents/agents/`, `~/.config/muse/agents/`). Die Dokumentation von Muse Code
-  nennt keine Werkzeugnamen für die `tools`-Liste eines Helfers, Apothems Helfer könnten ihre
-  Werkzeugbeschränkungen also nicht behalten.
-- **Hooks** (`.muse/hooks.json` oder `hooks` in den Einstellungen). Muse Code dokumentiert,
-  wohin sie gehören, aber nicht ihr Format.
+- **Helfer** (`.agents/agents/`, `~/.config/muse/agents/`). Ein Helfer behält seine Beschränkungen
+  nur mit Muse Codes eigenen Werkzeugnamen, die dessen Dokumentation nicht aufführt.
+- **Hooks** (`.muse/hooks.json` oder `hooks` in den Einstellungen). Die Dokumentation sagt, wohin
+  sie gehören, und nicht ihr Format.
 
-**Browser und Desktop:** Muse Code hat kein eigenes Browser- oder Desktop-Werkzeug; beides stammt aus einem MCP-Server, den Sie hinzufügen.
+**Apothems Plugin für Claude Code lässt sich in Muse Code nicht installieren.** Muse Code 1.5 lehnt
+einen Schlüssel ab, den seine Hooks unter Windows brauchen. Verwenden Sie den Befehl oben.
+
+**Browser und Desktop:** Die Desktopsteuerung ist eingebaut und startet mit `/computer-use on`. Ihr
+Einrichtungstext behandelt macOS, und keine Seite nennt die anderen Plattformen. Ein Browser stammt
+aus einem MCP-Server, den Sie hinzufügen.
 
 ## Welche Anweisungsdatei Muse Code liest
 
@@ -69,9 +73,9 @@ Zwei weitere Punkte:
 
 - **Antigravity liest `.agents/AGENTS.md` ebenfalls,** bekommt also in diesem Projekt den
   Block mit. Die Installation sagt das.
-- **Eine Apothem-Installation für Claude Code erreicht Muse Code.** Muse Code liest
-  Benutzerregeln aus `~/.claude/CLAUDE.md` oder, falls Sie sie dort ablegen, aus seinem
-  eigenen Konfigurationsordner. Deshalb lädt es auch den Block in dieser Datei
+- **Eine Apothem-Installation für Claude Code erreicht Muse Code.** Muse Code liest Benutzerregeln
+  aus `~/.config/muse/AGENTS.md` und, wenn diese Datei nicht existiert, aus `~/.claude/CLAUDE.md`,
+  kann also auch den Block in der zweiten laden
   ([wer die Datei liest](/docs/reference/harness-registry#shared-roots)).
 
 ## Namen, die Muse Code bereits verwendet
@@ -81,9 +85,9 @@ Muse Code hat einen eigenen Skill `/plan` und einen Befehl `/goal`. Die Installa
 verwenden
 ([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-Die Dokumentation von Muse Code benennt einen Skill nach seinem Ordner und führt keine
-Header-Schlüssel für `SKILL.md` auf. Apothem hat nicht bestätigt, wie Muse Code die Schlüssel
-behandelt, die seine Skills mitbringen.
+**Skill-Schlüssel.** Muse Code 1.5 liest die Schlüssel, die Apothems Skills mitbringen. Ein als
+manuell gekennzeichneter Skill startet nur, wenn Sie seinen Namen eingeben. `allowed-tools` erlaubt
+und begrenzt nichts.
 
 ## Probleme und Lösungen
 
@@ -91,6 +95,8 @@ behandelt, die seine Skills mitbringen.
 | --- | --- |
 | Muse Code folgt den Apothem-Regeln nicht | Suchen Sie im Projekt nach einer `AGENTS.md` oder `CLAUDE.md`. [Muse Code liest diese zuerst](#welche-anweisungsdatei-muse-code-liest) |
 | Muse Code liest keine Projektanweisungen | Vertrauen Sie dem Workspace in Muse Code |
+| Beim Start steht „`skills_catalog` was trimmed to fit its size limit“ | Nichts. Muse Code gibt seiner Skill-Liste 32 KB und zeigt für manche eine kürzere Beschreibung. Bei denen von Apothem bleibt stehen, für welche Anfrage jeder Skill da ist |
+| `apothem install`, `update` oder `profile set` scheitert mit „Read-only file system“ | Führen Sie den Befehl in Ihrem eigenen Terminal aus. Befehle, die Muse Code ausführt, können weder in `.agents` noch in Ihr Home-Verzeichnis schreiben |
 
 Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
 [Konformitäts-Gate](/docs/harnesses#conformity-gate) und

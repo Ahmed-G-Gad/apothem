@@ -1,6 +1,6 @@
 # Concept Brief Template
 
-The concept brief is the output of the Concept Brief step that `src/apothem/commands/plan-spec.md` runs before Phase 1, and that `/plan` runs through it. It records what the user wants, the approaches considered, the quick test of the chosen one, and the decision, so the spec starts from a settled direction. It lands at `{suite}/_inputs/concept-brief.md`. `--no-brief`, `--refine-existing` and `--quick` skip it. `/plan-design` can also start from a brief alone, before any suite exists.
+The concept brief is the output of the Concept Brief step that `commands/plan-spec.md` runs before Phase 1, and that `/plan` runs through it. It records what the user wants, the approaches considered, the quick test of the chosen one, and the decision, so the spec starts from a settled direction. It lands at `{suite}/_inputs/concept-brief.md`. `--no-brief`, `--refine-existing` and `--quick` skip it. `/plan-design` can also start from a brief alone, before any suite exists.
 
 ## Purpose
 

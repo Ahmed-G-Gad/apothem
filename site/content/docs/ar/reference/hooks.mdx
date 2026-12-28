@@ -2,7 +2,7 @@
 title: "الخطّافات"
 description: "ما تفعله خطّافات Apothem عند بدء الجلسة، وقبل استدعاءات الأدوات وبعدها، وفي نهاية الجلسة، وفي أي مساعد برمجي، وكيف تضبطها أو تُسكتها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "10d4b85b8c521e94"
+sourceHash: "e10df75eead2b3c4"
 ---
 
 تعمل الخطّافات حين يبدأ المساعد جلسة أو يستدعي أداة أو يتوقّف. تضيف خطّافات Apothem إرشادًا
@@ -36,7 +36,7 @@ sourceHash: "10d4b85b8c521e94"
 | <bdi>Windsurf (Devin Local)</bdi> | SessionStart، PostToolUse | `.devin/config.local.json` |
 | <bdi>GitHub Copilot</bdi> | sessionStart، postToolUse، postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart، PostCompact | `.kiro/hooks/apothem.json` |
-| <bdi>Grok Build</bdi> (تطبيق سطح المكتب والطرفية) | sessionStart | `.cursor/hooks.json` |
+| <bdi>Grok Build</bdi> (تطبيق سطح المكتب) | sessionStart | `.cursor/hooks.json` |
 
 لا تحصل المساعدات البرمجية الأخرى على خطّافات؛ فالقواعد تحمل الإرشاد هناك. لا يُسجَّل حدث إلا
 حيث يسلّم المساعد البرمجي خرجه إلى المساعد. ولا يمرّر <bdi>Claude Code</bdi> ولا <bdi>Codex</bdi> ولا <bdi>Qwen Code</bdi>
@@ -176,11 +176,12 @@ Apothem بأي استخدام؛ فيطلب الإرشاد هناك من المس
 - بعد تجاوز 5 ميغابايت ينتقل الملف إلى `signals.jsonl.1`.
 - اضبط `orchestration.blender` على `false` لإيقافه.
 
-**الاستدعاءات الفاشلة.** لا يرسل <bdi>Claude Code</bdi> حدثًا لاستدعاء تلغيه أو لاستدعاء يُرفَض
-قبل أن يبدأ، فيغيب هذان. ويُبلغ <bdi>GitHub Copilot</bdi> عن الاستدعاء الفاشل بحدث خاص به
-يسجّله Apothem. ويسجّل CodeBuddy و<bdi>Windsurf (Devin Local)</bdi> الإخفاق حين تقول النتيجة
-ذلك. ولا تُسجَّل استدعاءات <bdi>Devin Local</bdi> إلا حين يكون Apothem مثبَّتًا لأداة <bdi>Windsurf</bdi>،
-لا عبر إعدادات <bdi>Claude Code</bdi> التي يستوردها.
+**الاستدعاءات الفاشلة.** لا يرسل <bdi>Claude Code</bdi> حدثًا لاستدعاء تلغيه أو لاستدعاء يُرفَض قبل
+أن يبدأ، فيغيب هذان. ولدى <bdi>GitHub Copilot</bdi> حدث خاص بالأداة التي تفشل، يسجّله Apothem.
+ويُبلغ عن أمر صدفة ينتهي بخطأ بوصفه استدعاءً عاديًا، فيقرأ Apothem رمز الخروج في نهاية الخرج. ويسجّل
+CodeBuddy و<bdi>Windsurf (Devin Local)</bdi> الإخفاق حين تقول النتيجة ذلك. ولا تُسجَّل استدعاءات
+<bdi>Devin Local</bdi> إلا حين يكون Apothem مثبَّتًا لأداة <bdi>Windsurf</bdi>، لا عبر إعدادات
+<bdi>Claude Code</bdi> التي يستوردها.
 
 **الدروس.** حين يكون `enforcement.learning_loop` مُشغَّلًا (وهو مُطفأ افتراضيًا)، يُحفَظ الاستدعاء
 الفاشل أيضًا ملاحظةً مرصودة في مجلد `learning/` في مساحة العمل، ويُحفَظ إخفاق المساعِد المفوَّض
@@ -275,11 +276,12 @@ python -m apothem.lib.learning record --kind correction --topic <short-name> --s
 
 ## مساعدان برمجيان على جهاز واحد
 
-يحمّل تطبيق <bdi>Grok Build</bdi> لسطح المكتب و<bdi>Devin Local</bdi> أيضًا الخطّافات الموجودة
-في إعدادات <bdi>Claude Code</bdi>، فإذا ثُبِّت Apothem لكليهما فقد تعمل مجموعتان. يصل نص بدء
-الجلسة مرة واحدة. أما تنبيه السياق فلا: إذ يعدّ في المكانين فيأتي مبكرًا. ويسمّي التثبيت
-المفتاح الذي يطفئ الاستيراد: <bdi>"Include Third-Party Plugins, Skills, and Other Configs"</bdi>
-في <bdi>Grok Build</bdi>، أو `read_config_from.claude` في <bdi>Devin</bdi>.
+يحمّل <bdi>Grok Build</bdi> و<bdi>Devin Local</bdi> أيضًا الخطّافات الموجودة في إعدادات <bdi>Claude
+Code</bdi>، فإذا ثُبِّت Apothem لكليهما فقد تعمل مجموعتان. يصل نص بدء الجلسة مرة واحدة. أما تنبيه
+السياق فلا: إذ يعدّ في المكانين فيأتي مبكرًا. ويسمّي التثبيت المفتاح الذي يطفئ الاستيراد:
+<bdi>"Include Third-Party Plugins, Skills, and Other Configs"</bdi> في تطبيق <bdi>Grok Build</bdi>
+لسطح المكتب، أو `[compat.claude]` في ملف `config.toml` الخاص بتطبيق الطرفية فيه، أو
+`read_config_from.claude` في <bdi>Devin</bdi>.
 
 ## خطّافاتك أنت
 

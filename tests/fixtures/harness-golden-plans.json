@@ -31,7 +31,7 @@
       "target": "<ROOT>/config/plugins/apothem/rules"
     },
     {
-      "mode": "merge_tree_entries",
+      "mode": "native_skills",
       "source": "skills",
       "target": "<ROOT>/config/plugins/apothem/skills"
     },
@@ -211,7 +211,7 @@
       "target": "<ROOT>/.gemini/commands"
     },
     {
-      "mode": "merge_tree_entries",
+      "mode": "native_skills",
       "source": "skills",
       "target": "<ROOT>/.gemini/skills"
     },
@@ -337,7 +337,7 @@
       "target": "<ROOT>/.apothem/support/skills"
     },
     {
-      "mode": "merge_tree_entries",
+      "mode": "native_skills",
       "source": "skills",
       "target": "<ROOT>/.apothem/support/skills"
     },
@@ -433,7 +433,7 @@
       "target": "<ROOT>/.apothem/support/skills"
     },
     {
-      "mode": "merge_tree_entries",
+      "mode": "native_skills",
       "source": "skills",
       "target": "<ROOT>/.apothem/support/skills"
     },
@@ -460,7 +460,7 @@
   ],
   "opencode": [
     {
-      "mode": "merge_tree_entries",
+      "mode": "native_skills",
       "source": "skills",
       "target": "<ROOT>/skills"
     },

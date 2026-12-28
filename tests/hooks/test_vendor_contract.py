@@ -30,6 +30,7 @@ for _path in (_HOOKS_DIR, _HOOKS_DIR / "lib"):
 import dispatch  # noqa: E402
 import vendor_contract as vc  # noqa: E402
 from events import SUPPORTED_EVENTS  # noqa: E402
+from execution_signals import classify_outcome  # noqa: E402
 
 _DISPATCH = _HOOKS_DIR / "dispatch.py"
 #: Keys that would make an advisory hook a gate. No shape may carry one.
@@ -256,6 +257,36 @@ def test_copilot_camel_case_payload() -> None:
     assert out["tool_name"] == "Bash"
     assert out["tool_input"] == {"command": "git status"}
     assert out["tool_response"] == {"resultType": "success", "textResultForLlm": "ok"}
+
+
+@pytest.mark.parametrize(
+    ("text", "outcome"),
+    [
+        ("boom\n<shellId: 0 completed with exit code 3>", "error"),
+        ("<shellId: a1 completed with exit code -1>\n", "error"),
+        ("done\n<shellId: 0 completed with exit code 0>", "ok"),
+        ("<shellId: 0 completed with exit code 3>\nquoted above", "ok"),
+        ("done", "ok"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("result_key", "text_key"),
+    [("toolResult", "textResultForLlm"), ("tool_result", "text_result_for_llm")],
+)
+def test_copilot_shell_result_names_its_exit_code_in_the_last_line(
+    result_key: str, text_key: str, text: str, outcome: str
+) -> None:
+    """Copilot CLI reports a command that failed as a successful tool call."""
+    payload = {"toolName": "bash", result_key: {text_key: text}}
+    out = vc.normalise_payload(vc.get_contract("copilot"), payload, "PostToolUse")
+    assert classify_outcome(out) == outcome
+
+
+def test_an_exit_code_line_counts_for_copilot_only() -> None:
+    result = {"textResultForLlm": "<shellId: 0 completed with exit code 3>"}
+    payload = {"toolName": "exec", "toolResult": result}
+    out = vc.normalise_payload(vc.get_contract("devin"), payload, "PostToolUse")
+    assert out["tool_response"] == result
 
 
 def test_copilot_tool_args_that_are_not_json_become_empty() -> None:

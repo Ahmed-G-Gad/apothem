@@ -2,7 +2,7 @@
 title: "Codex"
 description: "O que o Apothem configura no Codex, da OpenAI: instruções, hooks, agentes e skills compartilhadas, onde vai cada um, como ampliar a lista de skills e o que pode impedir o carregamento de um arquivo."
 machineTranslated: true
-sourceHash: "5bff4817b73792fd"
+sourceHash: "2388962e962190dc"
 ---
 
 O Codex, da OpenAI, recebe um bloco de instruções, hooks, agentes no formato TOML dele e as
@@ -17,6 +17,10 @@ apothem install --harness codex
 A instalação precisa do CPython 3.10 ou posterior e para antes de gravar qualquer coisa quando
 não encontra nenhum. Os hooks executam esse Python pelo caminho completo. Se você o mover ou
 remover, execute `apothem update --harness codex`.
+
+**Depois, confie nos hooks.** Abra `/hooks` no Codex e marque os hooks do Apothem como confiáveis.
+Antes disso, o Codex os ignora e avisa ao iniciar. Ele pergunta de novo sobre um hook que mudou,
+então confira `/hooks` depois de uma atualização ([hooks](https://learn.chatgpt.com/docs/hooks)).
 
 ## O que ele grava
 
@@ -77,7 +81,8 @@ executa.
 | `PreToolUse`, em comandos de shell e edições de arquivo | [Guardas](/docs/reference/hooks) que orientam o modelo |
 | `Stop` | O protocolo de fim de sessão, se você o tiver ativado |
 
-Se uma guarda falhar ou exceder o tempo, a ação prossegue.
+Nenhum deles é executado até você [confiar nele](#instalação). Se uma guarda falhar ou exceder o tempo,
+a ação prossegue.
 
 ## Auxiliares
 
@@ -103,6 +108,12 @@ verificação ainda passa.
   `AGENTS.md`, fora do bloco.
 - Um override vazio, ou um link simbólico para `AGENTS.md`, não causa problema. Um hard link ou
   uma cópia causa: vira um arquivo separado quando uma instalação regrava o `AGENTS.md`.
+
+## Problemas e soluções
+
+| O que você vê | O que fazer |
+| --- | --- |
+| Nenhum contexto do Apothem no início de uma sessão, ou um aviso de inicialização que cita hooks | Abra `/hooks` no Codex e marque os hooks do Apothem como confiáveis |
 
 ## Outra pasta do Codex
 
@@ -140,6 +151,8 @@ Apothem. `apothem install --harness codex` continua gravando tudo o que está ne
 - **Sem agentes, hooks nem servidores MCP.** O Codex não documenta agentes em um plugin. Ele
   limita os hooks de plugin a plugins instalados manualmente no Codex desktop e não confia
   neles automaticamente.
+- **Só no computador.** O manifesto diz que o plugin precisa do seu computador
+  (`requires_local_executor`), porque a skill dele executa um comando ali.
 - **Política do marketplace.** `policy.installation` é `AVAILABLE` e `policy.authentication` é
   `ON_INSTALL`, os padrões que o Codex documenta.
 

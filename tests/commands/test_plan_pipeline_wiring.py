@@ -21,7 +21,7 @@ from apothem.conformity import plan_next_step_consistency_grep as next_step
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 _SRC: Final[Path] = _REPO_ROOT / "src" / "apothem"
 _PLAN: Final[Path] = _SRC / "commands" / "plan.md"
-_MANIFEST: Final[Path] = _SRC / "schemas" / "handoff-manifest.yaml"
+_MANIFEST: Final[Path] = _SRC / "templates" / "handoff-manifest.yaml"
 _SKILL: Final[Path] = _SRC / "skills" / "plan-suite" / "SKILL.md"
 _TEMPLATE: Final[Path] = _SRC / "skills" / "plan-suite" / "master-template.md"
 _COMMANDS: Final[Path] = _SRC / "commands"

@@ -2,7 +2,7 @@
 title: "에이전트 아키텍처"
 description: "20개 하니스 어댑터가 각각 어떤 훅을 등록하고, 규칙을 어디에 두며, 구성 파일을 렌더링하는지 정리합니다."
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 어댑터 작성자를 위한 페이지입니다. 20개 어댑터가 각각 어떤 훅을 등록하고, 규칙을
@@ -22,14 +22,14 @@ sourceHash: "4eb8c405ecfca70a"
 |---------|-------|--------------------|-------|---------------|
 | antigravity | 지원 파일만. 벤더에는 훅이 있음 | `GEMINI.md`, 그리고 Apothem 플러그인의 규칙 | Class I | 없음 |
 | claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | `rules/`의 `.md` 파일, 그리고 `CLAUDE.md`의 블록 | Class II-A | 없음 (설정 템플릿) |
-| cline | 없음. 벤더는 훅을 파일 형식이 아닌 플러그인 코드로 문서화함 | `~/.cline/rules/apothem-rules.md` | Class I | 없음 |
+| cline | 없음. 벤더에는 훅이 있음 | `~/.cline/rules/apothem-rules.md` | Class I | 없음 |
 | codebuddy | `.codebuddy/settings.local.json`의 SessionStart, PostToolUse. PreToolUse 없음: 벤더 문서에 거기의 `additionalContext`가 없음 | `.codebuddy/rules/apothem-rules.md` | Class I | 없음 |
 | codex | `hooks.json`의 SessionStart, PreToolUse, Stop | `AGENTS.md`, 그리고 설치된 스킬이 참조하는 규칙 | Class I | 없음 |
 | deepseek-harness | 지원 파일만 | 도구 자체 폴더의 `AGENTS.md` | Class I | 없음 |
 | gemini-cli | 지원 파일만. 벤더에는 훅이 있음 | `GEMINI.md`, 그리고 `.gemini/.apothem/support/rules/` | Class I | 없음 |
 | github-copilot | `.github/hooks/apothem.json`의 sessionStart, postToolUse, postToolUseFailure. preToolUse 없음: 벤더는 거기에서 권한 필드만 읽음 | `.github/copilot-instructions.md` | Class I | 없음 |
 | glm | 없음. 도구가 아닌 모델 제공업체 | 없음. `.apothem/providers/glm.toml`만 | Class I | 없음 |
-| grok-build | 프로젝트 `.cursor/hooks.json`의 sessionStart. 데스크톱 앱과 터미널 앱이 모두 읽음 | `.cursor/rules/`의 `.mdc` 파일 하나. `description`, `globs`, `alwaysApply` 포함 | Class I | 없음 |
+| grok-build | 데스크톱 앱용으로 프로젝트 `.cursor/hooks.json`의 sessionStart. 터미널 앱은 실행하지 않음 | `.cursor/rules/`의 `.mdc` 파일 하나. `description`, `globs`, `alwaysApply` 포함 | Class I | 없음 |
 | hermes | 지원 파일만 | `config.yaml`, 그리고 모든 세션에서 로드되는 스킬 하나가 든 외부 스킬 폴더 | Class II-B | `config.yaml` |
 | kimi-code | 지원 파일만 | `AGENTS.md`, 그리고 `.kimi-code/.apothem/support/` | Class I | 없음 |
 | kiro | `.kiro/hooks/apothem.json`의 SessionStart, PostCompact. 도구 이벤트 훅 없음: 벤더가 그 출력을 무시함 | `.kiro/steering/apothem-rules.md` | Class I | 없음 |

@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Apothem이 Kimi Code에 설정하는 것: 프로젝트 AGENTS.md의 블록, .kimi-code의 스킬과 서브에이전트, 도우미를 쓰게 하는 방법, 업데이트가 지우는 것."
 machineTranslated: true
-sourceHash: "f8c8db3588caf635"
+sourceHash: "ed9cc3981bc9477b"
 ---
 
 Moonshot의 Kimi Code에는 프로젝트의 `AGENTS.md`에 블록 하나가 생기고, Apothem의 스킬,
@@ -37,7 +37,9 @@ apothem install --harness kimi-code --project /path/to/project
 - **모델과 설정:** Kimi Code의
   [구성 파일](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files) 문서를 참고하세요.
 
-**브라우저와 데스크톱:** Kimi Code에는 자체 브라우저 도구나 데스크톱 도구가 없습니다. 둘 다 직접 추가하는 MCP 서버에서 옵니다.
+**브라우저와 데스크톱:** 둘 다 벤더의 자체 플러그인인 Kimi Browser Extension과 Kimi Computer Use(macOS와 Windows)에서 옵니다.
+`/plugins`의 Official 탭에서 설치하세요. 브라우저 확장과 Windows에 필요한 추가 단계는
+[플러그인 페이지](https://moonshotai.github.io/kimi-code/en/customization/plugins.md)에 있습니다.
 
 ## 서브에이전트
 
@@ -93,11 +95,10 @@ Kimi Code는 `.kimi-code/agents/`에서 서브에이전트마다 Markdown 파일
 
 ## 훅 없음
 
-Kimi Code는 `~/.kimi-code/config.toml` 또는 `$KIMI_CODE_HOME/config.toml`에서만 훅을 읽습니다
-([hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html),
-2026-10-24 확인). Apothem은 아무것도 작성하지 않습니다. 이 파일은 프로젝트 밖에 있고,
-`event`, `command`, `matcher`, `timeout` 외의 필드가 있는 항목 하나가 파일 전체를 불러오지
-못하게 하며, Apothem은 나중에 자기 항목만 골라 제거할 수 없기 때문입니다.
+Kimi Code는 `~/.kimi-code/config.toml`(또는 `$KIMI_CODE_HOME/config.toml`), 로컬 플러그인, 관리자의 관리형 정책에서 훅을
+읽습니다([hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks.md), 2026-12-27 확인). 프로젝트
+훅 파일은 없습니다. Apothem은 훅을 작성하지 않습니다. `config.toml`은 프로젝트 밖에 있고, `event`, `command`, `matcher`,
+`timeout` 외의 필드가 있는 항목 하나가 파일 전체를 불러오지 못하게 하며, Apothem은 나중에 자기 항목만 골라 제거할 수 없기 때문입니다.
 
 ## 확인, 업데이트, 제거
 

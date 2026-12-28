@@ -571,7 +571,9 @@ def _materialize_harness(
             holders=ledger_holders(),
         )
     )
-    shared_advisories.extend(hook_review_advisories(harness_id, project=project_root))
+    shared_advisories.extend(
+        hook_review_advisories(harness_id, home=user_home(), project=project_root)
+    )
     # A file the harness loads ahead of its instruction file, in the same
     # folder, hides the Apothem block while it has text.
     shared_advisories.extend(

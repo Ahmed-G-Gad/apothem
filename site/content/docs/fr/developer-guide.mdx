@@ -2,7 +2,7 @@
 title: "Contribuer à Apothem : guide du développeur"
 description: "Maintenez et étendez l'écosystème Apothem en rédigeant des règles, des commandes, des sous-agents, des skills et des hooks avec les schémas canoniques, les exigences de frontmatter et les procédures de validation."
 machineTranslated: true
-sourceHash: "1a4e2037c36b421f"
+sourceHash: "2edf24abc46207ea"
 ---
 
 Comment ajouter ou modifier une règle, une commande, un sous-agent, un skill, un
@@ -234,9 +234,14 @@ Les seuls fichiers shell autorisés sous `src/apothem/hooks/` sont
 `scripts/dev/validate_hooks.py` échoue sur tout autre.
 [Développement de hooks](/docs/usage/hook-development) liste les événements.
 
-Quand un hook se met à lire, à écrire ou à envoyer quelque chose de nouveau, dites-le
-dans `_PLUGIN_README`, dans `src/apothem/lib/plugin_tree.py`. L'assembleur écrit ce
-texte dans le `README.md` du plugin, que l'annuaire de plugins affiche sur la fiche.
+Quand un hook se met à lire, à écrire ou à envoyer quelque chose de nouveau, dites-le dans
+`_PLUGIN_README`, dans `src/apothem/lib/plugin_tree.py`. L'assembleur écrit ce texte dans le
+`README.md` du plugin.
+
+L'édition destinée à l'annuaire de plugins de Claude, `plugins/claude-directory/`, n'a pas de hooks.
+`scripts/dev/directory_edition.py` nomme ses skills, ses sous-agents et ses règles, et contient son
+`README.md`. Quand un skill listé dépasse la limite de taille,
+`scripts/dev/check_directory_rules.py` échoue : retirez alors un nom de ces listes.
 
 ## Ajouter ou modifier un adaptateur de harnais
 

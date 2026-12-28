@@ -2,7 +2,7 @@
 title: "Zed"
 description: "O que o Apothem configura para o Zed: o arquivo .rules do projeto e skills compartilhadas, por que o .rules pode esconder outro arquivo de instruções, projetos remotos e o que pode dar errado."
 machineTranslated: true
-sourceHash: "5f257a423860a5f6"
+sourceHash: "ee1350053c15f08f"
 ---
 
 O Zed, da Zed Industries, recebe um arquivo de instruções do projeto e as skills do
@@ -21,10 +21,18 @@ apothem install --harness zed --project /path/to/project
 | `<project>/.rules` | Um bloco do Apothem. O texto que você tem em volta dele continua |
 | `~/.agents/skills/` | As skills e os comandos do Apothem, [na sua pasta do usuário](/docs/harnesses#skills-in-your-user-home), com as regras e os modelos que eles citam |
 
-O Zed não tem pasta para arquivos de regras separados, então o conjunto inteiro de regras
-fica em `.rules`. Suas instruções globais (`~/.config/zed/AGENTS.md`, ou
-`%APPDATA%\Zed\AGENTS.md` no Windows) e os servidores MCP nas suas configurações
-(`context_servers`) são seus. O Apothem não grava em nenhum dos dois.
+O Zed não tem pasta para arquivos de regras separados, então as regras em vigor ficam todas em
+`.rules`. Os arquivos de regras completos ficam em `~/.config/apothem/`. As ferramentas de arquivo
+do Zed só abrem o projeto e `~/.agents/skills/`, então o `.rules` diz ao agente que leia esses
+arquivos com a ferramenta de terminal, que pode perguntar a você antes
+([permissões de ferramentas](https://zed.dev/docs/ai/tool-permissions)).
+
+**Sem arquivos de auxiliares.** O Zed inicia auxiliares com a própria ferramenta `spawn_agent` e não
+documenta nenhum arquivo para eles, então os do Apothem não são instalados.
+
+Suas instruções globais (`~/.config/zed/AGENTS.md`, ou `%APPDATA%\Zed\AGENTS.md` no Windows) e os
+servidores MCP nas suas configurações (`context_servers`) são seus. O Apothem não grava em nenhum
+dos dois.
 
 **Navegador e área de trabalho:** o Zed Agent não tem ferramenta própria de navegador nem de área de trabalho; as duas vêm de um servidor MCP que você adiciona.
 
@@ -58,11 +66,14 @@ Zed não o carrega.
 
 ## Skills no Zed
 
-- **Limite de tamanho.** O Zed limita os nomes e as descrições de todas as suas skills a
-  50 KB no total. Ele deixa de fora as que não cabem, com um aviso
-  ([skills do Zed](https://zed.dev/docs/ai/skills)). As do Apothem ocupam cerca de 17 KB.
+- **Limite de tamanho.** O Zed limita os nomes e as descrições de todas as suas skills a 50 KB no
+  total. Ele deixa de fora as que não cabem, com um aviso
+  ([skills do Zed](https://zed.dev/docs/ai/skills)). As skills que só você pode iniciar não contam.
+  As outras do Apothem ocupam cerca de 7 KB.
 - **Skills que só você pode iniciar.** Uma skill com `disable-model-invocation: true` não é
   oferecida ao agente. Execute-a como comando de barra ou cite-a com uma @-mention.
+- **O Zed pergunta antes de usar uma skill.** Você pode definir um padrão para cada skill nas
+  [permissões de ferramentas](https://zed.dev/docs/ai/tool-permissions).
 - **Confiança.** O Zed só carrega as skills do próprio projeto em uma worktree confiável. A
   documentação dele não impõe essa condição à pasta do usuário que o Apothem usa.
 - **Projetos remotos.** Por SSH, no WSL ou em um dev container, versões recentes do Zed
@@ -72,8 +83,8 @@ Zed não o carrega.
 - **Nomes.** O Zed não usa nenhum dos nomes do Apothem, mas outras ferramentas que leem
   essa pasta usam, então `goal`, `plan` e `research` ficam de fora
   ([nomes em cada instalação](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Não confirmado:** como o Zed trata uma chave de cabeçalho do `SKILL.md` que ele não
-  lista.
+- **As outras chaves de cabeçalho são ignoradas.** O Zed lê `name`, `description` e
+  `disable-model-invocation` de um `SKILL.md`.
 
 ## Problemas e soluções
 

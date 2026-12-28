@@ -55,9 +55,10 @@ MODEL_CONTROLS: Final[Mapping[str, ModelControls]] = MappingProxyType(
             planning="`/plan`",
             choice="Orchestrator in `/model`: one model plans, a faster one"
             " carries it out",
-            subagent="the agent file's `model`: `inherit` (default), `flash` or `pro`",
-            read="2026-12-26",
-            page="https://antigravity.google/docs/models/",
+            subagent="the agent file's `model`: `inherit` (default), `flash_lite`,"
+            " `flash` or `pro`",
+            read="2026-12-27",
+            page="https://antigravity.google/docs/build-plugins",
         ),
         "claude-code": ModelControls(
             effort="`/effort`, `--effort`, `effortLevel`; `effort` in an agent file",
@@ -104,11 +105,15 @@ MODEL_CONTROLS: Final[Mapping[str, ModelControls]] = MappingProxyType(
             page="https://learn.chatgpt.com/docs/config-file/config-reference",
         ),
         "deepseek-harness": ModelControls(
-            effort=None,
+            effort="Effort in the model menu, `llm-deepseek.reasoningEffort`",
             planning="`/plan`",
             choice=None,
-            subagent=None,
-            read="2026-12-26",
+            subagent="the call's `provider` and `model`, with `reasoning_effort`,"
+            " where the tool's `modelSelection` is on, else its `agentOptions`,"
+            " else the model in use",
+            read="2026-12-28",
+            page="https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/"
+            "a27af8b2726eccfcbdbffc1c79b5100248bb81bc/docs/user/guide/providers.md",
         ),
         "gemini-cli": ModelControls(
             effort="a thinking level or budget in a model's `thinkingConfig`",
@@ -219,23 +224,25 @@ MODEL_CONTROLS: Final[Mapping[str, ModelControls]] = MappingProxyType(
             "configuration/settings.md",
         ),
         "trae": ModelControls(
-            effort=None,
-            planning=None,
+            effort="the reasoning effort of a custom model in the model menu, and in"
+            " TRAE CN also that of a built-in one",
+            planning="Plan mode, `/plan`, and Spec mode, `/spec`",
             choice="Auto Mode in the model menu",
             subagent="the agent file's `model`, one of Trae's built-in models, else"
             " the model in use",
-            read="2026-12-26",
-            page="https://docs.trae.ai/ide/auto-mode",
+            read="2026-12-27",
+            page="https://docs.trae.ai/ide/slash-commands",
         ),
         "windsurf": ModelControls(
             effort="a thinking level in the model picker, or Alt+T",
             planning="Plan mode",
-            choice="Fusion, `/fusion`: a lead model plans, a cheaper one carries it"
-            " out",
+            choice="Adaptive, `/model adaptive`: a router picks the model (off by"
+            " default for enterprises); Fusion, `/fusion`: a lead model plans, a"
+            " cheaper one carries it out",
             subagent="the model in use for `subagent_general`; for the others"
             " the agent file's `model`, else `agent.subagent_model`,"
             " else a routed model; the call takes a profile, not a model",
-            read="2026-12-26",
+            read="2026-12-27",
             page="https://docs.devin.ai/cli/subagents.md",
         ),
         "zed": ModelControls(

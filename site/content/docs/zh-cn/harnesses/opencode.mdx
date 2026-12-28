@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Apothem 为 OpenCode 1 和 2 配置的内容：配置、规则、命令、技能、子代理和 MCP 服务器，如何在 ~/.config 是链接时安装，以及针对每条配置文件提示的修复办法。"
 machineTranslated: true
-sourceHash: "397b6346fb5fde76"
+sourceHash: "82beefb32f7fb9b9"
 ---
 
 OpenCode 会得到一个加载 Apothem 规则的配置条目，外加 Apothem 的命令、技能、子代理以及你的配置档案中的 MCP 服务器。一次安装同时服务于 OpenCode 1 和 OpenCode 2。该适配器处于 Beta 阶段。
@@ -30,6 +30,8 @@ apothem install --harness opencode
 - **这里的规则更短。** 它们省去了结尾的 `## Bindings` 章节，该章节是给维护者看的。
 - **子代理只拒绝工具。** OpenCode 默认允许所有工具，并在读取 `.env` 文件前询问。子代理中的
   `allow` 规则会关掉这个询问，并覆盖你更严格的规则，所以 Apothem 不写这类规则。子代理遵循你的 `permission` 设置项。
+- **由你启动的技能。** OpenCode 2 不让模型看到它们。OpenCode 1 会让模型看到（[skills](https://opencode.ai/v1/docs/skills/)）。要在那里隐藏某个技能，在 `permission.skill` 下为它添加一条 `deny` 规则。
+- **省略的名称：** Apothem 的 `goal`，因为 OpenCode 2 自带 `/goal`。
 - **不要在 `~/.config/opencode/apothem/rules/` 中存放自己的任何内容。** 每次安装和更新都会删除其中所有不是 Apothem 写入的文件。删除前会先保存到 `~/.apothem/backups/`，但一旦出现 10 个更新的备份集，这份副本就会消失。
 - **不要让你在这些文件夹中的命令、技能或子代理沿用 Apothem 的名称。** 安装和更新会替换它，`~/.apothem/backups/` 下会留一份副本，但没有任何提示消息。
 

@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "如何用 Apothem 写入的文件把兼容的编程工具指向 Z.ai 的 GLM 模型：它的三个端点、要设置的变量，以及留给你做的模型选择。"
 machineTranslated: true
-sourceHash: "1b26bf0ce4814ff2"
+sourceHash: "325e3adcbd5cced3"
 ---
 
 GLM 是 Z.ai 的一个模型家族，而不是 Apothem 为其添加技能或规则的工具。安装时在你的项目中写入一个文件，内含兼容的编程工具使用 GLM 所需的地址和设置项。此适配器已正式可用（GA）。
@@ -19,25 +19,30 @@ apothem install --harness glm --project /path/to/project
 `--harness all` 会跳过 GLM，因此要指名安装。然后打开
 `<project>/.apothem/providers/glm.toml`，替换每个 `<...>` 占位符，并为你的工具设置其中列出的变量。Apothem 绝不写入真实密钥。你的配置档案不向此文件添加任何内容。
 
+**选对密钥。** 计费取决于密钥的类型，与地址无关（[密钥指南](https://docs.z.ai/devpack/notice/api-key-management)）：
+
+- 要使用 Coding Plan 的额度，从 Personal Coding Plan 或 Team Coding Plan 获取密钥，并且只在[该套餐支持的工具](https://docs.z.ai/devpack/tool/others)中使用。
+- 标准密钥按用量计费。
+- 2026 年 10 月 16 日之前创建的密钥沿用旧规则。
+
 安装还会创建项目的数据文件夹 `.apothem/`。
 
 ## 端点
 
 | 你的工具使用的协议 | 基础 URL | 变量 |
 | --- | --- | --- |
-| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`，如需要还有 `API_TIMEOUT_MS`，外加[三个模型角色](#选择模型) |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`，如需要还有 `API_TIMEOUT_MS`，外加[三个模型角色](#选择模型)。`CLAUDE_CODE_AUTO_COMPACT_WINDOW` 与以 `[1m]` 结尾的模型名称搭配使用 |
 | OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`、`OPENAI_API_KEY` |
 | OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`、`OPENAI_API_KEY` |
 
-Z.ai 在其[快速开始](https://docs.z.ai/devpack/quick-start)中列出了它们。对于直接接受模型 ID 的工具，该文件还有一个 `[models]` 表，含 `default`、`fast` 和
-`reasoning`。
+Z.ai 在其[快速开始](https://docs.z.ai/devpack/quick-start)中列出了这些地址。它的指南没有提到任何 `OPENAI_` 变量。常用的 OpenAI 客户端库会读取这两个变量，因此请确认你的工具是否读取。从 `config.toml` 获取模型提供商的工具不读取它们（[Z.ai 的指南](https://docs.z.ai/devpack/tool/codex)）。对于直接接受模型 ID 的工具，该文件还有一个 `[models]` 表，含 `default`、`fast` 和 `reasoning`。
 
 **浏览器与桌面：** 不适用。GLM 是模型后端，因此由使用它的工具决定。
 
 ## 选择模型
 
 `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL` 和
-`ANTHROPIC_DEFAULT_HAIKU_MODEL` 指定每个角色由哪个 GLM 模型担任。Z.ai 自己的说法互相矛盾（2026-12-26 查阅），因此 Apothem 不在其间做选择，文件中保留占位符：
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` 指定每个角色由哪个 GLM 模型担任。Z.ai 自己的说法互相矛盾（2026-12-27 查阅），因此 Apothem 不在其间做选择，文件中保留占位符：
 
 | 来源 | Opus 和 sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
 | --- | --- | --- | --- |

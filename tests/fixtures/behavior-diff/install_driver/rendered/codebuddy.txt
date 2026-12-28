@@ -6289,7 +6289,8 @@ or message file changes per vendor:
    with no entry passes through unchanged.
 3. **Payload keys.** Vendor key spellings (``sessionId``, ``conversation_id``,
    ``toolName``, ``toolArgs``, ``workspace_roots``) fill the Claude keys the
-   handlers read.
+   handlers read. A shell result that states its exit code only in its text
+   gets the code as a field.
 4. **Output shape.** The handler's envelope is rewritten to the shape the
    vendor reads: the envelope itself (``envelope``), the bare context text
    (``plain``), ``{"additionalContext": ...}`` (``flat``) or
@@ -6377,6 +6378,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import time
 from collections.abc import Callable, Mapping
@@ -6437,6 +6439,8 @@ class Contract:
             Claude Code setting, so that only the first is answered.
         project_dir_env: The variable that names the project when the payload has no
             working folder.
+        exit_code_text: Finds the exit code in the text a shell result ends with,
+            for a vendor that states it nowhere else.
     """
 
     contract_id: str
@@ -6446,6 +6450,7 @@ class Contract:
     tools: Mapping[str, str] = field(default_factory=dict)
     dedupe_session_start: bool = False
     project_dir_env: str = ""
+    exit_code_text: re.Pattern[str] | None = None
 
     def canonical_event(self, name: str) -> str:
         """Return the canonical spelling of the vendor event *name*."""
@@ -6484,6 +6489,13 @@ _COPILOT_TOOLS: Final[dict[str, str]] = {
     "glob": "Glob",
     "grep": "Grep",
 }
+
+#: The last line of a Copilot CLI shell result. A command that exits with another
+#: code than 0 is a successful tool call there (``postToolUse``, ``resultType``
+#: ``success``), and only this line names the code (seen with 1.0.129, 2026-12-27).
+_COPILOT_EXIT_CODE: Final[re.Pattern[str]] = re.compile(
+    r"<shellId: [^\n<>]+ completed with exit code (-?\d+)>\s*\Z"
+)
 
 #: Kiro tool ids (kiro.dev hooks and tool-matcher docs).
 _KIRO_TOOLS: Final[dict[str, str]] = {
@@ -6570,6 +6582,7 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
         ),
         events=_COPILOT_EVENTS,
         tools=_COPILOT_TOOLS,
+        exit_code_text=_COPILOT_EXIT_CODE,
     ),
     "kiro": Contract(
         "kiro",
@@ -6635,6 +6648,15 @@ def _tool_args(value: object) -> object:
     return value
 
 
+def _with_exit_code(contract: Contract, response: object) -> object:
+    """Return *response* with the exit code that its text ends with as a field."""
+    if contract.exit_code_text is None or not isinstance(response, dict):
+        return response
+    text = response.get("textResultForLlm") or response.get("text_result_for_llm")
+    found = contract.exit_code_text.search(text) if isinstance(text, str) else None
+    return {**response, "exit_code": int(found[1])} if found else response
+
+
 def normalise_payload(
     contract: Contract, payload: Mapping[str, object], event: str
 ) -> dict[str, object]:
@@ -6670,7 +6692,7 @@ def normalise_payload(
     if "tool_response" not in out:
         for key in ("toolResult", "tool_result", "tool_output"):
             if key in payload:
-                out["tool_response"] = payload[key]
+                out["tool_response"] = _with_exit_code(contract, payload[key])
                 break
     return out
 
@@ -11647,7 +11669,7 @@ if __name__ == "__main__":
 name: "citation-auditor"
 description: "Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker."
 tools: "Read, Glob, Grep, WebSearch, WebFetch"
-disallowedTools: "Write, Edit, MultiEdit, NotebookEdit, Bash, Agent, TaskCreate, TaskUpdate"
+disallowedTools: "Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell, Agent, Artifact, TaskCreate, TaskUpdate"
 maxTurns: 20
 ---
 
@@ -11748,7 +11770,7 @@ Beyond the reference table and support findings of the Return Contract:
 name: "convention-auditor"
 description: "Read-only audit of named repo files: naming, cross-refs, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit."
 tools: "Read, Glob, Grep"
-disallowedTools: "Write, Edit, Bash, TaskCreate, TaskUpdate"
+disallowedTools: "Write, Edit, Bash, PowerShell, TaskCreate, TaskUpdate"
 maxTurns: 15
 ---
 
@@ -11837,7 +11859,7 @@ Give each finding its evidence (file, line range, commit) and its bindings (`rul
 ---
 name: "dependency-auditor"
 description: "Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for \"audit our dependencies\", \"dependency risk before release\". One CVE: vuln-triage; signing: supply-chain-audit."
-tools: "Read, Glob, Grep, Bash"
+tools: "Read, Glob, Grep, Bash, PowerShell"
 disallowedTools: "Write, Edit, TaskCreate, TaskUpdate"
 maxTurns: 15
 ---
@@ -11933,7 +11955,7 @@ Out-of-axis: Architecture, Concurrency, Performance, Testing, Observability. Out
 ---
 name: "design-critic"
 description: "Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review."
-tools: "Read, Glob, Grep, Bash"
+tools: "Read, Glob, Grep, Bash, PowerShell"
 disallowedTools: "Write, Edit, TaskCreate, TaskUpdate"
 maxTurns: 15
 ---
@@ -12165,7 +12187,7 @@ Beyond the per-claim verdicts of the Return Contract:
 ---
 name: "mcp-builder"
 description: "Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for <API>' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one."
-tools: "Read, Write, Edit, Glob, Grep, Bash"
+tools: "Read, Write, Edit, Glob, Grep, Bash, PowerShell"
 maxTurns: 20
 ---
 
@@ -12349,7 +12371,7 @@ Give each finding its evidence (file, line range, commit) and its bindings (`rul
 ---
 name: "prompt-evaluator"
 description: "Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval."
-tools: "Read, Glob, Grep, Bash"
+tools: "Read, Glob, Grep, Bash, PowerShell"
 disallowedTools: "Write, Edit, TaskCreate, TaskUpdate"
 maxTurns: 15
 ---
@@ -12435,7 +12457,7 @@ Out-of-axis: Architecture, Concurrency, Performance, Security, Tooling. Out-of-a
 ---
 name: "quality-gate"
 description: "Read-only gate runner: runs the host's build, type-check, test, lint and security checks, or tests alone with root-cause triage; PASS/FAIL with evidence; never fixes. Use for 'run all checks', 'run the tests'."
-tools: "Bash, Read, Glob, Grep"
+tools: "Bash, PowerShell, Read, Glob, Grep"
 disallowedTools: "Write, Edit, TaskCreate, TaskUpdate"
 maxTurns: 15
 ---
@@ -12563,7 +12585,7 @@ Write and Edit are denied (`tools: Bash, Read, Glob, Grep`) and this agent never
 ---
 name: "refactor-surgeon"
 description: "Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract."
-tools: "Read, Write, Edit, Glob, Grep, Bash"
+tools: "Read, Write, Edit, Glob, Grep, Bash, PowerShell"
 maxTurns: 20
 ---
 
@@ -12638,7 +12660,7 @@ Out-of-axis: Concurrency, Performance, Security, Tooling, Observability. Out-of-
 name: "research-scout"
 description: "Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: research; claims: fact-checker."
 tools: "Read, Glob, Grep, WebSearch, WebFetch"
-disallowedTools: "Write, Edit, MultiEdit, NotebookEdit, Bash, Agent, TaskCreate, TaskUpdate"
+disallowedTools: "Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell, Agent, Artifact, TaskCreate, TaskUpdate"
 maxTurns: 15
 ---
 
@@ -12728,7 +12750,7 @@ Out-of-axis: Architecture, Concurrency, Performance, Security, Testing, Observab
 ---
 name: "security-scanner"
 description: "Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for \"scan for secrets\" or \"check for injection\". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation"
-tools: "Read, Glob, Grep, Bash"
+tools: "Read, Glob, Grep, Bash, PowerShell"
 disallowedTools: "Write, Edit, TaskCreate, TaskUpdate"
 maxTurns: 20
 ---
@@ -12749,7 +12771,7 @@ A five-class sweep in every language the target uses; list them from its manifes
 
 1. **Secrets.** Grep for key / token / password / private-key / certificate literals, `.env`-committed values, and credential-shaped assignments. Read each hit to confirm a *live* literal versus a placeholder, fixture, or doc example.
 2. **Injection.** Grep for untrusted input that reaches a shell, a query or a command line as text — for example `shell=True` (Python), `child_process.exec` (Node.js), `Runtime.exec` (Java), `sh -c` through any process call, and SQL built by joining or formatting strings.
-3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example `eval`, `exec`, `new Function`, `Invoke-Expression`, templates the user supplies.
+3. **Unsafe-eval.** Grep for dynamic evaluation of untrusted input — for example the eval and exec functions, `new Function`, the PowerShell command that runs a string as code, templates the user supplies.
 4. **Unsafe deserialization.** Grep for calls that rebuild live objects from untrusted bytes — for example `pickle.loads` or `yaml.load` without a safe loader (Python), `readObject` (Java), `BinaryFormatter` (.NET), `unserialize` (PHP), `Marshal.load` (Ruby).
 5. **Config risk.** Inspect CI workflow `permissions:` scopes, unpinned GitHub Actions `uses:` references, network-egress allowances, and over-broad file/secret access. Honor the host's adopted scanner config and pinning policy discovered per `rules/host-discovery.md`. Never recommend *widening* a pin or *escalating* a scope — that inverts the posture you are auditing.
 
@@ -12877,7 +12899,7 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Role:** release engineer
 - **Email:** golden@corpus.invalid
 - **Website:** https://golden.corpus.invalid
-- **GitHub:** @golden-corpus-operator
+- **GitHub:** https://github.com/golden-corpus-operator
 
 ## Preferences
 

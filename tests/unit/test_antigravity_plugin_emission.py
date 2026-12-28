@@ -27,6 +27,10 @@ import yaml
 
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver_converters import _antigravity_rule_text
+from apothem.harnesses._shared.install_driver_skill_emission import (
+    ANTIGRAVITY_SKILL_BYTES,
+)
+from apothem.lib.frontmatter import split_frontmatter
 
 _PKG = Path(__file__).resolve().parents[2] / "src" / "apothem"
 _RULES_SRC = _PKG / "rules"
@@ -226,6 +230,16 @@ def test_every_converted_rule_fits_the_file_limit(rule: Path) -> None:
         f"{rule.name} is {size} bytes as an Antigravity rule; shorten it to "
         f"{_RULE_FILE_LIMIT_BYTES} or less"
     )
+
+
+def test_every_installed_skill_fits_the_body_limit(plugin_root: Path) -> None:
+    """Antigravity loads no more of a skill, and its validator warns of a longer one."""
+    skills = sorted((plugin_root / "skills").glob("*/SKILL.md"))
+    assert skills
+    for skill in skills:
+        parts = split_frontmatter(skill.read_text(encoding="utf-8"))
+        assert parts is not None, skill
+        assert len(parts[1].encode("utf-8")) <= ANTIGRAVITY_SKILL_BYTES, skill
 
 
 # REUSE-IgnoreEnd

@@ -2,7 +2,7 @@
 title: "Apothem comparado à configuração direta do Qwen Code"
 description: "O que você escreve à mão na pasta ~/.qwen do Qwen Code, o que o Apothem grava por você e como fazer a migração."
 machineTranslated: true
-sourceHash: "b26748280e246001"
+sourceHash: "bbef60cb89ac5184"
 ---
 
 O Qwen Code lê `~/.qwen/settings.json` e `~/.qwen/QWEN.md`, além de comandos,
@@ -12,7 +12,7 @@ skills e subagentes de pastas ao lado deles
 | O quê | À mão | Com o Apothem |
 | --- | --- | --- |
 | Instruções | `~/.qwen/QWEN.md` | Um bloco marcado nesse arquivo. Seu texto fora do bloco permanece |
-| Regras | Texto em `QWEN.md` | Arquivos em `~/.qwen/.apothem/support/rules/` para os quais o bloco aponta |
+| Regras | Arquivos em `~/.qwen/rules/`, ou texto em `QWEN.md` | Arquivos em `~/.qwen/.apothem/support/rules/` para os quais o bloco aponta |
 | Skills e comandos | Arquivos em `~/.qwen/skills/` e `~/.qwen/commands/` | Gravados nas mesmas pastas |
 | Auxiliares | Arquivos em `~/.qwen/agents/` | Doze arquivos nessa pasta, convertidos |
 | Hooks | Entradas em `settings.json` | Entradas para `SessionStart`, `PreToolUse` e `Stop` nesse arquivo |

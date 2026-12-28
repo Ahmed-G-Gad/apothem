@@ -2,8 +2,11 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-26
+- Snapshot date: 2026-12-27
 - Snapshot note: every page cited below was re-read on 2026-12-26 from the document JSON the pages ship (the site renders its text in the browser, so a plain text extractor sees no body, and its `llms.txt` and `.md` variants redirect to a landing page). No page had changed since 2026-11-28: the English pages carry `updated_at` 2026-11-06 and the English changelog 2026-11-12, newest entry TRAE v3.6.13 of 2026-10-31; the Chinese-edition skills page carries 2026-11-18, the Subagents page 2026-10-09 and the changelog 2026-11-25, newest entry TRAE v3.4.21 of 2026-11-17. Every claim below holds as written.
+- Snapshot note (2026-12-27): both editions' pages were read again; Trae was not run. Newest releases: TRAE v3.6.13 (English changelog) and TRAE CN v3.4.21 (Chinese changelog). Facts that only a Chinese page states are marked so below. Added sources: <https://docs.trae.cn/ide_built-in-workflows>, <https://docs.trae.cn/ide_computer-use>, <https://docs.trae.cn/ide_auto-run-and-security>, <https://docs.trae.cn/ide_rules> and <https://docs.trae.cn/ide_trae-built-in-models>.
+- Folder trust (Chinese page only): from TRAE CN v3.4.18 (2026-11-10) a project folder that is not trusted loads none of its rules, skills, commands or hooks; global skills still load. The English pages do not mention it.
+- Rules size (Chinese page only): all rule files together, `AGENTS.md`, `CLAUDE.md` and `CLAUDE.local.md` included, may not exceed 32K bytes. The adapter's file is about 9.5K.
 - Adapter source: `src/apothem/harnesses/trae/`
 - Evidence level: every cited page (rules, skills, commands, Subagents, built-in Agent, custom agents, hooks overview and configuration reference, MCP overview, Add MCP servers, the all-new TRAE notice, both changelogs and the Chinese-edition skills and Subagents pages) re-read 2026-12-26 (living docs; no-immutable-source exception). The `Trae-AI/TRAE` repository lists no IDE source, so `docs.trae.ai` is the only primary source. No vendor-native UI claim is made here.
 
@@ -41,9 +44,11 @@
   `~/.agents/skills/` nowhere. The adapter therefore writes Apothem's skills,
   plus its commands wrapped as skills, to `~/.trae/skills/` and not to the
   cross-tool folder.
-  TODO(clarify): the vendor docs do not say how Trae treats a `SKILL.md`
-  frontmatter key it does not list. The shared emission sets `user-invocable`,
-  `disable-model-invocation`, `allowed-tools`, `argument-hint`, and a
+  The Chinese skills page (<https://docs.trae.cn/ide_skills>) documents
+  `disable-model-invocation` and `user-invocable` with their defaults; `true` in the first
+  stops the AI from choosing the skill by itself. The English page lists neither key.
+  TODO(clarify): neither edition says how Trae treats a `SKILL.md` frontmatter key it does
+  not list. The shared emission also sets `allowed-tools`, `argument-hint` and a
   `metadata` map; probe Trae with the full set before a release and, if it
   rejects extras, change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
 - Skills user folder (both editions' pages re-read 2026-12-26): the editions
@@ -189,7 +194,7 @@
   The backing dimension for `rules/tool-use-discipline.md` §4 (the most
   direct tool first; desktop control only where nothing else reaches).
 - Browser, built-in: the AI can control the IDE's built-in browser when Settings > Browser allows it, and can route web tasks to Chrome through the vendor's browser extension; the Chat agent cannot control the browser.
-- Desktop, via MCP: no desktop-control tool is documented; an MCP server in `.trae/mcp.json` can add one.
+- Desktop, via MCP: the international edition, whose folder the adapter writes, documents no desktop-control tool; an MCP server in `.trae/mcp.json` can add one. The personal edition of TRAE CN has Computer Use built in, switched on in Settings, from v3.3.88 (2026-08-12, <https://docs.trae.cn/ide_computer-use>).
 - Evidence: <https://docs.trae.ai/ide/browser-use> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources
@@ -226,7 +231,7 @@
 - Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
 - Vendor compaction: automatic when the context exceeds the window, and a Compact button. Evidence: <https://docs.trae.ai/ide/context-compaction>, read 2026-12-25.
 - Vendor memory: `~/.trae/memory/user_profile.md` and `~/.trae/memory/projects/{project_path}/project_memory.md`, switched on in Settings, Rules & Memories. Evidence: <https://docs.trae.ai/ide/memories>, read 2026-12-25 through a search extract, since the page is rendered by script.
-- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.trae.ai/ide/auto-mode>, <https://docs.trae.ai/ide/models> and <https://docs.trae.ai/ide/subagents>, read 2026-12-26.
+- Model, effort and planning controls: in `src/apothem/lib/harness_model_controls.py`. Evidence: <https://docs.trae.ai/ide/slash-commands>, <https://docs.trae.ai/ide/auto-mode>, <https://docs.trae.ai/ide/models>, <https://docs.trae.ai/ide/subagents>, the English changelog (v3.6.10, reasoning effort for custom models) and <https://docs.trae.cn/ide_trae-built-in-models> (three effort levels, Chinese page only), read 2026-12-27.
 
 ## Large-Codebase Practice Projection
 

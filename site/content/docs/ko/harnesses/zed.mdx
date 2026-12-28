@@ -2,7 +2,7 @@
 title: "Zed"
 description: "Apothem이 Zed에 설정하는 것: 프로젝트 .rules 파일과 공유 스킬, .rules가 다른 지침 파일을 가릴 수 있는 이유, 원격 프로젝트, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "5f257a423860a5f6"
+sourceHash: "ee1350053c15f08f"
 ---
 
 Zed Industries의 Zed에는 프로젝트 지침 파일 하나와 Apothem의 스킬이 설치됩니다. 어댑터는 정식
@@ -21,8 +21,14 @@ apothem install --harness zed --project /path/to/project
 | `<project>/.rules` | Apothem 블록 하나. 블록 주위의 여러분의 텍스트는 그대로 남습니다 |
 | `~/.agents/skills/` | Apothem의 스킬과 명령. [홈 디렉터리](/docs/harnesses#skills-in-your-user-home)에 설치되며, 인용하는 규칙과 템플릿도 함께 설치됩니다 |
 
-Zed에는 별도 규칙 파일을 위한 폴더가 없으므로 전체 규칙이 `.rules`에 들어갑니다. 전역
-지침(`~/.config/zed/AGENTS.md`, Windows에서는 `%APPDATA%\Zed\AGENTS.md`)과 설정의 MCP
+Zed에는 별도 규칙 파일을 위한 폴더가 없으므로 적용되는 규칙은 모두 `.rules`에 들어갑니다. 규칙 파일 전문은 `~/.config/apothem/`에 있습니다. Zed의
+파일 도구는 프로젝트와 `~/.agents/skills/`만 열 수 있으므로, `.rules`는 에이전트에게 그 파일들을 terminal 도구로 읽으라고 지시합니다. 이 도구는
+먼저 여러분에게 물을 수 있습니다([도구 권한](https://zed.dev/docs/ai/tool-permissions)).
+
+**도우미 파일은 없습니다.** Zed는 `spawn_agent` 도구로 서브에이전트를 시작하며 서브에이전트용 파일을 문서화하지 않으므로, Apothem의 도우미는 설치하지
+않습니다.
+
+전역 지침(`~/.config/zed/AGENTS.md`, Windows에서는 `%APPDATA%\Zed\AGENTS.md`)과 설정의 MCP
 서버(`context_servers`)는 여러분의 것입니다. Apothem은 둘 다 작성하지 않습니다.
 
 **브라우저와 데스크톱:** Zed Agent에는 자체 브라우저 도구나 데스크톱 도구가 없습니다. 둘 다 직접 추가하는 MCP 서버에서 옵니다.
@@ -55,11 +61,12 @@ Apothem 설치의 안내는 목록에서 앞선 파일이 하나도 없을 때 Z
 
 ## Zed의 스킬
 
-- **크기 제한.** Zed는 모든 스킬의 이름과 설명 합계를 50 KB로 제한합니다. 넘치는 스킬은 경고와
-  함께 제외합니다([Zed 스킬](https://zed.dev/docs/ai/skills)). Apothem의 스킬은 약 17 KB를
-  차지합니다.
+- **크기 제한.** Zed는 모든 스킬의 이름과 설명 합계를 50 KB로 제한합니다. 넘치는 스킬은 경고와 함께
+  제외합니다([Zed 스킬](https://zed.dev/docs/ai/skills)). 여러분만 시작할 수 있는 스킬은 세지 않습니다. Apothem의 나머지 스킬은 약 7
+  KB를 차지합니다.
 - **여러분만 시작할 수 있는 스킬.** `disable-model-invocation: true`가 있는 스킬은 에이전트에
   제공되지 않습니다. 슬래시 명령으로 실행하거나 @ 멘션으로 지정하세요.
+- **Zed는 스킬을 쓰기 전에 묻습니다.** 스킬별 기본값은 [도구 권한](https://zed.dev/docs/ai/tool-permissions)에서 설정할 수 있습니다.
 - **신뢰.** Zed는 신뢰된 worktree에서만 프로젝트 자체의 스킬을 불러옵니다. 문서는 Apothem이
   사용하는 홈 디렉터리의 폴더에는 이런 조건을 두지 않습니다.
 - **원격 프로젝트.** SSH, WSL, dev container에서 최신 Zed 릴리스는 원격 컴퓨터의 홈 디렉터리에서 스킬을
@@ -68,7 +75,7 @@ Apothem 설치의 안내는 목록에서 앞선 파일이 하나도 없을 때 Z
 - **이름.** Zed는 Apothem의 이름을 하나도 사용하지 않지만, 이 폴더를 읽는 다른 도구가 사용하므로
   `goal`, `plan`, `research`는 뺍니다
   ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **확인되지 않음:** Zed가 목록에 없는 `SKILL.md` 헤더 키를 어떻게 처리하는지.
+- **그 밖의 헤더 키는 무시됩니다.** Zed는 `SKILL.md`에서 `name`, `description`, `disable-model-invocation`을 읽습니다.
 
 ## 문제와 해결 방법
 

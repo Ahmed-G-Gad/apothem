@@ -17,6 +17,7 @@ line, and the body, byte-identical.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from typing import Final
 
 from apothem.lib.frontmatter import split_frontmatter
@@ -53,17 +54,18 @@ def _quoted_value(raw: str) -> str | None:
     return json.dumps(raw, ensure_ascii=False)
 
 
-def fold_apothem_metadata(text: str) -> str:
+def fold_apothem_metadata(text: str, extra: Mapping[str, str] | None = None) -> str:
     """Return *text* with the Apothem keys folded under a ``metadata`` map.
 
     Moves each top-level key of :data:`METADATA_KEYS` into a trailing
     ``metadata:`` map placed just before the closing ``---``, in the fixed
     order of :data:`METADATA_KEYS`; the remaining keys keep their source order.
-    Values become double-quoted strings. The fold is idempotent: text with no
-    top-level fold key is returned unchanged.
+    Values become double-quoted strings. Text with no top-level fold key is
+    returned unchanged, so a second pass changes nothing.
 
     Args:
         text: The whole skill file.
+        extra: Entries to put first in the map, each a key and its value.
 
     Returns:
         The rewritten text, or *text* itself when it has no frontmatter or nothing to
@@ -97,7 +99,11 @@ def fold_apothem_metadata(text: str) -> str:
         for line in kept
     ):
         raise ValueError("frontmatter already has a top-level metadata key")
-    folded = [f"  {key}: {found[key]}" for key in METADATA_KEYS if key in found]
+    folded = [
+        f"  {key}: {json.dumps(value, ensure_ascii=False)}"
+        for key, value in (extra or {}).items()
+    ]
+    folded += [f"  {key}: {found[key]}" for key in METADATA_KEYS if key in found]
     out = [opening, *kept, "metadata:", *folded, closing]
     return "\n".join(out) + newline + rest
 

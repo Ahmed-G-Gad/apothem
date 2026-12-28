@@ -2,12 +2,13 @@
 title: "CodeBuddy"
 description: "Yang disiapkan Apothem untuk Tencent CodeBuddy di sebuah proyek: berkas aturan, subagen, dua hook untuk ditinjau, dan skill bersama, tempat masing-masing, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-CodeBuddy milik Tencent mendapat berkas aturan, subagen, dan dua hook di proyek Anda, ditambah
-skill Apothem di home Anda. CodeBuddy Code (alat baris perintah) dan CodeBuddy
-IDE membaca folder aturan dan subagen yang sama. Adapter-nya sudah tersedia umum (GA).
+CodeBuddy milik Tencent, yang IDE-nya bernama WorkBuddy Code mulai versi 5.1, mendapat berkas
+aturan, subagen, dan dua hook di proyek Anda, ditambah skill Apothem di home Anda. CodeBuddy Code
+(alat baris perintah) dan CodeBuddy IDE membaca folder aturan dan subagen yang sama. Adapter-nya
+sudah tersedia umum (GA).
 
 ## Instalasi
 
@@ -27,7 +28,7 @@ meninjaunya di sana.
 | `<project>/.codebuddy/agents/` | [Subagen](#subagen), satu berkas per agen pembantu |
 | `<project>/.codebuddy/settings.local.json` | Dua [hook](#hook), ditambahkan ke milik Anda |
 | `<project>/.apothem/` | Skrip hook, di `support/hooks/`, dan data proyek |
-| `~/.codebuddy/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home). Hanya CodeBuddy yang membaca folder ini |
+| `~/.codebuddy/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home). Hanya CodeBuddy yang membaca folder ini. Mulai CodeBuddy Code 2.192, ia juga membaca `~/.agents/skills/`, dan untuk nama yang sama folder ini yang menang |
 | `~/.config/apothem/rules/`, `templates/` | Aturan dan templat lengkap yang dikutip skill |
 
 - **Berkas aturan dimuat di setiap sesi** (`alwaysApply: true`). CodeBuddy Code membaca
@@ -50,7 +51,10 @@ meninjaunya di sana.
   Anda atur tetap ada, dan pencopotan terakhir menghapus nilai dari Apothem. Jika file itu berisi komentar,
   instalasi membiarkannya apa adanya dan menampilkan baris yang perlu ditambahkan.
 
-**Browser dan desktop:** CodeBuddy tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+**Browser dan desktop:** IDE-nya punya browser bawaan mulai versi 5.0, setelah Anda menyalakan
+pengaturan `codingcopilot.browserAutomation`
+([pratinjau](https://www.codebuddy.cn/docs/ide/User-guide/preview)). Di CodeBuddy Code, browser
+berasal dari server MCP yang Anda tambahkan, begitu pula kontrol desktop di keduanya.
 
 ## Subagen
 
@@ -68,8 +72,11 @@ sesi baru untuk memuat berkasnya ([CodeBuddy Code](https://www.codebuddy.ai/docs
 
 - **Agen pembantu yang tidak bisa menyunting berkas tetap begitu:** `Write` dan `Edit` tidak ada di
   `tools` dan tercantum di `disallowedTools`.
-- **Hanya nama alat yang didokumentasikan CodeBuddy yang ditulis.** Yang lain, seperti `PowerShell` dan
-  `TodoWrite`, tidak disertakan di kedua daftar.
+- **Hanya nama alat yang didokumentasikan CodeBuddy yang ditulis.** Yang lain, seperti `TodoWrite`,
+  tidak disertakan di kedua daftar.
+- **`PowerShell` berpasangan dengan `Bash`.** Di Windows tanpa Git Bash, `PowerShell` adalah
+  satu-satunya shell CodeBuddy ([alat](https://www.codebuddy.cn/docs/cli/tools-reference)), jadi
+  agen pembantu boleh memakai keduanya atau tidak sama sekali.
 - **Pola tidak muat di daftar.** `Bash(git status)` yang diizinkan tidak disertakan. `Bash(rm *)` yang ditolak
   menolak seluruh `Bash`.
 - **Tidak ada kunci `model`, `permissionMode`, atau `hooks`** yang ditulis, jadi CodeBuddy yang memilih model.
@@ -82,7 +89,7 @@ sendiri, dan cara mematikan hook Apothem. CodeBuddy menandai hook sebagai Beta
 
 | Peristiwa | Yang dijalankan |
 | --- | --- |
-| `SessionStart` | Memberi model detail sesi, indeks skill, ringkasan memori dan rencana, serta aturan tetap |
+| `SessionStart` | Memberi model detail sesi, ringkasan memori dan rencana, serta pemeriksaan tetap |
 | `PostToolUse`, setiap alat | Menghitung aktivitas dan menyuruh model menyimpan keadaannya atau memadatkan, paling banyak `context.advisory_limit` kali (bawaan 2) per siklus pemadatan |
 
 - **Keduanya tidak memblokir apa pun.**

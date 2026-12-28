@@ -2,11 +2,10 @@
 title: "Kiro"
 description: "Apothem 为 Kiro 配置的内容：一个 steering 文件、自定义代理文件、两个钩子和技能，Kiro 为什么需要受信任的工作区，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
-AWS 的 Kiro 会得到一个 steering 文件、以自定义代理文件形式提供的 Apothem 子代理、两个钩子和
-Apothem 的技能。它的适配器已正式可用（GA）。
+AWS 的 Kiro 会得到一个 steering 文件、以自定义代理文件形式提供的 Apothem 子代理、两个钩子和 Apothem 的技能。项目文件供 Kiro IDE、Kiro CLI 和 [Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/) 使用，它们读取同一个 `.kiro/` 文件夹。它的适配器已正式可用（GA）。
 
 ## 安装
 
@@ -16,6 +15,17 @@ apothem install --harness kiro --project /path/to/project
 
 **然后信任工作区。** 在你信任之前，Kiro 不会加载项目的 steering 文件、自定义代理文件或钩子。在 Kiro CLI 2.33 及更高版本中，你第一次在某个文件夹启动交互式 V3 会话时，它会询问“Trust this workspace?”。从 Kiro CLI 3.0 起 V3 是默认版本。在更早的版本上，用
 `kiro-cli --v3` 启动。
+
+**可选：让 Kiro 免询问读取完整规则。** Kiro 读取工作区文件时不询问，其他一切都询问，因此它在打开 `~/.config/apothem/` 中的规则之前也会询问。没有终端的运行会把这视为拒绝（[permissions](https://kiro.dev/docs/permissions/)）。要允许读取，把以下规则加入 `~/.kiro/settings/permissions.yaml`：
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**或者只添加安装器。** 在此仓库的副本中，`kiro-cli powers install <path to plugins/apothem>` 会添加一个替你运行安装命令的技能。单靠它不会带来下面的任何文件。
 
 ## 写入的内容
 
@@ -60,9 +70,8 @@ Kiro 只有一个工具列表，因此允许和禁止的工具都换算为类别
 - **在 CLI 上 `read` 仍能修改文件。** 该[类别](https://kiro.dev/docs/tools/)包含 `code` 工具，它在 CLI 上可以按模式改写代码。重命名或格式化文件前它会先询问（[代码智能](https://kiro.dev/docs/tools/code-intelligence/)，读取于 2026-12-26）。`read` 还包含 `introspect`，用于回答有关 Kiro 的问题。
 - **模型。** 不写入 `model` 键，因此子代理运行在 Kiro 选定的模型上。也不写入
   `permissions`、`excludedTools`、`resources`、`mcpServers` 或 `hooks`。
-- **子代理中的技能和 steering。** Kiro 的各页面说法不一。技能页面说自定义代理需要一个
-  `skill://` 资源，steering 页面说它自身不加载 steering 文件。配置参考则说它两者都继承。Apothem 不添加 `resources`，因此只有当配置参考正确时，子代理才能看到它们。
-- **未确认：** 缺少 `tools` 时 Kiro 的行为，以及除 `name` 之外它还要求哪些键。
+- **子代理中的技能和 steering。** 自 Kiro CLI 2.7 起，子代理会自行获得你的 steering 文件、技能和 `AGENTS.md`，除非开启了 `chat.disableInheritingDefaultResources` 设置（[release notes](https://kiro.dev/changelog/cli/2-7/)）。Kiro 的技能页面和 steering 页面仍写着相反的说法，也没有页面说明 IDE 中是哪一种情况。
+- **未确认：** 缺少 `tools` 时 Kiro 的行为。
 
 ## 钩子
 
@@ -70,7 +79,7 @@ Kiro 运行 `.kiro/hooks/` 中的钩子（[Kiro hooks](https://kiro.dev/docs/hoo
 
 | 触发事件 | 添加的内容 |
 | --- | --- |
-| `SessionStart` | 会话的详细信息、技能索引，以及记忆和计划的摘要 |
+| `SessionStart` | 计划的摘要、记忆的摘要（如果有记忆），以及常设检查项 |
 | `PostCompact` | 根据文件恢复工作状态的步骤。需要 IDE，或 Kiro CLI 3.1 或更高版本 |
 
 - **这个文件可以提交，但要谨慎。** 它[只在本机有效](/docs/harnesses#hooks-in-a-project)。在队友的检出目录中，Kiro 会为失败的命令显示警告，会话照常继续。Kiro Web 会运行已提交文件中的 `SessionStart`，并在那里失败。Kiro Web 不运行 `PostCompact`。
@@ -93,15 +102,16 @@ Kiro 运行 `.kiro/hooks/` 中的钩子（[Kiro hooks](https://kiro.dev/docs/hoo
 ## Kiro 中的技能
 
 - **文件夹。** 安装写入 `~/.kiro/skills/`，IDE 和 CLI 都读取它。自 2026 年 11 月下旬起的 CLI 版本还读取共享的 `~/.agents/skills/`。两者有同名技能时，以 `~/.kiro/skills/` 中的为准。工作区技能优先于两者。
+- **不遵循 `KIRO_HOME`。** 设置该变量后，Kiro CLI 在那个文件夹中查找技能，而安装仍写入 `~/.kiro/skills/`。把其中一个链接到另一个，或不设置该变量。
 - **还有一个编辑器也读取此文件夹，** 条件是它的 `read_config_from.kiro` 设置项开启，而这是默认值（[工具注册表](/docs/reference/harness-registry#skills-listed-twice)）。
 - **名称。** Kiro CLI 自带 `/plan`、`/goal` 和 `/workflow`，而 Kiro 没有说明技能同名时运行哪一个。安装时省略 `plan` 和 `goal`（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
-- **未确认：** Kiro 如何处理它未列出的 `SKILL.md` 头部键。
+- **未确认：** Kiro 是否遵循 `disable-model-invocation`，它标明技能只由你启动。Kiro 的页面没有列出这个键。
 
 ## 问题与解决办法
 
 | 现象 | 处理办法 |
 | --- | --- |
-| Kiro 不遵循规则、不列出任何 Apothem 子代理，或不运行钩子 | 信任工作区，开启新会话，并使用 IDE 或 `kiro-cli --v3` |
+| Kiro 不遵循规则、不列出任何 Apothem 子代理，或不运行钩子 | 信任工作区，开启新会话，并使用 IDE、Kiro for VS Code 或 `kiro-cli --v3` |
 | 会话开始时出现关于钩子命令的警告 | 本机缺少 Python 或 `.apothem/support/kiro/hooks/` 文件夹。在本机运行安装。在 Kiro Web 上它总是失败 |
 
 所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

@@ -2,18 +2,18 @@
 title: "Apothem 与手工配置 DeepSeek Harness 的对比"
 description: "为 DeepSeek Harness 的 AGENTS.md 和技能手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "9bad317695b2c101"
+sourceHash: "55f8bc1e1de7a042"
 ---
 
 DeepSeek Harness 从 `$DSH_HOME/AGENTS.md`（默认为
-`~/.dsh/AGENTS.md`）读取指令，从 `~/.agents/skills/` 读取技能（[指令](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md)、[技能](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)）。它是开发者预览版。
+`~/.dsh/AGENTS.md`）读取指令，从 `~/.agents/skills/` 读取技能（[指令](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/context/agent-instructions/README.md)、[技能](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/skill/skill-filesystem/README.md)）。它是开发者预览版。
 
 | 项目 | 手动 | 使用 Apothem |
 | --- | --- | --- |
 | 指令 | `$DSH_HOME/AGENTS.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
 | 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份。当 `DSH_AGENTS_HOME` 指向另一个文件夹时，安装会给出警告 |
 | 子代理 | 插件代码 | `$DSH_HOME/.apothem/support/` 中的参考文件 |
-| 钩子 | 插件代码 | 同一文件夹中的参考文件；不注册任何钩子 |
+| 钩子 | 插件代码，或用于 Claude Code 钩子文件的桥接（需要自行开启） | 同一文件夹中的参考文件；不注册任何钩子 |
 
 所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 

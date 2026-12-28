@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Ce qu'Apothem met en place pour Qwen Code : paramètres, hooks, instructions, commandes, skills et sous-agents dans ~/.qwen, les réglages de co-auteur, et ce qu'efface une mise à jour."
 machineTranslated: true
-sourceHash: "3fc6a28499d4ae66"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 Qwen Code d'Alibaba Cloud reçoit des paramètres avec des hooks, un fichier d'instructions, des
@@ -54,12 +54,15 @@ apothem install --harness qwen-code
 
 ## Skills et commandes
 
-- **Listes d'outils.** Qwen Code lit les outils autorisés d'un skill dans `allowedTools`, sous forme de
-  liste YAML, et ignore `allowed-tools`. L'installation réécrit cette clé et garde chaque entrée telle
-  quelle, y compris les motifs comme `Bash(git status *)`. Apothem n'a pas confirmé comment Qwen Code
-  lit un motif. Toutes les autres clés restent identiques.
-- **Deux entrées de plus dans le menu `/`.** `plan-suite` et `research-suite` sont des dossiers de
-  modèles de fichiers, pas des skills à exécuter. Qwen Code ne lit pas la clé qui les masque.
+- **Aucune liste d'outils.** Dans Qwen Code, `allowedTools` d'un skill laisse ces outils s'exécuter
+  sans demander pendant le reste de la session
+  ([skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)), et une exécution
+  unique avec `qwen -p` ne peut pas charger un skill qui a cette liste
+  ([exécutions uniques](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  L'installation l'omet : Qwen Code demande donc avant une recherche web, comme d'habitude.
+- **Règles.** Qwen Code charge des règles depuis `~/.qwen/rules/`
+  ([règles](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). Apothem n'y écrit
+  pas. Ses règles sont des fichiers de référence que nomme le bloc de `QWEN.md`.
 - **Même nom dans deux dossiers.** Qwen Code lit aussi `~/.agents/skills/` et, dans un
   projet, `.qwen/skills/` et `.agents/skills/`. Un skill sous `.qwen` l'emporte sur un skill
   sous `.agents` : celui d'Apothem dans `~/.qwen/skills/` l'emporte donc sur une copie qu'une autre

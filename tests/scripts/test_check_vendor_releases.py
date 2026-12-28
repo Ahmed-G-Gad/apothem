@@ -585,12 +585,16 @@ def test_the_opencode_trigger_fires_when_the_installer_redirects_elsewhere(
 def test_a_new_opencode_major_line_shows_in_its_github_releases(
     tmp_path: Path,
 ) -> None:
+    channels, _unwatched = cvr.load_channels(cvr.CHANNELS_FILE)
+    reviewed = next(c.reviewed for c in channels if c.name == "anomalyco/opencode")
     rc, reports = _run_repository(tmp_path, {"anomalyco/opencode": "3.0.0"})
 
     releases = reports["opencode github anomalyco/opencode releases"]
     assert rc == 2
     assert releases["outcome"] == "drift"
-    assert releases["detail"] == "serves v3.0.0, a new major after the reviewed 2.6.6"
+    assert releases["detail"] == (
+        f"serves v3.0.0, a new major after the reviewed {reviewed}"
+    )
 
 
 def test_every_recorded_channel_cites_evidence_present_in_its_pin() -> None:

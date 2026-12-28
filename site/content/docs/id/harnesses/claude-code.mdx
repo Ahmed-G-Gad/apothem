@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Yang disiapkan Apothem untuk Claude Code: plugin dengan skill dan agen pembantunya, aturan, hook, izin, dan baris status, tempat masing-masing, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "96964a337ab4a14a"
+sourceHash: "5d505be6f4300494"
 ---
 
 Claude Code milik Anthropic mendapat set lengkap Apothem: skill, agen pembantu, dan gaya
@@ -53,9 +53,11 @@ plugin dimuat, dan sebuah hook Apothem bisa berjalan dua kali. Untuk mematikan y
 - **Hook memulai Python dengan `-E -s`,** sehingga `PYTHONPATH`, variabel `PYTHON*` lainnya,
   dan site-packages pengguna Anda tidak pernah dimuat ke dalamnya.
 - **Berkas milik Anda tetap,** termasuk `commands/` dan `hooks/`.
-- **Alat lain membaca `CLAUDE.md` ini,** jadi mereka juga melihat blok itu. Instalasi
-  menyebut nama mereka, dan
-  [registri](/docs/reference/harness-registry#shared-roots) menyatakan kapan masing-masing membacanya.
+- **Alat lain membaca `CLAUDE.md` ini,** jadi mereka juga melihat blok itu. Aplikasi terminal Grok
+  Build juga memuat seluruh isi setiap berkas di `~/.claude/rules/`, kecuali Anda
+  [mematikannya](/docs/harnesses/grok-build#together-with-claude-code). Instalasi menyebut nama
+  mereka, dan [registri](/docs/reference/harness-registry#shared-roots) menyatakan kapan
+  masing-masing membacanya.
 - **Pengaturan `workspace` pada profil hanya memindahkan folder plugin,** bukan ketiga
   folder data. Dengan `workspace.scope: user-home` dan `CLAUDE_CONFIG_DIR` selain
   `~/.claude`, foldernya `plugins/claude-code-<id>/apothem/`, sehingga setiap

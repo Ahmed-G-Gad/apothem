@@ -2,7 +2,7 @@
 title: "Trae"
 description: "Apothem が Trae に設定する内容: プロジェクトのルールファイル、サブエージェント、ホームフォルダー内のスキル、サブエージェントに必要な切り替え、起こりうる問題。"
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 ByteDance の Trae には、プロジェクトのルールファイル 1 つ、Apothem のサブエージェント、Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
@@ -23,10 +23,11 @@ Trae の一覧にサブエージェントが 1 つも表示されない場合は
 | `<project>/.trae/agents/<name>.md` | Apothem のサブエージェントごとに 1 つの[サブエージェント](#サブエージェント) |
 | `~/.trae/skills/` | Apothem のスキルとコマンド（[ホームフォルダー内](/docs/harnesses#skills-in-your-user-home)）と、それらが参照するルールとテンプレート。このフォルダーを読むのは Trae だけです |
 
-- **ルールは常に適用されます。** ファイルは `alwaysApply: true` と `description` で始まります。これは Trae の Always Apply モードです（[Trae のルール](https://docs.trae.ai/ide/rules)）。
+- **ルールは常に適用されます。** ファイルは `alwaysApply: true` と `description` で始まります。これは Trae の Always Apply モードです（[Trae のルール](https://docs.trae.ai/ide/rules)）。TRAE CN では、信頼したフォルダーでのみ適用されます（[問題](#問題と対処法)）。
+- **すべてのルールで 1 つのサイズ上限を分け合います。** TRAE CN の[ページ](https://docs.trae.cn/ide_rules)では、`AGENTS.md`、`CLAUDE.md`、`CLAUDE.local.md` を含むすべてのルールファイルの合計が 32 KB までとされています。Apothem のファイルは約 9.5 KB です。
 - **それ以外はあなたのものです。** `.trae/rules/` の他のファイル、`~/.trae/user_rules` のグローバルルール、`.trae/skills/` のプロジェクトスキル、`.trae/mcp.json` の MCP サーバーが該当します。Trae にはフック（`.trae/hooks.json`）と独自のコマンドファイル（`.trae/commands/`）もあります。Apothem はどちらにも書き込みません。コマンドはスキルとして届きます。
 
-**ブラウザーとデスクトップ:** Settings > Browser で、Trae に内蔵ブラウザーの操作を許可すると、ブラウザー操作は組み込みで使えます。デスクトップ操作は、あなたが追加する MCP サーバーで使います。
+**ブラウザーとデスクトップ:** Settings > Browser で、Trae に内蔵ブラウザーの操作を許可すると、ブラウザー操作は組み込みで使えます。デスクトップ操作は、あなたが追加する MCP サーバーで使います。TRAE CN の personal 版には[独自のデスクトップ操作](https://docs.trae.cn/ide_computer-use)もあり、設定で有効にします。
 
 ## サブエージェント
 
@@ -50,13 +51,15 @@ Trae は `.trae/agents/` から、サブエージェントごとに 1 つの Mar
 
 - **このフォルダーを使う理由。** Trae が共有の `.agents/skills/` フォルダーを読むのは、**Enable .agents Skills Directory** をオンにした場合だけです。そのため Apothem は `~/.trae/skills/` を使います。
 - **中国版（TRAE CN）** のドキュメントには `~/.trae-cn/skills/` が記載されています。変更履歴では、両エディションのグローバルスキルフォルダーには互換性があるとされていますが、個人版に限ります。他のエディションが `~/.trae/skills/` を読むかどうかは、Apothem では確認していません。
-- **名前。** Trae には独自の `/plan` があるため、Apothem のものは除外します（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
-- **未確認:** Trae の一覧にない `SKILL.md` のヘッダーキーを Trae がどう扱うかは、確認していません。
+- **名前。** Trae には独自の `/plan` と `/goal` があるため、Apothem のものは除外します（[インストール方法ごとの名前](/docs/reference/harness-registry#command-names-on-each-install-path)）。
+- **あなただけが開始するスキル。** Apothem はこれらに `disable-model-invocation: true` を付けます。このキーを文書化しているのは、TRAE CN の[スキルのページ](https://docs.trae.cn/ide_skills)だけです。
+- **未確認:** `allowed-tools` や `argument-hint` など、Trae の一覧にないその他の `SKILL.md` のヘッダーキーを Trae がどう扱うかは、確認していません。
 
 ## 問題と対処法
 
 | 症状 | 対処 |
 | --- | --- |
 | Trae の一覧に Apothem のサブエージェントが 1 つもない | **Settings > Beta > Subagents > Enable Subagents Directory** をオンにしてから、新しいチャットを開始してください |
+| TRAE CN でプロジェクトのルールとサブエージェントが出てこない | フォルダーを信頼してください（[自動実行と安全性](https://docs.trae.cn/ide_auto-run-and-security)）。ホームフォルダーのスキルは、信頼しなくても読み込まれます |
 
 どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

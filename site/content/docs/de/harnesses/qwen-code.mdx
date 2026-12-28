@@ -2,7 +2,7 @@
 title: "Qwen Code"
 description: "Was Apothem für Qwen Code einrichtet: Einstellungen, Hooks, Anweisungen, Befehle, Skills und Subagenten in ~/.qwen, die Co-Autor-Schalter und was eine Aktualisierung löscht."
 machineTranslated: true
-sourceHash: "3fc6a28499d4ae66"
+sourceHash: "1d7e8fa453be9f1c"
 ---
 
 Alibaba Clouds Qwen Code erhält Einstellungen mit Hooks, eine Anweisungsdatei, Befehle,
@@ -55,14 +55,15 @@ apothem install --harness qwen-code
 
 ## Skills und Befehle
 
-- **Werkzeuglisten.** Qwen Code liest die erlaubten Werkzeuge eines Skills aus
-  `allowedTools`, als YAML-Liste, und ignoriert `allowed-tools`. Die Installation schreibt
-  diesen Schlüssel um und behält jeden Eintrag unverändert bei, Muster wie
-  `Bash(git status *)` eingeschlossen. Apothem hat nicht bestätigt, wie Qwen Code ein Muster
-  liest. Alle anderen Schlüssel bleiben gleich.
-- **Zwei zusätzliche Einträge im `/`-Menü.** `plan-suite` und `research-suite` sind
-  Vorlagenordner, keine ausführbaren Skills. Qwen Code liest den Schlüssel nicht, der sie
-  ausblendet.
+- **Keine Werkzeuglisten.** In Qwen Code lässt `allowedTools` eines Skills diese Werkzeuge für den
+  Rest der Sitzung ohne Rückfrage laufen
+  ([Skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)), und ein einmaliger
+  Lauf mit `qwen -p` kann einen Skill mit dieser Liste nicht laden
+  ([einmalige Läufe](https://github.com/QwenLM/qwen-code/blob/main/docs/users/features/headless.md#tool-approval-in-one-shot-runs)).
+  Die Installation lässt sie weg, deshalb fragt Qwen Code vor einer Websuche wie gewohnt.
+- **Regeln.** Qwen Code lädt Regeln aus `~/.qwen/rules/`
+  ([Regeln](https://qwenlm.github.io/qwen-code-docs/en/users/features/rules/)). Apothem schreibt
+  nicht dorthin. Seine Regeln sind Referenzdateien, die der Block in `QWEN.md` nennt.
 - **Derselbe Name in zwei Ordnern.** Qwen Code liest auch `~/.agents/skills/` und, in einem
   Projekt, `.qwen/skills/` und `.agents/skills/`. Ein Skill unter `.qwen` hat Vorrang vor
   einem unter `.agents`. Apothems Skills in `~/.qwen/skills/` gewinnen also gegenüber einer

@@ -76,7 +76,7 @@ still change files through the shell; only its instructions forbid that.
 | --- | --- | --- |
 | Claude Code | `tools` and `disallowedTools` as written, plus the MCP servers you grant | `maxTurns` |
 | Gemini CLI | `tools` allowlist in Gemini names, plus the MCP servers you grant. With no `tools`: the list the denials imply, plus `mcp_*` | `max_turns` |
-| Qwen Code | `tools` and `disallowedTools` in Qwen names. With no `tools`, no list, so MCP tools are inherited | None |
+| Qwen Code | `tools` and `disallowedTools` in Qwen names. With no `tools`, no list, so MCP tools are inherited | `maxTurns` |
 | OpenCode | One `deny` per denied tool and no `allow`, so OpenCode's defaults (such as asking before reading `.env` files) and your rules apply. MCP tools are not limited | None |
 | CodeBuddy | `tools` and `disallowedTools`, only names CodeBuddy documents | `maxTurns` |
 | Trae | `tools` and `disallowedTools`, only names Trae documents | None |

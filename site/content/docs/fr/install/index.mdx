@@ -2,7 +2,7 @@
 title: "Installation"
 description: "Choisissez une méthode d'installation, exécutez sa commande et vérifiez le résultat : le plugin Claude Code, npx, les scripts d'installation, l'extension VS Code, trois extensions d'outils, ou une copie du dépôt."
 machineTranslated: true
-sourceHash: "9c99febe326011dd"
+sourceHash: "1800c0441cb56fed"
 ---
 
 Toutes les méthodes ont besoin de **Python 3.10 ou plus récent** dans votre `PATH` ; certaines ont aussi
@@ -239,8 +239,8 @@ Un seul script d'installation, de mise à jour ou de désinstallation s'exécute
 
 ## 4. Extension VS Code
 
-Une seule extension couvre les éditeurs de la famille VS Code. Installez **Apothem for VS
-Code** depuis la vue Extensions ou la
+Une seule extension couvre les éditeurs de la famille VS Code. Dans VS Code, installez **Apothem for
+VS Code** depuis la vue Extensions ou la
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode),
 ou exécutez :
 
@@ -248,11 +248,12 @@ ou exécutez :
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-Pour installer plutôt depuis un fichier, téléchargez le `apothem.vsix` signé de la
-dernière [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) et exécutez
-`code --install-extension apothem.vsix`, ou utilisez la commande *Install from
-VSIX…* de l'éditeur. Si vous avez l'ancienne extension `ahmed-g-gad.apothem`, désinstallez-la,
-pour que les deux n'enregistrent pas les mêmes commandes.
+Les éditeurs qui ont leur propre galerie d'extensions, comme Devin Desktop, ne la proposent pas.
+Pour ceux-là, ou pour installer depuis un fichier dans VS Code, téléchargez le `apothem.vsix` signé
+de la dernière [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) et exécutez
+`code --install-extension apothem.vsix`, ou utilisez la commande *Install from VSIX…* de l'éditeur.
+Si vous avez l'ancienne extension `ahmed-g-gad.apothem`, désinstallez-la, pour que les deux
+n'enregistrent pas les mêmes commandes.
 
 Ouvrez ensuite la palette de commandes et exécutez **Apothem: Install in this workspace**.
 **Verify**, **Update**, **Uninstall** et **Doctor** s'y trouvent aussi. Toutes sauf

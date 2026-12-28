@@ -115,10 +115,11 @@ adds nothing to the folder.
 
 | Path | Owner | Co-installers | Readers |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, CodeBuddy, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | None: the installed skills and instruction files cite these files |
 | `~/.kiro/skills/` | Kiro | None | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | None | Muse Code, OpenCode, Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | None | Grok Build, Muse Code, OpenCode, Windsurf |
+| `~/.claude/rules/` | Claude Code | None | Grok Build |
 | `~/.gemini/GEMINI.md` | Antigravity | None | Gemini CLI |
 | `<project>/AGENTS.md` | Kimi Code | None | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
 | `<project>/.agents/AGENTS.md` | Muse Code | None | Antigravity |
@@ -172,15 +173,15 @@ Zed loads the first of `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`
   copy is in its plugin. Its documentation gives two forms for a plugin skill's name:
   `apothem:<skill>`, which lists each skill twice, and `/<skill>`, which gives both
   copies one name without saying which runs. The text is the same in both.
-- **Kiro with an install that writes `~/.agents/skills/`:** Kiro lists each skill once.
-  Its own copy in `~/.kiro/skills/` wins.
+- **Kiro or CodeBuddy with an install that writes `~/.agents/skills/`:** each lists a skill
+  once. Its own copy, in `~/.kiro/skills/` or `~/.codebuddy/skills/`, wins.
 
 ### Folders that are not shared
 
 - `~/.codebuddy/skills/`, `~/.trae/skills/` and `~/.codex/agents/`: only the tool
-  that owns them loads them. CodeBuddy and Trae get their own skills folder because
-  their documentation does not say they load `~/.agents/skills/` by default, and Kiro
-  because its documentation says so only for its CLI.
+  that owns them loads them. Trae gets its own skills folder because its documentation
+  does not say it loads `~/.agents/skills/` by default. CodeBuddy and Kiro get theirs
+  because only their command-line tools load the shared folder, from a recent release.
   Trae loads a project's `.agents/skills/` only after you turn a setting on.
 - `~/.config/apothem/agents/`: reference files that only the Cline install writes.
 - `~/.claude/skills/` and `~/.claude/agents/`: OpenCode reads the first and Grok
@@ -210,10 +211,10 @@ install leaves such names out too.
 | Kimi Code | None | Commands as skills, and skills | `/<name>` | `goal`, `plan` |
 | Kiro | None | Commands as skills, and skills | `/<name>` | `goal`, `plan` |
 | Muse Code | None | Commands as skills, and skills | `/<name>` | `goal`, `plan`, `research` |
-| Open-Claw | None | Commands as skills, and skills | `/<name>` | `goal` |
-| OpenCode | None | Commands and skills | `/<name>` | None |
+| Open-Claw | None | Commands as skills, and skills | `/<name>`, with `_` for each `-` | `goal` |
+| OpenCode | None | Commands and skills | `/<name>` | `goal` |
 | Qwen Code | Extension with one `/apothem` command | Commands and skills | `/<name>` | `goal`, `plan` |
-| Trae | None | Commands as skills, and skills | `/<name>` | `plan` |
+| Trae | None | Commands as skills, and skills | `/<name>` | `goal`, `plan` |
 | Windsurf | None | Commands as skills, and skills | `/<name>` | `goal`, `plan`, `research` |
 | Zed | None | Commands as skills, and skills | `/<name>` | `goal`, `plan`, `research` |
 

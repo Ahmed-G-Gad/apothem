@@ -2,7 +2,7 @@
 title: "Trae"
 description: "Apothem Trae के लिए क्या सेट अप करता है: प्रोजेक्ट की नियम फ़ाइल, सबएजेंट और आपके होम फ़ोल्डर में स्किल, सबएजेंट के लिए ज़रूरी स्विच, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 ByteDance के Trae को प्रोजेक्ट की एक नियम फ़ाइल, सबएजेंट के रूप में Apothem के सबएजेंट, और उसकी
@@ -26,15 +26,21 @@ Subagents Directory** चालू करें। Trae के अंग्र�
 | `<project>/.trae/agents/<name>.md` | Apothem के हर सबएजेंट के लिए एक [सबएजेंट](#सबएजेंट) |
 | `~/.trae/skills/` | Apothem की स्किल और कमांड, [आपके होम फ़ोल्डर में](/docs/harnesses#skills-in-your-user-home), उन नियमों और टेम्पलेट के साथ जिनका वे हवाला देते हैं। यह फ़ोल्डर सिर्फ़ Trae पढ़ता है |
 
-- **नियम हमेशा लागू होते हैं।** फ़ाइल `alwaysApply: true` और एक
-  `description` से शुरू होती है, जो Trae का Always Apply मोड है
-  ([Trae के नियम](https://docs.trae.ai/ide/rules))।
+- **नियम हमेशा लागू होते हैं।** फ़ाइल `alwaysApply: true` और एक `description` से शुरू होती है, जो
+  Trae का Always Apply मोड है ([Trae के नियम](https://docs.trae.ai/ide/rules))। TRAE CN में यह
+  सिर्फ़ उस फ़ोल्डर में सच है जिस पर आप भरोसा करें ([समस्याएँ](#समस्याएँ-और-समाधान))।
+- **सभी नियमों की एक साझा आकार सीमा है।** TRAE CN का [पेज](https://docs.trae.cn/ide_rules) सभी नियम
+  फ़ाइलों को मिलाकर 32 KB देता है, `AGENTS.md`, `CLAUDE.md` और `CLAUDE.local.md` समेत। Apothem की
+  फ़ाइल लगभग 9.5 KB लेती है।
 - **बाकी आपका है:** `.trae/rules/` की दूसरी फ़ाइलें, `~/.trae/user_rules` के
   global नियम, `.trae/skills/` की प्रोजेक्ट स्किल, और `.trae/mcp.json` के MCP सर्वर।
   Trae में हुक (`.trae/hooks.json`) और उसकी अपनी कमांड फ़ाइलें
   (`.trae/commands/`) भी हैं। Apothem दोनों में से कुछ नहीं लिखता: उसके कमांड स्किल के रूप में आते हैं।
 
-**ब्राउज़र और डेस्कटॉप:** Settings > Browser में Trae को अपना पहले से शामिल ब्राउज़र नियंत्रित करने देने पर ब्राउज़र नियंत्रण पहले से शामिल है। डेस्कटॉप नियंत्रण आपके जोड़े हुए MCP सर्वर से आता है।
+**ब्राउज़र और डेस्कटॉप:** Settings > Browser में Trae को अपना पहले से शामिल ब्राउज़र नियंत्रित करने
+देने पर ब्राउज़र नियंत्रण पहले से शामिल है। डेस्कटॉप नियंत्रण आपके जोड़े हुए MCP सर्वर से आता है।
+TRAE CN के personal संस्करण में [अपना](https://docs.trae.cn/ide_computer-use) भी है, जिसे सेटिंग्स
+में चालू किया जाता है।
 
 ## सबएजेंट
 
@@ -71,15 +77,20 @@ Trae हर सबएजेंट के लिए `.trae/agents/` से एक
 - **चीन वाले edition (TRAE CN)** के दस्तावेज़ `~/.trae-cn/skills/` बताते हैं। उसका चेंजलॉग कहता है कि दोनों
   editions के global स्किल फ़ोल्डर आपस में संगत हैं, सिर्फ़ personal edition के लिए।
   Apothem ने यह पुष्टि नहीं की है कि उसके दूसरे editions `~/.trae/skills/` पढ़ते हैं या नहीं।
-- **नाम।** Trae के पास अपना `/plan` है, इसलिए Apothem वाला छोड़ दिया जाता है
+- **नाम।** Trae के पास अपने `/plan` और `/goal` हैं, इसलिए Apothem वाले छोड़ दिए जाते हैं
   ([हर इंस्टॉल पर नाम](/docs/reference/harness-registry#command-names-on-each-install-path))।
-- **पुष्टि नहीं हुई:** `SKILL.md` हेडर की जिस कुंजी को Trae सूची में नहीं रखता, उसके साथ वह क्या करता है।
+- **वे स्किल जिन्हें सिर्फ़ आप शुरू करते हैं।** Apothem उन पर `disable-model-invocation: true` का
+  निशान लगाता है। इस कुंजी का दस्तावेज़ सिर्फ़ TRAE CN का
+  [स्किल पेज](https://docs.trae.cn/ide_skills) देता है।
+- **पुष्टि नहीं हुई:** `SKILL.md` हेडर की जिन बाकी कुंजियों को Trae सूची में नहीं रखता, जैसे
+  `allowed-tools` और `argument-hint`, उनके साथ वह क्या करता है।
 
 ## समस्याएँ और समाधान
 
 | आपको क्या दिखता है | क्या करें |
 | --- | --- |
 | Trae Apothem का कोई सबएजेंट नहीं दिखाता | **Settings > Beta > Subagents > Enable Subagents Directory** चालू करें, फिर नई chat शुरू करें |
+| TRAE CN में प्रोजेक्ट के नियम और सबएजेंट नहीं दिखते | फ़ोल्डर पर भरोसा करें ([auto-run और सुरक्षा](https://docs.trae.cn/ide_auto-run-and-security))। आपके होम फ़ोल्डर की स्किल हर हाल में लोड होती हैं |
 
 हर टूल के लिए एक जैसा: [जाँच, अपडेट और अनइंस्टॉल](/docs/harnesses#check-update-and-uninstall),
 [अनुरूपता गेट](/docs/harnesses#conformity-gate) और

@@ -1,5 +1,5 @@
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. DeepSeek Harness
-# (dsh, a developer preview pinned at dsh-v0.3.0-rc.4) reads $DSH_HOME/AGENTS.md
+# (dsh, a developer preview pinned at dsh-v0.4.0-rc.1) reads $DSH_HOME/AGENTS.md
 # and $DSH_AGENTS_HOME/AGENTS.md as its user-global instruction chain and scans
 # project .dsh/skills, project .agents/skills, $DSH_HOME/skills and
 # $DSH_AGENTS_HOME/skills for SKILL.md bundles (DSH_HOME defaults to ~/.dsh,
@@ -58,10 +58,12 @@ conversion_losses:
     updated: "native:metadata.updated"
     portability: "native:metadata.portability"
 # Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
-# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
-# up by the user), via-mcp (no native tool; an MCP server the user adds can
-# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
-# "Browser and Computer Use".
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server or
+# plugin, set up by the user), via-mcp (no native tool; an MCP server the user
+# adds can supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use". The desktop feature is on by default in the Web and
+# Desktop app on macOS and Windows. The vendor's browser providers are packages
+# the user switches on; most of them are MCP servers.
 computer_use:
   browser: "via-mcp"
-  desktop: "via-mcp"
+  desktop: "built-in"

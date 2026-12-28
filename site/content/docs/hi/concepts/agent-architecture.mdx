@@ -2,7 +2,7 @@
 title: "एजेंट आर्किटेक्चर"
 description: "बीस हार्नेस अडैप्टरों में से हर एक कौन-से हुक रजिस्टर करता है, उसके नियम कहाँ जाते हैं, और वह कोई कॉन्फ़िगरेशन फ़ाइल बनाता है या नहीं।"
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 यह पेज अडैप्टर लिखने वालों के लिए है: बीस अडैप्टरों में से हर एक कौन-से हुक रजिस्टर करता है, उसके नियम कहाँ जाते हैं, और वह फ़ाइलें अपनी जगह कॉपी करता है या कोई कॉन्फ़िगरेशन फ़ाइल बनाता है। [हार्नेस अडैप्टर ऐब्स्ट्रैक्शन](/docs/architecture/harness-adapter-abstraction) उनके साझा प्रोटोकॉल का वर्णन करता है, और [हार्नेस रजिस्ट्री](/docs/reference/harness-registry) हर लक्ष्य और क्षमता की सूची देती है।
@@ -15,18 +15,18 @@ sourceHash: "4eb8c405ecfca70a"
 |---------|-------|--------------------|-------|---------------|
 | antigravity | सिर्फ़ सपोर्ट फ़ाइलें, हालाँकि वेंडर में हुक हैं | `GEMINI.md`, और Apothem प्लगइन में नियम | Class I | कोई नहीं |
 | claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | `rules/` में `.md` फ़ाइलें, और `CLAUDE.md` में एक ब्लॉक | Class II-A | कोई नहीं (सेटिंग्स टेम्पलेट) |
-| cline | कोई नहीं; वेंडर हुक को प्लगइन कोड के रूप में बताता है, फ़ाइल फ़ॉर्मेट के रूप में नहीं | `~/.cline/rules/apothem-rules.md` | Class I | कोई नहीं |
+| cline | कोई नहीं, हालाँकि वेंडर के पास हुक हैं | `~/.cline/rules/apothem-rules.md` | Class I | कोई नहीं |
 | codebuddy | `.codebuddy/settings.local.json` में SessionStart, PostToolUse। PreToolUse नहीं: वेंडर वहाँ `additionalContext` का कोई दस्तावेज़ नहीं देता | `.codebuddy/rules/apothem-rules.md` | Class I | कोई नहीं |
 | codex | `hooks.json` में SessionStart, PreToolUse, Stop | `AGENTS.md`, और वे नियम जिनका इंस्टॉल की हुई स्किल हवाला देती हैं | Class I | कोई नहीं |
 | deepseek-harness | सिर्फ़ सपोर्ट फ़ाइलें | टूल के होम फ़ोल्डर में `AGENTS.md` | Class I | कोई नहीं |
 | gemini-cli | सिर्फ़ सपोर्ट फ़ाइलें, हालाँकि वेंडर में हुक हैं | `GEMINI.md`, और `.gemini/.apothem/support/rules/` | Class I | कोई नहीं |
 | github-copilot | `.github/hooks/apothem.json` में sessionStart, postToolUse, postToolUseFailure। preToolUse नहीं: वेंडर वहाँ सिर्फ़ अनुमति वाले फ़ील्ड पढ़ता है | `.github/copilot-instructions.md` | Class I | कोई नहीं |
 | glm | कोई नहीं; मॉडल प्रदाता है, टूल नहीं | कहीं नहीं; सिर्फ़ `.apothem/providers/glm.toml` | Class I | कोई नहीं |
-| grok-build | प्रोजेक्ट की `.cursor/hooks.json` में sessionStart, जिसे डेस्कटॉप और टर्मिनल दोनों ऐप पढ़ते हैं | `.cursor/rules/` में एक `.mdc` फ़ाइल, `description`, `globs` और `alwaysApply` के साथ | Class I | कोई नहीं |
+| grok-build | डेस्कटॉप ऐप के लिए प्रोजेक्ट की `.cursor/hooks.json` में sessionStart। टर्मिनल ऐप इसे नहीं चलाता | `.cursor/rules/` में एक `.mdc` फ़ाइल, `description`, `globs` और `alwaysApply` के साथ | Class I | कोई नहीं |
 | hermes | सिर्फ़ सपोर्ट फ़ाइलें | `config.yaml`, और एक बाहरी स्किल फ़ोल्डर, जिसकी एक स्किल हर सत्र में लोड होती है | Class II-B | `config.yaml` |
 | kimi-code | सिर्फ़ सपोर्ट फ़ाइलें | `AGENTS.md`, और `.kimi-code/.apothem/support/` | Class I | कोई नहीं |
 | kiro | `.kiro/hooks/apothem.json` में SessionStart, PostCompact। टूल इवेंट का कोई हुक नहीं: वेंडर उनका आउटपुट अनदेखा करता है | `.kiro/steering/apothem-rules.md` | Class I | कोई नहीं |
-| muse-code | कोई नहीं; वेंडर बताता है कि हुक कहाँ जाते हैं, पर उनका फ़ॉर्मेट नहीं | `.agents/AGENTS.md` में एक ब्लॉक, जो तब पढ़ा जाता है जब प्रोजेक्ट में `AGENTS.md` या `CLAUDE.md` न हो | Class I | कोई नहीं |
+| muse-code | कोई नहीं; वेंडर बताता है कि हुक कहाँ जाते हैं, उनका फ़ॉर्मेट नहीं | `.agents/AGENTS.md` में एक ब्लॉक, जो तब पढ़ा जाता है जब प्रोजेक्ट में `AGENTS.md` या `CLAUDE.md` न हो | Class I | कोई नहीं |
 | open-claw | सिर्फ़ सपोर्ट फ़ाइलें | `openclaw.json`, और हर वर्कस्पेस में `apothem/AGENTS.md`, जिसे `bootstrap-extra-files` हुक लोड करता है | Class II-B | `openclaw.json` |
 | opencode | सिर्फ़ सपोर्ट फ़ाइलें | `opencode.json`, और टूल के अपने कमांड, स्किल और एजेंट | Class II-B | `opencode.json` |
 | qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md`, और टूल के अपने कमांड, स्किल और एजेंट | Class II-B | `settings.json` / `QWEN.md` |

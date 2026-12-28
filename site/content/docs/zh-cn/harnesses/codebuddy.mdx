@@ -2,11 +2,10 @@
 title: "CodeBuddy"
 description: "Apothem 在项目中为 Tencent CodeBuddy 设置什么：一个规则文件、子代理、两个需复查的钩子和共享技能，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-Tencent 的 CodeBuddy 会在你的项目中得到一个规则文件、子代理和两个钩子，并在用户主目录中得到 Apothem 的技能。CodeBuddy Code（命令行工具）和 CodeBuddy
-IDE 读取相同的规则和子代理文件夹。此适配器已正式可用（GA）。
+Tencent 的 CodeBuddy（其 IDE 自 5.1 版起名为 WorkBuddy Code）会在你的项目中得到一个规则文件、子代理和两个钩子，并在用户主目录中得到 Apothem 的技能。CodeBuddy Code（命令行工具）和 CodeBuddy IDE 读取相同的规则和子代理文件夹。此适配器已正式可用（GA）。
 
 ## 安装
 
@@ -25,7 +24,7 @@ apothem install --harness codebuddy --project /path/to/project
 | `<project>/.codebuddy/agents/` | [子代理](#子代理)，每个一个文件 |
 | `<project>/.codebuddy/settings.local.json` | 两个[钩子](#钩子)，添加到你现有的内容中 |
 | `<project>/.apothem/` | 钩子脚本（位于 `support/hooks/`）和项目数据 |
-| `~/.codebuddy/skills/` | [技能，以及作为技能的命令](/docs/harnesses#skills-in-your-user-home)。只有 CodeBuddy 读取此文件夹 |
+| `~/.codebuddy/skills/` | [技能，以及作为技能的命令](/docs/harnesses#skills-in-your-user-home)。只有 CodeBuddy 读取此文件夹。CodeBuddy Code 自 2.192 起还读取 `~/.agents/skills/`，名称相同时以此文件夹为准 |
 | `~/.config/apothem/rules/`、`templates/` | 技能引用的完整规则和模板 |
 
 - **规则文件在每个会话中加载**（`alwaysApply: true`）。CodeBuddy Code 只从其启动文件夹读取项目规则，因此在项目根目录启动它，并在安装或更新后重启（[memory](https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules)）。IDE 在每个对话中加载该文件（[rules](https://www.codebuddy.ai/docs/ide/User-guide/Rules#rule-file-format)）。
@@ -40,7 +39,7 @@ apothem install --harness codebuddy --project /path/to/project
   `co-authored-by CodeBuddy` 行。安装会在你自己的 `~/.codebuddy/settings.json` 中添加
   `"includeCoAuthoredBy": false`（[settings](https://www.codebuddy.ai/docs/cli/settings)，2026-12-22 查阅）。你设置的值会保留，最后一次卸载会移除 Apothem 添加的值。如果文件中有注释，安装会保持文件不变，并显示需要添加的那一行。
 
-**浏览器与桌面：** CodeBuddy 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
+**浏览器与桌面：** IDE 自 5.0 版起内置浏览器，开启其 `codingcopilot.browserAutomation` 设置即可使用（[preview](https://www.codebuddy.cn/docs/ide/User-guide/preview)）。CodeBuddy Code 中的浏览器，以及两者中的桌面控制，都来自你添加的 MCP 服务器。
 
 ## 子代理
 
@@ -54,8 +53,8 @@ apothem install --harness codebuddy --project /path/to/project
 | `maxTurns` | 它的轮次上限；配置档案中的 `agents.max_turns` 可以修改它 |
 
 - **不能编辑文件的子代理保持如此：** `tools` 中没有 `Write` 和 `Edit`，且它们列在 `disallowedTools` 中。
-- **只写入 CodeBuddy 有文档记载的工具名称。** 其他名称，例如 `PowerShell` 和
-  `TodoWrite`，两个列表中都不写。
+- **只写入 CodeBuddy 有文档记载的工具名称。** 其他名称，例如 `TodoWrite`，两个列表中都不写。
+- **`PowerShell` 与 `Bash` 成对出现。** 在没有 Git Bash 的 Windows 上，`PowerShell` 是 CodeBuddy 唯一的 shell（[tools](https://www.codebuddy.cn/docs/cli/tools-reference)），因此子代理要么两者都能用，要么都不能用。
 - **列表无法容纳匹配模式。** 允许的 `Bash(git status)` 会被省略。拒绝的
   `Bash(rm *)` 会拒绝整个 `Bash`。
 - **不写入 `model`、`permissionMode` 或 `hooks` 键，** 因此由 CodeBuddy 选择模型。
@@ -66,7 +65,7 @@ apothem install --harness codebuddy --project /path/to/project
 
 | 事件 | 运行什么 |
 | --- | --- |
-| `SessionStart` | 向模型提供会话详情、技能索引、记忆和计划的摘要，以及常设规则 |
+| `SessionStart` | 向模型提供会话详情、记忆和计划的摘要，以及常设检查项 |
 | `PostToolUse`，每个工具 | 统计活动量，并让模型保存状态或压缩，每个压缩周期最多 `context.advisory_limit` 次（默认 2） |
 
 - **两者都不阻断任何操作。**

@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Apothem が Google Antigravity 向けに設定するもの: CLI、App、IDE 向けのスキル、ルール、サブエージェントを含むプラグイン、各部分の置き場所、更新で削除されるもの。"
 machineTranslated: true
-sourceHash: "4743df59853d96b2"
+sourceHash: "957af922fccffc3a"
 ---
 
 Google の Antigravity には、`~/.gemini/GEMINI.md` 内のブロックと、Apothem のスキル、ルール、サブエージェントを含むプラグイン 1 つが入ります。CLI、App、IDE はいずれもこのプラグインを読み込みます。このアダプターはプレビュー版です。
@@ -47,7 +47,11 @@ Antigravity は、有効な `trigger` で始まらないプラグインルール
 
 ### サブエージェント
 
-サブエージェントのファイルには `name` と `description` はありますが、ツール一覧がないため、サブエージェントは親のツールを引き継ぎます。Antigravity には独自のツール名があり、知らないツール名があるとサブエージェントが停止することがあると、ドキュメントは警告しています。読み取り専用の制限を強制する仕組みもないため、説明文に「read-only」とは書きません。
+サブエージェントのファイルにはツール一覧がないため、サブエージェントは親のツールを引き継ぎます。説明文にも「read-only」とは書きません。Antigravity は、一覧に書いたツールだけにサブエージェントを制限できます（[subagents](https://antigravity.google/docs/subagents)）。ただし、名前を間違えるとサブエージェントが停止することがあります。また、Apothem の読み取り専用サブエージェントに必要な、ファイルを探すツールとテキストを検索するツールの名前は、ドキュメントに書かれていません。`mainAgent: false` は、話す相手を選ぶメニューにサブエージェントを表示しないための指定です。
+
+### 長いスキル
+
+Antigravity は、スキルの最初の 24,000 バイトを読み込みます（[skills](https://antigravity.google/docs/skills)）。インストールは、それより長いコマンドの後半を `references/` の下のファイルに置きます。それぞれをいつ読むかは `SKILL.md` に書かれています。
 
 ### スキル名
 

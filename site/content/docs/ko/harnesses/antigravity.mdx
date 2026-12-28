@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Apothem이 Google Antigravity에 설정하는 것: CLI, App, IDE용 플러그인(스킬, 규칙, 도우미), 각 부분이 놓이는 곳, 업데이트가 제거하는 것."
 machineTranslated: true
-sourceHash: "4743df59853d96b2"
+sourceHash: "957af922fccffc3a"
 ---
 
 Google의 Antigravity에는 `~/.gemini/GEMINI.md`의 블록 하나와, Apothem의 스킬,
@@ -67,10 +67,15 @@ Apothem의 다섯 규칙은 약 6,000 토큰입니다.
 
 ### 도우미
 
-도우미 파일에는 `name`과 `description`은 있지만 도구 목록이 없으므로, 도우미는
-상위 에이전트의 도구를 받습니다. Antigravity에는 자체 도구 이름이 있고, 문서는
-알 수 없는 이름이 서브에이전트를 멈추게 할 수 있다고 경고합니다. 읽기 전용
-제한을 강제하는 장치도 없으므로 설명에 "read-only"라고 적지 않습니다.
+도우미 파일에는 도구 목록이 없으므로 도우미는 상위 에이전트의 도구를 받으며, 설명에 "read-only"라고 적지 않습니다. Antigravity는 목록에 적은 도구로
+서브에이전트를 제한할 수 있습니다([subagents](https://antigravity.google/docs/subagents)). 하지만 이름이 틀리면 서브에이전트가 멈출 수
+있고, Apothem의 읽기 전용 도우미에 필요한, 파일을 찾고 텍스트를 검색하는 도구의 이름은 문서에 나와 있지 않습니다. `mainAgent: false`는 대화할 상대를
+고르는 메뉴에 도우미가 나오지 않게 합니다.
+
+### 긴 스킬
+
+Antigravity는 스킬의 처음 24,000바이트를 불러옵니다([skills](https://antigravity.google/docs/skills)). 설치는 그보다 긴
+명령의 뒷부분을 `references/` 아래의 파일에 넣고, 각 파일을 언제 읽을지는 `SKILL.md`에 적습니다.
 
 ### 스킬 이름
 

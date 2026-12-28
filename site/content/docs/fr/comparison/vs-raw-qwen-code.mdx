@@ -2,7 +2,7 @@
 title: "Apothem et la configuration brute de Qwen Code"
 description: "Ce que vous écrivez à la main dans le dossier ~/.qwen de Qwen Code, ce qu'Apothem écrit pour vous et comment migrer."
 machineTranslated: true
-sourceHash: "b26748280e246001"
+sourceHash: "bbef60cb89ac5184"
 ---
 
 Qwen Code lit `~/.qwen/settings.json` et `~/.qwen/QWEN.md`, et les commandes, skills
@@ -12,7 +12,7 @@ et sous-agents dans les dossiers voisins
 | Élément | À la main | Avec Apothem |
 | --- | --- | --- |
 | Instructions | `~/.qwen/QWEN.md` | Un bloc balisé dans ce fichier. Votre texte hors du bloc reste |
-| Règles | Du texte dans `QWEN.md` | Des fichiers dans `~/.qwen/.apothem/support/rules/` vers lesquels pointe le bloc |
+| Règles | Des fichiers dans `~/.qwen/rules/`, ou du texte dans `QWEN.md` | Des fichiers dans `~/.qwen/.apothem/support/rules/` vers lesquels pointe le bloc |
 | Skills et commandes | Des fichiers dans `~/.qwen/skills/` et `~/.qwen/commands/` | Écrits dans les mêmes dossiers |
 | Sous-agents | Des fichiers dans `~/.qwen/agents/` | Douze fichiers dans ce dossier, convertis |
 | Hooks | Des entrées dans `settings.json` | Des entrées pour `SessionStart`, `PreToolUse` et `Stop` dans ce fichier |

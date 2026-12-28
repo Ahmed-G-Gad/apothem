@@ -15,7 +15,6 @@ from .install_driver_backup import _replace_path, write_bytes_safely
 from .install_driver_converters import (
     _antigravity_rule_text,
     _claude_rule_text,
-    _command_skill_files,
     _gemini_command_text,
     _native_markdown_command_text,
     _opencode_rule_text,
@@ -31,6 +30,9 @@ from .install_driver_pathsafety import (
     _root_for,
 )
 from .install_driver_shared import emission_name, entry_write_root
+from .install_driver_skill_emission import (
+    _command_skill_files,
+)
 from .install_driver_skillguard import SkillGuard
 from .install_driver_treeops import (
     _directory_contents_equal,

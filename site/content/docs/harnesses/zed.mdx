@@ -19,7 +19,15 @@ apothem install --harness zed --project /path/to/project
 | `<project>/.rules` | One Apothem block. Your text around it stays |
 | `~/.agents/skills/` | Apothem's skills and commands, [in your home](/docs/harnesses#skills-in-your-user-home), with the rules and templates they cite |
 
-Zed has no folder for separate rule files, so the whole set of rules is in `.rules`.
+Zed has no folder for separate rule files, so the rules in force are all in `.rules`. The
+full rule files are in `~/.config/apothem/`. Zed's file tools open only the project and
+`~/.agents/skills/`, so `.rules` tells the agent to read those files with the terminal tool,
+which can ask you first
+([tool permissions](https://zed.dev/docs/ai/tool-permissions)).
+
+**No helper files.** Zed starts subagents with its own `spawn_agent` tool and documents no
+file for them, so Apothem's helpers are not installed.
+
 Your global instructions (`~/.config/zed/AGENTS.md`, or `%APPDATA%\Zed\AGENTS.md` on
 Windows) and the MCP servers in your settings (`context_servers`) are yours. Apothem
 writes neither.
@@ -57,9 +65,12 @@ does not load it.
 
 - **Size limit.** Zed keeps the names and descriptions of all your skills to 50 KB in
   total. It leaves out those that do not fit, with a warning
-  ([Zed skills](https://zed.dev/docs/ai/skills)). Apothem's take about 17 KB.
+  ([Zed skills](https://zed.dev/docs/ai/skills)). Skills only you can start do not
+  count. Apothem's other skills take about 7 KB.
 - **Skills only you can start.** A skill with `disable-model-invocation: true` is not
   offered to the agent. Run it as a slash command or name it with an @-mention.
+- **Zed asks before it uses a skill.** You can set a default for each skill under
+  [tool permissions](https://zed.dev/docs/ai/tool-permissions).
 - **Trust.** Zed loads a project's own skills only in a trusted worktree. Its
   documentation sets no such condition for the home folder Apothem uses.
 - **Remote projects.** Over SSH, in WSL or in a dev container, recent Zed releases read
@@ -69,7 +80,8 @@ does not load it.
 - **Names.** Zed uses none of Apothem's names, but other tools that read this folder
   do, so `goal`, `plan` and `research` are left out
   ([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Not confirmed:** how Zed treats a `SKILL.md` header key it does not list.
+- **Other header keys are ignored.** Zed reads `name`, `description` and
+  `disable-model-invocation` from a `SKILL.md`.
 
 ## Problems and fixes
 

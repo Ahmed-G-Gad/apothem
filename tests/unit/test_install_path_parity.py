@@ -96,6 +96,24 @@ def test_an_extension_adds_only_its_bootstrap(harness: str, bootstrap: Path) -> 
     assert "apothem" not in builtin_names(harness)
 
 
+@pytest.mark.parametrize("name", ["commands/apothem.toml", "qwen-commands/apothem.md"])
+def test_an_extension_command_passes_the_words_on_through_the_shell_tool(
+    name: str,
+) -> None:
+    """A shell block makes one argument of ``{{args}}``, so it takes no such block.
+
+    ``install --harness gemini-cli`` in ``!{...}`` reached the launcher as one word,
+    which it answers with "No such command".
+    """
+    text = (_REPO / name).read_text(encoding="utf-8")
+    assert "!{" not in text
+    assert "run_shell_command" in text
+    version = json.loads((_REPO / "package.json").read_text(encoding="utf-8"))[
+        "version"
+    ]
+    assert f"npx @ahmed-g-gad/apothem@{version} {{{{args}}}}" in text
+
+
 def test_antigravity_cli_install_writes_its_plugin_folder() -> None:
     skill = "config/plugins/apothem/skills/*/SKILL.md"
     rendered = read_bundle(_CORPUS / "rendered" / "antigravity.txt")

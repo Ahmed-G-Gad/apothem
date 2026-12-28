@@ -73,6 +73,14 @@ read 2026-12-25). Apothem's descriptions are up to 250. If Hermes picks the wron
 run `hermes config set skills.index_desc_limit 250`. The longer list costs more tokens in every
 session, so the install does not set it.
 
+- **Skills to start yourself.** Hermes has no setting that keeps a skill from the model. The
+  description of each such skill, `/release` for example, starts with "Only when the user asks
+  for it". To hide one, turn it off with `hermes skills config`.
+- **Hermes may edit a skill,** Apothem's included
+  ([skills](https://hermesagent.com/docs/user-guide/features/skills)). The next update puts
+  Apothem's text back and keeps the edited copy under `~/.apothem/backups/`. To keep a change,
+  copy the skill to `~/.hermes/skills/`. To be asked first, set `skills.write_approval: true`.
+
 ### Working disciplines
 
 The install adds one skill, `apothem-disciplines`, and names it in `skills.auto_load`. Hermes

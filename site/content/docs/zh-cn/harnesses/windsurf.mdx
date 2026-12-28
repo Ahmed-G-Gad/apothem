@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Apothem 为 Windsurf（现名 Devin Desktop）配置的内容：一个规则文件、作为子代理的 Apothem 子代理、两个钩子和共享技能，Devin 从其他工具导入什么，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "27a302ee8b21d6ba"
+sourceHash: "2b5c2743750b8fbd"
 ---
 
 原属 Codeium 的 Windsurf 现名 Devin Desktop。它会得到一个规则文件、以子代理形式提供的 Apothem
@@ -37,7 +37,7 @@ apothem install --harness windsurf --project /path/to/project
 你的用户配置是 `~/.config/devin/config.json`，在 Windows 上是
 `%APPDATA%\devin\config.json`。
 
-**浏览器与桌面：** 浏览器控制是内置的：Devin Local 可以操控 Devin Desktop 的 Browser 标签页。桌面控制来自你添加的 MCP 服务器；Devin 自带的 computer use 只在云端会话中运行。
+**浏览器与桌面：** 两者都是内置的。Devin Local 可以操控 Devin Desktop 的 Browser 标签页；自 3.18 版起，Devin Desktop 和 Devin 的 CLI 可以控制桌面（[Computer Use](https://docs.devin.ai/desktop/devin-local/computer-use.md)）。除非你授予更长时间的许可，Devin 每次操作都会请求你批准。
 
 ## 子代理
 
@@ -45,12 +45,11 @@ Devin 从 `.devin/agents/` 读取子代理，每个子代理一个 Markdown 文�
 
 - **它们是实验性功能。** Devin 表示格式可能变化。Devin Desktop 在 Devin Settings 中有一个
   **Subagents (Preview)** 开关。在 CLI 中是 `subagents_enabled`，默认开启。
-- **三个子代理不安装：** `citation-auditor`、`fact-checker` 和 `research-scout`。它们需要网页搜索和网页抓取，而 Devin 没有说明 `allowed-tools` 接受这两者。你的同名文件绝不会被改动。
+- **三个子代理不安装：** `citation-auditor`、`fact-checker` 和 `research-scout`。它们需要网页搜索和网页抓取，而 Devin 没有说明子代理文件中的 `allowed-tools` 能否授予这两者。你的同名文件绝不会被改动。
 - **工具。** 除 `name` 和 `description` 外，文件中还有 `allowed-tools`：子代理可使用的工具减去被禁止的工具，因为 Devin 没有用于禁止工具的键。名称为 `read`、`edit`、`grep`、`glob`、`exec`（对应 `Bash`）和 `write`。其他工具省略。只读子代理绝不会得到 `write` 或 `edit`。
 - **模型。** Devin 用它自己的默认子代理模型运行子代理，而不是你会话的模型。Apothem 不写入
   `model`、`max-nesting` 或轮次上限。
-- **其他来源。** Devin 还读取 `.agents/agents/`（Apothem 从不写入它），并称会从 `.claude/`
-  文件夹导入子代理，但没有给出路径。
+- **其他来源。** Devin 还读取 `.agents/agents/`（Apothem 从不写入它）。根据其[导入页面](https://docs.devin.ai/cli/reference/configuration/read-config-from.md)，它不导入 Claude Code 的子代理。
 - **未确认：** `model` 接受哪些值，以及空的 `allowed-tools` 列表如何解读。
 
 ## 钩子
@@ -59,7 +58,7 @@ Devin 运行其配置文件中的钩子（[Devin 钩子](https://docs.devin.ai/c
 
 | 事件 | 添加的内容 |
 | --- | --- |
-| `SessionStart` | 会话的详细信息、技能索引，以及记忆和计划的摘要 |
+| `SessionStart` | 会话的详细信息、记忆和计划的摘要，以及常设检查项 |
 | `PostToolUse` | 会话变大后，在任意工具调用之后提醒保存工作状态或压缩。每次上下文压缩周期内最多 `context.advisory_limit` 次（默认 2） |
 
 - **钩子特意放在本地文件中。** 它们[只在本机有效](/docs/harnesses#hooks-in-a-project)，而
@@ -116,10 +115,10 @@ Devin 还会加载其他工具使用的文件，这些导入默认开启。因�
 
 ## Devin 中的技能
 
-- **`allowed-tools` 不限制任何东西。** 技能运行期间，它列出的工具无需权限确认提示即可运行，其他任何工具照常询问。Apothem 的技能按 Claude Code 的名称列出用于读取、搜索和规划的工具。Apothem
-  尚未确认 Devin 能匹配这些名称。匹配不上的工具仍会弹出确认提示。
-- **名称。** Windsurf 自带 `/plan`。安装时省略 `goal`、`plan` 和 `research`，因为共用此文件夹的工具在使用这些名称（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
-- **未确认：** Devin 如何处理它未列出的 `SKILL.md` 头部键，例如 `user-invocable`、`disable-model-invocation` 或 `metadata`。
+- **`allowed-tools` 不限制任何东西。** 技能运行期间，它列出的工具无需权限确认提示即可运行，其他任何工具照常询问。在 Apothem 技能所列的名称中，Devin 的 CLI 接受 `Read`、`Glob` 和 `Grep`，丢弃其余名称，例如网页搜索、启动子代理和 `git` 命令，因此这些仍会弹出确认提示。
+- **名称。** Windsurf 自带 `/plan`，Devin 的 CLI 自带 `/goal`。安装时省略 `goal`、`plan` 和 `research`，因为共用此文件夹的工具在使用这些名称（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
+- **只有你能启动的技能。** Devin 的页面没有列出 `disable-model-invocation`，但 Devin 自己的 CLI 遵循它：这类技能只有你能启动。它也会加载带有 `metadata` 键的技能。
+- **Claude Code 插件。** Devin [可以读取](https://docs.devin.ai/cli/extensibility/plugins/overview.md) Claude Code 格式的插件。Apothem 的插件没有在那里测试过，因此请使用 `apothem install --harness windsurf`。
 
 ## 问题与解决办法
 

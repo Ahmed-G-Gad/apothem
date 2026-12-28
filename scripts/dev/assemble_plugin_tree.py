@@ -1,4 +1,10 @@
-"""Assemble the committed Claude Code plugin distribution tree.
+"""Assemble the two committed Claude Code plugin folders.
+
+``plugins/claude-code/`` is the full plugin, which this repository's own
+marketplace serves. ``plugins/claude-directory/`` is the smaller, text-only
+edition Claude's plugin directory lists; :mod:`directory_edition` derives it from
+the full plugin and :mod:`check_directory_rules` holds it to the directory's
+rules.
 
 The repository is not itself a shippable plugin package. Claude Cowork caps a
 plugin package at 5,000 files; this repository carries over 9,000 tracked
@@ -15,13 +21,14 @@ plugin content and nothing else. This script writes that root with
 engine under ``lib/apothem``.
 
 The output is committed so a git-source marketplace can resolve
-``"source": "./plugins/claude-code"`` directly from a clone. ``--check`` re-runs
-the assembly into a scratch directory and diffs it against the committed tree,
-so the commit can never drift from the generator.
+``"source": "./plugins/claude-code"`` directly from a clone, and so the directory
+can read its edition. ``--check`` re-runs the assembly into a scratch directory
+and diffs it against the committed folders, so the commit can never drift from
+the generator.
 
 Usage::
 
-    python scripts/dev/assemble_plugin_tree.py            # write the tree
+    python scripts/dev/assemble_plugin_tree.py            # write both folders
     python scripts/dev/assemble_plugin_tree.py --check    # fail on drift
 """
 
@@ -46,6 +53,12 @@ for _path in (_REPO_ROOT / "src" / "apothem" / "_vendor", _REPO_ROOT / "src"):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_directory_rules  # noqa: E402
+import directory_edition  # noqa: E402
+
 from apothem.lib.plugin_tree import assemble_plugin_tree  # noqa: E402
 
 #: Source package the plugin tree is assembled from.
@@ -56,6 +69,10 @@ SRC_ROOT = _REPO_ROOT / "src" / "apothem"
 #: plus a ``.codex-plugin`` fallback), a different manifest format for a
 #: different host.
 PLUGIN_ROOT = _REPO_ROOT / "plugins" / "claude-code"
+
+#: Committed text-only edition for Claude's plugin directory. The directory ties
+#: a listing to this path for good, so the folder is not renamed.
+DIRECTORY_ROOT = _REPO_ROOT / "plugins" / "claude-directory"
 
 #: The 1024 px logo shipped as the plugin's directory-listing icon. Named here
 #: rather than left to the assembler's checkout lookup, so a moved or renamed
@@ -97,55 +114,73 @@ def _diff(expected: Path, actual: Path) -> list[str]:
     return lines
 
 
+def _report_drift(expected: Path, committed: Path) -> bool:
+    """Print how *committed* differs from *expected*; return whether it does."""
+    rel_root = committed.relative_to(_REPO_ROOT).as_posix()
+    if not committed.is_dir():
+        print(f"error: {rel_root} is missing", file=sys.stderr)
+        return True
+    drift = _diff(expected, committed)
+    if not drift:
+        print(f"plugin folder in sync: {rel_root}")
+        return False
+    print(
+        f"error: {rel_root} has drifted from the generator ({len(drift)} path(s)):",
+        file=sys.stderr,
+    )
+    for line in drift:
+        print(f"  {line}", file=sys.stderr)
+    return True
+
+
 def _check() -> int:
     """Assemble into a scratch dir and report drift against the commit."""
-    if not PLUGIN_ROOT.is_dir():
-        print(
-            f"error: plugin tree missing at {PLUGIN_ROOT}\n"
-            "       run: python scripts/dev/assemble_plugin_tree.py",
-            file=sys.stderr,
-        )
-        return 1
-
     with tempfile.TemporaryDirectory() as tmp:
-        reference = Path(tmp) / "claude-code"
-        assemble_plugin_tree(SRC_ROOT, reference, icon_source=ICON_SOURCE)
-        drift = _diff(reference, PLUGIN_ROOT)
-
-    if drift:
-        print(
-            f"error: {PLUGIN_ROOT.relative_to(_REPO_ROOT).as_posix()} has drifted "
-            f"from the generator ({len(drift)} path(s)):",
-            file=sys.stderr,
+        full = assemble_plugin_tree(
+            SRC_ROOT, Path(tmp) / "claude-code", icon_source=ICON_SOURCE
         )
-        for line in drift:
-            print(f"  {line}", file=sys.stderr)
+        edition = directory_edition.build(
+            SRC_ROOT, full, Path(tmp) / "claude-directory"
+        )
+        drifted = [
+            _report_drift(full, PLUGIN_ROOT),
+            _report_drift(edition, DIRECTORY_ROOT),
+        ]
+    if any(drifted):
         print(
             "\nregenerate and commit:\n  python scripts/dev/assemble_plugin_tree.py",
             file=sys.stderr,
         )
         return 1
+    return _directory_findings()
 
-    print(f"plugin tree in sync: {PLUGIN_ROOT.relative_to(_REPO_ROOT).as_posix()}")
-    return 0
+
+def _directory_findings() -> int:
+    """Print each directory rule the committed edition breaks; ``1`` when any."""
+    findings = check_directory_rules.check(DIRECTORY_ROOT)
+    for finding in findings:
+        print(f"error: {finding}", file=sys.stderr)
+    return 1 if findings else 0
 
 
 def _write() -> int:
-    """Materialize the plugin tree at :data:`PLUGIN_ROOT`."""
+    """Write both plugin folders and check the directory edition's rules."""
     # Remove first so a catalog member deleted upstream cannot survive as a
     # stale file: assemble_plugin_tree replaces the directories it owns, but a
     # path it no longer emits would otherwise persist from an earlier run.
     if PLUGIN_ROOT.exists():
         shutil.rmtree(PLUGIN_ROOT)
     assemble_plugin_tree(SRC_ROOT, PLUGIN_ROOT, icon_source=ICON_SOURCE)
+    directory_edition.build(SRC_ROOT, PLUGIN_ROOT, DIRECTORY_ROOT)
 
-    files = _relative_paths(PLUGIN_ROOT)
-    total = sum((PLUGIN_ROOT / rel).stat().st_size for rel in files)
-    print(
-        f"assembled {PLUGIN_ROOT.relative_to(_REPO_ROOT).as_posix()}: "
-        f"{len(files)} files, {total / 1024 / 1024:.1f} MB"
-    )
-    return 0
+    for root in (PLUGIN_ROOT, DIRECTORY_ROOT):
+        files = _relative_paths(root)
+        total = sum((root / rel).stat().st_size for rel in files)
+        print(
+            f"assembled {root.relative_to(_REPO_ROOT).as_posix()}: "
+            f"{len(files)} files, {total / 1024 / 1024:.1f} MB"
+        )
+    return _directory_findings()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -155,13 +190,14 @@ def main(argv: list[str] | None = None) -> int:
         argv: Argument vector, or ``None`` to read ``sys.argv``.
 
     Returns:
-        ``0`` on success, ``1`` when ``--check`` finds drift.
+        ``0`` on success, ``1`` when ``--check`` finds drift or the directory
+        edition breaks one of the directory's rules.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify the committed tree matches the generator; do not write.",
+        help="Verify the committed folders match the generator; do not write.",
     )
     args = parser.parse_args(argv)
     return _check() if args.check else _write()

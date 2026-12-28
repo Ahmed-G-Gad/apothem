@@ -189,14 +189,34 @@ def test_user_runner_value_is_used(tmp_path: Path) -> None:
     assert _argv(record)[:4] == ["python", "-m", "apothem", "verify"]
 
 
-def test_install_asks_for_a_harness_and_offers_the_editor_first(tmp_path: Path) -> None:
-    record = _run(tmp_path, "apothem.install", appName="Grok Build", pick="grok-build")
+@pytest.mark.parametrize(
+    ("app_name", "harness"),
+    [
+        ("Grok Build", "grok-build"),
+        ("Devin", "windsurf"),
+        ("Windsurf", "windsurf"),
+    ],
+)
+def test_install_asks_for_a_harness_and_offers_the_editor_first(
+    tmp_path: Path, app_name: str, harness: str
+) -> None:
+    record = _run(tmp_path, "apothem.install", appName=app_name, pick=harness)
     (labels,) = record["quickPick"]
-    assert labels[0] == "grok-build"
+    assert labels[0] == harness
     assert "all" in labels
     argv = _argv(record)
-    assert argv[argv.index("--harness") + 1] == "grok-build"
+    assert argv[argv.index("--harness") + 1] == harness
     assert "all" not in argv
+
+
+def test_command_titles_leave_the_name_to_the_category() -> None:
+    """The Command Palette writes the category before the title."""
+    manifest = json.loads((_EXTENSION_DIR / "package.json").read_text(encoding="utf-8"))
+    commands = manifest["contributes"]["commands"]
+    assert commands
+    for command in commands:
+        assert command["category"] == "Apothem"
+        assert not command["title"].startswith("Apothem")
 
 
 def test_cancelled_pick_runs_nothing(tmp_path: Path) -> None:

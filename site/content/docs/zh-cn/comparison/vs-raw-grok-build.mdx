@@ -2,7 +2,7 @@
 title: "Apothem 与手工配置 Grok Build 的对比"
 description: "为 Grok Build 的规则、子代理和钩子手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "a98b0eb84474296c"
+sourceHash: "34cf65a5460d4d81"
 ---
 
 Grok Build 有桌面应用和终端应用 `grok`。两者都从 `.cursor/rules/`
@@ -10,10 +10,10 @@ Grok Build 有桌面应用和终端应用 `grok`。两者都从 `.cursor/rules/`
 
 | 项目 | 手动 | 使用 Apothem |
 | --- | --- | --- |
-| 指令 | `.mdc` 文件，各带 `description`、`globs` 和 `alwaysApply` | 两个应用共用一个文件 `.cursor/rules/apothem-rules.mdc`，带 `alwaysApply: true`，使终端应用加载其全部内容 |
+| 指令 | `.mdc` 文件，各带 `description`、`globs` 和 `alwaysApply` | 两个应用共用一个文件 `.cursor/rules/apothem-rules.mdc`，带 `alwaysApply: true`，使终端应用在你信任该文件夹后加载其全部内容 |
 | 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
 | 子代理 | `.cursor/agents/`（桌面端）和 `.grok/agents/`（终端）中的文件 | 每个文件夹中十二个文件，经过转换 |
-| 钩子 | `.cursor/hooks.json`，两个应用都读取它 | 该文件中的一个 `sessionStart` 条目。没有工具调用前的防护检查 |
+| 钩子 | 桌面应用用 `.cursor/hooks.json`，终端应用用 `.grok/hooks/` | 桌面应用的文件中的一个 `sessionStart` 条目。没有工具调用前的防护检查 |
 
 所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 

@@ -227,6 +227,7 @@ def test_codex_owns_the_shared_agents_skills_root() -> None:
     )
     assert {
         "antigravity",
+        "codebuddy",
         "gemini-cli",
         "kimi-code",
         "kiro",
@@ -289,9 +290,9 @@ def test_support_roots_are_written_by_the_user_scope_and_rules_adapters() -> Non
 def test_own_skill_folders_are_written_by_their_own_adapter_only(
     public_id: str, folder: str
 ) -> None:
-    # CodeBuddy and Trae document their own user folder and not ~/.agents/skills,
-    # and only Kiro's CLI loads the shared one, so each writes its own folder and
-    # no other adapter does.
+    # Trae documents its own user folder and not ~/.agents/skills, and only the
+    # command-line tools of CodeBuddy and Kiro load the shared one, so each writes
+    # its own folder and no other adapter does.
     assert _written_paths()[folder] == [public_id]
 
 
@@ -312,12 +313,22 @@ def test_only_the_kiro_skills_folder_has_a_reader_besides_its_own_tool() -> None
 
 
 def test_agents_skills_root_lists_no_tool_the_vendor_docs_leave_open() -> None:
-    # CodeBuddy and Trae do not document a default load of ~/.agents/skills, and
-    # Hermes names it only as a skills.external_dirs example. Add one only with a
-    # vendor page that shows the load.
+    # Trae does not document a default load of ~/.agents/skills, and Hermes names it
+    # only as a skills.external_dirs example. Add one only with a vendor page that
+    # shows the load.
     root = _DECLARED["~/.agents/skills"]
-    open_gaps = {"codebuddy", "hermes", "trae"}
+    open_gaps = {"hermes", "trae"}
     assert open_gaps.isdisjoint(root.readers)
+
+
+def test_codebuddy_reads_agents_skills_from_the_release_that_added_it() -> None:
+    # CodeBuddy Code 2.192.0 (2026-12-25); its own folder wins for the same name.
+    root = _DECLARED["~/.agents/skills"]
+    assert "codebuddy" in root.readers
+    assert root.reader_conditions["codebuddy"] == (
+        "only in CodeBuddy Code 2.192.0 or later"
+    )
+    assert "https://www.codebuddy.cn/docs/cli/skills" in root.evidence
 
 
 def test_antigravity_reads_agents_skills_from_the_releases_that_added_it() -> None:
@@ -359,13 +370,14 @@ def test_opencode_loads_claude_md_only_without_its_global_agents_md() -> None:
 
 
 def test_muse_code_loads_claude_md_unless_it_uses_its_own_rules() -> None:
-    # The Muse Code changelog for 1.4.23 (read 2026-12-21) names the user rules
-    # file as ~/.claude/CLAUDE.md or rules in Muse Code's own config folder.
+    # The Muse Code changelog for 1.4.23 (read 2026-12-27) names the user rules
+    # file as ~/.claude/CLAUDE.md or rules in Muse Code's own config folder, and
+    # 1.5.5 reads ~/.config/muse/AGENTS.md as the second.
     root = _DECLARED["~/.claude/CLAUDE.md"]
     assert "muse-code" in root.readers
     assert "https://dev.meta.ai/docs/muse-code/changelog" in root.evidence
     condition = root.reader_conditions["muse-code"]
-    assert "its own configuration folder" in condition
+    assert condition == "when ~/.config/muse/AGENTS.md does not exist"
 
 
 def test_the_claude_code_skill_and_agent_folders_are_not_shared() -> None:

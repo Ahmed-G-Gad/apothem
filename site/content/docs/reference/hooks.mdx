@@ -34,7 +34,7 @@ found and the name of the file that holds the full procedure.
 | Windsurf (Devin Local) | SessionStart, PostToolUse | `.devin/config.local.json` |
 | GitHub Copilot | sessionStart, postToolUse, postToolUseFailure | `.github/hooks/apothem.json` |
 | Kiro | SessionStart, PostCompact | `.kiro/hooks/apothem.json` |
-| Grok Build (desktop and terminal) | sessionStart | `.cursor/hooks.json` |
+| Grok Build (desktop app) | sessionStart | `.cursor/hooks.json` |
 
 Other harnesses get no hooks; the rules carry the guidance there. An event is registered only
 where the harness hands its output to the assistant. Claude Code, Codex and Qwen Code pass on
@@ -176,7 +176,9 @@ With `orchestration.blender` on (the default), each tool call adds one line to
 - Set `orchestration.blender` to `false` to stop it.
 
 **Failed calls.** Claude Code sends no event for a call you cancel or one refused before it starts, so
-those are missing. GitHub Copilot reports a failed call on its own event, which Apothem records.
+those are missing. GitHub Copilot has its own event for a tool that fails, which Apothem records. It
+reports a shell command that ends with an error as a normal call, and Apothem reads the exit code from
+the end of the output.
 CodeBuddy and Windsurf (Devin Local) record a failure when the result
 says so. Devin Local calls are recorded only when Apothem is installed for Windsurf, not through the
 Claude Code settings it imports.
@@ -270,10 +272,11 @@ shell. [`apothem doctor`](/docs/cli-reference/doctor) reports the problem as `ho
 
 ## Two harnesses on one machine
 
-The Grok Build desktop app and Devin Local also load the hooks in Claude Code's settings, so with Apothem
+Grok Build and Devin Local also load the hooks in Claude Code's settings, so with Apothem
 installed for both, two sets can run. The session-start text is delivered once. The context advisory is
 not: it counts in both places and comes early. The install names the switch that turns the import off:
-Grok Build's "Include Third-Party Plugins, Skills, and Other Configs", or Devin's `read_config_from.claude`.
+"Include Third-Party Plugins, Skills, and Other Configs" in the Grok Build desktop app, `[compat.claude]` in the
+`config.toml` of its terminal app, or Devin's `read_config_from.claude`.
 
 ## Your own hooks
 

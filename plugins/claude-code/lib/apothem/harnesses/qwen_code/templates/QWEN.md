@@ -19,9 +19,8 @@ Resolve Apothem's native Qwen Code cohorts at:
 Apothem's behavioral rules, plan and report templates, and the hook messages
 and helper scripts the `settings.json` hook commands run are installed as
 support files; the Apothem support files section below names their
-directories. Use them as reference material when Qwen Code does not expose a
-matching file-based primitive. Do not treat them as a vendor-owned
-configuration namespace.
+directories. Qwen Code does not load them by itself: read the rule that a task
+needs. Do not treat them as a vendor-owned configuration namespace.
 
 ## Engineering disciplines in force
 

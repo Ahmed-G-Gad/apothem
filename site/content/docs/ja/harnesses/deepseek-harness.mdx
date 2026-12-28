@@ -2,7 +2,7 @@
 title: "DeepSeek Harness"
 description: "Apothem が DeepSeek Harness 向けに設定するもの: 指示ブロックと共有スキル、それぞれの置き場所、従うフォルダー変数、指示のサイズ上限。"
 machineTranslated: true
-sourceHash: "44e17f33f07c5461"
+sourceHash: "7afcc61bbb27e035"
 ---
 
 DeepSeek の `dsh` コマンドには、その指示ファイル内の Apothem ブロックと、Apothem のスキルが入ります。このアダプターはプレビュー版です。
@@ -27,14 +27,14 @@ apothem install --harness deepseek-harness
 | `~/.agents/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home)。`/<name>` で実行します |
 | `~/.config/apothem/rules/`、`templates/` | ルールとテンプレートの全文 |
 
-- **サブエージェントとフックは動きません。** DeepSeek Harness はサブエージェントをプラグインのコードで定義し、フックファイルはありません。
+- **サブエージェントとフックは動きません。** DeepSeek Harness はサブエージェントをプラグインのコードで定義し、既定ではフックファイルを読みません。実験的な [hooks bridge](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/experimental/hooks-claude-code/README.md) を使うと、`configPath` で指定した Claude Code のフックファイルを実行できます。Apothem はこれを設定しません。
 - **スキルのキー。** `name`、`description`、`disable-model-invocation`、`user-invocable`、`metadata` を読みます。`argument-hint` と `allowed-tools` は読まないため、コマンドのヒントとツール一覧は何の効果もありません。モデルが開始できないスキルは、名前を入力した場合にのみ実行されます。
 - **自分の文章は短くしてください。** 既定では、メッセージごとに読み込むグローバル指示は最大 65,536 バイトです。`~/.dsh/AGENTS.md` と `~/.agents/AGENTS.md` の合計がこれを超えると、`~/.dsh/AGENTS.md` が Apothem ブロックごと除外されます。
 - **プロジェクトのファイルも読み込まれます。** プロジェクトのルートから作業フォルダーまでの `AGENTS.md` と `CLAUDE.md` です。そのため、別のインストールがそこに書き込んだ Apothem ブロックも読みます。
 - **MCP サーバーは変更されません。** `~/.dsh/cordis.patch.yml` と各プロファイルの `cordis.patch.yml` にあります。既定ではどれも有効になりません。
-- **含めない名前:** `goal`、`plan`、`research`。DeepSeek Harness、または `~/.agents/skills/` を読む別のツールの名前です。そのほかの組み込み名（`/compact`、`/export`、`/feedback`、`/permission`、`/timeline`、スキル `office` と `dsh-badge`）は何とも衝突しません。
+- **含めない名前:** `goal`、`plan`、`research`。DeepSeek Harness、または `~/.agents/skills/` を読む別のツールの名前です。そのほかの組み込み名は何とも衝突しません。
 
-**ブラウザーとデスクトップ:** DeepSeek Harness には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
+**ブラウザーとデスクトップ:** デスクトップ操作は、macOS と Windows の Web アプリとデスクトップアプリに組み込まれていて、既定で有効です。既定で有効なブラウザーツールはありません。ブラウザーは、あなたが追加する MCP サーバーか、DeepSeek Harness の実験的なブラウザーパッケージで使います。
 
 ## 問題と対処法
 

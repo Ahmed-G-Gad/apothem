@@ -2,7 +2,7 @@
 title: "Установка"
 description: "Выберите способ установки, выполните его команду и проверьте результат: плагин Claude Code, npx, скрипты установки, расширение VS Code, расширения для трёх инструментов или локальная копия репозитория."
 machineTranslated: true
-sourceHash: "9c99febe326011dd"
+sourceHash: "1800c0441cb56fed"
 ---
 
 Для каждого способа нужен **Python 3.10 или новее** в вашем `PATH`; некоторым нужны ещё
@@ -235,8 +235,8 @@ git. Он игнорирует переменные окружения, пере
 
 ## 4. Расширение VS Code
 
-Одно расширение подходит для редакторов семейства VS Code. Установите **Apothem for VS Code** из
-представления Extensions или из
+Одно расширение подходит для редакторов семейства VS Code. В VS Code установите **Apothem for VS
+Code** из представления Extensions или из
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)
 или выполните:
 
@@ -244,11 +244,12 @@ git. Он игнорирует переменные окружения, пере
 code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-Чтобы установить из файла, скачайте подписанный `apothem.vsix` из последнего
+Редакторы с собственной галереей расширений, такие как Devin Desktop, его не предлагают. Для них или
+чтобы установить из файла в VS Code, скачайте подписанный `apothem.vsix` из последнего
 [релиза на GitHub](https://github.com/ahmed-g-gad/apothem/releases) и выполните
-`code --install-extension apothem.vsix` или используйте команду редактора *Install from
-VSIX…*. Если у вас стоит старое расширение `ahmed-g-gad.apothem`, удалите его, чтобы два
-расширения не регистрировали одни и те же команды.
+`code --install-extension apothem.vsix` или используйте команду редактора *Install from VSIX…*. Если
+у вас стоит старое расширение `ahmed-g-gad.apothem`, удалите его, чтобы два расширения не
+регистрировали одни и те же команды.
 
 Затем откройте палитру команд и выполните **Apothem: Install in this workspace**. Там же есть
 **Verify**, **Update**, **Uninstall** и **Doctor**. Все, кроме Doctor, спрашивают, с каким

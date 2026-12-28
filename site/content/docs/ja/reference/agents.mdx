@@ -2,7 +2,7 @@
 title: "サブエージェント"
 description: "Apothem が提供するサブエージェント、それぞれが使えるツール、インストール時に各ハーネスが適用する制限。"
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 サブエージェント（subagent）は、監査やリファクタリングなど 1 種類の作業を、専用の指示とツールの一覧に従って行います。サブエージェントを自分から起動するハーネスは、説明文で選びます。名前を指定して依頼することもできます。
@@ -64,7 +64,7 @@ apothem profile set agents.max_turns.quality-gate 30
 | --- | --- | --- |
 | Claude Code | `tools` と `disallowedTools` をそのまま適用し、許可した MCP サーバーを追加 | `maxTurns` |
 | Gemini CLI | Gemini の名前による `tools` の許可リストと、許可した MCP サーバー。`tools` がない場合は、拒否設定から決まる一覧と `mcp_*` | `max_turns` |
-| Qwen Code | Qwen の名前による `tools` と `disallowedTools`。`tools` がない場合は一覧がないため、MCP ツールを引き継ぎます | なし |
+| Qwen Code | Qwen の名前による `tools` と `disallowedTools`。`tools` がない場合は一覧がないため、MCP ツールを引き継ぎます | `maxTurns` |
 | OpenCode | 拒否するツールごとに `deny` を 1 つ書き、`allow` は書きません。そのため、OpenCode の既定動作（`.env` ファイルを読む前に確認するなど）とあなたのルールが適用されます。MCP ツールは制限しません | なし |
 | CodeBuddy | `tools` と `disallowedTools`。CodeBuddy のドキュメントにある名前のみ | `maxTurns` |
 | Trae | `tools` と `disallowedTools`。Trae のドキュメントにある名前のみ | なし |

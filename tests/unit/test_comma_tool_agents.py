@@ -32,14 +32,21 @@ _TOOLS_READ = "Read, Glob, Grep"
 _TOOLS_SEARCH = "Read, Glob, Grep, WebSearch, WebFetch"
 _TOOLS_SHELL = "Read, Glob, Grep, Bash"
 _TOOLS_EDIT = "Read, Write, Edit, Glob, Grep, Bash"
+#: On Windows without Git Bash, PowerShell is CodeBuddy's only shell, so it goes
+#: with Bash (https://www.codebuddy.cn/docs/cli/tools-reference, retrieved
+#: 2026-12-27).
+_CB_TOOLS_SHELL = f"{_TOOLS_SHELL}, PowerShell"
+_CB_TOOLS_EDIT = f"{_TOOLS_EDIT}, PowerShell"
 
 #: CodeBuddy names the task tools and MultiEdit / NotebookEdit on its Settings
-#: page (https://www.codebuddy.ai/docs/cli/settings, retrieved 2026-10-28), so a
-#: source denial of one of them is carried; Trae names none of them.
+#: page (https://www.codebuddy.ai/docs/cli/settings, retrieved 2026-10-28) and
+#: Agent, Artifact and PowerShell in its tools reference, so a source denial of
+#: one of them is carried; Trae names none of them.
 _CB_DENY_READ_ONLY = "Write, Edit, TaskCreate, TaskUpdate"
-_CB_DENY_NO_SHELL = "Write, Edit, Bash, TaskCreate, TaskUpdate"
+_CB_DENY_NO_SHELL = "Write, Edit, Bash, PowerShell, TaskCreate, TaskUpdate"
 _CB_DENY_WEB_ONLY = (
-    "Write, Edit, MultiEdit, NotebookEdit, Bash, Agent, TaskCreate, TaskUpdate"
+    "Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell, Agent, Artifact, "
+    "TaskCreate, TaskUpdate"
 )
 
 #: stem -> (CodeBuddy tools, CodeBuddy disallowedTools, Trae tools, Trae
@@ -61,14 +68,14 @@ _EXPECTED: dict[str, tuple[str, str | None, str, str | None, int]] = {
         15,
     ),
     "dependency-auditor": (
-        _TOOLS_SHELL,
+        _CB_TOOLS_SHELL,
         _CB_DENY_READ_ONLY,
         _TOOLS_SHELL,
         "Write, Edit, TodoWrite",
         15,
     ),
     "design-critic": (
-        _TOOLS_SHELL,
+        _CB_TOOLS_SHELL,
         _CB_DENY_READ_ONLY,
         _TOOLS_SHELL,
         "Write, Edit, TodoWrite",
@@ -81,7 +88,7 @@ _EXPECTED: dict[str, tuple[str, str | None, str, str | None, int]] = {
         "Write, Edit, TodoWrite",
         15,
     ),
-    "mcp-builder": (_TOOLS_EDIT, None, _TOOLS_EDIT, None, 20),
+    "mcp-builder": (_CB_TOOLS_EDIT, None, _TOOLS_EDIT, None, 20),
     "memory-auditor": (
         _TOOLS_READ,
         _CB_DENY_READ_ONLY,
@@ -90,20 +97,20 @@ _EXPECTED: dict[str, tuple[str, str | None, str, str | None, int]] = {
         15,
     ),
     "prompt-evaluator": (
-        _TOOLS_SHELL,
+        _CB_TOOLS_SHELL,
         _CB_DENY_READ_ONLY,
         _TOOLS_SHELL,
         "Write, Edit, TodoWrite",
         15,
     ),
     "quality-gate": (
-        "Bash, Read, Glob, Grep",
+        "Bash, PowerShell, Read, Glob, Grep",
         _CB_DENY_READ_ONLY,
         "Bash, Read, Glob, Grep",
         "Write, Edit, TodoWrite",
         15,
     ),
-    "refactor-surgeon": (_TOOLS_EDIT, None, _TOOLS_EDIT, None, 20),
+    "refactor-surgeon": (_CB_TOOLS_EDIT, None, _TOOLS_EDIT, None, 20),
     "research-scout": (
         _TOOLS_SEARCH,
         _CB_DENY_WEB_ONLY,
@@ -112,7 +119,7 @@ _EXPECTED: dict[str, tuple[str, str | None, str, str | None, int]] = {
         15,
     ),
     "security-scanner": (
-        _TOOLS_SHELL,
+        _CB_TOOLS_SHELL,
         _CB_DENY_READ_ONLY,
         _TOOLS_SHELL,
         "Write, Edit, TodoWrite",
@@ -276,7 +283,7 @@ def test_a_short_agent_renders_to_this_exact_text(tmp_path: Path) -> None:
         '---\nname: "probe-agent"\n'
         'description: "Probes the edge: colons, a hash # and commas."\n'
         'tools: "Read, MultiEdit, Agent"\n'
-        'disallowedTools: "Write, NotebookEdit"\nmaxTurns: 7\n---\n\n'
+        'disallowedTools: "Write, NotebookEdit, PowerShell"\nmaxTurns: 7\n---\n\n'
         "Body line.\n"
     )
     assert trae_agent_text(source) == (
@@ -312,7 +319,7 @@ def test_a_grant_with_no_usable_name_is_never_widened(tmp_path: Path) -> None:
     """Dropping the key would let the agent inherit every tool; an empty string does not."""
     source = _agent(
         tmp_path,
-        'name: "probe-agent"\ndescription: "d"\ntools: "PowerShell, Monitor"\n',
+        'name: "probe-agent"\ndescription: "d"\ntools: "Monitor, TodoRead"\n',
     )
     for render in (codebuddy_agent_text, trae_agent_text):
         head, _ = _split(render(source))
@@ -358,9 +365,10 @@ def test_a_patterned_denial_denies_the_whole_tool(tmp_path: Path) -> None:
     )
     for render in (codebuddy_agent_text, trae_agent_text):
         head, _ = _split(render(source))
-        assert _tool_set(head, "disallowedTools") == {"Bash", "Write", "Edit"}
-        effective = _tool_set(head, "tools") - _tool_set(head, "disallowedTools")
-        assert "Bash" not in effective
+        denied = _tool_set(head, "disallowedTools")
+        shells = {"Bash", "PowerShell"} if render is codebuddy_agent_text else {"Bash"}
+        assert denied == {*shells, "Write", "Edit"}
+        assert shells.isdisjoint(_tool_set(head, "tools") - denied)
 
 
 def test_a_patterned_grant_is_left_out_not_widened(tmp_path: Path) -> None:
@@ -384,12 +392,21 @@ def test_a_grant_of_only_a_patterned_tool_is_an_empty_string(tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize(
-    "tool", ["MultiEdit", "NotebookEdit", "Task", "TaskCreate", "TaskUpdate"]
+    "tool",
+    [
+        "Artifact",
+        "MultiEdit",
+        "NotebookEdit",
+        "PowerShell",
+        "Task",
+        "TaskCreate",
+        "TaskUpdate",
+    ],
 )
-def test_codebuddy_carries_the_denials_its_settings_page_names(
+def test_codebuddy_carries_the_denials_its_pages_name(
     tmp_path: Path, tool: str
 ) -> None:
-    """Each is in CodeBuddy's "Tools Available to CodeBuddy Code" table: it stays denied."""
+    """CodeBuddy documents each of these names, so a denial of one stays."""
     source = _agent(
         tmp_path,
         f'name: "probe-agent"\ndescription: "d"\ndisallowedTools: "{tool}"\n',

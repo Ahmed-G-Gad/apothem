@@ -2,13 +2,13 @@
 title: "Apothem frente a la configuración manual de DeepSeek Harness"
 description: "Lo que escribes a mano para el AGENTS.md y las skills de DeepSeek Harness, lo que Apothem escribe por ti y cómo migrar."
 machineTranslated: true
-sourceHash: "9bad317695b2c101"
+sourceHash: "55f8bc1e1de7a042"
 ---
 
 DeepSeek Harness lee las instrucciones de `$DSH_HOME/AGENTS.md`, de forma
 predeterminada `~/.dsh/AGENTS.md`, y las skills de `~/.agents/skills/`
-([instrucciones](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md),
-[skills](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)).
+([instrucciones](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/context/agent-instructions/README.md),
+[skills](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/skill/skill-filesystem/README.md)).
 Es una versión preliminar para desarrolladores.
 
 | Qué | A mano | Con Apothem |
@@ -16,7 +16,7 @@ Es una versión preliminar para desarrolladores.
 | Instrucciones | `$DSH_HOME/AGENTS.md` | Un bloque marcado en ese archivo. Tu texto fuera del bloque se queda |
 | Skills y comandos | Una carpeta por cada uno en `~/.agents/skills/` | Se escriben en `~/.agents/skills/`, una sola copia para todos los proyectos y todas las herramientas que la leen. La instalación advierte cuando `DSH_AGENTS_HOME` indica otra carpeta |
 | Ayudantes | Código de plugin | Archivos de referencia en `$DSH_HOME/.apothem/support/` |
-| Hooks | Código de plugin | Archivos de referencia en la misma carpeta; no se registra ninguno |
+| Hooks | Código de plugin, o su puente, que hay que activar, para un archivo de hooks de Claude Code | Archivos de referencia en la misma carpeta; no se registra ninguno |
 
 Actualizar, comprobar y quitar funciona igual en todas las herramientas: consulta
 [A mano o con Apothem](/docs/comparison#by-hand-or-with-apothem), que además dice

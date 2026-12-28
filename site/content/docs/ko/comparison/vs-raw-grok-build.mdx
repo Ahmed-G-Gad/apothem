@@ -2,7 +2,7 @@
 title: "Apothem과 Grok Build 원본 구성 비교"
 description: "Grok Build의 규칙, 서브에이전트, 훅에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "a98b0eb84474296c"
+sourceHash: "34cf65a5460d4d81"
 ---
 
 Grok Build에는 데스크톱 앱과 터미널 앱 `grok`이 있습니다. 둘 다
@@ -12,10 +12,10 @@ Grok Build에는 데스크톱 앱과 터미널 앱 `grok`이 있습니다. 둘 �
 
 | 항목 | 손으로 | Apothem으로 |
 | --- | --- | --- |
-| 지침 | 각각 `description`, `globs`, `alwaysApply`를 가진 `.mdc` 파일 | 두 앱이 함께 쓰는 파일 하나, `.cursor/rules/apothem-rules.mdc`. 터미널 앱이 전부 읽도록 `alwaysApply: true` 설정 |
+| 지침 | 각각 `description`, `globs`, `alwaysApply`를 가진 `.mdc` 파일 | 두 앱이 함께 쓰는 파일 하나, `.cursor/rules/apothem-rules.mdc`. 폴더를 신뢰한 뒤 터미널 앱이 전부 읽도록 `alwaysApply: true` 설정 |
 | 스킬과 명령 | `~/.agents/skills/`에 각각 폴더 하나 | `~/.agents/skills/`에 작성. 모든 프로젝트와 이 폴더를 읽는 모든 도구가 사본 하나를 함께 사용 |
 | 도우미 | `.cursor/agents/`(데스크톱)와 `.grok/agents/`(터미널)의 파일 | 각 폴더에 변환한 파일 12개 |
-| 훅 | 두 앱이 모두 읽는 `.cursor/hooks.json` | 그 파일에 `sessionStart` 항목 하나. 도구 호출 전 가드는 없음 |
+| 훅 | 데스크톱 앱은 `.cursor/hooks.json`, 터미널 앱은 `.grok/hooks/` | 데스크톱 앱의 파일에 `sessionStart` 항목 하나. 도구 호출 전 가드는 없음 |
 
 업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
 [손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를

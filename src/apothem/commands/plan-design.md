@@ -39,7 +39,7 @@ Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation
 
 **Handoff Manifest.**
 
-- **Consumed.** The suite's `_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest carries the Review Scorecards from `/plan-review`. The Phase 0 input-ingest step reads the scorecards as prerequisite evidence; FAIL scorecards block design authoring until resolved.
+- **Consumed.** The suite's `_inputs/handoff-manifest.yml` per `templates/handoff-manifest.yaml`. The upstream manifest carries the Review Scorecards from `/plan-review`. The Phase 0 input-ingest step reads the scorecards as prerequisite evidence; FAIL scorecards block design authoring until resolved.
 - **Emitted.** The same manifest augmented with the design-artifact path (`_inputs/design.md`), the design-gate attestation block from Phase 5, the per-axis attestation against the seven expertise axes, and the design's Bidirectional Binding Matrix summary. Downstream `/plan-execute` reads the design artifact at every architecture-bearing phase.
 
 **Pre-flight inquiry set.** Phase 1 (Architectural Decomposition Pass) emits the typed inquiry set per `rules/authority-inquiry.md`. Every architectural-decomposition gap — open interface decisions, ambiguous component boundaries, undeclared dependency edges, infrastructure ratifications absent from the spec — that the evidence does not settle surfaces as a structured-inquiry invocation with the three-segment annotation per `rules/interactive-questions.md` §3.
@@ -248,7 +248,7 @@ Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against t
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-12-23 %%
 %% provenance: commands/plan-design.md §Workflow %%
-%% cross-reference: src/apothem/commands/ (slash-command cohort) %%
+%% cross-reference: commands/ (slash-command cohort) %%
 flowchart TD
     Start[/plan-design invoked/] --> Arg{Argument is a brief or notes file?}
     Arg -->|yes: draft mode| Fresh

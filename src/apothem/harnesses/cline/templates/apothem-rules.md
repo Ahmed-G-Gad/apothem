@@ -5,9 +5,9 @@ This file is written by `apothem install --harness cline` and lands at `~/.cline
 ## What Apothem installs for Cline
 
 - **Rules** — this file is the rule text in force; the full rule and template files are installed in `~/.config/apothem/` (the Apothem support files section below names them). Read a rule there when a task calls for it.
-- **Skills and commands** — Apothem's skills and slash-style command prompts are installed as skills in `~/.agents/skills/`, the cross-tool skills folder Cline reads. That folder is one copy shared with every other tool that reads it. Cline activates a skill when a request matches its description, and you can start one by typing `/` and choosing it.
-- **Agents** — Apothem's sub-agent definitions are installed as reference files in `~/.config/apothem/agents/`, one Markdown file each, because Cline documents no file format for agent definitions. To use one, read its file and give its body to a subagent as that subagent's instructions.
-- **Hooks** — not installed. Cline's hooks run as JavaScript or TypeScript plugin code, and Apothem ships no Cline plugin.
+- **Skills and commands** — Apothem's skills and slash-style command prompts are installed as skills in `~/.agents/skills/`, the cross-tool skills folder Cline reads. That folder is one copy shared with every other tool that reads it. Cline activates a skill when a request matches its description, and you can start one by typing `/` and choosing it. Start a skill whose description says it is manual only, runs only when the user invokes it, or is not invoked directly only when the user asks for it by name.
+- **Agents** — Apothem's sub-agent definitions are installed as reference files in `~/.config/apothem/agents/`, one Markdown file each, because Cline documents no file format for agent definitions. To use one in the CLI or Cline Desktop, read its file and give its body to a subagent as that subagent's instructions. The VS Code and JetBrains extensions have no subagents: read the file there and follow it yourself.
+- **Hooks** — not installed. Cline runs hooks from plugins and from script files in its hooks folders, and Apothem writes neither.
 - **MCP and settings** — `~/.cline/data/settings/cline_mcp_settings.json` and `~/.cline/data/settings/global-settings.json` are yours; Apothem does not write them.
 
 ## Engineering disciplines in force

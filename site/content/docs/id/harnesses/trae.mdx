@@ -2,7 +2,7 @@
 title: "Trae"
 description: "Yang disiapkan Apothem untuk Trae: berkas aturan proyek, agen pembantu sebagai subagen dan skill di direktori home Anda, saklar yang diperlukan subagen, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 Trae dari ByteDance mendapat satu berkas aturan proyek, agen pembantu Apothem sebagai subagen, dan
@@ -26,15 +26,21 @@ Halaman berbahasa Tionghoanya, yang diperbarui belakangan, menyatakan saklar itu
 | `<project>/.trae/agents/<name>.md` | Satu [subagen](#subagen) untuk tiap agen pembantu Apothem |
 | `~/.trae/skills/` | Skill dan perintah Apothem, [di direktori home Anda](/docs/harnesses#skills-in-your-user-home), beserta aturan dan templat yang dirujuknya. Hanya Trae yang membaca folder ini |
 
-- **Aturan selalu berlaku.** Berkas itu diawali `alwaysApply: true` dan sebuah
-  `description`, yang merupakan mode Always Apply milik Trae
-  ([aturan Trae](https://docs.trae.ai/ide/rules)).
+- **Aturan selalu berlaku.** Berkas itu diawali `alwaysApply: true` dan sebuah `description`, yang
+  merupakan mode Always Apply milik Trae ([aturan Trae](https://docs.trae.ai/ide/rules)). Di TRAE CN
+  hal itu hanya berlaku di folder yang Anda percayai ([masalah](#masalah-dan-perbaikan)).
+- **Semua aturan berbagi satu batas ukuran.** [Halaman](https://docs.trae.cn/ide_rules) TRAE CN
+  mengizinkan 32 KB untuk semua berkas aturan sekaligus, termasuk `AGENTS.md`, `CLAUDE.md`, dan
+  `CLAUDE.local.md`. Berkas Apothem memakan sekitar 9,5 KB.
 - **Selebihnya milik Anda:** berkas lain di `.trae/rules/`, aturan global di
   `~/.trae/user_rules`, skill proyek di `.trae/skills/`, dan server MCP di
   `.trae/mcp.json`. Trae juga punya hook (`.trae/hooks.json`) dan berkas perintahnya sendiri
   (`.trae/commands/`). Apothem tidak menulis keduanya: perintahnya datang sebagai skill.
 
-**Browser dan desktop:** kontrol browser tersedia bawaan setelah Settings > Browser mengizinkan Trae mengendalikan browser bawaannya. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
+**Browser dan desktop:** kontrol browser tersedia bawaan setelah Settings > Browser mengizinkan Trae
+mengendalikan browser bawaannya. Kontrol desktop berasal dari server MCP yang Anda tambahkan. Edisi
+pribadi TRAE CN juga punya [miliknya sendiri](https://docs.trae.cn/ide_computer-use), yang
+dinyalakan di pengaturan.
 
 ## Subagen
 
@@ -71,15 +77,20 @@ proyek biasa ([commit atau abaikan](/docs/harnesses#helper-files-in-a-project)).
 - **Edisi Tiongkok (TRAE CN)** mendokumentasikan `~/.trae-cn/skills/`. Catatan perubahannya menyatakan
   folder skill global kedua edisi kompatibel, hanya untuk edisi personal.
   Apothem belum memastikan apakah edisi lainnya membaca `~/.trae/skills/`.
-- **Nama.** Trae punya `/plan` sendiri, sehingga milik Apothem tidak disertakan
+- **Nama.** Trae punya `/plan` dan `/goal` sendiri, sehingga milik Apothem tidak disertakan
   ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **Belum dipastikan:** bagaimana Trae memperlakukan kunci header `SKILL.md` yang tidak ia cantumkan.
+- **Skill yang hanya Anda mulai sendiri.** Apothem menandainya dengan
+  `disable-model-invocation: true`. Hanya [halaman skill](https://docs.trae.cn/ide_skills) TRAE CN
+  yang mendokumentasikan kunci itu.
+- **Belum dipastikan:** bagaimana Trae memperlakukan kunci header `SKILL.md` lain yang tidak ia
+  cantumkan, seperti `allowed-tools` dan `argument-hint`.
 
 ## Masalah dan perbaikan
 
 | Yang Anda lihat | Yang harus dilakukan |
 | --- | --- |
 | Trae tidak mencantumkan satu pun agen pembantu Apothem | Aktifkan **Settings > Beta > Subagents > Enable Subagents Directory**, lalu mulai obrolan baru |
+| Di TRAE CN, aturan dan agen pembantu proyek tidak ada | Percayai foldernya ([jalan otomatis dan keamanan](https://docs.trae.cn/ide_auto-run-and-security)). Skill di home Anda tetap dimuat |
 
 Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
 [gerbang konformitas](/docs/harnesses#conformity-gate) dan

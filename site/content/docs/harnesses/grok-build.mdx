@@ -13,18 +13,18 @@ in the project, plus Apothem's skills in your home. The adapter is generally ava
 apothem install --harness grok-build --project /path/to/project
 ```
 
-**In the terminal app, then trust the project:** type `/hooks-trust`, or start it with
-`grok --trust`. It runs no project hooks before that. It saves your answer in
+**In the terminal app, then trust the project:** start it with `grok --trust`, or type
+`/hooks-trust`. Before that, it does not load the project's rules file. It saves your answer in
 `~/.grok/trusted_folders.toml`. The desktop app needs no step and no restart.
 
 ## What it writes
 
 | Path | What it is | Desktop app | Terminal app |
 | --- | --- | --- | --- |
-| `<project>/.cursor/rules/apothem-rules.mdc` | One Apothem block with your profile and the rules in short. Your text after it stays | Yes | Yes |
+| `<project>/.cursor/rules/apothem-rules.mdc` | One Apothem block with your profile and the rules in short. Your text after it stays | Yes | Once trusted |
 | `<project>/.cursor/agents/` | [Subagents](#subagents), one file per helper | Yes | No |
 | `<project>/.grok/agents/` | The same subagents | Only with third-party imports on | Yes |
-| `<project>/.cursor/hooks.json` | One [hook](#hooks), added to yours | Yes | Once trusted |
+| `<project>/.cursor/hooks.json` | One [hook](#hooks), added to yours | Yes | No |
 | `<project>/.apothem/` | The hook scripts, in `support/grok-build/hooks/`, and the project's data | Through the hook | Through the hook |
 | `~/.agents/skills/` | [Skills, and commands as skills](/docs/harnesses#skills-in-your-user-home) | Yes | Yes |
 | `~/.config/apothem/rules/`, `templates/` | The full rules and templates | Through the rules file | Through the rules file |
@@ -32,16 +32,17 @@ apothem install --harness grok-build --project /path/to/project
 **Third-party imports** is the desktop setting "Include Third-Party Plugins, Skills, and Other
 Configs", in Settings under Third-Party Imports. It is on by default.
 
-- **The rules file loads in every session** (`alwaysApply: true`), in both apps
-  ([desktop rules](https://docs.grok.com/build/agents-window/rules),
+- **The rules file loads in every session** (`alwaysApply: true`), in the terminal app once you
+  trust the folder ([desktop rules](https://docs.grok.com/build/agents-window/rules),
   [terminal rules](https://docs.grok.com/build/features/project-rules)). Keep its header at the
   top: Grok Build reads the rule's type from it.
 - **Skills stay on this machine.** Grok Build does not copy `~/.agents/skills/` to cloud or
   remote SSH sessions ([skills](https://docs.grok.com/build/agents-window/skills)).
 - **Skill keys.** A skill with `disable-model-invocation: true` runs only when you type its name.
-  Grok Build documents no `allowed-tools`, so a skill's tool list lets nothing run without
-  asking. Apothem has not confirmed how it treats `user-invocable`, `allowed-tools` and
-  `argument-hint`, which it does not list.
+  In the terminal app, `allowed-tools` neither grants nor limits a tool, `argument-hint` shows
+  while you type, and `user-invocable: false` hides a skill
+  ([skills](https://docs.grok.com/build/features/skills-plugins-marketplaces)). The desktop
+  page does not list these three.
 - **Names left out:** `goal`, `plan` and `research`. The terminal app has its own `/plan` and
   `/goal` ([commands](https://docs.grok.com/build/modes-and-commands)), and another tool that
   reads the folder has `/research`.
@@ -69,13 +70,15 @@ not apply to them.
 [Helper files in a project](/docs/harnesses#helper-files-in-a-project) covers git and files with
 the same name. The install writes nothing to `~/.cursor/agents/` or `~/.grok/agents/`.
 
-**Grok Build cannot limit a subagent's tools.** Each one gets every tool its parent has. The only
-limit is `readonly: true`: no file edits and no shell commands that change something
-([subagents](https://docs.grok.com/build/agents-window/subagents)).
+**In the desktop app, a subagent gets every tool its parent has.** The only limit is
+`readonly: true`: no file edits and no shell commands that change something
+([subagents](https://docs.grok.com/build/agents-window/subagents)). **In the terminal app, no
+helper is limited.** Its guide does not list `readonly`. It lists a `tools` key, which Apothem
+does not write, because the guide does not say which names it takes.
 
 | Helpers | What happens |
 | --- | --- |
-| `citation-auditor`, `convention-auditor`, `fact-checker`, `memory-auditor`, `research-scout` | Read-only, and Grok Build enforces it |
+| `citation-auditor`, `convention-auditor`, `fact-checker`, `memory-auditor`, `research-scout` | Read-only, and the desktop app enforces it |
 | `dependency-auditor`, `design-critic`, `prompt-evaluator`, `quality-gate`, `security-scanner` | **Read-only by instruction only.** `readonly` would also stop their tests and linters, so it is not set. The description no longer says read-only, but the instructions still do, and mention a tool limit this file does not have |
 | `mcp-builder`, `refactor-surgeon` | They write files, as intended |
 
@@ -84,49 +87,58 @@ limit is `readonly: true`: no file edits and no shell commands that change somet
   do not say whether it also loads the other.
 - **The desktop app also loads `.claude/agents/` and `~/.claude/agents/`.** Apothem's Claude Code
   install writes neither, so only your own files come from there.
-- **The terminal app's docs do not give a file format.** Apothem uses the one the desktop docs
-  describe.
 
 ## Hooks
 
 [Hooks in a project](/docs/harnesses#hooks-in-a-project) covers machine paths, refused paths and
-your own hooks. Both apps read `.cursor/hooks.json`
-([desktop](https://docs.grok.com/build/agents-window/hooks),
-[terminal](https://docs.grok.com/build/features/hooks)).
-
-There is one hook, `sessionStart`. It gives the model the session details, the skill index, a
-summary of memory and plans, and the standing rules. It blocks nothing, and the desktop app does
+your own hooks. There is one hook, `sessionStart`, in `.cursor/hooks.json`, for the desktop app
+([hooks](https://docs.grok.com/build/agents-window/hooks)). It gives the model the session details, a
+summary of memory and plans, and the standing checks. It blocks nothing, and the app does
 not wait for it.
 
-- **In the terminal app it may have no effect.** The docs do not say whether the hook's output
-  reaches the model there.
+- **The terminal app does not run it.** Entries written for the desktop app are off there by
+  default, and the text a session-start hook prints does not reach the model
+  ([hooks](https://docs.grok.com/build/features/hooks)). The rules file carries the guidance.
 - **In cloud sessions it does not run** at session start.
 - **Nothing else is registered.** The context-size counter waits until a test shows that its text
   reaches the model. The checks on writes, edits, shell commands and questions, and the session-end
   protocol, do not run here.
 - **Teams commit `hooks.json`,** and Apothem's entry names paths on your machine. Commit it only if
   your team shares them. Elsewhere the hook fails and the session goes on.
-- **On Windows the command starts with `& `,** because the desktop app uses PowerShell. The
-  terminal app's docs do not name its shell.
+- **On Windows the command starts with `& `,** because the desktop app uses PowerShell.
 - **The file must be plain JSON.** With comments, a trailing comma or a wrong `hooks` value, the
   install stops with `config.unparseable`, leaves the file alone and removes the project files it
   had begun to write.
 
 ### Together with Claude Code
 
-While third-party imports is on, the desktop app also runs the hooks in `~/.claude/settings.json`
-and the project's `.claude/settings.json` and `.claude/settings.local.json`. If you installed
-Apothem for Claude Code too, both sets run. The session text still arrives once: the two copies
-check for each other within ten seconds, and a later start, such as after a compaction, delivers
-it again. Claude Code's context-size counter runs as well.
+Both apps also load what belongs to Claude Code. If you installed Apothem for it too:
 
-To run only the hook here, turn third-party imports off. That also stops the import of other
-plugins, skills and configs.
+- **Hooks run twice in the desktop app.** It runs the hooks in `~/.claude/settings.json` and the
+  project's `.claude/settings.json` and `.claude/settings.local.json` as well. The session text
+  still arrives once: the two copies check for each other within ten seconds, and a later start,
+  such as after a compaction, delivers it again. Claude Code's context-size counter runs too.
+- **The terminal app loads every rule in `~/.claude/rules/` in full,** in every folder, about
+  185,000 tokens. Claude Code itself loads most of them only for matching files.
+- **The terminal app lists each skill twice,** once from the plugin and once from
+  `~/.agents/skills/`.
+
+To stop the desktop app, turn third-party imports off. That also stops the import of other
+plugins, skills and configs. To stop the terminal app, add this to `~/.grok/config.toml`
+([settings](https://docs.grok.com/build/settings/reference)):
+
+```toml
+[compat.claude]
+rules = false
+hooks = false
+
+[plugins]
+disabled = ["apothem"]
+```
 
 {/* TODO(clarify): the desktop app's default hook timeout (the entry sets 30
-seconds), the shell the terminal app runs hook commands in, and whether a
-session-start hook's output reaches the model in the terminal app; see the Hooks
-section of src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
+seconds); see the Hooks section of
+src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
 
 ## Check, update and uninstall
 
@@ -140,7 +152,9 @@ section of src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
 | What you see | What to do |
 | --- | --- |
 | Grok Build lists no Apothem helpers | `verify` passes even when the files are missing, so run `apothem diff --harness grok-build --project /path/to/project`. If it lists a subagent folder, run `apothem update` with the same options. If not, check that the project is open in the app and start a new chat |
-| The hook does not run in the terminal app | Trust the project: `/hooks-trust`, or `grok --trust` |
+| The terminal app does not follow the rules | Trust the project: `grok --trust`, or `/hooks-trust`. `grok inspect` lists what it loads |
+| The hook does not run in the terminal app | It is for the desktop app only. The rules file carries the guidance |
+| Each terminal session starts with a very large context | It loads Claude Code's rules. [Switch that off](#together-with-claude-code) |
 | The hook does not run in the desktop app | Look at the Hooks tab in Customize, or the Hooks output channel. A file from another machine names that machine's Python: run `apothem update --harness grok-build --project /path/to/project` here |
 | `config.unparseable` for `hooks.json` | Fix the comments, the trailing comma or the `hooks` value and install again, or add the `sessionStart` entry yourself |
 | The Apothem text appears twice in the desktop app | It also runs Claude Code's hooks. [Turn third-party imports off](#together-with-claude-code) |

@@ -2,7 +2,7 @@
 title: "Trae"
 description: "Apothem이 Trae에 설정하는 것: 프로젝트 규칙 파일, 서브에이전트로 만든 도우미와 홈 디렉터리의 스킬, 서브에이전트에 필요한 스위치, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "744c7f64ae7549d7"
+sourceHash: "9c442cf6b9d1553b"
 ---
 
 ByteDance의 Trae에는 프로젝트 규칙 파일 하나, 서브에이전트로 만든 Apothem의 도우미, 스킬이
@@ -26,14 +26,19 @@ Directory**를 켜세요. Trae의 영어 문서는 이 스위치가 필요하다
 | `<project>/.trae/agents/<name>.md` | Apothem 도우미마다 [서브에이전트](#서브에이전트) 하나 |
 | `~/.trae/skills/` | Apothem의 스킬과 명령. [홈 디렉터리](/docs/harnesses#skills-in-your-user-home)에 설치되며, 인용하는 규칙과 템플릿도 함께 설치됩니다. 이 폴더는 Trae만 읽습니다 |
 
-- **규칙은 항상 적용됩니다.** 파일은 `alwaysApply: true`와 `description`으로 시작하며, 이는
-  Trae의 Always Apply 모드입니다([Trae 규칙](https://docs.trae.ai/ide/rules)).
+- **규칙은 항상 적용됩니다.** 파일은 `alwaysApply: true`와 `description`으로 시작하며, 이는 Trae의 Always Apply
+  모드입니다([Trae 규칙](https://docs.trae.ai/ide/rules)). TRAE CN에서는 여러분이 신뢰하는 폴더에서만
+  그렇습니다([문제](#문제와-해결-방법)).
+- **모든 규칙이 크기 제한 하나를 나눠 씁니다.** TRAE CN의 [페이지](https://docs.trae.cn/ide_rules)는 `AGENTS.md`,
+  `CLAUDE.md`, `CLAUDE.local.md`를 포함한 모든 규칙 파일에 합계 32 KB를 줍니다. Apothem의 파일은 약 9.5 KB를 차지합니다.
 - **나머지는 여러분의 것입니다.** `.trae/rules/`의 다른 파일, `~/.trae/user_rules`의 전역 규칙,
   `.trae/skills/`의 프로젝트 스킬, `.trae/mcp.json`의 MCP 서버가 해당합니다. Trae에는
   훅(`.trae/hooks.json`)과 자체 명령 파일(`.trae/commands/`)도 있습니다. Apothem은 둘 다
   작성하지 않습니다. Apothem의 명령은 스킬로 제공됩니다.
 
-**브라우저와 데스크톱:** 브라우저 제어는 Settings > Browser에서 Trae가 내장 브라우저를 제어하도록 허용하면 내장 기능으로 사용할 수 있습니다. 데스크톱 제어는 직접 추가하는 MCP 서버에서 옵니다.
+**브라우저와 데스크톱:** 브라우저 제어는 Settings > Browser에서 Trae가 내장 브라우저를 제어하도록 허용하면 내장 기능으로 사용할 수 있습니다. 데스크톱 제어는
+직접 추가하는 MCP 서버에서 옵니다. TRAE CN의 personal 판에는 [자체 데스크톱 제어](https://docs.trae.cn/ide_computer-use)도
+있으며, 설정에서 켭니다.
 
 ## 서브에이전트
 
@@ -70,15 +75,18 @@ Trae는 `.trae/agents/`에서 서브에이전트마다 Markdown 파일 하나를
 - **중국판(TRAE CN)은** `~/.trae-cn/skills/`를 문서화합니다. 변경 이력에 따르면 두 판의 전역 스킬
   폴더는 개인판에 한해 호환됩니다. 다른 판이 `~/.trae/skills/`를 읽는지는 Apothem이 확인하지
   못했습니다.
-- **이름.** Trae에는 자체 `/plan`이 있으므로 Apothem의 것은 뺍니다
-  ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **확인되지 않음:** Trae가 목록에 없는 `SKILL.md` 헤더 키를 어떻게 처리하는지.
+- **이름.** Trae에는 자체 `/plan`과 `/goal`이 있으므로 Apothem의 것은
+  뺍니다([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **여러분만 시작하는 스킬.** Apothem은 여기에 `disable-model-invocation: true`를 표시합니다. 이 키를 문서화한 것은 TRAE CN의
+  [스킬 페이지](https://docs.trae.cn/ide_skills)뿐입니다.
+- **확인되지 않음:** Trae가 `allowed-tools`, `argument-hint`처럼 목록에 없는 다른 `SKILL.md` 헤더 키를 어떻게 처리하는지.
 
 ## 문제와 해결 방법
 
 | 보이는 현상 | 해야 할 일 |
 | --- | --- |
 | Trae에 Apothem 도우미가 하나도 표시되지 않음 | **Settings > Beta > Subagents > Enable Subagents Directory**를 켠 다음 새 채팅을 시작하세요 |
+| TRAE CN에서 프로젝트의 규칙과 도우미가 보이지 않음 | 폴더를 신뢰하세요([자동 실행과 보안](https://docs.trae.cn/ide_auto-run-and-security)). 홈 디렉터리의 스킬은 신뢰 여부와 상관없이 로드됩니다 |
 
 모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
 [적합성 게이트](/docs/harnesses#conformity-gate),

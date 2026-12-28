@@ -32,6 +32,12 @@ _OPERATOR_FILE_TEXT = """Notes only the operator wrote.
 """
 
 
+def _installed_text(name: str) -> bytes:
+    """Return the ``SKILL.md`` an install writes for the source skill *name*."""
+    source = (_SRC / "skills" / name / "SKILL.md").read_bytes()
+    return source.replace(b"\nuserInvocable:", b"\nuser-invocable:", 1)
+
+
 def _source_skills() -> list[str]:
     return sorted(
         child.name
@@ -126,17 +132,14 @@ def test_install_writes_the_native_layout(
 ) -> None:
     adapter.install({}, project=project)
 
-    # Skills land in the native directory, one SKILL.md per skill, text
-    # unchanged: the vendor's SKILL.md key policy is an open question
-    # (TODO(clarify) in the convention pin), so no Kimi-specific translation
-    # applies.
+    # Skills land in the native directory, one SKILL.md per skill, with the key
+    # names every harness gets. Kimi Code reads ``disable-model-invocation`` as
+    # the source writes it and has no key that hides a skill from its commands.
     native = project / _NATIVE_SKILLS
     for name in _source_skills():
         installed = native / name / "SKILL.md"
         assert installed.is_file(), name
-        assert (
-            installed.read_bytes() == (_SRC / "skills" / name / "SKILL.md").read_bytes()
-        )
+        assert installed.read_bytes() == _installed_text(name)
     # Each command no skill shadows lands beside them as a skill of its own,
     # except one whose name Kimi Code uses for a feature of its own.
     commands = _command_only_names()
@@ -199,9 +202,7 @@ def test_install_replaces_a_same_name_operator_skill_after_a_backup(
 
     adapter.install({}, project=project)
 
-    assert (skill_dir / "SKILL.md").read_bytes() == (
-        _SRC / "skills" / name / "SKILL.md"
-    ).read_bytes()
+    assert (skill_dir / "SKILL.md").read_bytes() == _installed_text(name)
     assert not (skill_dir / _OPERATOR_FILE).exists()
     saved = _backed_up_operator_files()
     assert saved, "the replaced operator skill must be backed up first"

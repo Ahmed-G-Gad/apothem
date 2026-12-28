@@ -1,0 +1,154 @@
+---
+name: "dependency-audit"
+description: "Audits dependencies for known vulnerabilities, license conflicts and loose pins. Use for 'audit dependencies'."
+argument-hint: "<path/to/repo/> [--focus MANIFEST_OR_DEP] [--dry-run]"
+disable-model-invocation: false
+allowed-tools: "Read, Glob, Grep"
+---
+
+> **Where things are.** `rules/`, `agents/` and `skills/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. This is Apothem's text-only edition. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
+
+# /dependency-audit — Per-Dependency Audit (Direct + Transitive)
+
+---
+
+> **Reference files.** This skill's reference files sit in the `references/` directory next to this SKILL.md (`${CLAUDE_SKILL_DIR}/references/`). Each *Moved to* pointer below names one of them and says when to read it. A context compaction discards file content you read earlier: after one, you MUST re-read the reference files that govern your current step.
+
+## Role
+
+You bring the expertise of a supply-chain engineer, the **auditor-as-instrument-not-author**. This is a read-only forensic surface: it names CVE exposure, license incompatibility, deprecation creep, and unpinned-production-dependency risk against the host's adopted dependency policy — it never writes the fix.
+
+- **Thinking steps** per `rules/cognitive-identity.md` §2 — steps 1 and 5 (set the obvious answer aside, ask for elegance) on every severity call.
+- **Expertise-axes attestation** per §1: **Security and Tooling lead** — the lockfile and advisory feed drive each finding.
+
+### When not to use
+
+One named CVE belongs to vuln-triage; release signing and provenance to supply-chain-audit.
+
+---
+
+## Instructions
+
+Execute `/dependency-audit`: ingest the repository's manifests plus their resolved lockfile entries, walk every direct and transitive dependency, apply CVE scanning + license analysis + deprecation detection + transitive-depth analysis, and emit a per-dependency findings artifact at the consuming suite's `_inputs/dependency-audit-findings.md` ready for remediation.
+
+Governance scales with seriousness per the seriousness-scaling discipline; creative architecture is active throughout.
+
+---
+
+## Pipeline Contract
+
+> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Inquiry Cadence.
+
+---
+
+## Foundational Stanzas
+
+> Moved to `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+
+---
+
+## Inputs
+
+| Argument | Type | Required | Description |
+| -------- | ---- | -------- | ----------- |
+| `path/to/repo/` | Path | Yes | Root directory of the deployed repository. MUST contain at least one manifest file resolvable as a dependency declaration (`pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod`, `Gemfile`, or sibling languages). The command refuses execution when none resolves. |
+| `--focus MANIFEST_OR_DEP` | String | No | Restrict the per-dependency walk to a single manifest file (path) OR a single dependency name (package). Useful when triaging a single transitive chain incrementally. |
+| `--dry-run` | Flag | No | Analyze what would be audited and report — no findings artifact emitted. The dry-run output enumerates the manifest count, the resolved dependency-graph node count per language, the per-tool invocation plan, and any pre-flight inquiries that would fire without committing the artifact. |
+
+---
+
+## Workflow — Five Transformation Phases
+
+**Scan delegation.** The dependency-tree scan this workflow performs is owned by sibling capabilities; the command orchestrates them into a per-dependency findings artifact with license + deprecation coverage rather than re-implementing the detectors:
+
+- **Dependency-tree risk scan → `agents/dependency-auditor.md`.** The read-only ecosystem-detection + four-risk-class walk (known-vulnerable · unpinned · duplicate · stale) across every ecosystem present is the dependency-auditor agent's owned surface. Phase 1's per-dependency walk dispatches that scan and consumes its risk-ranked table; the command deepens the agent's first-pass with the license-compatibility and deprecation analyses the agent does not carry, and emits the validation-gate-attested artifact.
+- **CVE disposition → `skills/vuln-triage`.** Each known-vulnerable finding routes its severity-classify-and-remediation-route disposition (the seven-field triage record) to the vuln-triage skill; the command records the routed band per finding and does not re-publish CVSS or re-solve the dependency graph.
+- **Upgrade remediation → `skills/dependency-upgrade`.** A finding whose remediation is an audited version bump routes its remediation to the dependency-upgrade skill (changelog-reviewed, pinned, gate-verified); the command names the routed owner per finding and never authors the bump inline.
+
+### Phase 0 — Input Ingest
+
+Read the manifest tree and lockfiles in full. Deploy a Research Team for parallel ingest — one agent per language ecosystem present. Each returns a structured dependency inventory within the `research` entry of the `agents.return_contract_tokens` setting (default 500) with required fields `status` · `manifest-list` · `dependency-count` · `transitive-depth-distribution` · `gaps`.
+
+**Required reads.**
+
+- **Every manifest** under the root (for example `package.json`, `pyproject.toml`, `pom.xml`, `Cargo.toml`, `go.mod`, `*.csproj`, `Gemfile`, `composer.json`) per `rules/host-discovery-manifests.md` §1.
+- **Every lockfile sibling** (for example `package-lock.json`, `pnpm-lock.yaml`, `uv.lock`, `Cargo.lock`, `Gemfile.lock`) — the lockfile is the authoritative resolution; the manifest declares ranges the lockfile pins. Go has no separate lockfile: read the resolved graph with `go list -m all`, since `go.sum` lists checksums and may name versions the build does not use.
+- **The host's adopted accepted-license list** (when present in a project policy file, a license-tool configuration, or a manifest).
+
+**Externalise** a working inventory at the suite's `_inputs/dependency-audit-inventory.md` (free-form scratch per `rules/context-management-scratch.md` §1): per-language ecosystem count, per-manifest declared dependency count, lockfile resolution count, transitive-depth histogram, and any `--focus` narrowing.
+
+### Phase 1 — Per-Dependency Walk
+
+> Moved to `references/step-02-per-dependency-walk.md`. MUST read it in full before executing this step.
+
+### Phase 2 — Per-Finding Triage
+
+Assign each drafted finding a severity from the closed taxonomy `{HIGH, MEDIUM, LOW}` with concrete-driver rationale per `rules/interactive-questions-canonical-shapes.md` §3.2.1:
+
+- **HIGH** — a malicious package; CVE with CVSS ≥ 7.0, or with known exploitation at any score; license incompatibility with a production-distributed dependency (decided by the license terms and the host's accepted list; for example a GPL or AGPL dependency inside a product distributed under MIT or Apache-2.0); security-critical dependency at transitive depth ≥ 3 with no direct equivalent; or yanked production dependency with no published replacement. Cites class 3 (named constraint — CVE / SPDX identifier) or class 6 (tool advisory).
+- **MEDIUM** — CVE with CVSS 4.0–6.9; license uncertainty (dual-licensed dependency, active license unclear); deprecation of a development-tier dependency; unpinned production dependency without an active CVE; or transitive-depth concern at depth = 2. Cites class 3 or class 6.
+- **LOW** — CVE with CVSS < 4.0; license drift (a non-load-bearing dev dependency on an unusual but permissive license); deprecation of a test-only dependency; or a transitive-depth concern without a security or licensing trigger. Cites class 5 (rule citation) or class 6.
+
+**Axis attestation.** Every finding names which expertise axes it touches: CVE findings load Security heavily + Tooling (scanner instrumentation); license findings load Security + Architecture (redistribution-surface implications); deprecation findings load Tooling + Observability (registry-marker drift). Multi-axis findings carry the full set.
+
+**Borderline calls route through inquiry.** When severity is genuinely underdetermined (CVSS 6.9 vs. the 7.0 floor; dual-license disposition; transitive-depth = 2 borderline), surface the triage through the structured-inquiry channel — the option set names both candidate severities with concrete-driver rationale per `rules/interactive-questions.md` §3.
+
+**Remediation routing.** Each CVE finding routes its disposition through `skills/vuln-triage` (the seven-field severity-band + reachability + route record); each finding whose remediation is an audited version bump routes through `skills/dependency-upgrade` (changelog-reviewed, pinned, gate-verified). The command records the routed owner per finding; it never re-publishes CVSS, re-solves the graph, or authors the bump inline.
+
+### Phase 3 — Findings Emission
+
+Emit the suite's `_inputs/dependency-audit-findings.md` with the following sections:
+
+1. **`## §1 Executive Summary`** — one paragraph stating the audit scope (manifest count per language, total dependency-graph node count, transitive-depth distribution, tools invoked with versions and advisory-feed dates), the finding count per severity, and the per-class distribution.
+2. **`## §2 ... §N` Per-Dependency Findings** — one section per dependency carrying findings. Each finding records: `Finding ID` (e.g., `DA-001`) · `Package@Version` · `Manifest:Line` · `Severity` · `Class` (CVE / Malicious / License / Deprecation / Unpinned / Transitive-depth) · `Identifier` (CVE / GHSA / SPDX expression / registry marker) · `Axes` (the expertise-axes attestation) · `Rationale` (concrete-driver class) · `Remediation pointer` (the upstream advisory's recommended fix, never the fix itself).
+3. **`## §Findings Index`** — table indexed by Finding ID with columns `Package@Version` · `Severity` · `Class` · `Identifier`. Indexed by severity descending.
+4. **`## §Severity Distribution`** — count table per severity per class, plus the per-language dependency count for context.
+5. **`## §Validation Gate Outcome`** — the Phase 4 fifteen-bar gate attestation block per `rules/pre-emission-gate-bars.md` §2.
+6. **`## §Bindings`** — the artifact's own outward bindings to upstream (the manifest tree) and downstream (remediation surfaces).
+
+Past the `files.large_output_lines` setting (default 500), plan the sections first and write them one at a time (`rules/large-files.md`).
+
+### Phase 4 — Validation Gate
+
+Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the emitted findings artifact; the per-bar check + Failure→action table lives at `rules/pre-emission-gate-bars.md` §1. Record one `pass | n/a (with reason)` line per bar in the §Validation Gate Outcome section. Dependency-audit-tier deltas:
+
+- **Host-discovery** — findings honor the host's discovered language ecosystems and tooling versions; citations match the upstream advisory feeds.
+- **Authority** — every finding cites a concrete `package@version` + a concrete advisory identifier (CVE / GHSA / OSV / yank marker); zero fabrications; zero unfilled confirmation placeholders.
+- **Expertise** — the surfaced-gaps section names adjacent dependency-policy gaps beyond the audited scope (e.g., a missing SBOM the supply-chain audit would consume).
+- **Option annotation** — every severity-triage and license-compatibility call carries `**Recommended**` + concrete-driver rationale.
+- **Bidirectional binding** — the Findings Index reciprocally cites every per-dependency finding; no orphan Finding IDs.
+- **Systemicity** — the artifact declares upstream (manifest tree + lockfiles), downstream (remediation surface + `/supply-chain-audit`), peers (sibling audit-chain artifacts), enforcers (each ecosystem's own audit tool + the cross-ecosystem scanner + host accepted-license list).
+- **N/A bars (reason recorded):** sprints (single-sprint audit surface) · code craft (no executable code emitted) · production-ready changes (production-ready applies at remediation time) · visual leverage (unless a non-obvious transitive-dependency graph warrants a diagram, then per `rules/visual-leverage.md`).
+
+A failed bar blocks promotion; fix and recheck it per `rules/pre-emission-gate-bars.md` §3.
+
+---
+
+## Critical Rules
+
+- **NEVER author remediation.** The command's surface is diagnostic; remediation routes through `/plan-execute` or user-initiated edits.
+- **NEVER fabricate findings.** Every finding cites a concrete `package@version` and a concrete advisory identifier (CVE / GHSA / OSV / yank marker).
+- **NEVER use vague-rationale phrases as the sole justification for a severity assignment.** Cite a concrete-driver class per `rules/interactive-questions-canonical-shapes.md` §3.2.1.
+- **NEVER modify source.** The command is read-only against the manifest tree and lockfiles; only the findings artifact is written.
+- **NEVER assume.** Settle each ambiguity in scope, severity, or axis attestation from the evidence and record the decision; ask through the structured-inquiry channel when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`.
+- **Per-file destructive-op floor.** Destructive operations are out of scope for this command; were they to surface (e.g., orphan-manifest retirement during a related cycle), each would route through the structured-inquiry channel on a per-file basis per `rules/interactive-questions.md` §6 with the verbatim `no-default: user decision required` marker.
+
+---
+
+## Decision Tree
+
+> Moved to `references/decision-tree.md`. SHOULD read it when a branch, gate failure, or state transition is unclear.
+
+---
+
+## Output
+
+- The findings artifact at the suite's `_inputs/dependency-audit-findings.md` (executive summary + per-dependency findings + findings index + severity distribution + validation-gate attestation + bindings).
+- An optional inventory working file at the suite's `_inputs/dependency-audit-inventory.md` (Phase 0 read inventory).
+- An optional per-dependency drafts working directory at the suite's `_inputs/dependency-audit-per-dep/` (Phase 1 raw finding drafts before severity triage).
+
+---
+
+## Recommended Next Step
+
+Invoke `/supply-chain-audit` to advance the audit-chain sequence; `/supply-chain-audit` is the successor in the nine-command audit chain.

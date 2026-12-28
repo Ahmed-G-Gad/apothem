@@ -2,7 +2,7 @@
 title: "Kimi Code"
 description: "Apothem 为 Kimi Code 配置的内容：项目 AGENTS.md 中的一个区块、.kimi-code 中的技能和子代理、如何让子代理被实际使用，以及更新会清除什么。"
 machineTranslated: true
-sourceHash: "f8c8db3588caf635"
+sourceHash: "ed9cc3981bc9477b"
 ---
 
 Moonshot 的 Kimi Code 会在项目的 `AGENTS.md` 中得到一个区块，外加 Apothem 的技能、命令和子代理，全部位于项目内。它的适配器已正式可用（GA）。
@@ -31,7 +31,7 @@ apothem install --harness kimi-code --project /path/to/project
 - **`.kimi-code/mcp.json` 中的 MCP 服务器**归你管理。Apothem 不添加任何服务器。
 - **模型和设置：** 见 Kimi Code 的[配置文件文档](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)。
 
-**浏览器与桌面：** Kimi Code 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
+**浏览器与桌面：** 两者都来自厂商自己的插件，即 Kimi Browser Extension 和 Kimi Computer Use（macOS 和 Windows）。从 `/plugins` 的 Official 标签页安装它们。浏览器扩展和 Windows 所需的额外步骤见[插件页面](https://moonshotai.github.io/kimi-code/en/customization/plugins.md)。
 
 ## 子代理
 
@@ -65,8 +65,7 @@ Kimi Code 从 `.kimi-code/agents/` 读取子代理，每个子代理一个 Markd
 
 ## 没有钩子
 
-Kimi Code 只从 `~/.kimi-code/config.toml` 或 `$KIMI_CODE_HOME/config.toml` 读取钩子（[hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)，读取于
-2026-10-24）。Apothem 一个钩子也不写：该文件在项目之外；条目中只要出现 `event`、`command`、`matcher` 和 `timeout` 以外的字段，整个文件就无法加载；而且 Apothem 以后无法只移除自己的条目。
+Kimi Code 从 `~/.kimi-code/config.toml`（或 `$KIMI_CODE_HOME/config.toml`）、本地插件和管理员的托管策略读取钩子（[hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks.md)，读取于 2026-12-27）。项目没有钩子文件。Apothem 一个钩子也不写：`config.toml` 在项目之外；条目中只要出现 `event`、`command`、`matcher` 和 `timeout` 以外的字段，整个文件就无法加载；而且 Apothem 以后无法只移除自己的条目。
 
 ## 检查、更新与卸载
 

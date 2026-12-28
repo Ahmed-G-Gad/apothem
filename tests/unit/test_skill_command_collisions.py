@@ -22,11 +22,11 @@ import pytest
 
 import apothem
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver_converters import (
+from apothem.harnesses._shared.install_driver_shared import SHARED_EMISSION
+from apothem.harnesses._shared.install_driver_skill_emission import (
     _native_skill_emission,
     claude_code_skill_text,
 )
-from apothem.harnesses._shared.install_driver_shared import SHARED_EMISSION
 from apothem.harnesses.claude_code import plugin as claude_plugin
 from apothem.lib.frontmatter import field_value
 from apothem.lib.harness_builtin_names import reserved_names

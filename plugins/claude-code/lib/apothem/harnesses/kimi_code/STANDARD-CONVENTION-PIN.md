@@ -2,7 +2,18 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-12-22
+- Snapshot date: 2026-12-27
+- Snapshot note (release check, 2026-12-27): `latest` on npm is 2.11.1
+  (2026-12-27), after 2.11.0 (2026-12-23). The changelog and the
+  `moonshotai.github.io` pages were read again, and 2.11.1 was run on a
+  generated project with the model address set to a local recorder, so no model
+  was called: `kimi doctor` passed, the `AGENTS.md` block, all 53 skills and all
+  twelve agents loaded with no warning, and each agent was offered exactly its
+  granted tools (except `WebSearch`, which needs a sign-in). The source was not
+  read again. What the pages say now: an agent body replaces `${base_prompt}`
+  only; the tools reference lists 21 tools, without `WaitFor`, and keeps
+  `ReadMediaFile` for sessions from before `Read` took over media; the hooks
+  page lists 21 events; two official plugins add browser and desktop control.
 - Snapshot note (release check, 2026-12-22): `latest` on npm is 2.10.2
   (2026-12-21), after 2.9.0, 2.9.1, 2.10.0 and 2.10.1. The changelog, the
   `moonshotai.github.io` pages and the source at the
@@ -91,7 +102,7 @@
 - Adapter source: `src/apothem/harnesses/kimi_code/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source
   exception). The vendor also publishes a changelog with versioned releases
-  (latest `@moonshot-ai/kimi-code@2.10.2`, 2026-12-21) and an MIT-licensed
+  (latest `@moonshot-ai/kimi-code@2.11.1`, 2026-12-27) and an MIT-licensed
   repository, `MoonshotAI/kimi-code`, whose agent loader was read at commit
   `e2ad1dcf21` (2026-10-27), re-read on 2026-11-03 at the
   `@moonshot-ai/kimi-code@2.4.1` tag (`2c73f3f50af4`, committed 2026-10-30;
@@ -135,11 +146,11 @@
     tool; `tools: []` allows none; `disallowedTools` applies after `tools`.
     Names match exactly and case-sensitively, `mcp__<server>__*` entries match
     MCP tools as globs, and a name no tool has only produces a warning. The
-    tools reference lists: `Read`, `Write`, `Edit`, `Grep`, `Glob`,
-    `ReadMediaFile`, `Bash`, `WebSearch`, `FetchURL`, `ExitPlanMode`,
-    `TodoList`, `Agent`, `AgentSwarm`, `AskUserQuestion`, `NotifyUser`, `Skill`,
-    `TaskList`, `TaskOutput`, `TaskStop`, `WaitFor`, `CronCreate`, `CronList`
-    and `CronDelete`. There is no `WebFetch`, `TodoWrite`, `MultiEdit`,
+    tools reference (read 2026-12-27) lists: `Read`, `Write`, `Edit`, `Grep`,
+    `Glob`, `Bash`, `WebSearch`, `FetchURL`, `ExitPlanMode`, `TodoList`, `Agent`,
+    `AgentSwarm`, `AskUserQuestion`, `NotifyUser`, `Skill`, `TaskList`,
+    `TaskOutput`, `TaskStop`, `CronCreate`, `CronList` and `CronDelete`. A session
+    from before `Read` took over media keeps `ReadMediaFile`. There is no `WebFetch`, `TodoWrite`, `MultiEdit`,
     `NotebookEdit`, `PowerShell`, `Monitor`, `TaskCreate` or `TaskUpdate`.
   - Agents, model: there is no per-agent model key, and the page says Claude
     Code's `model` key is ignored. A sub-agent inherits the main agent's model or
@@ -154,9 +165,9 @@
     `override: true`, and the page warns that a project file named `agent.md`
     with `override: true` replaces the default main agent's whole system prompt.
     Apothem never writes `override`.
-  - Agents, body: the body is a `${var}` template. Unknown variables stay
-    verbatim, a bare `$` is never special, and a known variable with no value in
-    context renders as an empty string. No Apothem agent body holds `${`, and
+  - Agents, body: only `${base_prompt}` is replaced, with the default system
+    prompt. Every other `${...}` stays as written, and a bare `$` is never
+    special (agents page, read 2026-12-27). No Apothem agent body holds `${`, and
     `tests/unit/test_kimi_devin_agents.py` pins that.
   - Agents, delegation: a custom agent's default list of agents it can dispatch
     is the built-ins (`coder`, `explore`, `plan`) unless its `subagents` key says
@@ -304,7 +315,7 @@
   Kimi Code's tool is `FetchURL`.
 - Hooks: `[[hooks]]` in the user-scope `~/.kimi-code/config.toml`, still
   limited to `event`, `matcher`, `command` and `timeout` (hooks page, re-read
-  2026-12-22, 20 events). Hook rules live only in the user `config.toml` and in
+  2026-12-27, 21 events). Hook rules live only in the user `config.toml` and in
   local plugins, with no project-level hook file; administrators can also set
   `[[hooks]]` through organization-managed policy
   (<https://moonshotai.github.io/kimi-code/en/configuration/managed-policy.md>,
@@ -334,34 +345,34 @@
 - Web fetch (`web_fetch` = **yes**): Kimi Code ships built-in `FetchURL`
   (returns a page's body text) and `WebSearch` tools, both auto-allowed, backed
   by the `moonshot_fetch` and `moonshot_search` services in `config.toml`
-  (tools reference and configuration page, re-read 2026-12-22; the tool list
-  is the same 23 names as on 2026-10-27).
+  (tools reference and configuration page, re-read 2026-12-27; the tool list
+  has 21 names).
 - Model family: vendor-pinned and selected through the user's own Kimi Code
   configuration; the adapter authors no model id.
 
 ## Tool Presence Signals
 
-- Executable: the npm package `@moonshot-ai/kimi-code` installs the command `kimi` (registry `bin` map; 2.10.2 read 2026-12-22). `apothem install` looks for `kimi` on PATH before the `$KIMI_CODE_HOME` folder. The command reference documents the same name; the vendor's older Python CLI used it too, so a match alone does not prove Kimi Code.
-- Evidence: <https://registry.npmjs.org/@moonshot-ai%2fkimi-code/latest> and <https://moonshotai.github.io/kimi-code/en/reference/kimi-command.md>, read 2026-12-22.
+- Executable: the npm package `@moonshot-ai/kimi-code` installs the command `kimi` (registry `bin` map; 2.11.1 read 2026-12-27). `apothem install` looks for `kimi` on PATH before the `$KIMI_CODE_HOME` folder. The command reference documents the same name; the vendor's older Python CLI used it too, so a match alone does not prove Kimi Code.
+- Evidence: <https://registry.npmjs.org/@moonshot-ai%2fkimi-code/latest> and <https://moonshotai.github.io/kimi-code/en/reference/kimi-command.md>, read 2026-12-27.
 
 ## Browser and Computer Use
 
-- Capability: `computer_use` = browser **via-mcp**, desktop **via-mcp**.
+- Capability: `computer_use` = browser **vendor-mcp**, desktop **vendor-mcp**.
   The backing dimension for `rules/tool-use-discipline.md` §4 (the most
   direct tool first; desktop control only where nothing else reaches).
-- Browser and desktop, via MCP: the built-in tools are file, shell, `WebSearch`, `FetchURL`, plan, state, collaboration, background and scheduled-task tools, with no browser or desktop tool; an MCP server can add one.
-- Evidence: <https://moonshotai.github.io/kimi-code/en/reference/tools.md> (living docs, no-immutable-source exception), read 2026-12-22.
+- Browser and desktop, from the vendor's plugins: Kimi Browser Extension and Kimi Computer Use (macOS and Windows), both installed from the Official tab of `/plugins`. The browser plugin also needs its browser extension; the Windows desktop plugin has its own install command. The built-in tools hold no browser or desktop tool.
+- Evidence: <https://moonshotai.github.io/kimi-code/en/customization/plugins.md> and <https://moonshotai.github.io/kimi-code/en/reference/tools.md> (living docs, no-immutable-source exception), read 2026-12-27.
 
 ## Vendor Sources
 
-Retrieved 2026-12-22, except the `www.kimi.com` mirrors, which were last read on
+Retrieved 2026-12-27, except the source at its tags and the `www.kimi.com` mirrors, which were last read on
 2026-11-28 and only checked for a 200 answer since.
 
 - <https://moonshotai.github.io/kimi-code/en/> (docs home)
 - <https://moonshotai.github.io/kimi-code/en/release-notes/changelog.md>
-  (releases 2.5.3 to 2.10.2)
-- <https://registry.npmjs.org/@moonshot-ai%2fkimi-code> (`latest` is 2.10.2,
-  published 2026-12-21)
+  (releases 2.5.3 to 2.11.1)
+- <https://registry.npmjs.org/@moonshot-ai%2fkimi-code> (`latest` is 2.11.1,
+  published 2026-12-27)
 - <https://moonshotai.github.io/kimi-code/en/customization/agents.md> (agent
   locations, file format, keys, tool matching, `override`, delegation,
   priority, organization-managed agents, instruction files; still says sub-agents are scheduled

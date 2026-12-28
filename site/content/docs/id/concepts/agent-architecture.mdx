@@ -2,7 +2,7 @@
 title: "Arsitektur Agen"
 description: "Hook yang didaftarkan tiap dari dua puluh adapter harness, tempat aturannya diletakkan, dan apakah adapter itu merender berkas konfigurasi."
 machineTranslated: true
-sourceHash: "4eb8c405ecfca70a"
+sourceHash: "7f382a62e45d87fa"
 ---
 
 Untuk penulis adapter: hook yang didaftarkan tiap dari dua puluh adapter, tempat aturannya diletakkan,
@@ -21,18 +21,18 @@ hook dipasang sebagai referensi dan tidak ada yang menjalankannya.
 |---------|-------|--------------------|-------|---------------|
 | antigravity | Hanya berkas pendukung, walaupun vendornya memiliki hook | `GEMINI.md`, ditambah aturan di plugin Apothem | Class I | tidak ada |
 | claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | Berkas `.md` di `rules/`, dan sebuah blok di `CLAUDE.md` | Class II-A | tidak ada (templat pengaturan) |
-| cline | Tidak ada; vendor mendokumentasikan hook sebagai kode plugin, bukan format berkas | `~/.cline/rules/apothem-rules.md` | Class I | tidak ada |
+| cline | Tidak ada, meskipun vendor punya hook | `~/.cline/rules/apothem-rules.md` | Class I | tidak ada |
 | codebuddy | SessionStart, PostToolUse di `.codebuddy/settings.local.json`. Tidak ada PreToolUse: vendor tidak mendokumentasikan `additionalContext` di sana | `.codebuddy/rules/apothem-rules.md` | Class I | tidak ada |
 | codex | SessionStart, PreToolUse, Stop di `hooks.json` | `AGENTS.md`, ditambah aturan yang dirujuk skill terpasang | Class I | tidak ada |
 | deepseek-harness | Hanya berkas pendukung | `AGENTS.md` di folder home alat | Class I | tidak ada |
 | gemini-cli | Hanya berkas pendukung, walaupun vendornya memiliki hook | `GEMINI.md`, ditambah `.gemini/.apothem/support/rules/` | Class I | tidak ada |
 | github-copilot | sessionStart, postToolUse, postToolUseFailure di `.github/hooks/apothem.json`. Tidak ada preToolUse: vendor hanya membaca bidang izin di sana | `.github/copilot-instructions.md` | Class I | tidak ada |
 | glm | Tidak ada; penyedia model, bukan alat | Tidak ada; hanya `.apothem/providers/glm.toml` | Class I | tidak ada |
-| grok-build | sessionStart di `.cursor/hooks.json` proyek, yang dibaca aplikasi desktop dan terminal | Satu berkas `.mdc` di `.cursor/rules/`, dengan `description`, `globs`, dan `alwaysApply` | Class I | tidak ada |
+| grok-build | sessionStart di `.cursor/hooks.json` proyek, untuk aplikasi desktop. Aplikasi terminal tidak menjalankannya | Satu berkas `.mdc` di `.cursor/rules/`, dengan `description`, `globs`, dan `alwaysApply` | Class I | tidak ada |
 | hermes | Hanya berkas pendukung | `config.yaml`, ditambah folder skill eksternal dengan satu skill yang dimuat di setiap sesi | Class II-B | `config.yaml` |
 | kimi-code | Hanya berkas pendukung | `AGENTS.md`, ditambah `.kimi-code/.apothem/support/` | Class I | tidak ada |
 | kiro | SessionStart, PostCompact di `.kiro/hooks/apothem.json`. Tidak ada hook peristiwa alat: vendor mengabaikan keluarannya | `.kiro/steering/apothem-rules.md` | Class I | tidak ada |
-| muse-code | Tidak ada; vendor mendokumentasikan tempat hook tetapi bukan formatnya | Sebuah blok di `.agents/AGENTS.md`, dibaca jika proyek tidak memiliki `AGENTS.md` atau `CLAUDE.md` | Class I | tidak ada |
+| muse-code | Tidak ada; vendor mendokumentasikan tempat hook dan bukan formatnya | Sebuah blok di `.agents/AGENTS.md`, dibaca jika proyek tidak memiliki `AGENTS.md` atau `CLAUDE.md` | Class I | tidak ada |
 | open-claw | Hanya berkas pendukung | `openclaw.json`, ditambah `apothem/AGENTS.md` di setiap ruang kerja, dimuat oleh hook `bootstrap-extra-files` | Class II-B | `openclaw.json` |
 | opencode | Hanya berkas pendukung | `opencode.json`, ditambah perintah, skill, dan agen native | Class II-B | `opencode.json` |
 | qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md`, ditambah perintah, skill, dan agen native | Class II-B | `settings.json` / `QWEN.md` |

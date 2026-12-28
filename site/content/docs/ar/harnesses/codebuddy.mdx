@@ -2,12 +2,13 @@
 title: "CodeBuddy"
 description: "ما يُعدّه Apothem لأداة Tencent CodeBuddy في مشروع: ملف قواعد، ووكلاء فرعيون، وخطّافان تراجعهما، ومهارات مشتركة، مع موضع كل منها وما قد يفشل."
 machineTranslated: true
-sourceHash: "1766c354fdbe0285"
+sourceHash: "3af8eff951366642"
 ---
 
-تحصل <bdi>CodeBuddy</bdi> من Tencent على ملف قواعد ووكلاء فرعيين وخطّافين في مشروعك، إضافةً إلى
-مهارات Apothem في مجلدك الرئيسي. تقرأ <bdi>CodeBuddy Code</bdi> (أداة سطر الأوامر) و<bdi>CodeBuddy
-IDE</bdi> مجلدَي القواعد والوكلاء الفرعيين أنفسهما. المحوِّل متاح للعموم (GA).
+تحصل <bdi>CodeBuddy</bdi> من Tencent، واسم بيئة التطوير فيها <bdi>WorkBuddy Code</bdi> ابتداءً من
+الإصدار 5.1، على ملف قواعد ووكلاء فرعيين وخطّافين في مشروعك، إضافةً إلى مهارات Apothem في مجلدك
+الرئيسي. تقرأ <bdi>CodeBuddy Code</bdi> (أداة سطر الأوامر) و<bdi>CodeBuddy IDE</bdi> مجلدَي القواعد
+والوكلاء الفرعيين أنفسهما. المحوِّل متاح للعموم (GA).
 
 ## التثبيت
 
@@ -27,7 +28,7 @@ apothem install --harness codebuddy --project /path/to/project
 | `<project>/.codebuddy/agents/` | [الوكلاء الفرعيون](#الوكلاء-الفرعيون)، ملف لكل مساعِد مفوَّض |
 | `<project>/.codebuddy/settings.local.json` | [خطّافان](#الخطّافات)، يُضافان إلى خطّافاتك |
 | `<project>/.apothem/` | سكربتات الخطّافات، في `support/hooks/`، وبيانات المشروع |
-| `~/.codebuddy/skills/` | [المهارات، والأوامر على هيئة مهارات](/docs/harnesses#skills-in-your-user-home). لا يقرأ هذا المجلد سوى <bdi>CodeBuddy</bdi> |
+| `~/.codebuddy/skills/` | [المهارات، والأوامر على هيئة مهارات](/docs/harnesses#skills-in-your-user-home). لا يقرأ هذا المجلد سوى <bdi>CodeBuddy</bdi>. وابتداءً من <bdi>CodeBuddy Code 2.192</bdi> تقرأ أيضًا `~/.agents/skills/`، وعند تطابق الاسم يتقدّم هذا المجلد |
 | `~/.config/apothem/rules/`، `templates/` | القواعد والقوالب الكاملة التي تستشهد بها المهارات |
 
 - **يُحمَّل ملف القواعد في كل جلسة** (`alwaysApply: true`). لا تقرأ <bdi>CodeBuddy Code</bdi>
@@ -48,7 +49,10 @@ apothem install --harness codebuddy --project /path/to/project
   ([الإعدادات](https://www.codebuddy.ai/docs/cli/settings)، قُرئت في 2026-12-22). تبقى القيمة التي ضبطتَها أنت، وتزيل آخر عملية إلغاء تثبيت قيمة Apothem.
   وإذا كان في الملف تعليقات، يتركه التثبيت كما هو ويعرض السطر المطلوب إضافته.
 
-**المتصفّح وسطح المكتب:** ليست في <bdi>CodeBuddy</bdi> أداة متصفّح ولا سطح مكتب خاصة بها؛ كلتاهما تأتي من خادم MCP تضيفه أنت.
+**المتصفّح وسطح المكتب:** في بيئة التطوير متصفّح مدمج ابتداءً من الإصدار 5.0، متى شغّلت إعدادها
+`codingcopilot.browserAutomation`
+([المعاينة](https://www.codebuddy.cn/docs/ide/User-guide/preview)). أما في <bdi>CodeBuddy Code</bdi>
+فيأتي المتصفّح من خادم MCP تضيفه أنت، وكذلك التحكّم بسطح المكتب في كلتيهما.
 
 ## الوكلاء الفرعيون
 
@@ -65,7 +69,11 @@ apothem install --harness codebuddy --project /path/to/project
 
 - **المساعِد المفوَّض الذي لا يستطيع تعديل الملفات يبقى كذلك:** `Write` و`Edit` غائبان من
   `tools` ومدرَجان في `disallowedTools`.
-- **لا تُكتَب إلا أسماء الأدوات التي توثّقها CodeBuddy.** أما غيرها، مثل `PowerShell` و`TodoWrite`، فتُترَك خارج القائمتين.
+- **لا تُكتَب إلا أسماء الأدوات التي توثّقها CodeBuddy.** أما غيرها، مثل `TodoWrite`، فتُترَك خارج
+  القائمتين.
+- **يترافق `PowerShell` مع `Bash`.** على Windows دون <bdi>Git Bash</bdi>، تكون `PowerShell` الصدفة
+  الوحيدة في <bdi>CodeBuddy</bdi> ([الأدوات](https://www.codebuddy.cn/docs/cli/tools-reference))،
+  لذلك يُسمح للمساعِد المفوَّض باستعمالهما معًا أو لا يُسمح له بأي منهما.
 - **لا تتسع القائمة للأنماط.** يُترَك `Bash(git status)` المسموح. أما `Bash(rm *)`
   المرفوض فيرفض `Bash` كله.
 - **لا يُكتَب مفتاح `model` ولا `permissionMode` ولا `hooks`،** فتختار <bdi>CodeBuddy</bdi> النموذج.
@@ -78,7 +86,7 @@ apothem install --harness codebuddy --project /path/to/project
 
 | الحدث | ما يُشغَّل |
 | --- | --- |
-| `SessionStart` | يعطي النموذج تفاصيل الجلسة، وفهرس المهارات، وملخّصًا للذاكرة والخطط، والقواعد الدائمة |
+| `SessionStart` | يعطي النموذج تفاصيل الجلسة، وملخّصًا للذاكرة والخطط، والفحوص الدائمة |
 | `PostToolUse`، لكل أداة | يعدّ النشاط ويطلب من النموذج حفظ حالته أو ضغط السياق، بحدّ أقصى `context.advisory_limit` من المرات (الافتراضي 2) في كل دورة ضغط |
 
 - **لا يمنع أيٌّ منهما شيئًا.**

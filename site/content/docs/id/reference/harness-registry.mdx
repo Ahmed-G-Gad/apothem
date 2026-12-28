@@ -2,7 +2,7 @@
 title: "Registri harness"
 description: "Referensi registri teknis untuk adapter harness bawaan Apothem."
 machineTranslated: true
-sourceHash: "f4def97f95bc5e1f"
+sourceHash: "4d585013f368c06c"
 ---
 
 Dua puluh harness tempat Apothem memasang: dari mana masing-masing mendapat berkasnya, apa yang terjadi
@@ -117,10 +117,11 @@ tidak menambahkan apa pun ke folder tersebut.
 
 | Path | Pemilik | Pemasang pendamping | Pembaca |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, CodeBuddy, Gemini CLI, Kimi Code, Kiro, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Tidak ada: skill dan berkas instruksi yang terpasang merujuk berkas-berkas ini |
 | `~/.kiro/skills/` | Kiro | Tidak ada | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | Tidak ada | Muse Code, OpenCode, Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | Tidak ada | Grok Build, Muse Code, OpenCode, Windsurf |
+| `~/.claude/rules/` | Claude Code | Tidak ada | Grok Build |
 | `~/.gemini/GEMINI.md` | Antigravity | Tidak ada | Gemini CLI |
 | `<project>/AGENTS.md` | Kimi Code | Tidak ada | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
 | `<project>/.agents/AGENTS.md` | Muse Code | Tidak ada | Antigravity |
@@ -174,16 +175,17 @@ Zed memuat yang pertama dari `.rules`, `.cursorrules`, `.windsurfrules`, `.cline
   Antigravity ada di pluginnya. Dokumentasinya memberikan dua bentuk untuk nama skill plugin:
   `apothem:<skill>`, yang mencantumkan setiap skill dua kali, dan `/<skill>`, yang memberi kedua
   salinan satu nama tanpa menyebutkan mana yang berjalan. Teksnya sama pada keduanya.
-- **Kiro dengan instalasi yang menulis `~/.agents/skills/`:** Kiro mencantumkan setiap skill
-  satu kali. Salinannya sendiri di `~/.kiro/skills/` menang.
+- **Kiro atau CodeBuddy dengan instalasi yang menulis `~/.agents/skills/`:** masing-masing
+  mencantumkan sebuah skill satu kali. Salinannya sendiri, di `~/.kiro/skills/` atau
+  `~/.codebuddy/skills/`, menang.
 
 ### Folder yang tidak dibagi
 
-- `~/.codebuddy/skills/`, `~/.trae/skills/`, dan `~/.codex/agents/`: hanya alat pemiliknya
-  yang memuatnya. CodeBuddy dan Trae mendapat folder skill sendiri karena dokumentasinya
-  tidak menyatakan bahwa mereka memuat `~/.agents/skills/` secara bawaan, dan Kiro karena
-  dokumentasinya hanya menyatakan itu untuk CLI-nya. Trae memuat `.agents/skills/` sebuah
-  proyek hanya setelah Anda menyalakan sebuah pengaturan.
+- `~/.codebuddy/skills/`, `~/.trae/skills/`, dan `~/.codex/agents/`: hanya alat pemiliknya yang
+  memuatnya. Trae mendapat folder skill sendiri karena dokumentasinya tidak menyatakan bahwa ia
+  memuat `~/.agents/skills/` secara bawaan. CodeBuddy dan Kiro mendapat miliknya karena hanya alat
+  baris perintah mereka yang memuat folder bersama itu, sejak versi terbaru. Trae memuat
+  `.agents/skills/` sebuah proyek hanya setelah Anda menyalakan sebuah pengaturan.
 - `~/.config/apothem/agents/`: berkas referensi yang hanya ditulis oleh instalasi Cline.
 - `~/.claude/skills/` dan `~/.claude/agents/`: OpenCode membaca yang pertama dan Grok
   Build keduanya, tetapi instalasi Claude Code tidak menulis keduanya.
@@ -212,10 +214,10 @@ instalasinya juga tidak menyertakan nama semacam itu.
 | Kimi Code | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan` |
 | Kiro | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan` |
 | Muse Code | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
-| Open-Claw | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal` |
-| OpenCode | Tidak ada | Perintah dan skill | `/<name>` | Tidak ada |
+| Open-Claw | Tidak ada | Perintah sebagai skill, dan skill | `/<name>`, dengan `_` sebagai pengganti setiap `-` | `goal` |
+| OpenCode | Tidak ada | Perintah dan skill | `/<name>` | `goal` |
 | Qwen Code | Ekstensi dengan satu perintah `/apothem` | Perintah dan skill | `/<name>` | `goal`, `plan` |
-| Trae | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `plan` |
+| Trae | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan` |
 | Windsurf | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
 | Zed | Tidak ada | Perintah sebagai skill, dan skill | `/<name>` | `goal`, `plan`, `research` |
 

@@ -2,7 +2,7 @@
 title: "Grok Build"
 description: "ما يُعدّه Apothem لتطبيقَي Grok Build لسطح المكتب والطرفية في مشروع، وأي تطبيق يقرأ كل ملف، وكيف تثق بالخطّاف، وأي أدوات أخرى تحمّل القواعد."
 machineTranslated: true
-sourceHash: "97462dd023f784d1"
+sourceHash: "e80f1cff634633fa"
 ---
 
 لأداة <bdi>Grok Build</bdi>، من <bdi>SpaceX Super Intelligence LLC</bdi>، تطبيق لسطح المكتب وتطبيق للطرفية، `grok`،
@@ -15,17 +15,18 @@ sourceHash: "97462dd023f784d1"
 apothem install --harness grok-build --project /path/to/project
 ```
 
-**في تطبيق الطرفية، ثِق بالمشروع بعد ذلك:** اكتب `/hooks-trust`، أو ابدأه بالأمر `grok --trust`. لا يشغّل أي خطّافات للمشروع قبل ذلك. ويحفظ جوابك في
-`~/.grok/trusted_folders.toml`. لا يحتاج تطبيق سطح المكتب إلى أي خطوة ولا إعادة تشغيل.
+**في تطبيق الطرفية، ثِق بالمشروع بعد ذلك:** ابدأه بالأمر `grok --trust`، أو اكتب `/hooks-trust`. لا
+يحمّل ملف قواعد المشروع قبل ذلك. ويحفظ جوابك في `~/.grok/trusted_folders.toml`. لا يحتاج تطبيق سطح
+المكتب إلى أي خطوة ولا إعادة تشغيل.
 
 ## ما يكتبه
 
 | المسار | ما هو | تطبيق سطح المكتب | تطبيق الطرفية |
 | --- | --- | --- | --- |
-| `<project>/.cursor/rules/apothem-rules.mdc` | كتلة Apothem واحدة فيها ملفك التعريفي والقواعد باختصار. ويبقى نصّك الذي بعدها | نعم | نعم |
+| `<project>/.cursor/rules/apothem-rules.mdc` | كتلة Apothem واحدة فيها ملفك التعريفي والقواعد باختصار. ويبقى نصّك الذي بعدها | نعم | بعد الثقة |
 | `<project>/.cursor/agents/` | [الوكلاء الفرعيون](#الوكلاء-الفرعيون)، ملف لكل مساعِد مفوَّض | نعم | لا |
 | `<project>/.grok/agents/` | الوكلاء الفرعيون أنفسهم | فقط مع تشغيل الاستيراد من أطراف ثالثة | نعم |
-| `<project>/.cursor/hooks.json` | [خطّاف](#الخطّافات) واحد، يُضاف إلى خطّافاتك | نعم | بعد الثقة |
+| `<project>/.cursor/hooks.json` | [خطّاف](#الخطّافات) واحد، يُضاف إلى خطّافاتك | نعم | لا |
 | `<project>/.apothem/` | سكربتات الخطّافات، في `support/grok-build/hooks/`، وبيانات المشروع | عبر الخطّاف | عبر الخطّاف |
 | `~/.agents/skills/` | [المهارات، والأوامر على هيئة مهارات](/docs/harnesses#skills-in-your-user-home) | نعم | نعم |
 | `~/.config/apothem/rules/`، `templates/` | القواعد والقوالب الكاملة | عبر ملف القواعد | عبر ملف القواعد |
@@ -33,15 +34,17 @@ apothem install --harness grok-build --project /path/to/project
 **الاستيراد من أطراف ثالثة** هو إعداد سطح المكتب "<bdi>Include Third-Party Plugins, Skills, and Other
 Configs</bdi>"، في <bdi>Settings</bdi> تحت <bdi>Third-Party Imports</bdi>. وهو مشغَّل افتراضيًا.
 
-- **يُحمَّل ملف القواعد في كل جلسة** (`alwaysApply: true`)، في التطبيقين
+- **يُحمَّل ملف القواعد في كل جلسة** (`alwaysApply: true`)، وفي تطبيق الطرفية متى صار المجلد موثوقًا
   ([قواعد سطح المكتب](https://docs.grok.com/build/agents-window/rules)،
-  [قواعد الطرفية](https://docs.grok.com/build/features/project-rules)). أبقِ ترويسته في
-  أعلاه: تقرأ <bdi>Grok Build</bdi> منها نوع القاعدة.
+  [قواعد الطرفية](https://docs.grok.com/build/features/project-rules)). أبقِ ترويسته في أعلاه: تقرأ
+  <bdi>Grok Build</bdi> منها نوع القاعدة.
 - **تبقى المهارات على هذا الجهاز.** لا تنسخ <bdi>Grok Build</bdi> المجلد `~/.agents/skills/` إلى الجلسات السحابية أو
   جلسات SSH البعيدة ([المهارات](https://docs.grok.com/build/agents-window/skills)).
-- **مفاتيح المهارات.** المهارة التي فيها `disable-model-invocation: true` لا تعمل إلا عندما تكتب اسمها.
-  لا توثّق <bdi>Grok Build</bdi> المفتاح `allowed-tools`، فلا تسمح قائمة أدوات المهارة بأن يعمل أي شيء دون
-  سؤال. ولم يتأكد Apothem من كيفية تعاملها مع `user-invocable` و`allowed-tools` و`argument-hint`، وهي مفاتيح لا تسردها.
+- **مفاتيح المهارات.** المهارة التي فيها `disable-model-invocation: true` لا تعمل إلا عندما تكتب
+  اسمها. وفي تطبيق الطرفية لا يمنح `allowed-tools` أي أداة ولا يقيّدها، ويظهر `argument-hint` أثناء
+  الكتابة، ويخفي `user-invocable: false` المهارة
+  ([المهارات](https://docs.grok.com/build/features/skills-plugins-marketplaces)). ولا تذكر صفحة
+  تطبيق سطح المكتب هذه المفاتيح الثلاثة.
 - **أسماء مستبعَدة:** `goal` و`plan` و`research`. لتطبيق الطرفية أمرا `/plan` و`/goal` الخاصّان به ([الأوامر](https://docs.grok.com/build/modes-and-commands))، ولأداة أخرى
   تقرأ المجلد الأمر `/research`.
 - **تبقى خوادم MCP لك:** `.cursor/mcp.json` للتطبيقين، و`~/.cursor/mcp.json` لتطبيق
@@ -67,13 +70,15 @@ Configs</bdi>"، في <bdi>Settings</bdi> تحت <bdi>Third-Party Imports</bdi>.
 يغطي [ملفات المساعِدين المفوَّضين في المشروع](/docs/harnesses#helper-files-in-a-project) أمر git والملفات
 التي تحمل الاسم نفسه. لا يكتب التثبيت شيئًا في `~/.cursor/agents/` ولا `~/.grok/agents/`.
 
-**لا تستطيع Grok Build تقييد أدوات وكيل فرعي.** يحصل كل منها على كل أداة لدى وكيله الأب. القيد
-الوحيد هو `readonly: true`: لا تعديل على الملفات ولا أوامر صدفة تغيّر شيئًا
-([الوكلاء الفرعيون](https://docs.grok.com/build/agents-window/subagents)).
+**في تطبيق سطح المكتب يحصل الوكيل الفرعي على كل أداة لدى وكيله الأب.** والقيد الوحيد هو
+`readonly: true`: لا تعديل على الملفات ولا أوامر صدفة تغيّر شيئًا
+([الوكلاء الفرعيون](https://docs.grok.com/build/agents-window/subagents)). **وفي تطبيق الطرفية لا
+يُقيَّد أي وكيل فرعي.** لا يذكر دليله `readonly`. ويذكر مفتاح `tools`، ولا يكتبه Apothem، لأن الدليل
+لا يقول أي أسماء يقبلها.
 
 | المساعِدون المفوَّضون | ما يحدث |
 | --- | --- |
-| `citation-auditor`، `convention-auditor`، `fact-checker`، `memory-auditor`، `research-scout` | للقراءة فقط، وتفرضه <bdi>Grok Build</bdi> |
+| `citation-auditor`، `convention-auditor`، `fact-checker`، `memory-auditor`، `research-scout` | للقراءة فقط، ويفرضه تطبيق سطح المكتب |
 | `dependency-auditor`، `design-critic`، `prompt-evaluator`، `quality-gate`، `security-scanner` | **للقراءة فقط بالتعليمات وحدها.** كان `readonly` سيوقف أيضًا اختباراتهم وأدوات lint لديهم، لذلك لا يُضبط. لم يعد الوصف يقول «للقراءة فقط»، لكن التعليمات ما زالت تقوله، وتذكر قيدًا على الأدوات ليس في هذا الملف |
 | `mcp-builder`، `refactor-surgeon` | يكتبون الملفات، كما هو مقصود |
 
@@ -82,46 +87,55 @@ Configs</bdi>"، في <bdi>Settings</bdi> تحت <bdi>Third-Party Imports</bdi>.
   هل يحمّل الأخرى أيضًا.
 - **يحمّل تطبيق سطح المكتب أيضًا `.claude/agents/` و`~/.claude/agents/`.** تثبيت Apothem لأداة <bdi>Claude Code</bdi>
   لا يكتب في أيٍّ منهما، فلا يأتي من هناك إلا ملفاتك.
-- **لا يعطي توثيق تطبيق الطرفية صيغة للملف.** يستعمل Apothem الصيغة التي يصفها توثيق
-  سطح المكتب.
 
 ## الخطّافات
 
-يغطي [الخطّافات في المشروع](/docs/harnesses#hooks-in-a-project) مسارات الجهاز والمسارات المرفوضة وخطّافاتك. يقرأ التطبيقان `.cursor/hooks.json`
-([سطح المكتب](https://docs.grok.com/build/agents-window/hooks)،
-[الطرفية](https://docs.grok.com/build/features/hooks)).
+يغطي [الخطّافات في المشروع](/docs/harnesses#hooks-in-a-project) مسارات الجهاز والمسارات المرفوضة
+وخطّافاتك. هناك خطّاف واحد، `sessionStart`، في `.cursor/hooks.json`، لتطبيق سطح المكتب
+([الخطّافات](https://docs.grok.com/build/agents-window/hooks)). يعطي النموذج تفاصيل الجلسة، وملخّصًا
+للذاكرة والخطط، والفحوص الدائمة. لا يمنع شيئًا، ولا ينتظره التطبيق.
 
-هناك خطّاف واحد، `sessionStart`. يعطي النموذج تفاصيل الجلسة، وفهرس المهارات، وملخّصًا للذاكرة والخطط، والقواعد الدائمة. لا يمنع شيئًا، ولا
-ينتظره تطبيق سطح المكتب.
-
-- **قد لا يكون له أثر في تطبيق الطرفية.** لا يقول التوثيق هل يصل خرج الخطّاف
-  إلى النموذج هناك.
+- **لا يشغّله تطبيق الطرفية.** المُدخَلات المكتوبة لتطبيق سطح المكتب متوقفة هناك افتراضيًا، والنص
+  الذي يطبعه خطّاف بدء الجلسة لا يصل إلى النموذج هناك
+  ([الخطّافات](https://docs.grok.com/build/features/hooks)). ويحمل ملف القواعد الإرشادات.
 - **لا يعمل في الجلسات السحابية** عند بدء الجلسة.
 - **لا يُسجَّل شيء آخر.** ينتظر عدّاد حجم السياق حتى يُظهر اختبار أن نصّه
   يصل إلى النموذج. ولا تعمل هنا فحوص الكتابة والتعديل وأوامر الصدفة والأسئلة، ولا بروتوكول
   نهاية الجلسة.
 - **تودع الفرق `hooks.json`،** ومُدخَلة Apothem تسمّي مسارات على جهازك. لا تودعه إلا إذا
   كان فريقك يتشاركها. وفي غير ذلك يخفق الخطّاف وتمضي الجلسة.
-- **على Windows يبدأ الأمر بالرمز `& `،** لأن تطبيق سطح المكتب يستعمل <bdi>PowerShell</bdi>. ولا يسمّي
-  توثيق تطبيق الطرفية صدفته.
+- **على Windows يبدأ الأمر بالرمز `& `،** لأن تطبيق سطح المكتب يستعمل <bdi>PowerShell</bdi>.
 - **يجب أن يكون الملف JSON عاديًا.** مع تعليقات أو فاصلة زائدة أو قيمة `hooks` خاطئة،
   يتوقف التثبيت برمز `config.unparseable`، ويترك الملف كما هو، ويُزيل ملفات المشروع التي
   كان قد بدأ كتابتها.
 
 ### مع <bdi>Claude Code</bdi>
 
-ما دام الاستيراد من أطراف ثالثة مشغَّلًا، يشغّل تطبيق سطح المكتب أيضًا الخطّافات في `~/.claude/settings.json`
-وفي `.claude/settings.json` و`.claude/settings.local.json` بالمشروع. وإذا كنت قد ثبَّتّ
-Apothem لأداة <bdi>Claude Code</bdi> أيضًا، تعمل المجموعتان. ويظل نصّ الجلسة يصل مرة واحدة: تتحقّق النسختان
-إحداهما من الأخرى خلال عشر ثوانٍ، وأي بدء لاحق، كما بعد ضغط السياق، يسلّمه
-من جديد. ويعمل عدّاد حجم السياق في <bdi>Claude Code</bdi> أيضًا.
+يحمّل التطبيقان أيضًا ما يخص <bdi>Claude Code</bdi>. وإذا كنت قد ثبَّتّ Apothem لها أيضًا:
 
-لتشغيل الخطّاف الذي هنا فقط، أوقف الاستيراد من أطراف ثالثة. ويوقف ذلك أيضًا استيراد
-الإضافات والمهارات والتهيئات الأخرى.
+- **تعمل الخطّافات مرتين في تطبيق سطح المكتب.** فهو يشغّل أيضًا الخطّافات في
+  `~/.claude/settings.json` وفي `.claude/settings.json` و`.claude/settings.local.json` بالمشروع.
+  ويظل نصّ الجلسة يصل مرة واحدة: تتحقّق النسختان إحداهما من الأخرى خلال عشر ثوانٍ، وأي بدء لاحق، كما
+  بعد ضغط السياق، يسلّمه من جديد. ويعمل عدّاد حجم السياق في <bdi>Claude Code</bdi> أيضًا.
+- **يحمّل تطبيق الطرفية كل قاعدة في `~/.claude/rules/` كاملة،** في أي مجلد، وذلك نحو 185,000 رمز.
+  أما <bdi>Claude Code</bdi> نفسها فلا تحمّل معظمها إلا للملفات المطابقة.
+- **يعرض تطبيق الطرفية كل مهارة مرتين،** مرة من الإضافة ومرة من `~/.agents/skills/`.
 
-{/* TODO(clarify): مهلة الخطّاف الافتراضية في تطبيق سطح المكتب (تضبط المُدخَلة 30
-ثانية)، والصدفة التي يشغّل فيها تطبيق الطرفية أوامر الخطّافات، وهل يصل خرج خطّاف
-بدء الجلسة إلى النموذج في تطبيق الطرفية؛ انظر قسم الخطّافات في
+لإيقاف ذلك في تطبيق سطح المكتب، أوقف الاستيراد من أطراف ثالثة. ويوقف ذلك أيضًا استيراد الإضافات
+والمهارات والتهيئات الأخرى. ولإيقافه في تطبيق الطرفية، أضف هذا إلى `~/.grok/config.toml`
+([الإعدادات](https://docs.grok.com/build/settings/reference)):
+
+```toml
+[compat.claude]
+rules = false
+hooks = false
+
+[plugins]
+disabled = ["apothem"]
+```
+
+{/* TODO(clarify): the desktop app's default hook timeout (the entry sets 30
+seconds); see the Hooks section of
 src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
 
 ## الفحص والتحديث وإلغاء التثبيت
@@ -136,7 +150,9 @@ src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
 | ما تراه | ما تفعله |
 | --- | --- |
 | لا تسرد <bdi>Grok Build</bdi> أي مساعِدين مفوَّضين من Apothem | ينجح `verify` حتى عندما تكون الملفات مفقودة، فشغِّل `apothem diff --harness grok-build --project /path/to/project`. إذا سرد مجلد وكلاء فرعيين، فشغِّل `apothem update` بالخيارات نفسها. وإلا، فتحقّق من أن المشروع مفتوح في التطبيق وابدأ محادثة جديدة |
-| لا يعمل الخطّاف في تطبيق الطرفية | ثِق بالمشروع: `/hooks-trust`، أو `grok --trust` |
+| لا يتّبع تطبيق الطرفية القواعد | ثِق بالمشروع: `grok --trust`، أو `/hooks-trust`. ويعرض `grok inspect` ما يحمّله |
+| لا يعمل الخطّاف في تطبيق الطرفية | إنه لتطبيق سطح المكتب وحده. ويحمل ملف القواعد الإرشادات |
+| تبدأ كل جلسة طرفية بسياق كبير جدًا | تحمّل الجلسة قواعد <bdi>Claude Code</bdi>. [أوقف ذلك](#مع-claude-code) |
 | لا يعمل الخطّاف في تطبيق سطح المكتب | انظر إلى تبويب <bdi>Hooks</bdi> في <bdi>Customize</bdi>، أو قناة خرج <bdi>Hooks</bdi>. ملف من جهاز آخر يسمّي Python ذلك الجهاز: شغِّل `apothem update --harness grok-build --project /path/to/project` هنا |
 | `config.unparseable` للملف `hooks.json` | أصلح التعليقات أو الفاصلة الزائدة أو قيمة `hooks` وثبِّت من جديد، أو أضِف مُدخَلة `sessionStart` بنفسك |
 | يظهر نصّ Apothem مرتين في تطبيق سطح المكتب | يشغّل أيضًا خطّافات <bdi>Claude Code</bdi>. [أوقف الاستيراد من أطراف ثالثة](#مع-claude-code) |

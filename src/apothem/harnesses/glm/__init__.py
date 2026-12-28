@@ -20,8 +20,8 @@ machinery is markdown-only (HTML-comment delimiters, a frozen contract), so it
 is deliberately not used here — folding sentinels into a ``.toml`` surface
 would produce invalid TOML.
 
-TODO(clarify): the 2026-10-24 vendor check did not cover ZCode's own
-configuration surface, so whether it needs an adapter target is undecided.
+ZCode, Z.ai's own coding tool, is no target of this adapter. The convention pin
+records its configuration folders and the open question of an adapter for it.
 
 The adapter opts into the project-scope contract via ``requires_project = True``;
 the CLI rejects an install / update / uninstall / verify invocation that omits

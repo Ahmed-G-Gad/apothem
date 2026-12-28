@@ -2,11 +2,13 @@
 title: "Kiro"
 description: "ما يهيّئه Apothem من أجل Kiro: ملف توجيه، وملفات وكلاء مخصّصين، وخطّافان ومهارات، ولماذا يحتاج Kiro إلى مساحة عمل موثوقة، وما قد يفشل."
 machineTranslated: true
-sourceHash: "1e795e07e59ff585"
+sourceHash: "9c2da31b8ff8d74c"
 ---
 
-يحصل <bdi>Kiro</bdi> من <bdi>AWS</bdi> على ملف توجيه (steering) واحد، ومساعِدي Apothem المفوَّضين في صورة ملفات وكلاء مخصّصين، وخطّافين
-ومهارات Apothem. ومحوِّله متاح للعموم (GA).
+يحصل <bdi>Kiro</bdi> من <bdi>AWS</bdi> على ملف توجيه (steering) واحد، ومساعِدي Apothem المفوَّضين في
+صورة ملفات وكلاء مخصّصين، وخطّافين ومهارات Apothem. وتخدم ملفات المشروع <bdi>Kiro IDE</bdi>
+و<bdi>Kiro CLI</bdi> و[Kiro for VS Code](https://kiro.dev/docs/extensions/vscode/)، وهي تقرأ مجلد
+`.kiro/` نفسه. ومحوِّله متاح للعموم (GA).
 
 ## التثبيت
 
@@ -18,6 +20,22 @@ apothem install --harness kiro --project /path/to/project
 ولا ملفات الوكلاء المخصّصين ولا الخطّافات. يسأل <bdi>Kiro CLI 2.33</bdi> وما بعده "Trust this workspace?"
 أول مرة تبدأ فيها جلسة V3 تفاعلية في مجلد. V3 هي الافتراضية منذ
 <bdi>Kiro CLI 3.0</bdi>. في نسخة أقدم شغِّل `kiro-cli --v3`.
+
+**اختياري: دَع Kiro يقرأ القواعد الكاملة دون سؤال.** يقرأ <bdi>Kiro</bdi> ملفات مساحة العمل دون سؤال
+ويسأل عن كل ما عداها، فيسأل أيضًا قبل أن يفتح قاعدة في `~/.config/apothem/`. ويعدّ التشغيل دون طرفية
+ذلك رفضًا ([الأذونات](https://kiro.dev/docs/permissions/)). وللسماح بذلك، أضف هذه القاعدة إلى
+`~/.kiro/settings/permissions.yaml`:
+
+```yaml
+rules:
+  - capability: fs_read
+    match: ["~/.config/apothem"]
+    effect: allow
+```
+
+**أو أضف المثبِّت وحده.** في نسخة من هذا المستودع، يضيف
+`kiro-cli powers install <path to plugins/apothem>` مهارة واحدة تشغّل أمر التثبيت نيابة عنك. ولا
+يجلب وحده أيًّا من الملفات أدناه.
 
 ## ما يكتبه
 
@@ -74,12 +92,12 @@ apothem install --harness kiro --project /path/to/project
   ويضمّ `read` أيضًا `introspect`، التي تجيب عن أسئلة حول <bdi>Kiro</bdi>.
 - **النموذج.** لا يُكتَب مفتاح `model`، فيعمل المساعِد المفوَّض بالنموذج الذي يختاره <bdi>Kiro</bdi>. ولا تُكتَب
   `permissions` ولا `excludedTools` ولا `resources` ولا `mcpServers` ولا `hooks`.
-- **المهارات وملفات التوجيه داخل المساعِد المفوَّض.** صفحات <bdi>Kiro</bdi> لا تتّفق. تقول صفحة المهارات إن
-  الوكيل المخصّص يحتاج إلى مورد `skill://`، وتقول صفحة التوجيه إنه لا يحمّل
-  ملفات التوجيه من تلقاء نفسه. ويقول مرجع التهيئة إنه يرث كليهما. لا يضيف Apothem
-  أي `resources`، فلا يراها المساعِد المفوَّض إلا إذا كان المرجع على صواب.
-- **لم يتأكّد:** ما يفعله <bdi>Kiro</bdi> حين يغيب `tools`، وأي المفاتيح يشترطها
-  غير `name`.
+- **المهارات وملفات التوجيه داخل المساعِد المفوَّض.** ابتداءً من <bdi>Kiro CLI 2.7</bdi> يحصل
+  المساعِد المفوَّض من تلقاء نفسه على ملفات التوجيه والمهارات و`AGENTS.md` الخاصة بك، ما لم يكن
+  الإعداد `chat.disableInheritingDefaultResources` مشغَّلًا
+  ([ملاحظات الإصدار](https://kiro.dev/changelog/cli/2-7/)). وما زالت صفحات <bdi>Kiro</bdi> عن
+  المهارات والتوجيه تقول العكس، ولا تقول أي صفحة ما الذي يسري في بيئة التطوير.
+- **لم يتأكّد:** ما يفعله <bdi>Kiro</bdi> حين يغيب `tools`.
 
 ## الخطّافات
 
@@ -89,7 +107,7 @@ apothem install --harness kiro --project /path/to/project
 
 | الحدث المُطلِق | ما يضيفه |
 | --- | --- |
-| `SessionStart` | تفاصيل الجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط |
+| `SessionStart` | ملخّص للخطط، وللذاكرة إن وُجدت، والفحوص الدائمة |
 | `PostCompact` | خطوات استعادة حالة العمل من الملفات. يحتاج إلى IDE، أو <bdi>Kiro CLI 3.1</bdi> أو أحدث |
 
 - **يمكنك إيداع هذا الملف في المستودع، لكن بحذر.** فهو
@@ -124,19 +142,22 @@ apothem install --harness kiro --project /path/to/project
   إصدارات CLI منذ أواخر نوفمبر 2026 المجلدَ المشترك `~/.agents/skills/` أيضًا. وحين يحوي
   الاثنان مهارة بالاسم نفسه، تتقدّم التي في `~/.kiro/skills/`. وتتقدّم مهارة مساحة العمل على
   كلتيهما.
+- **لا يُراعى `KIRO_HOME`.** يبحث <bdi>Kiro CLI</bdi> عن المهارات في ذلك المجلد حين تضبط المتغيّر،
+  ويظل التثبيت يكتب في `~/.kiro/skills/`. اربط أحدهما بالآخر، أو اترك المتغيّر دون ضبط.
 - **يقرأ محرّر آخر هذا المجلد أيضًا،** ما دام إعداده `read_config_from.kiro`
   مفعَّلًا، وهو الافتراضي
   ([السجلّ](/docs/reference/harness-registry#skills-listed-twice)).
 - **الأسماء.** لدى <bdi>Kiro CLI</bdi> أوامره `/plan` و`/goal` و`/workflow`، ولا يقول <bdi>Kiro</bdi>
   أيها يعمل حين تحمل مهارة الاسم نفسه. لا يُثبِّت التثبيت `plan` ولا `goal`
   ([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)).
-- **لم يتأكّد:** كيف يعامل <bdi>Kiro</bdi> مفتاحًا في ترويسة `SKILL.md` لا يذكره.
+- **لم يتأكّد:** هل يلتزم <bdi>Kiro</bdi> بالمفتاح `disable-model-invocation`، الذي يميّز مهارة لا
+  يبدؤها أحد سواك. ولا تذكر صفحة <bdi>Kiro</bdi> ذلك المفتاح.
 
 ## المشكلات وحلولها
 
 | ما تراه | ما تفعله |
 | --- | --- |
-| لا يتّبع <bdi>Kiro</bdi> القواعد، أو لا يعرض أيًّا من مساعِدي Apothem المفوَّضين، أو لا يشغّل أي خطّاف | امنح مساحة العمل ثقتك، وابدأ جلسة جديدة، واستعمل IDE أو `kiro-cli --v3` |
+| لا يتّبع <bdi>Kiro</bdi> القواعد، أو لا يعرض أيًّا من مساعِدي Apothem المفوَّضين، أو لا يشغّل أي خطّاف | امنح مساحة العمل ثقتك، وابدأ جلسة جديدة، واستعمل IDE أو <bdi>Kiro for VS Code</bdi> أو `kiro-cli --v3` |
 | تحذير بشأن أمر الخطّاف عند بدء الجلسة | Python أو المجلد `.apothem/support/kiro/hooks/` غائب عن هذا الجهاز. شغِّل التثبيت هنا. في <bdi>Kiro Web</bdi> يفشل دائمًا |
 
 ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،

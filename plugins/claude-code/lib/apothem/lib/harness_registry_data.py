@@ -229,7 +229,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         ),
         unsupported_rationale=_unsupported(
             mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
-            statuslines="No current Antigravity CLI statusline file surface is pinned.",
+            statuslines="The Antigravity CLI has a statusLine setting; Apothem does not write it.",
             output_styles="No current Antigravity CLI output-style surface is pinned.",
             agent_memory="The Antigravity docs name no memory store; /learn saves user-approved lessons as rules or skills (antigravity.google/docs/commands/learn, retrieved 2026-11-28), and whether that counts is undecided.",
         ),
@@ -319,7 +319,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         ),
         unsupported_rationale=_unsupported(
             mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
-            hooks="Cline runs hooks as JavaScript or TypeScript plugin code, and its hooks folder has no documented file format, so the Cline adapter writes no hooks.",
+            hooks="Cline runs hooks from plugins and from script files in its hooks folders, which differ between the CLI and the extensions; the Cline adapter writes neither.",
             statuslines="No Cline statusline file surface is pinned.",
             output_styles="No Cline output-style file surface is pinned.",
             agent_memory="No Cline adapter-owned agent-memory surface is documented.",
@@ -691,13 +691,14 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         unsupported_rationale=_unsupported(
             hooks="Muse Code documents .muse/hooks.json and a hooks settings "
             "key but no schema for either, so the adapter writes no hooks.",
-            agents="Muse Code agent files reject unknown keys and take tool "
-            "names its docs do not list, so Apothem's agents cannot keep their "
-            "tool limits there; the adapter writes no agents.",
+            agents="A Muse Code agent file keeps its tool limits only with "
+            "Muse Code's own tool names, which its docs do not list; the "
+            "adapter writes no agents.",
             statuslines="No Muse Code statusline file surface is pinned.",
             output_styles="No Muse Code output-style file surface is pinned.",
-            mcp_servers="`mcp_servers` in the user settings.json is the "
-            "user's; the adapter names it but writes no entries.",
+            mcp_servers="`mcpServers` in the user settings.json (older form "
+            "`mcp_servers`, never both) and a trusted project's .mcp.json are "
+            "the user's; the adapter names them but writes no entries.",
             sub_agent_dispatch="Apothem writes no Muse Code agents, so it "
             "dispatches none through Muse Code.",
             tool_surface_restrictions="Muse Code documents permission profiles "
@@ -825,8 +826,8 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             agent_memory="not-applicable",
         ),
         unsupported_rationale=_unsupported(
-            statuslines="No Qwen Code statusline file surface is pinned.",
-            output_styles="No Qwen Code output-style file surface is pinned.",
+            statuslines="Qwen Code has a statusLine setting; Apothem does not write it.",
+            output_styles="Qwen Code reads ~/.qwen/output-styles/; Apothem does not write it.",
         ),
     ),
     HarnessRegistryEntry(
@@ -1042,7 +1043,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             statuslines="unsupported",
             output_styles="unsupported",
             mcp_servers="discovery-pending",
-            sub_agent_dispatch="unsupported",
+            sub_agent_dispatch="native",
             tool_surface_restrictions="not-applicable",
             system_prompt_templates="native",
             agent_memory="unsupported",
@@ -1050,10 +1051,9 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         unsupported_rationale=_unsupported(
             mcp_servers="MCP lives in configuration the user owns (a file, a CLI or service state); the adapter names it but writes no entries.",
             hooks="The Zed adapter does not author a Zed hook cohort; it delivers the rules file and the skills.",
-            agents="Apothem does not author Zed agent profiles or external agents.",
+            agents="Zed documents no file for a subagent, so Apothem installs none; Zed starts subagents with its own spawn_agent tool.",
             statuslines="No Zed statusline file surface is pinned.",
             output_styles="No Zed output-style file surface is pinned.",
-            sub_agent_dispatch="Apothem does not dispatch sub-agents through Zed.",
             agent_memory="Zed agent memory is session-local and not adapter-owned.",
         ),
     ),
@@ -1186,10 +1186,9 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # instruction files test_shared_roots.py checks.
 # These gaps are open, so the tools they name are not readers yet:
 # TODO(clarify): ~/.agents/skills/ - the vendor docs show no default load for
-# CodeBuddy (its skills page does not mention .agents/skills), Trae (the project
-# .agents/skills folder is an opt-in setting and ~/.agents/skills is not
-# documented) or Hermes (its docs name ~/.agents/skills only as a
-# skills.external_dirs example); read 2026-10-24.
+# Trae (the project .agents/skills folder is an opt-in setting and
+# ~/.agents/skills is not documented) or Hermes (its docs name ~/.agents/skills
+# only as a skills.external_dirs example); read 2026-10-24.
 # The adapters that write the user-level rules and templates corpus besides Codex.
 SUPPORT_CO_INSTALLERS: tuple[str, ...] = (
     "cline",
@@ -1218,6 +1217,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         ),
         readers=(
             "antigravity",
+            "codebuddy",
             "gemini-cli",
             "kimi-code",
             "kiro",
@@ -1229,7 +1229,8 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             "https://learn.chatgpt.com/docs/build-skills",
             "https://antigravity.google/docs/changelog",
             "https://docs.cline.bot/getting-started/config.md",
-            "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md",
+            "https://www.codebuddy.cn/docs/cli/skills",
+            "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/skill/skill-filesystem/README.md",
             "https://geminicli.com/docs/cli/skills/",
             "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
             "https://docs.grok.com/build/agents-window/skills",
@@ -1245,7 +1246,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         retrieved="2026-10-24",
         # DeepSeek Harness reads $DSH_AGENTS_HOME/skills, which is this folder
         # unless DSH_AGENTS_HOME names another one (its skill-filesystem package
-        # README at dsh-v0.3.0-rc.4, read 2026-12-21); its install writes the
+        # README at dsh-v0.4.0-rc.1, read 2026-12-28); its install writes the
         # folder and warns when the variable moves the root.
         # Open-Claw indexes ~/.agents/skills only under its default state
         # directory; with OPENCLAW_STATE_DIR pointing elsewhere it skips home
@@ -1266,6 +1267,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         # harness registry page and the Antigravity pin describe both readings.
         reader_conditions={
             "antigravity": "only in CLI 1.5.16, App 2.36.0 or later",
+            "codebuddy": "only in CodeBuddy Code 2.192.0 or later",
             "kiro": "only in Kiro CLI 3.7.1 or later",
             "open-claw": "only under its default state directory",
         },
@@ -1294,8 +1296,10 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
     # ~/.claude/skills/ and ~/.claude/agents/ are not shared roots: Grok Build
     # and OpenCode load them, but the Claude Code install does not write there.
     # Its skills and agents load from the Apothem plugin it registers (see
-    # apothem.harnesses.claude_code.plugin), a folder no other tool reads, and
-    # it removes the copies earlier releases wrote there.
+    # apothem.harnesses.claude_code.plugin). The Grok Build terminal app loads
+    # that plugin too (its plugins page, read 2026-12-27), and lists each skill
+    # beside the copy in ~/.agents/skills/. No path below names the plugin
+    # folder, because Claude Code chooses it.
     # ~/.codex/agents/, where Codex writes its TOML agents, is not a shared root:
     # the Grok Build subagents page (read 2026-12-21) lists no Codex folder, and
     # no other registered tool documents loading it.
@@ -1327,16 +1331,22 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
     SharedRoot(
         path="~/.claude/CLAUDE.md",
         owner="claude-code",
-        readers=("muse-code", "opencode", "windsurf"),
+        readers=("grok-build", "muse-code", "opencode", "windsurf"),
         evidence=(
             "https://code.claude.com/docs/en/memory",
+            "https://docs.grok.com/build/features/skills-plugins-marketplaces",
+            "https://docs.grok.com/build/settings/reference",
             "https://dev.meta.ai/docs/muse-code/changelog",
             "https://opencode.ai/docs/instructions/",
             "https://docs.devin.ai/cli/reference/configuration/read-config-from.md#claude-code",
             "https://docs.devin.ai/cli/extensibility/rules.md#global-rules",
             "https://docs.devin.ai/desktop/devin-local/customizations.md",
         ),
-        retrieved="2026-11-28",
+        retrieved="2026-12-27",
+        # The Grok Build terminal app loads this file and ~/.claude/rules/ while
+        # the agents and rules cells of [compat.claude] are true, the default
+        # (Grok 2.0.25, seen with `grok inspect` on 2026-12-27). The desktop
+        # app's rules page names neither.
         # OpenCode falls back to ~/.claude/CLAUDE.md only when no
         # <config dir>/AGENTS.md exists, and skips it when
         # OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1 or OPENCODE_DISABLE_CLAUDE_CODE=1
@@ -1347,21 +1357,41 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         # the fallback; OpenCode 2 gained it in v2.3.1 (2026-11-18), after
         # a 2026-11-03 reading that found none (v2.4.2
         # packages/core/src/config/plugin/instruction.ts).
-        # Muse Code: the changelog for 1.4.23 (read 2026-12-21) calls its user
-        # rules file "~/.claude/CLAUDE.md or your own config-directory rules";
-        # the configuration page names no path.
-        # TODO(clarify): which file "config-directory rules" means, and whether
-        # Muse Code reads ~/.claude/CLAUDE.md when that file exists. Until a
-        # page says, the condition records the alternative.
+        # Muse Code: the changelog for 1.4.23 (read 2026-12-27) calls its user
+        # rules file "~/.claude/CLAUDE.md or your own config-directory rules".
+        # Muse Code 1.5.5 loads ~/.config/muse/AGENTS.md when it exists and
+        # ~/.claude/CLAUDE.md otherwise (seen on 2026-12-27; no page names the
+        # first path).
         reader_conditions={
-            "muse-code": "unless it uses rules in its own configuration folder",
+            "grok-build": "in its terminal app, while [compat.claude] agents is "
+            "true, the default",
+            "muse-code": "when ~/.config/muse/AGENTS.md does not exist",
             "opencode": "when its configuration folder holds no AGENTS.md",
+        },
+    ),
+    # Grok Build loads each file here whole in every session and ignores its
+    # paths key, so rules that Claude Code loads only for matching files cost
+    # their full length there (its project-rules guide, Grok 2.0.25). Devin does
+    # not import .claude/rules/ (its configuration import page).
+    SharedRoot(
+        path="~/.claude/rules/",
+        owner="claude-code",
+        readers=("grok-build",),
+        evidence=(
+            "https://code.claude.com/docs/en/memory",
+            "https://docs.grok.com/build/features/skills-plugins-marketplaces",
+            "https://docs.grok.com/build/settings/reference",
+        ),
+        retrieved="2026-12-27",
+        reader_conditions={
+            "grok-build": "in its terminal app, every file in full, while "
+            "[compat.claude] rules is true, the default"
         },
     ),
     # DeepSeek Harness loads every AGENTS.md and CLAUDE.md from the project root
     # (the nearest folder holding .git) down to the working folder, and a CLAUDE.md
     # with the same text as its AGENTS.md is shown once (its agent-instructions
-    # package README at dsh-v0.3.0-rc.4, read 2026-12-21), so it reads the file
+    # package README at dsh-v0.4.0-rc.1, read 2026-12-28), so it reads the file
     # with no condition.
     SharedRoot(
         path="<project>/AGENTS.md",
@@ -1390,7 +1420,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             "https://docs.cline.bot/customization/cline-rules.md",
             "https://www.codebuddy.ai/docs/cli/memory",
             "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
-            "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md",
+            "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/context/agent-instructions/README.md",
             "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions",
             "https://docs.grok.com/build/agents-window/rules",
             "https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/context-files.md",

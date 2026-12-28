@@ -2,7 +2,7 @@
 title: "Apothem comparado à configuração direta do Grok Build"
 description: "O que você escreve à mão nas regras, subagentes e hooks do Grok Build, o que o Apothem grava por você e como fazer a migração."
 machineTranslated: true
-sourceHash: "a98b0eb84474296c"
+sourceHash: "34cf65a5460d4d81"
 ---
 
 O Grok Build tem um aplicativo de desktop e um de terminal, o `grok`. Os dois leem
@@ -13,10 +13,10 @@ regras de projeto no formato MDC (Markdown com um cabeçalho curto) de
 
 | O quê | À mão | Com o Apothem |
 | --- | --- | --- |
-| Instruções | Arquivos `.mdc`, cada um com `description`, `globs` e `alwaysApply` | Um arquivo para os dois aplicativos, `.cursor/rules/apothem-rules.mdc`, com `alwaysApply: true` para que o aplicativo de terminal o carregue por inteiro |
+| Instruções | Arquivos `.mdc`, cada um com `description`, `globs` e `alwaysApply` | Um arquivo para os dois aplicativos, `.cursor/rules/apothem-rules.mdc`, com `alwaysApply: true` para que o aplicativo de terminal o carregue por inteiro depois que a pasta é marcada como confiável |
 | Skills e comandos | Uma pasta para cada em `~/.agents/skills/` | Gravados em `~/.agents/skills/`, uma cópia para todos os projetos e todas as ferramentas que a leem |
 | Auxiliares | Arquivos em `.cursor/agents/` (desktop) e `.grok/agents/` (terminal) | Doze arquivos em cada pasta, convertidos |
-| Hooks | `.cursor/hooks.json`, que os dois aplicativos leem | Uma entrada `sessionStart` nesse arquivo. Nenhuma guarda antes de uma chamada de ferramenta |
+| Hooks | `.cursor/hooks.json` para o aplicativo de desktop, `.grok/hooks/` para o de terminal | Uma entrada `sessionStart` no arquivo do aplicativo de desktop. Nenhuma guarda antes de uma chamada de ferramenta |
 
 Atualizar, verificar e remover funcionam do mesmo jeito em todas as ferramentas:
 veja [À mão ou com o Apothem](/docs/comparison#by-hand-or-with-apothem), que também

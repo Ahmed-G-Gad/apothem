@@ -2,7 +2,7 @@
 title: "सबएजेंट"
 description: "Apothem के साथ आने वाले सबएजेंट, हर एक किन टूल का इस्तेमाल कर सकता है, और इंस्टॉल के समय हर हार्नेस क्या लागू करता है।"
 machineTranslated: true
-sourceHash: "10019a8a3f800383"
+sourceHash: "fa8e1de0996e0b27"
 ---
 
 सबएजेंट (subagent) एक तरह का काम करता है, जैसे ऑडिट या refactor, अपने निर्देशों और टूल सूची के साथ। जो हार्नेस खुद सबएजेंट शुरू करते हैं, वे उसके विवरण से किसी एक को चुनते हैं; आप नाम लेकर भी माँग सकते हैं।
@@ -64,7 +64,7 @@ apothem profile set agents.max_turns.quality-gate 30
 | --- | --- | --- |
 | Claude Code | `tools` और `disallowedTools` जैसे लिखे हैं वैसे, साथ में वे MCP सर्वर जिन्हें आप अनुमति दें | `maxTurns` |
 | Gemini CLI | Gemini के नामों में `tools` अनुमत-सूची, साथ में वे MCP सर्वर जिन्हें आप अनुमति दें। `tools` न हो तो: अस्वीकृतियों से निकलने वाली सूची, और `mcp_*` | `max_turns` |
-| Qwen Code | Qwen के नामों में `tools` और `disallowedTools`। `tools` न हो तो कोई सूची नहीं, इसलिए MCP टूल विरासत में मिलते हैं | कोई नहीं |
+| Qwen Code | Qwen के नामों में `tools` और `disallowedTools`। `tools` न हो तो कोई सूची नहीं, इसलिए MCP टूल विरासत में मिलते हैं | `maxTurns` |
 | OpenCode | हर अस्वीकृत टूल के लिए एक `deny` और कोई `allow` नहीं, इसलिए OpenCode के डिफ़ॉल्ट (जैसे `.env` फ़ाइलें पढ़ने से पहले पूछना) और आपके नियम लागू होते हैं। MCP टूल सीमित नहीं होते | कोई नहीं |
 | CodeBuddy | `tools` और `disallowedTools`, सिर्फ़ वे नाम जिन्हें CodeBuddy के दस्तावेज़ बताते हैं | `maxTurns` |
 | Trae | `tools` और `disallowedTools`, सिर्फ़ वे नाम जिन्हें Trae के दस्तावेज़ बताते हैं | कोई नहीं |

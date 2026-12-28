@@ -2,7 +2,7 @@
 title: "技能"
 description: "Apothem 安装的技能、它们与命令的区别、SKILL.md 文件的 frontmatter，以及各工具安装时对它做的改动。"
 machineTranslated: true
-sourceHash: "e7e665544a788930"
+sourceHash: "eb4a1c0bc82e1493"
 ---
 
 技能是可复用的专门知识，当任务与其描述匹配时由助手加载。每个技能是 `src/apothem/skills/` 下的一个文件夹，带有 `SKILL.md` 入口点。下面的[清单](#自动生成的技能清单)列出了全部技能。
@@ -38,14 +38,16 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 
 | 工具 | 安装时的改动 |
 | --- | --- |
-| Claude Code（安装和插件） | 把 `userInvocable` 改名为 `user-invocable`，即 Claude Code 读取的键。否则，标记为 `false` 的技能仍会出现在 `/` 菜单中。省略只有 Apothem 读取的 `version`、`updated`、`archetype` 和 `portability` |
+| 所有工具 | 把 `userInvocable` 改名为 `user-invocable`。若保留源码中的写法，标记为 `false` 的技能仍会出现在 `/` 菜单中 |
+| Claude Code（安装和插件） | 省略只有 Apothem 读取的 `version`、`updated`、`archetype` 和 `portability` |
 | 共享文件夹：`~/.agents/skills/`（Codex、GitHub Copilot、Grok Build、Windsurf、Zed）、`~/.codebuddy/skills/`、`~/.kiro/skills/`、`~/.trae/skills/` | 所有工具统一用一种形式（见下文），因此各次安装绝不会互相改写对方的文件 |
-| Qwen Code | 把 `allowed-tools` 字符串改写为 `allowedTools` YAML 列表，这是 Qwen Code 唯一读取的形式。每个条目保持原写法，`Bash(git status *)` 之类的模式也一样 |
-| 其他工具 | 不改动 |
+| Antigravity | 为 `userInvocable: false` 隐藏的技能写入 `disable-slash-command: true`。把较长命令的后续部分放进 `references/` 下的文件，因为技能只有前 24,000 字节会被加载 |
+| Hermes | 让手动启动的技能的描述以 "Only when the user asks for it: " 开头，因为 Hermes 没有对应的键 |
+| Qwen Code | 省略工具列表，因为它会让这些工具在整个会话中都获得许可 |
 
 在共享文件夹中：
 
-- `userInvocable` 变为 `user-invocable`，`version`、`updated`、`archetype` 和 `portability` 移到由带引号字符串组成的 `metadata:` 映射下。剩下的顶层键为 `name`、`description`、`user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint` 和 `metadata`。
+- `version`、`updated`、`archetype` 和 `portability` 移到由带引号字符串组成的 `metadata:` 映射下。剩下的顶层键为 `name`、`description`、`user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint` 和 `metadata`。
 - 带 `disable-model-invocation: true` 的技能还会获得一个 `agents/openai.yaml`，其中含 `policy.allow_implicit_invocation: false`。Codex 忽略第一个键，并且无论由哪个适配器写入，它都读取 `~/.agents/skills/`。
 - 作为技能安装的命令保留完整正文，开头附一条说明，指明规则和模板文件夹：`~/.config/apothem/rules/` 和 `~/.config/apothem/templates/`。
 
@@ -72,7 +74,7 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 | `issue-lifecycle` | Takes a reported defect from issue to fix, one stage per run: create, size, reproduce, fix, ask the reporter, open a draft PR. Manual only; posts nothing unasked. Debug loops or splitting a requirement: dev-toolkit; advisories: vuln-triage. | [`src/apothem/skills/issue-lifecycle/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/issue-lifecycle/SKILL.md) |
 | `knowledge-wiki` | Files notes and wiki pages, answers from them, synthesizes given documents. Use for 'add to the wiki', 'synthesize these' or 'search my notes'. | [`src/apothem/skills/knowledge-wiki/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/knowledge-wiki/SKILL.md) |
 | `manuscript-architect` | Drafts, polishes, red-teams, and rebuts a journal manuscript as compile-ready LaTeX, one unit at a time, with a session ledger. Manual only. A paper from a research suite: research-paper; a dissertation: thesis-architect. | [`src/apothem/skills/manuscript-architect/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/manuscript-architect/SKILL.md) |
-| `media-authoring` | Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this', 'edit this podcast' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring. | [`src/apothem/skills/media-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/media-authoring/SKILL.md) |
+| `media-authoring` | Plans, makes, edits and checks video, animation and audio, alone or together. Use for 'make a video', 'animate this' or 'add captions'. Interface motion: ui-design; stills: diagram-authoring. | [`src/apothem/skills/media-authoring/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/media-authoring/SKILL.md) |
 | `metaheuristic-architect` | Audits, referees, repairs, implements, and benchmarks metaheuristics as stochastic processes, stripping the metaphor. Manual only. Solving your own schedule, route, or budget: optimize. | [`src/apothem/skills/metaheuristic-architect/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/metaheuristic-architect/SKILL.md) |
 | `monograph-architect` | Turns research and drafts into a press-ready scholarly book: narrative outline, chapters, blurb, and modular LaTeX. Manual only. A thesis: thesis-architect; reports and manuals: document-authoring. | [`src/apothem/skills/monograph-architect/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/monograph-architect/SKILL.md) |
 | `optimize` | Models and solves optimization: schedules, routes, budgets, mixes. Use for 'find the best schedule'. Few options: decision-matrix. | [`src/apothem/skills/optimize/SKILL.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/optimize/SKILL.md) |

@@ -35,7 +35,7 @@ Give the repository root as `--project`. Kimi Code takes the nearest folder with
 - **Models and settings:** see Kimi Code's
   [configuration files](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files).
 
-**Browser and desktop:** Kimi Code has no browser or desktop tool of its own; both come from an MCP server you add.
+**Browser and desktop:** both come from the vendor's plugins, Kimi Browser Extension and Kimi Computer Use (macOS and Windows). Install them from the Official tab of `/plugins`. The [plugins page](https://moonshotai.github.io/kimi-code/en/customization/plugins.md) lists the extra steps for the browser extension and for Windows.
 
 ## Subagents
 
@@ -90,11 +90,11 @@ still describes automatic delegation, so this may change.
 
 ## No hooks
 
-Kimi Code reads hooks only from `~/.kimi-code/config.toml`, or
-`$KIMI_CODE_HOME/config.toml`
-([hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html), read
-2026-10-24). Apothem writes none: the file is outside the project, an entry with a field
-beyond `event`, `command`, `matcher` and `timeout` stops the whole file from loading, and
+Kimi Code reads hooks from `~/.kimi-code/config.toml` (or `$KIMI_CODE_HOME/config.toml`),
+from local plugins and from an administrator's managed policy
+([hooks](https://moonshotai.github.io/kimi-code/en/customization/hooks.md), read
+2026-12-27). A project has no hook file. Apothem writes no hooks: `config.toml` is outside
+the project, an entry with a field beyond `event`, `command`, `matcher` and `timeout` stops the whole file from loading, and
 Apothem could not later remove only its own entries.
 
 ## Check, update and uninstall

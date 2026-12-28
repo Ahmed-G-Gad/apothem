@@ -41,12 +41,13 @@ Source files keep the spellings above. These installs change them:
 
 | Key | Written as | Where |
 |---|---|---|
-| `userInvocable` | `user-invocable` | Claude Code, and the shared skill folders `~/.agents/skills/`, `~/.codebuddy/skills/`, `~/.kiro/skills/` and `~/.trae/skills/` |
-| `version`, `updated`, `archetype`, `portability` | Quoted strings under a `metadata:` map at the end of the block | The same places |
-| `allowed-tools` | An `allowedTools` list | Qwen Code |
+| `userInvocable` | `user-invocable` | Every harness but Antigravity |
+| `userInvocable: false` | `disable-slash-command: true` | Antigravity |
+| `version`, `updated`, `archetype`, `portability` | Quoted strings under a `metadata:` map at the end of the block | The shared skill folders `~/.agents/skills/`, `~/.codebuddy/skills/`, `~/.kiro/skills/` and `~/.trae/skills/` |
+| `version`, `updated`, `archetype`, `portability` | Left out | Claude Code |
+| `allowed-tools` | Left out | Qwen Code |
 
-A skill carries one spelling of `userInvocable`, never both. Claude Code ignores
-unknown top-level keys, which is why the extras move to `metadata`.
+A skill carries one spelling of `userInvocable`, never both.
 
 ## Schemas and checks
 

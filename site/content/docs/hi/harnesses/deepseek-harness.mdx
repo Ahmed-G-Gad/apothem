@@ -2,7 +2,7 @@
 title: "DeepSeek Harness"
 description: "Apothem DeepSeek Harness के लिए क्या सेट अप करता है: एक निर्देश ब्लॉक और साझा स्किल, हर एक कहाँ जाता है, वह किन फ़ोल्डर वेरिएबल को मानता है, और उसकी निर्देश आकार सीमा।"
 machineTranslated: true
-sourceHash: "44e17f33f07c5461"
+sourceHash: "7afcc61bbb27e035"
 ---
 
 DeepSeek के `dsh` कमांड को उसकी निर्देश फ़ाइल में Apothem का एक ब्लॉक मिलता है, साथ में
@@ -32,8 +32,11 @@ apothem install --harness deepseek-harness
 | `~/.agents/skills/` | [स्किल, और स्किल के रूप में कमांड](/docs/harnesses#skills-in-your-user-home)। किसी को `/<name>` के रूप में चलाएँ |
 | `~/.config/apothem/rules/`, `templates/` | पूरे नियम और टेम्पलेट |
 
-- **सबएजेंट और हुक नहीं चलते।** DeepSeek Harness सबएजेंट को प्लगइन कोड में परिभाषित करता है
-  और उसमें हुक फ़ाइल नहीं है।
+- **सबएजेंट और हुक नहीं चलते।** DeepSeek Harness सबएजेंट को प्लगइन कोड में परिभाषित करता है और
+  डिफ़ॉल्ट रूप से कोई हुक फ़ाइल नहीं पढ़ता। उसका प्रायोगिक
+  [hooks bridge](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/a27af8b2726eccfcbdbffc1c79b5100248bb81bc/packages/experimental/hooks-claude-code/README.md)
+  Claude Code की वह हुक फ़ाइल चला सकता है जिसका नाम आप `configPath` में दें। Apothem इसे सेट अप नहीं
+  करता।
 - **स्किल की कुंजियाँ।** वह `name`, `description`, `disable-model-invocation`,
   `user-invocable` और `metadata` पढ़ता है। `argument-hint` या `allowed-tools` नहीं पढ़ता,
   इसलिए कमांड का संकेत और टूल सूची कुछ नहीं करते। जो स्किल मॉडल खुद शुरू नहीं कर सकता, वह
@@ -47,11 +50,11 @@ apothem install --harness deepseek-harness
 - **MCP सर्वर आपके ही रहते हैं,** `~/.dsh/cordis.patch.yml` और हर प्रोफ़ाइल की
   `cordis.patch.yml` में। वह डिफ़ॉल्ट रूप से कोई चालू नहीं करता।
 - **छोड़े गए नाम:** `goal`, `plan` और `research`। ये DeepSeek Harness के या `~/.agents/skills/`
-  पढ़ने वाले किसी दूसरे टूल के हैं। उसके बाकी बिल्ट-इन नाम (`/compact`, `/export`,
-  `/feedback`, `/permission`, `/timeline`, और स्किल `office` तथा `dsh-badge`) किसी से नहीं
-  टकराते।
+  पढ़ने वाले किसी दूसरे टूल के हैं। उसके बाकी बिल्ट-इन नाम किसी से नहीं टकराते।
 
-**ब्राउज़र और डेस्कटॉप:** DeepSeek Harness का अपना कोई ब्राउज़र या डेस्कटॉप टूल नहीं है; दोनों उस MCP सर्वर से आते हैं जो आप जोड़ते हैं।
+**ब्राउज़र और डेस्कटॉप:** macOS और Windows पर उसके वेब और डेस्कटॉप ऐप में डेस्कटॉप नियंत्रण पहले से
+मौजूद है और डिफ़ॉल्ट रूप से चालू है। कोई ब्राउज़र टूल डिफ़ॉल्ट रूप से चालू नहीं है: ब्राउज़र उस MCP
+सर्वर से आता है जो आप जोड़ते हैं, या उसके किसी प्रायोगिक ब्राउज़र पैकेज से।
 
 ## समस्याएँ और समाधान
 

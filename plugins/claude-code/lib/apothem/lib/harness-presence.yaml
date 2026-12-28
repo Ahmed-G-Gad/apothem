@@ -127,8 +127,8 @@ harnesses:
     executables: [kiro-cli]
     app_paths: {darwin: [], linux: [], win32: ["%LOCALAPPDATA%\\Programs\\Kiro"]}
     config_homes:
-      - {default: "~/.kiro", kind: dir}
-    evidence: "pin: `kiro-cli`; user folder ~/.kiro"
+      - {env: KIRO_HOME, default: "~/.kiro", kind: dir}
+    evidence: "pin: `kiro-cli`; user folder ~/.kiro, which KIRO_HOME moves for the CLI"
     clarify: "Limit: only the per-user Windows folder of the IDE is checked; elsewhere an IDE-only install that has never run is not detected."
   windsurf:
     executables: [devin]

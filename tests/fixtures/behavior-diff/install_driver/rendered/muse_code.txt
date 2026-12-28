@@ -72,7 +72,7 @@ Managed by Apothem from the shared profile. Edits inside the sentinels are overw
 - **Role:** release engineer
 - **Email:** golden@corpus.invalid
 - **Website:** https://golden.corpus.invalid
-- **GitHub:** @golden-corpus-operator
+- **GitHub:** https://github.com/golden-corpus-operator
 
 ## Preferences
 
