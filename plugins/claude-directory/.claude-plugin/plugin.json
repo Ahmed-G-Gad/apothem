@@ -1,7 +1,7 @@
 {
   "name": "apothem",
   "displayName": "Apothem",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Reviews a whole codebase for bugs, security, dependencies, docs and accessibility, and helps with tests, refactoring, debugging, diagrams and decisions. Text only: no hooks, scripts or servers.",
   "author": {
     "name": "Ahmed G. Gad",

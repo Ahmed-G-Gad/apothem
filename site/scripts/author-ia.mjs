@@ -170,7 +170,7 @@ const sections = {
   // also appending the `posts` folder, which showed every post a second time
   // inside an extra "Posts" folder.
   blog: ['Blog', [
-    'index', 'posts/v2-0-0-release', 'posts/multi-harness-adapter-design',
+    'index', 'posts/v3-0-0-release', 'posts/multi-harness-adapter-design',
     'posts/cross-harness-convention-convergence', '!posts',
   ]],
   'conformity-gate': ['Conformity gate', ['index']],

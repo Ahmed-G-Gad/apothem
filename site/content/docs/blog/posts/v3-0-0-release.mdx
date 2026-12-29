@@ -1,0 +1,62 @@
+---
+title: "Apothem v3.0.0: expert roles, media work, answers you can check"
+description: "Apothem v3.0.0 sets up twenty AI coding assistants from one profile, with nine expert roles, video and audio work, answers that show their evidence, and an install you can take back."
+---
+
+Apothem v3.0.0, released on 2026-12-29, sets up twenty AI coding assistants from one profile.
+Its commands take an idea to checked work in any field, nine expert roles start by name, and
+an install can be undone.
+
+## Start an expert by name
+
+Nine [skills](/docs/reference/skills) hold a role for the rest of the conversation:
+`academic-reviewer`, `deck-architect`, `manuscript-architect`, `metaheuristic-architect`,
+`monograph-architect`, `prompt-architect`, `research-architect`, `software-architect` and
+`thesis-architect`. Each one works in a fixed form, such as a verdict with a note to the
+editor, or LaTeX that compiles, one unit at a time. They run only when you type the name.
+
+## Video, animation and sound
+
+The `media-authoring` skill covers the whole job: script, filming or generated clips, speech
+and music, editing, loudness, captions and a check of the finished file. It works with the
+tools you have, and it reports what was measured, seen, heard or left for a person.
+
+## Answers you can check
+
+- The rules forbid a made-up figure, quotation, link or file. A derived number shows its
+  calculation, and a fact that changes over time carries its date.
+- Where several explanations fit, you see the main ones and why one is preferred.
+- Reports open with the result. Long and unattended runs end with what was never checked and
+  the decisions made without asking.
+
+## Questions only when they matter
+
+When your message names the exact action and its target, the assistant does not ask for the
+same yes again. Before it touches a live service, a shared branch or a setting that other
+people use, it asks. A question gets an answer and leaves your work unchanged.
+
+## The right model for each task
+
+[Model routing](/docs/reference/model-routing) gives a helper's work to a model and an effort
+that fit it. A model you name comes first, and a model that costs more than yours runs only
+when you ask for it.
+
+## Every tool in its own form
+
+The twenty tools get their files the way each vendor documents them, and the pin file beside
+each adapter names its sources and their dates. [Supported harnesses](/docs/harnesses) links
+the page of each tool.
+
+Claude Code also has a second, smaller plugin, made to the rules of Claude's plugin directory.
+It holds skills, rules and helper agents, and leaves out the program that sets up other tools.
+
+## An install you can take back
+
+- [`apothem rollback`](/docs/cli-reference/rollback) puts back the files a run replaced or
+  removed.
+- [`apothem uninstall`](/docs/cli-reference/uninstall) removes what Apothem wrote and keeps
+  the files you edited, also after you delete the project folder.
+- [`apothem adopt`](/docs/cli-reference/adopt) copies the unfinished plans and notes a project
+  already has into Apothem's own folder.
+
+The [changelog](/docs/changelog) lists every change.

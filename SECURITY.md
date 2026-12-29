@@ -34,14 +34,8 @@ You are credited in the release notes that ship the fix if you want to be, and s
 
 | Version | Supported                                      |
 | ------- | ---------------------------------------------- |
-| 2.0.x   | ✓                                              |
-| 1.6.x   | Critical security fixes only, until 2027-06-26 |
-| 1.5.x   | Critical security fixes only, until 2027-05-26 |
-| 1.4.x   | Critical security fixes only, until 2027-04-28 |
-| 1.3.x   | Critical security fixes only, until 2027-04-26 |
-| 1.2.x   | Critical security fixes only, until 2027-04-25 |
-| 1.1.x   | Critical security fixes only, until 2027-04-15 |
-| 1.0.x   | ✗                                              |
+| 3.0.x   | ✓                                              |
+| Older   | ✗                                              |
 
 The latest minor receives all security fixes. A minor that is not listed is unsupported: upgrade before you ask for a fix.
 
@@ -95,6 +89,7 @@ Use cosign 2.6.5 or later, or 3.1.3 or later on the 3.x line. An older cosign ca
 
 | Tag | Tag object | How to verify it |
 | --- | --- | --- |
+| `v3.0.0` | annotated, GPG-signed | `git verify-tag v3.0.0` |
 | `v2.0.0` | annotated, GPG-signed | `git verify-tag v2.0.0` |
 | `v1.6.0` | annotated, GPG-signed | `git verify-tag v1.6.0` |
 | `v1.5.0` | annotated, GPG-signed | `git verify-tag v1.5.0` |

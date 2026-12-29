@@ -7,6 +7,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-29
+
 ### Added
 
 - **A text-only edition of the Claude Code plugin.** `plugins/claude-directory/` holds 20 skills
@@ -4529,7 +4531,8 @@ harnesses behind a conformity governance gate and signed, reproducible releases.
   constraints and document an inspect-first alternative to the pipe-to-shell
   one-liner.
 
-[Unreleased]: https://github.com/ahmed-g-gad/apothem/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/ahmed-g-gad/apothem/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v3.0.0
 [2.0.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v2.0.0
 [1.6.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v1.5.0
