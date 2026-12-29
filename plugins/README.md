@@ -34,17 +34,17 @@ Cowork.
 ## Why `claude-directory/` is a folder of its own
 
 Claude's plugin directory takes hooks, scripts and tool grants beyond reading and
-searching only from an organization it has verified, and at most 500 KiB of files
-that are not images from anyone else. The full plugin needs hooks and is far
-larger, so the directory gets a text-only edition: some of the skills, the agents
-they start and the rules they cite most, each derived from its one source. Both
+searching only from an organization it has verified, and its policy refuses some
+subjects: making video and audio, moving chat Projects, and reading the memory
+Claude keeps. This edition leaves those out, together with the engine that sets up
+other tools, and holds everything else, each file derived from its one source. Both
 packages are named `apothem`. Only `claude-code/` is in this repository's
 marketplace.
 
 The directory ties a listing to its folder, so do not rename `claude-directory/`.
-To list another skill, add its name to the lists;
+To leave something out, name it with its reason in `LEFT_OUT`;
 [`check_directory_rules.py`](../scripts/dev/check_directory_rules.py) fails when the
-result is too large or breaks another rule.
+result breaks a limit or a rule of the directory.
 
 ## Working in this folder
 

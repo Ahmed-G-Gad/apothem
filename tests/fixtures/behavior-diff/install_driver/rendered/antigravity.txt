@@ -14086,7 +14086,7 @@ Out-of-axis: Architecture, Concurrency, Performance, Testing, Tooling, Observabi
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "apothem",
   "displayName": "Apothem",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Planning, research, review and audit commands, helper agents, skills and working rules for Antigravity, set up from your Apothem profile.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

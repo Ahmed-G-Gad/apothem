@@ -9,12 +9,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
-- **An edition of the Claude Code plugin for Claude's plugin directory.**
-  `plugins/claude-directory/` holds the skills, helper agents, working rules, output styles and
-  templates of the full plugin, with hooks that check file writes, shell commands and questions.
-  It leaves out what the directory's policy refuses (making video and audio, moving chat Projects,
-  reading Claude's saved memory) and the program that sets up other tools. The full plugin stays
-  in this repository's own marketplace.
+- **Hooks and all but two of the plugin's skills in the edition for Claude's plugin directory.**
+  `plugins/claude-directory/` holds 71 skills, 11 helper agents, the working rules, output styles
+  and templates, with hooks that check file writes, shell commands and questions. It leaves out
+  what the directory's policy refuses (making video and audio, moving chat Projects, reading
+  Claude's saved memory) and the program that sets up other tools.
+
+## [3.0.0] - 2026-12-29
+
+### Added
+
+- **A text-only edition of the Claude Code plugin.** `plugins/claude-directory/` holds 20 skills
+  for reviews, tests, refactoring, debugging, diagrams and decisions, and five helper agents, in
+  the form Claude's plugin directory takes: no hooks, scripts or servers. The full plugin stays in
+  this repository's own marketplace.
 - **A `media-authoring` skill for video, animation and audio.** It covers the whole job for each medium, alone or together: script and storyboard, filming, screen
   recording and generated clips, animation, speech and music, editing, timing sound to picture,
   loudness, captions, transcript and description, reduced motion, checking the finished file,
@@ -4531,7 +4539,8 @@ harnesses behind a conformity governance gate and signed, reproducible releases.
   constraints and document an inspect-first alternative to the pipe-to-shell
   one-liner.
 
-[Unreleased]: https://github.com/ahmed-g-gad/apothem/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/ahmed-g-gad/apothem/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v3.0.0
 [2.0.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v2.0.0
 [1.6.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ahmed-g-gad/apothem/releases/tag/v1.5.0

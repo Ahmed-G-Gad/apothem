@@ -32,7 +32,7 @@ folder as `--project`.
 ## Requirements
 
 The extension drives the Apothem engine through the npm shim by default
-(`npx @ahmed-g-gad/apothem@2.0.0`). The shim needs Node.js 18 or later and
+(`npx @ahmed-g-gad/apothem@3.0.0`). The shim needs Node.js 18 or later and
 Python 3.10 or later on the `PATH`, and Python must be able to import the
 `click` and `rich` packages. To run from a
 local checkout instead, set **`apothem.runner`** in your user Settings (for
