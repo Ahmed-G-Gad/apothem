@@ -7,9 +7,8 @@ metadata:
 
 # Releases
 
-**State on 2026-12-28:** the latest release is v2.0.0 (2026-12-26), on GitHub, npm and the Visual Studio
-Marketplace. The next one is 3.0.0, because `adopt` is a breaking change. The npm and Marketplace pages show the
-README of the release, so only a new release refreshes them.
+**State on 2026-12-29:** the latest release is v3.0.0 (2026-12-29), on GitHub, npm and the Visual Studio
+Marketplace. The npm and Marketplace pages show the README of the release, so only a new release refreshes them.
 
 The runbook is `site/content/docs/runbooks/release-cycle.mdx`. These steps come on top of it.
 
@@ -23,15 +22,20 @@ The runbook is `site/content/docs/runbooks/release-cycle.mdx`. These steps come 
    `SECURITY-INSIGHTS.yml`.
 3. Open a pull request titled `chore(release): cut vX.Y.Z`. Squash it, pinned to the full head commit.
 4. Dispatch `codeql.yml` and `conformity.yml` on the squash commit, because path filters skip a release commit.
-   Merge nothing else until the tag is out.
-5. The maintainer signs the tag with the key `SECURITY.md` names. A cloud session has no signing key. The message is
-   `Apothem vX.Y.Z` and a short summary.
+   A dispatched run cancels the one the push started, and the newest run counts. Merge nothing else until the
+   release is out.
+5. The maintainer signs the tag with the key `SECURITY.md` names, and the message is `vX.Y.Z`. A cloud session has no
+   signing key. Through Remote Control it can prepare the tag on the maintainer's computer, so that they only type
+   the passphrase. Remote Control starts from a message they type, not from a tap on a decision card.
 
 ## Publishing
 
 The `release` environment holds three jobs. The maintainer approves each one, for each release; no approval stands.
 
-1. When CI, Clean Install Gate, Harness Matrix and Conformity are green, approve the GitHub Release job.
+1. When CI, Clean Install Gate, Harness Matrix and Conformity are green and the release job waits, download the run's
+   artifacts and compare them with a build of the same commit. The wheel, the sdist, the SBOM and the darwin and linux
+   archives come out byte for byte the same. The VS Code package and the Windows archive hold the same files. Check
+   the cosign bundles too, which works from the cloud. Then approve the GitHub Release job.
 2. Download the SBOM and its bundle into `dist/release-assets/`, with the maintainer's OK.
 3. Run `scripts/release/check-release-ready.sh vX.Y.Z`. It calls `gh release view` and `gh run list`, which a cloud
    session is refused, so the maintainer runs it or the session reads the same facts through `gh api`.

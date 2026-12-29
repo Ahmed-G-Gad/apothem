@@ -544,6 +544,9 @@ def test_the_import_registers_one_guard_object(request: pytest.FixtureRequest) -
     # hook), fails it too once the guard implements a hook of that name.
     shared = {name for name in hooks if callable(vars(conftest).get(name))}
     shared |= _registered_hooks(manager, conftest) & hooks
+    # The conftest's own report hook adds what a timed-out program printed, and
+    # adds nothing the second time, so two registrations of it do no harm.
+    shared.discard("pytest_runtest_makereport")
     assert not shared, (
         f"tests/conftest.py implements the guard's hooks {sorted(shared)} at "
         "module level, so a star import registers them a second time; a hook "

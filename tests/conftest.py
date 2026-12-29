@@ -358,6 +358,9 @@ are plain ASCII digits. A conftest that star-imports this file registers the
 option a second time; that second registration is ignored, and the split is
 the same. A ``--shard`` that another plugin adds still fails as a duplicate.
 ``tests/unit/test_shard_option.py`` checks the parts.
+
+A test that ends on a program's time limit (``subprocess.TimeoutExpired``)
+reports what the program had printed by then.
 """
 
 from __future__ import annotations
@@ -365,6 +368,7 @@ from __future__ import annotations
 import contextlib
 import os
 import re as _re
+import subprocess as _subprocess
 import sys
 import tempfile
 from argparse import ArgumentTypeError as _ArgumentTypeError
@@ -473,6 +477,7 @@ __all__ = [
     "pytest_addoption",
     "pytest_collection_modifyitems",
     "pytest_register_real_home_guard",
+    "pytest_runtest_makereport",
     "real_home_guard",
     "resolve_shared_data_home",
     "state_dir",
@@ -790,6 +795,36 @@ def _report_real_home_refusals() -> Iterator[None]:
             + "\n".join(f"  - {error}" for error in refused),
             pytrace=False,
         )
+
+
+# Programs that run out of time
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(
+    call: pytest.CallInfo[None],
+) -> Generator[None, pytest.TestReport, pytest.TestReport]:
+    """Add what a program printed to the report of a test its time limit ended.
+
+    ``subprocess.run`` keeps the output on the ``TimeoutExpired`` it raises, and
+    pytest shows only the error's message, which does not say how far the
+    program got. The output is bytes on POSIX even for a program run with
+    ``text=True``. A conftest that star-imports this file registers the hook a
+    second time, so a section already there is not added again.
+    """
+    report = yield
+    error = call.excinfo.value if call.excinfo is not None else None
+    if isinstance(error, _subprocess.TimeoutExpired):
+        for stream, output in (("stdout", error.stdout), ("stderr", error.stderr)):
+            text = (
+                output.decode("utf-8", "replace")
+                if isinstance(output, bytes)
+                else output
+            )
+            section = (f"{stream} before the time limit", text)
+            if text and section not in report.sections:
+                report.sections.append(section)
+    return report
 
 
 # Shards

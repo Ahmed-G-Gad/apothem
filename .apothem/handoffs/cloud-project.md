@@ -1,9 +1,9 @@
 # Handoff: work on Apothem from cloud threads
 
-Updated 2026-12-28, for any thread that starts without other context.
+Updated 2026-12-29, for any thread that starts without other context.
 
 **State.** `main` holds twenty harness adapters, the rules, skills and commands with the nine expert roles, the
-planning life cycle, and this committable workspace. The latest release is v2.0.0 (2026-12-26); `CHANGELOG.md` lists
+planning life cycle, and this committable workspace. The latest release is v3.0.0 (2026-12-29); `CHANGELOG.md` lists
 what `main` has gained since then.
 
 **Where things are.**
