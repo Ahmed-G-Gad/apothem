@@ -150,11 +150,11 @@ jobs:
           cp -R plugins/claude-code/. "$target/"
           cp -R evals "$target/evals"
           # Keep only the cases this run grants the tools for.
-          mapfile -d '' -t prompts < <(find "$target/evals" -name prompt.md -print0)
-          for prompt in "${prompts[@]}"; do
+          mapfile -t cases < <(find "$target/evals" \( -name prompt.md -o -name case.yaml \) -printf '%h\n' | sort -u)
+          for case in "${cases[@]}"; do
             needs_shell=false
-            if grep -q '^tags:.*needs-bash' "$prompt"; then needs_shell=true; fi
-            if [ "$needs_shell" != "$SHELL_CASES" ]; then rm -r "$(dirname "$prompt")"; fi
+            if grep -qs '^tags:.*needs-bash' "$case/prompt.md" "$case/case.yaml"; then needs_shell=true; fi
+            if [ "$needs_shell" != "$SHELL_CASES" ]; then rm -r "$case"; fi
           done
       - name: Run the eval suite
         env:

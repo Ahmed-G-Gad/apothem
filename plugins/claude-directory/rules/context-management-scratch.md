@@ -18,14 +18,13 @@ Working scratch lives in each plan suite's own `<project-root>/.apothem/plans/{s
 
 **Helper scripts.** A script written to carry out a phase stays in the folder of the phase that uses it, `phases/NN-topic/`, beside the PHASE.md that names it. One that produces a file in `_outputs/` is named in that file. A script the project keeps using moves into the project's own scripts folder.
 
-**Lifecycle.** A scratch file is written at need, read while the work runs, and ends in exactly one of four ways:
+**Lifecycle.** A scratch file is written at need, read while the work runs, and ends in exactly one of three ways:
 
 1. **Promoted** from `{suite}/_inputs/forge.md` to `{suite}/_spec/` once the content reaches specification quality (§2).
-2. **Distilled** into memory per `rules/auto-memory.md` when it holds knowledge worth keeping across sessions.
-3. **Captured** in PLAN-NOTES.md when it is a decision the plan needs on record.
-4. **Deleted** at closure when none of the above applies.
+2. **Captured** in PLAN-NOTES.md when it is a decision the plan needs on record.
+3. **Deleted** at closure when none of the above applies.
 
-Stage files and user-supplied material stay with the suite. Any other scratch file kept past its session states the reason inside the file. Example: `review-findings.md` holds review triage until its findings move to memory or PLAN-NOTES.md.
+Stage files and user-supplied material stay with the suite. Any other scratch file kept past its session states the reason inside the file. Example: `review-findings.md` holds review triage until its findings move to PLAN-NOTES.md.
 
 ### 2. Plan-Workflow Directories (`_spec/`, `_inputs/`, and `_outputs/`, per suite)
 
@@ -52,7 +51,7 @@ Each plan suite holds three kinds of file, one directory each, beside `phases/`.
   - `requirements` — the list of requirements the user gave, beside `forge.md`.
 - **`handoff-manifest.yml`** holds one block per stage: what it read, what it wrote, its verdict. A later stage reads the blocks before its own.
 - **Written and read by:** any planning or research stage of the suite, its subagents, and people.
-- **Standing:** a requirement never traces to a scratch file; its content first moves to `_spec/`, PLAN-NOTES.md or memory.
+- **Standing:** a requirement never traces to a scratch file; its content first moves to `_spec/` or PLAN-NOTES.md.
 
 **`_outputs/` — generated output.**
 

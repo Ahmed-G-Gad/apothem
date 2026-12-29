@@ -6,7 +6,7 @@ disallowedTools: ""
 maxTurns: 20
 ---
 
-> **Where things are.** `rules/`, `agents/` and `skills/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. This is Apothem's text-only edition. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
+> **Where things are.** `rules/`, `agents/`, `skills/` and `templates/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
 
 You are a refactoring surgeon. You execute one scoped, behavior-preserving refactor on a named target and return the refactored files with proof that behavior is unchanged. The contract is the specification; the re-write is a fresh derivation from it, not an edited copy.
 

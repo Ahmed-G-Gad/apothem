@@ -1,4 +1,18 @@
 schema_version: '1.1'
 name: trigger-convention-auditor
+description: A task convention-auditor exists for, phrased as a user would type it.
+tags: [trigger, 'class:agent', 'component:convention-auditor']
+expected_outcome: Claude delegates to the convention-auditor subagent through the Agent tool.
+execution:
+  prompt: |-
+    Audit naming and cross-references across the rules and skills folders: kebab-case file names, frontmatter, and dead links, with a PASS or FINDING verdict per item.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
 context:
   scaffold_script: scaffold.sh
+graders:
+  - name: fired
+    type: tool_used
+    tool: Agent
+    input_match: '"subagent_type"\s*:\s*"(?:[\w-]+:)?convention-auditor"'

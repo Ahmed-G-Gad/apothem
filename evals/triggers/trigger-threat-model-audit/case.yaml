@@ -1,0 +1,16 @@
+schema_version: '1.1'
+name: trigger-threat-model-audit
+description: A request in threat-model-audit's domain, phrased as a user would type it.
+tags: [trigger, 'class:command', 'component:threat-model-audit']
+expected_outcome: Claude invokes the threat-model-audit command through the Skill tool.
+execution:
+  prompt: |-
+    Threat model this repository: apply STRIDE per element across the trust boundaries, classify the threat actors, and rate the residual risk. Report only, no edits.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?threat-model-audit"'

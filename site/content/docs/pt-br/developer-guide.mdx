@@ -2,7 +2,7 @@
 title: "Contribuir com o Apothem: guia do desenvolvedor"
 description: "Mantenha e estenda o ecossistema do Apothem criando regras, comandos, auxiliares, skills e hooks com schemas canônicos, requisitos de frontmatter e procedimentos de validação."
 machineTranslated: true
-sourceHash: "a5744141f8fee822"
+sourceHash: "95cf550ce46d0a28"
 ---
 
 Como adicionar ou alterar uma regra, um comando, um auxiliar, uma skill, um hook ou
@@ -228,10 +228,12 @@ qualquer outro.
 Quando um hook passar a ler, gravar ou enviar algo novo, diga isso em `_PLUGIN_README`, em
 `src/apothem/lib/plugin_tree.py`. O montador grava esse texto no `README.md` do plugin.
 
-A edição para o diretório de plugins do Claude, `plugins/claude-directory/`, não tem hooks.
-`scripts/dev/directory_edition.py` nomeia as skills, os agentes e as regras dela, e contém o
-`README.md` dela. Quando uma skill listada passa do limite de tamanho,
-`scripts/dev/check_directory_rules.py` falha: tire então um nome dessas listas.
+A edição para o diretório de plugins do Claude, `plugins/claude-directory/`, é o plugin completo
+sem o motor e sem as partes que a política do diretório recusa.
+`scripts/dev/directory_edition.py` lista essas partes e contém o `README.md` e os scripts de
+início da edição. Ele também edita alguns trechos: quando você muda um deles, a geração para e diz
+qual é, e então você atualiza a entrada em `EDITS`.
+`scripts/dev/check_directory_rules.py` falha quando o resultado quebra uma regra do diretório.
 
 ## Adicionar ou alterar um adaptador de harness
 

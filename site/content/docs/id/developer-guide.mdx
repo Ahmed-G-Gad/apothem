@@ -2,7 +2,7 @@
 title: "Berkontribusi ke Apothem — Panduan Pengembang"
 description: "Memelihara dan memperluas ekosistem Apothem dengan menulis aturan, perintah, agen pembantu, skill, dan hook sesuai skema kanonis, ketentuan frontmatter, dan prosedur validasi."
 machineTranslated: true
-sourceHash: "a5744141f8fee822"
+sourceHash: "95cf550ce46d0a28"
 ---
 
 Cara menambah atau mengubah aturan, perintah, agen pembantu, skill, hook, atau adapter harness,
@@ -221,10 +221,12 @@ Saat sebuah hook mulai membaca, menulis, atau mengirim sesuatu yang baru, sebutk
 `_PLUGIN_README` dalam `src/apothem/lib/plugin_tree.py`. Perakitnya menulis teks itu ke `README.md`
 plugin.
 
-Edisi untuk direktori plugin Claude, `plugins/claude-directory/`, tidak punya hook.
-`scripts/dev/directory_edition.py` menyebut skill, agen, dan aturannya, serta memuat
-`README.md`-nya. Saat sebuah skill di daftar itu melewati batas ukuran,
-`scripts/dev/check_directory_rules.py` gagal: keluarkan satu nama dari daftar tersebut.
+Edisi untuk direktori plugin Claude, `plugins/claude-directory/`, adalah plugin lengkap tanpa
+mesinnya dan tanpa bagian yang ditolak kebijakan direktori itu.
+`scripts/dev/directory_edition.py` mendaftar bagian tersebut serta memuat `README.md` dan skrip
+awal edisi ini. Berkas itu juga menyunting beberapa bagian teks: saat Anda mengubah salah satunya,
+pembuatan berhenti dan menyebutkannya, jadi perbarui entrinya di `EDITS`.
+`scripts/dev/check_directory_rules.py` gagal saat hasilnya melanggar aturan direktori.
 
 ## Menambah atau mengubah adapter harness
 

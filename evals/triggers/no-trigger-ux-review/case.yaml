@@ -1,0 +1,19 @@
+schema_version: '1.1'
+name: no-trigger-ux-review
+description: A near-miss request that ux-review must not pick up.
+tags: [no-trigger, 'class:command', 'component:ux-review']
+expected_outcome: Claude does not invoke ux-review.
+execution:
+  prompt: |-
+    What is the usual convention for a command-line tool's exit status on success versus failure? Two sentences.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?ux-review"'
+    min: 0
+    max: 0
+    arm: both

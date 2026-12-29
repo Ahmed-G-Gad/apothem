@@ -14,7 +14,8 @@ by hand, with a cost ceiling.
 The cases are in `evals/triggers/`, `evals/outcomes/` and `evals/rules/`. Each is
 one folder: a `prompt.md` (the request and its run limits), one or more graders
 and, when the case needs files, a `case.yaml` with a `scaffold.sh` that creates
-them in the empty workspace. It is the plugin eval case format
+them in the empty workspace. A trigger case holds all of this in its `case.yaml`.
+It is the plugin eval case format
 (`schema_version: "1.1"`), described by `evals/case.schema.json`.
 
 | Kind | Cases | What passes |
@@ -62,7 +63,7 @@ tmp="$(mktemp -d)"
 cp -R plugins/claude-code "$tmp/plugin"
 cp -R evals "$tmp/plugin/evals"
 # Leave out the cases that need a shell.
-grep -rl --include=prompt.md '^tags:.*needs-bash' "$tmp/plugin/evals" |
+grep -rl --include=prompt.md --include=case.yaml '^tags:.*needs-bash' "$tmp/plugin/evals" |
   while read -r p; do rm -r "$(dirname "$p")"; done
 claude plugin eval "$tmp/plugin" --trust-plugin --scaffold \
   --model <model-id> --judge-model <model-id> --max-cost-usd 5 \

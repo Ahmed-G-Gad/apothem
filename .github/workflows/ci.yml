@@ -797,8 +797,8 @@ jobs:
         # the drift is silent: the marketplace still resolves, it just serves a
         # stale catalog. Cowork caps a plugin package at 5,000 files, which is
         # why the repository root cannot be the package and this tree exists.
-        # The same call checks plugins/claude-directory/, the text-only edition
-        # for Claude's plugin directory, for drift and against the directory's
+        # The same call checks plugins/claude-directory/, the edition for
+        # Claude's plugin directory, for drift and against the directory's
         # rules.
         run: python scripts/dev/assemble_plugin_tree.py --check
       - name: Check the session-start skill index matches the catalog

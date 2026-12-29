@@ -2,7 +2,7 @@
 title: "Apothem への貢献: 開発者ガイド"
 description: "正規のスキーマ、フロントマターの要件、検証手順に沿ってルール、コマンド、サブエージェント、スキル、フックを作成し、Apothem のエコシステムを保守・拡張します。"
 machineTranslated: true
-sourceHash: "a5744141f8fee822"
+sourceHash: "95cf550ce46d0a28"
 ---
 
 ルール、コマンド、サブエージェント、スキル、フック、ハーネスアダプターの追加や変更の方法と、そのテスト方法を説明します。セットアップ、コミットとプルリクエストのルール、編集後に再生成するファイルは [`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md) を参照してください。
@@ -153,7 +153,7 @@ src/apothem/hooks/hooks.json
 
 フックが新しいものを読み取る、書き込む、または送信するようになったら、`src/apothem/lib/plugin_tree.py` の `_PLUGIN_README` にそのことを書いてください。アセンブラーはその文章をプラグインの `README.md` に書き込みます。
 
-Claude のプラグインディレクトリ向けの版である `plugins/claude-directory/` には、フックがありません。`scripts/dev/directory_edition.py` が、その版のスキル、エージェント、ルールの名前と `README.md` を持っています。一覧のスキルがサイズの上限を超えると、`scripts/dev/check_directory_rules.py` が失敗します。その場合は、一覧から名前を 1 つ外してください。
+Claude のプラグインディレクトリ向けの版である `plugins/claude-directory/` は、完全版のプラグインから、エンジンと、ディレクトリのポリシーが認めない部分を除いたものです。`scripts/dev/directory_edition.py` が、除く部分の一覧と、この版の `README.md` と起動スクリプトを持っています。このファイルは一部の文章も書き換えます。その文章を変更すると、生成が止まって該当箇所を示すので、`EDITS` の項目を更新してください。結果がディレクトリのルールに反すると、`scripts/dev/check_directory_rules.py` が失敗します。
 
 ## ハーネスアダプターを追加・変更する
 

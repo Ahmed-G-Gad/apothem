@@ -3,10 +3,10 @@ name: "security-audit"
 description: "Audits a repo for secrets, injection, unsafe code and vulnerable dependencies. Use for 'run a security audit' or 'check for vulnerabilities'. Threat models: threat-model-audit."
 argument-hint: "<path/to/repo/> [--focus CATEGORY] [--dry-run]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 ---
 
-> **Where things are.** `rules/`, `agents/` and `skills/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. This is Apothem's text-only edition. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
+> **Where things are.** `rules/`, `agents/`, `skills/` and `templates/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
 
 # /security-audit — Security Posture Audit (OWASP ASVS + Top 10 + CWE Top 25)
 
@@ -40,13 +40,13 @@ Execute `/security-audit`: ingest the host repository, apply six audit phases ag
 
 ## Pipeline Contract
 
-> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract-and-1-more.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; Structured Inquiry on Ambiguity.
+> Full text in `references/pipeline-contract-and-1-more.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -70,15 +70,15 @@ Execute `/security-audit`: ingest the host repository, apply six audit phases ag
 
 ### Phase 0 — Input Ingest
 
-> Full text in `references/step-01-input-ingest.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-input-ingest-and-3-more.md`. MUST read it in full before executing this step.
 
 ### Phase 1 — Secrets + Permissions Sweep
 
-> Full text in `references/step-02-secrets-permissions-sweep.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-input-ingest-and-3-more.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Input-Validation + Injection-Surface Walk
 
-> Full text in `references/step-03-input-validation-injection-surface-walk.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-input-ingest-and-3-more.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Deserialization + Path-Traversal + RCE Audit
 
@@ -90,7 +90,7 @@ Execute `/security-audit`: ingest the host repository, apply six audit phases ag
 
 ### Phase 4 — Dependency-CVE + Static-Analysis Sweep
 
-> Full text in `references/step-05-dependency-cve-static-analysis-sweep.md`. MUST read it in full before executing this step.
+> Full text in `references/step-01-input-ingest-and-3-more.md`. MUST read it in full before executing this step.
 
 ### Phase 5 — Findings Emission + Validation Gate
 

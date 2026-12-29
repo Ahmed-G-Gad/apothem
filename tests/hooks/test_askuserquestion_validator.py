@@ -333,11 +333,11 @@ class TestStrictDetection:
         assert aqv.strict_enabled(["--strict"]) is True
 
     def test_strict_env_enables(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setenv(aqv.STRICT_ENV, "1")
+        monkeypatch.setenv("APOTHEM_CONFORMITY_STRICT", "1")
         assert aqv.strict_enabled([]) is True
 
     def test_default_is_advisory(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.delenv(aqv.STRICT_ENV, raising=False)
+        monkeypatch.delenv("APOTHEM_CONFORMITY_STRICT", raising=False)
         assert aqv.strict_enabled([]) is False
 
 
@@ -399,7 +399,7 @@ class TestMainStdin:
     def test_main_advisory_additional_context(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        monkeypatch.delenv(aqv.STRICT_ENV, raising=False)
+        monkeypatch.delenv("APOTHEM_CONFORMITY_STRICT", raising=False)
         self._feed_stdin(
             monkeypatch, _payload(_question("Accept (recommended)", "Reject"))
         )
@@ -441,7 +441,7 @@ class TestDispatchRouting:
     def test_dispatch_routes_askuserquestion(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        monkeypatch.delenv(aqv.STRICT_ENV, raising=False)
+        monkeypatch.delenv("APOTHEM_CONFORMITY_STRICT", raising=False)
         stream = io.StringIO(
             json.dumps(_payload(_question("Accept (recommended)", "Reject")))
         )

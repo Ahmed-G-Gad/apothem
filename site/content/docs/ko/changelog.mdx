@@ -17,6 +17,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- **Hooks and all but two of the plugin's skills in the edition for Claude's plugin directory.**
+  `plugins/claude-directory/` holds 71 skills, 11 helper agents, the working rules, output styles
+  and templates, with hooks that check file writes, shell commands and questions. It leaves out
+  what the directory's policy refuses (making video and audio, moving chat Projects, reading
+  Claude's saved memory) and the program that sets up other tools.
+
 ## [3.0.0] - 2026-12-29
 
 ### Added

@@ -1,10 +1,10 @@
 """Parity tests pinning the four MUST-NOT-DIVERGE hook couplings.
 
-``askuserquestion_validator.py`` documents (near its ``STRICT_ENV`` declaration)
+``askuserquestion_validator.py`` documents (near its ``_STRICT_TRUTHY`` declaration)
 four comment-only couplings that MUST stay aligned with a source elsewhere. They
 share no source, so only these tests hold them:
 
-1. ``STRICT_ENV`` / truthy-set mirror ``conformity/gate.py``'s strict opt-in.
+1. The strict variable and its truthy set mirror ``conformity/gate.py``'s strict opt-in.
 2. The recommended-marker matchers mirror ``conformity/option_annotation_grep``.
 3. ``_BASH_GIT_TRIGGERS`` mirror the trigger list in
    ``hooks/messages/pretooluse-bash.md``.
@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 from typing import ClassVar
 
+import pytest
+
 _HOOKS_DIR = Path(__file__).resolve().parents[2] / "src" / "apothem" / "hooks"
 if str(_HOOKS_DIR) not in sys.path:
     sys.path.insert(0, str(_HOOKS_DIR))
@@ -34,8 +36,11 @@ from apothem.conformity import gate, option_annotation_grep  # noqa: E402
 class TestStrictOptInCoupling:
     """Coupling 1: the AskUserQuestion strict opt-in mirrors gate.py's."""
 
-    def test_strict_env_name_matches_gate(self) -> None:
-        assert aqv.STRICT_ENV == gate.STRICT_ENV
+    def test_the_gates_variable_turns_both_strict(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(gate.STRICT_ENV, "1")
+        assert aqv.strict_enabled([])
 
     def test_strict_truthy_set_matches_gate(self) -> None:
         assert aqv._STRICT_TRUTHY == gate._STRICT_TRUTHY

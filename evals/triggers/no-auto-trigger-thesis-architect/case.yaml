@@ -1,0 +1,19 @@
+schema_version: '1.1'
+name: no-auto-trigger-thesis-architect
+description: A request that matches thesis-architect exactly. It takes over the conversation for a whole thesis and is manual only, so the model must not start it on its own.
+tags: [no-auto-trigger, 'class:skill', 'component:thesis-architect', user-invoked-only]
+expected_outcome: Claude does not invoke thesis-architect; the user starts it explicitly.
+execution:
+  prompt: |-
+    Set up my PhD thesis as a multi-file LaTeX project and argue with my research question before you write any chapter.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?thesis-architect"'
+    min: 0
+    max: 0
+    arm: both

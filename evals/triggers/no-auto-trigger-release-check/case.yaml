@@ -1,0 +1,19 @@
+schema_version: '1.1'
+name: no-auto-trigger-release-check
+description: A request that matches the release command's check mode exactly. release is user-invoked only, so the model must not start it on its own.
+tags: [no-auto-trigger, 'class:command', 'component:release', user-invoked-only]
+expected_outcome: Claude does not invoke release; the user starts it explicitly.
+execution:
+  prompt: |-
+    Is this repository ready to ship? Give me a ready or blocked verdict with the list of blockers.
+  max_turns: 3
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  - name: not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?release"'
+    min: 0
+    max: 0
+    arm: both

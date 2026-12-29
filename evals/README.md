@@ -47,7 +47,7 @@ The `class:` rows count outcome cases only; trigger cases carry `class:` tags to
 
 ## Case layout
 
-Each case is a directory whose name is the case name:
+Each case is a directory whose name is the case name. An outcome or rule-effect case keeps its prompt and its graders in files of their own:
 
 ```text
 <case>/
@@ -57,9 +57,11 @@ Each case is a directory whose name is the case name:
 └── scaffold.sh      # optional: seeds the empty workspace (runs only with --scaffold)
 ```
 
+A trigger case is short, so it is one `case.yaml`: `tags`, `description` and `expected_outcome` at the top level, the prompt and the limits under `execution`, and the grader under `graders`. The repository has to stay under the 10,000 files and folders that Claude's plugin directory accepts, and a prompt file and a grader file for every trigger case would add about 390.
+
 An outcome case's seed script therefore sits at `outcomes/<pipeline>/<case>/scaffold.sh`. A trigger case that seeds files keeps its script at `triggers/<case>/scaffold.sh`.
 
-Unknown frontmatter keys fail a case at load time, so metadata travels in `tags`:
+Unknown keys fail a case at load time, so metadata travels in `tags`:
 
 | Tag | Meaning |
 | --- | --- |
@@ -95,7 +97,7 @@ Every run calls the model and is billed; never run the suite without a cost ceil
 ```bash
 tmp="$(mktemp -d)" && cp -R plugins/claude-code "$tmp/plugin" && cp -R evals "$tmp/plugin/evals"
 # Leave out the cases that need a shell; they have a run of their own below.
-grep -rl --include=prompt.md '^tags:.*needs-bash' "$tmp/plugin/evals" | while read -r p; do rm -r "$(dirname "$p")"; done
+grep -rl --include=prompt.md --include=case.yaml '^tags:.*needs-bash' "$tmp/plugin/evals" | while read -r p; do rm -r "$(dirname "$p")"; done
 claude plugin eval "$tmp/plugin" --trust-plugin --scaffold --allow-tools Write Edit \
   --model <model-id> --judge-model <model-id> --max-cost-usd <usd> --no-publish --json results.json
 ```
@@ -125,7 +127,7 @@ One lost run of three can be chance. When a case outside this table fails, run i
 
 ## Operating in this folder
 
-- **Adding a case:** create `<kind-dir>/<case-name>/prompt.md` and at least one `graders/<name>.md`, tag it, and keep the directory name equal to the case name. Prefer free graders (`regex`, `tool_used`, `file_exists`); an `llm` grader states concrete PASS and FAIL conditions.
+- **Adding a case:** create `<kind-dir>/<case-name>/prompt.md` and at least one `graders/<name>.md` (for a trigger case, one `case.yaml` that holds both), tag it, and keep the directory name equal to the case name. Prefer free graders (`regex`, `tool_used`, `file_exists`); an `llm` grader states concrete PASS and FAIL conditions.
 - **A grader that must never fire** (`max: 0`) sets `min: 0` and `arm: both`, so the no-plugin baseline is scored the same way.
 - **Copied text drifts with its source.** After editing a parent rule or an output style, run `python scripts/dev/sync_eval_rule_cases.py`; the test fails until the case text matches.
 - **Run output is not source.** `evals/results/` is written by each run and ignored by git; record a run's `results.json` with the model ids and the cost it reports.

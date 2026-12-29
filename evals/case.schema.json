@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Apothem behavioural eval case",
-  "description": "Shape of one eval case under evals/: a prompt.md (frontmatter: case fields; body: the prompt), optional case.yaml (context fields), and graders/*.md (frontmatter: one grader; body: the llm rubric). The format is the plugin-eval suite format (schema_version 1.1). Each grader type maps to a runner-neutral check: regex = pattern over the final reply, the transcript, the created-path list or one file; tool_used = count of calls to a tool whose JSON input matches a pattern; tool_order = first matching call of one tool precedes another; file_exists = a created path matches a glob; llm = a judge model votes on a rubric.",
+  "description": "Shape of one eval case under evals/: a prompt.md (frontmatter: case fields; body: the prompt), optional case.yaml (context fields), and graders/*.md (frontmatter: one grader; body: the llm rubric), or the whole case in one case.yaml. The format is the plugin-eval suite format (schema_version 1.1). Each grader type maps to a runner-neutral check: regex = pattern over the final reply, the transcript, the created-path list or one file; tool_used = count of calls to a tool whose JSON input matches a pattern; tool_order = first matching call of one tool precedes another; file_exists = a created path matches a glob; llm = a judge model votes on a rubric.",
   "$defs": {
     "kebabName": {
       "type": "string",

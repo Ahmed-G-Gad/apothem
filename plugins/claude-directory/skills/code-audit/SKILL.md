@@ -3,10 +3,10 @@ name: "code-audit"
 description: "Whole-codebase audit: cross-file coupling, dead or duplicate code, type and coverage gaps; --lens craft reviews files one by one. Not a diff or pull request review."
 argument-hint: "<path/to/repo/> [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 ---
 
-> **Where things are.** `rules/`, `agents/` and `skills/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. This is Apothem's text-only edition. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
+> **Where things are.** `rules/`, `agents/`, `skills/` and `templates/` below are folders of this plugin (`${CLAUDE_PLUGIN_ROOT}`), and `commands/<name>.md` is `skills/<name>/SKILL.md`. When a file, skill, agent, hook or Apothem program named below is not here, do that step yourself from what this text says, and go on. A setting named below has the default written beside it.
 
 # /code-audit — Whole-Codebase Code Audit
 
@@ -36,13 +36,13 @@ Execute `/code-audit`: ingest the target repository, run the phases the chosen l
 
 ## Pipeline Contract
 
-> Full text in `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Full text in `references/pipeline-contract-and-1-more.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
 ## Foundational Stanzas
 
-> Full text in `references/foundational-stanzas.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
+> Full text in `references/pipeline-contract-and-1-more.md`. MUST read it before the first step and after any context compaction; it binds every step. Covers: Refusal & Escalation; Output Surface; File-Authoring Contract; Structured Inquiry on Ambiguity.
 
 ---
 
@@ -77,7 +77,7 @@ Read the target in full. Deploy a Research Team (`rules/agent-orchestration-patt
 
 ### Phase C — Per-File Craft Walk (`craft` lens)
 
-> Full text in `references/step-02-per-file-craft-walk-craft-lens.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-per-file-craft-walk-craft-lens-and-1-more.md`. MUST read it in full before executing this step.
 
 ### Phase 1 — Cross-File Dependency Walk (`forensic`)
 
@@ -128,7 +128,7 @@ Prove each finding with the traced input, the result the code gives and the resu
 
 ### Phase 5 — Triage, Emission and Validation Gate
 
-> Full text in `references/step-08-triage-emission-and-validation-gate.md`. MUST read it in full before executing this step.
+> Full text in `references/step-02-per-file-craft-walk-craft-lens-and-1-more.md`. MUST read it in full before executing this step.
 
 ---
 
