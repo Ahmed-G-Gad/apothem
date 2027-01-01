@@ -4,10 +4,10 @@
   "description": "Harness CLIs the channel-smoke workflow installs with npm ci, so each install is pinned by version and integrity hash.",
   "license": "MIT",
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.353",
+    "@anthropic-ai/claude-code": "2.1.358",
     "@google/gemini-cli": "0.74.1",
-    "@openai/codex": "0.179.0",
-    "@qwen-code/qwen-code": "0.30.6"
+    "@openai/codex": "0.180.0",
+    "@qwen-code/qwen-code": "0.31.1"
   },
   "overrides": {
     "sharp": "0.35.5"
